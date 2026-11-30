@@ -27,7 +27,7 @@ import {
 	renameItem
 } from '../products/products';
 import { setExpiry } from '../week/expiry';
-import { addMeal, markMeal, moveMeal, removeMeal } from '../week/week';
+import { addMeal, linkMealRecipe, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -498,6 +498,9 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'move_meal':
 				moveMeal(tx, actor, m.mealId, m.date, m.position);
+				break;
+			case 'link_meal_recipe':
+				linkMealRecipe(tx, actor, m.mealId, m.recipeId);
 				break;
 			case 'mark_meal':
 				markMeal(tx, actor, m.mealId, m.status);

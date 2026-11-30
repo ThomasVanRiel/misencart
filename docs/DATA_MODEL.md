@@ -61,7 +61,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 |---|---|---|
 | `meals` | id, date (nullable), position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. `date` null = a one-off recipe added from the add sheet (straight to checking, not on the week menu). |
 | `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
-| `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional; one active date per product (the latest set wins). Cleared when a meal using it is made/skipped and no other planned meal needs the product, or when the date is before the current week. |
+| `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional; one active date per product (the latest set wins). `meal_id`: dated from that meal's sheet; a product dated for a meal counts for it even if it isn't in the recipe (or the meal is free text). Cleared when a meal using it is made/skipped and no other planned meal needs the product, or when the date is before the current week. Removing a meal keeps its dates, with `meal_id` cleared. |
 
 ### Loyalty cards
 
@@ -77,7 +77,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_recipe_linked` (a free-text meal got a recipe), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 

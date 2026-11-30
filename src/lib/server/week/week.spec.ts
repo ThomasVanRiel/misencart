@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Mutation } from '../../mutations';
 import { parseMutation } from '../../mutations';
 import { migrateDb, openDb, type Db } from '../db/client';
-import { lists, meals, members } from '../db/schema';
+import { events, lists, meals, members, recipes } from '../db/schema';
 import { seed } from '../db/seed';
 import { applyMutation } from '../list/mutations';
 import { getCheckView, pendingCheckSummary } from '../recipes/check';
@@ -141,6 +141,60 @@ describe('week view', () => {
 		]);
 		plan({ recipeId: curry, date: '2026-12-05' });
 		expect(getWeekView(db, TODAY).suggestions.map((s) => s.name)).toEqual(['Pasta']);
+	});
+});
+
+describe('linking a recipe to a free-text meal', () => {
+	it('keeps the day, position and who added it; the ingredients wait to be checked', () => {
+		const pizza = plan({ title: 'Pizza-avond', date: '2026-12-04' }, lies);
+		plan({ title: 'Restjes', date: '2026-12-04' });
+		expect(pendingCheckSummary(db, weekly)).toBeNull();
+
+		run({ type: 'link_meal_recipe', mealId: pizza, recipeId: curry }, lies);
+		const day = getWeekView(db, TODAY).days[4];
+		expect(day.meals[0]).toMatchObject({
+			id: pizza,
+			title: 'Kipcurry',
+			recipeId: curry,
+			addedBy: 'Lies',
+			ingredientCount: 2,
+			toCheck: 2
+		});
+		expect(day.meals[1].title).toBe('Restjes');
+		expect(pendingCheckSummary(db, weekly)).toMatchObject({ items: 2 });
+		expect(getCheckView(db, weekly).meals.map((m) => m.id)).toEqual([pizza]);
+		const event = db.select().from(events).where(eq(events.type, 'meal_recipe_linked')).get();
+		expect(event).toMatchObject({
+			mealId: pizza,
+			memberId: lies,
+			payload: { recipeId: curry, from: 'Pizza-avond', title: 'Kipcurry' }
+		});
+	});
+
+	it('refuses a meal that already has another recipe, and archived recipes', () => {
+		const meal = plan({ recipeId: curry, date: '2026-12-01' });
+		const other = saveRecipe(
+			db,
+			{ memberId: null },
+			{ name: 'Soep', servings: 2, instructions: null, ingredients: [] }
+		);
+		expect(() => run({ type: 'link_meal_recipe', mealId: meal, recipeId: other })).toThrow(
+			'meal already has a recipe'
+		);
+		// the same recipe again is fine
+		expect(() => run({ type: 'link_meal_recipe', mealId: meal, recipeId: curry })).not.toThrow();
+
+		const free = plan({ title: 'Iets', date: '2026-12-02' });
+		db.update(recipes)
+			.set({ archivedAt: '2026-12-01T00:00:00Z' })
+			.where(eq(recipes.id, other))
+			.run();
+		expect(() => run({ type: 'link_meal_recipe', mealId: free, recipeId: other })).toThrow(
+			'recipe not found'
+		);
+		expect(parseMutation({ id: 'abcdefgh', type: 'link_meal_recipe', mealId: 1 })).toBe(
+			'invalid recipeId'
+		);
 	});
 });
 

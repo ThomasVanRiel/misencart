@@ -48,6 +48,12 @@
 	);
 	const visibleMaybe = $derived(expanded ? maybe : maybe.slice(0, COLLAPSED));
 
+	/** "Alles" / "Geen" per group */
+	function setAll(lines: Line[], on: boolean) {
+		for (const l of lines) choices.set(l.itemId, on);
+	}
+	const allOn = (lines: Line[]) => lines.every(isChecked);
+
 	function reason(l: Line): string {
 		const parts: string[] = [];
 		if (l.decision === 'have' && isChecked(l)) return nl.check.markedOut;
@@ -96,6 +102,17 @@
 	{/if}
 </header>
 
+{#snippet toggle(group: string, on: boolean, set: (on: boolean) => void)}
+	<button
+		type="button"
+		class="toggle"
+		aria-label={on ? nl.check.noneLabel(group) : nl.check.allLabel(group)}
+		onclick={() => set(!on)}
+	>
+		{on ? nl.check.none : nl.check.all}
+	</button>
+{/snippet}
+
 {#if !check.meals.length}
 	<p class="nothing">{nl.check.nothing}</p>
 	{@render nothing()}
@@ -104,7 +121,10 @@
 		<section>
 			<div class="head">
 				<h2>{nl.check.toBuy}</h2>
-				<span>{nl.check.toBuyHint}</span>
+				<span class="right">
+					<span>{nl.check.toBuyHint}</span>
+					{@render toggle(nl.check.toBuy, allOn(toBuy), (on) => setAll(toBuy, on))}
+				</span>
 			</div>
 			<ul class="box">
 				{#each toBuy as line (line.itemId)}
@@ -125,11 +145,18 @@
 			<div class="head-col">
 				<div class="head">
 					<h2>{nl.check.maybeHome}</h2>
-					{#if maybe.length > COLLAPSED && !expanded}
-						<button type="button" class="more" onclick={() => (expanded = true)}>
-							{nl.check.more(maybe.length - COLLAPSED)}
-						</button>
-					{/if}
+					<span class="right">
+						{#if maybe.length > COLLAPSED && !expanded}
+							<button type="button" class="more" onclick={() => (expanded = true)}>
+								{nl.check.more(maybe.length - COLLAPSED)}
+							</button>
+						{/if}
+						{@render toggle(nl.check.maybeHome, allOn(maybe), (on) => {
+							setAll(maybe, on);
+							// ticking everything: show what got ticked
+							if (on) expanded = true;
+						})}
+					</span>
 				</div>
 				<p class="hint">{nl.check.maybeHomeHint}</p>
 			</div>
@@ -151,7 +178,13 @@
 	{#if check.onList.length}
 		<section>
 			<div class="head-col">
-				<div class="head"><h2>{nl.check.onList}</h2></div>
+				<div class="head">
+					<h2>{nl.check.onList}</h2>
+					{@render toggle(nl.check.onList, shared.size === 0, (on) => {
+						if (on) shared.clear();
+						else for (const o of check.onList) shared.add(o.itemId);
+					})}
+				</div>
 				<p class="hint">{nl.check.onListHint}</p>
 			</div>
 			<ul class="box">
@@ -231,6 +264,24 @@
 		margin: 0;
 		font-size: 12px;
 		color: var(--c-muted);
+	}
+
+	.right {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.toggle {
+		min-height: var(--touch);
+		min-width: var(--touch);
+		padding: 0 4px;
+		border: 0;
+		background: none;
+		color: var(--c-primary);
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	.more {

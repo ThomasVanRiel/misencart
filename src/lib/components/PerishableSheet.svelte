@@ -13,6 +13,8 @@
 		current?: { itemId: number; name: string; date: IsoDate; kind: 'use_by' | 'best_before' };
 		catalog: CatalogItem[];
 		today: IsoDate;
+		/** under the title, e.g. "voor Pizza-avond" when dating a product for a meal */
+		sub?: string;
 		onclose: () => void;
 		onsave: (
 			item: { itemId: number } | { name: string },
@@ -22,7 +24,7 @@
 		onclear: (itemId: number) => void;
 	}
 
-	let { open, current, catalog, today, onclose, onsave, onclear }: Props = $props();
+	let { open, current, catalog, today, sub, onclose, onsave, onclear }: Props = $props();
 	let query = $state('');
 	let picked = $state<{ itemId: number; name: string } | { name: string } | null>(null);
 	let date = $state<IsoDate | null>(null);
@@ -45,7 +47,10 @@
 <Sheet {open} {onclose} labelledby="perishable-title" size="compact">
 	<div class="content">
 		<header>
-			<h1 id="perishable-title">{current?.name ?? nl.week.perishableSheet.title}</h1>
+			<div>
+				<h1 id="perishable-title">{current?.name ?? nl.week.perishableSheet.title}</h1>
+				{#if sub}<p class="sub">{sub}</p>{/if}
+			</div>
 			<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
 		</header>
 
@@ -133,6 +138,12 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+	}
+
+	.sub {
+		margin: 2px 0 0;
+		font-size: 13px;
+		color: var(--c-muted);
 	}
 
 	.link {

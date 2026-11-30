@@ -113,12 +113,16 @@ export interface MealView {
 	toCheck: number;
 	/** most urgent ingredient date, if any were set */
 	expiry: ExpiryInfo | null;
-	/** ingredients with their dates (recipe meals), for setting dates from the meal sheet */
+	/**
+	 * the recipe's products with their dates, plus products dated for this meal in particular
+	 * (`extra`; also on free-text meals), for setting dates from the meal sheet
+	 */
 	ingredients: {
 		itemId: number;
 		name: string;
 		date: string | null;
 		kind: 'use_by' | 'best_before' | null;
+		extra: boolean;
 	}[];
 }
 

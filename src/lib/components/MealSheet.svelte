@@ -1,4 +1,7 @@
-<!-- Details of a planned meal: move to another day, mark made / not made, remove. -->
+<!--
+	Details of a planned meal: move to another day, mark made / not made, dates for its products,
+	give a free-text meal a recipe, remove.
+-->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -18,9 +21,25 @@
 		onremove: () => void;
 		/** set (or with '' clear) an ingredient's date */
 		ondate: (itemId: number, date: string, kind: 'use_by' | 'best_before') => void;
+		/** date another product for this meal ("mozzarella tot do") */
+		onadddate: () => void;
+		/** free-text meal: pick one of the recipes */
+		onchooserecipe: () => void;
 	}
 
-	let { open, meal, days, today, onclose, onmove, onmark, onremove, ondate }: Props = $props();
+	let {
+		open,
+		meal,
+		days,
+		today,
+		onclose,
+		onmove,
+		onmark,
+		onremove,
+		ondate,
+		onadddate,
+		onchooserecipe
+	}: Props = $props();
 	/** ingredient whose date wheel is open */
 	let editing = $state<number | null>(null);
 	const statuses = [
@@ -76,62 +95,90 @@
 				</div>
 			</section>
 
-			{#if meal.ingredients.length && meal.status === 'planned'}
+			{#if !meal.recipeId}
+				<section>
+					<p class="hint">{nl.week.mealSheet.noRecipe}</p>
+					<div class="pair">
+						<button type="button" class="secondary" onclick={onchooserecipe}>
+							{nl.week.mealSheet.chooseRecipe}
+						</button>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string (resolve() can't type a query on a dynamic route) -->
+						<a
+							class="secondary"
+							href={`${resolve('/recipes/[id]', { id: 'new' })}?meal=${meal.id}`}
+						>
+							{nl.week.mealSheet.makeRecipe}
+						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</div>
+				</section>
+			{/if}
+
+			{#if meal.status === 'planned'}
 				<section>
 					<h2>{nl.week.mealSheet.dates}</h2>
 					<p class="hint">{nl.week.mealSheet.datesHint}</p>
-					<ul class="dates">
-						{#each meal.ingredients as ing (ing.itemId)}
-							{@const kind = ing.kind ?? 'use_by'}
-							<li>
-								<span class="name">{ing.name}</span>
-								<button
-									type="button"
-									class="date"
-									aria-expanded={editing === ing.itemId}
-									aria-label={nl.week.mealSheet.dateLabel(ing.name)}
-									onclick={() => (editing = editing === ing.itemId ? null : ing.itemId)}
-								>
-									{ing.date
-										? `${dayShort(ing.date)} ${dayMonth(ing.date)}`
-										: nl.week.mealSheet.setDate}
-								</button>
-								<select
-									value={kind}
-									aria-label={nl.week.mealSheet.kindLabel(ing.name)}
-									disabled={!ing.date}
-									onchange={(e) =>
-										ing.date &&
-										ondate(ing.itemId, ing.date, e.currentTarget.value as 'use_by' | 'best_before')}
-								>
-									<option value="use_by">{nl.shop.useBy}</option>
-									<option value="best_before">{nl.shop.bestBefore}</option>
-								</select>
-								{#if editing === ing.itemId}
-									<div class="wheel">
-										<DayWheel
-											from={today}
-											value={ing.date}
-											label={nl.week.mealSheet.dateLabel(ing.name)}
-											onchange={(date: IsoDate) => ondate(ing.itemId, date, kind)}
-										/>
-										{#if ing.date}
-											<button
-												type="button"
-												class="clear"
-												onclick={() => {
-													ondate(ing.itemId, '', kind);
-													editing = null;
-												}}
-											>
-												{nl.week.mealSheet.noDate}
-											</button>
-										{/if}
-									</div>
-								{/if}
-							</li>
-						{/each}
-					</ul>
+					{#if meal.ingredients.length}
+						<ul class="dates">
+							{#each meal.ingredients as ing (ing.itemId)}
+								{@const kind = ing.kind ?? 'use_by'}
+								<li>
+									<span class="name">{ing.name}</span>
+									<button
+										type="button"
+										class="date"
+										aria-expanded={editing === ing.itemId}
+										aria-label={nl.week.mealSheet.dateLabel(ing.name)}
+										onclick={() => (editing = editing === ing.itemId ? null : ing.itemId)}
+									>
+										{ing.date
+											? `${dayShort(ing.date)} ${dayMonth(ing.date)}`
+											: nl.week.mealSheet.setDate}
+									</button>
+									<select
+										value={kind}
+										aria-label={nl.week.mealSheet.kindLabel(ing.name)}
+										disabled={!ing.date}
+										onchange={(e) =>
+											ing.date &&
+											ondate(
+												ing.itemId,
+												ing.date,
+												e.currentTarget.value as 'use_by' | 'best_before'
+											)}
+									>
+										<option value="use_by">{nl.shop.useBy}</option>
+										<option value="best_before">{nl.shop.bestBefore}</option>
+									</select>
+									{#if editing === ing.itemId}
+										<div class="wheel">
+											<DayWheel
+												from={today}
+												value={ing.date}
+												label={nl.week.mealSheet.dateLabel(ing.name)}
+												onchange={(date: IsoDate) => ondate(ing.itemId, date, kind)}
+											/>
+											{#if ing.date}
+												<button
+													type="button"
+													class="clear"
+													onclick={() => {
+														ondate(ing.itemId, '', kind);
+														editing = null;
+													}}
+												>
+													{nl.week.mealSheet.noDate}
+												</button>
+											{/if}
+										</div>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<button type="button" class="add-date" onclick={onadddate}>
+						{nl.week.mealSheet.addDate}
+					</button>
 				</section>
 			{/if}
 
@@ -276,6 +323,31 @@
 		background: none;
 		color: var(--c-warn);
 		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+
+	.pair .secondary {
+		padding: 0 8px;
+		font-size: 14px;
+		text-align: center;
+		cursor: pointer;
+	}
+
+	.add-date {
+		align-self: flex-start;
+		min-height: var(--touch);
+		padding: 0 4px;
+		border: 0;
+		background: none;
+		color: var(--c-primary);
+		font-size: 14px;
 		font-weight: 500;
 		cursor: pointer;
 	}

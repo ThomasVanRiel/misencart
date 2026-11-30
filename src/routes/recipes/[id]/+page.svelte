@@ -13,6 +13,7 @@
 	import type { RecipeInput } from '#lib/recipes.ts';
 	import { confidentMatch, createIndex } from '#lib/search.ts';
 	import type { CatalogItem } from '#lib/types.ts';
+	import { dayLong } from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
 	interface Row {
@@ -37,7 +38,9 @@
 	// The editor owns its copy of the recipe; later data refreshes must not reset the form.
 	const initial = untrack(() => $state.snapshot(data.recipe));
 	const initialShare = untrack(() => $state.snapshot(data.share));
-	let name = $state(initial?.name ?? '');
+	/** "Maak er een recept van": the free-text meal this new recipe is for */
+	const forMeal = untrack(() => data.forMeal);
+	let name = $state(initial?.name ?? forMeal?.title ?? '');
 	let servings = $state<number | null>(initial?.servings ?? 4);
 	let minutesText = $state(initial?.minutes ? String(initial.minutes) : '');
 	let instructions = $state(initial?.instructions ?? '');
@@ -203,6 +206,17 @@
 			return;
 		}
 		toasts.show(nl.recipe.saved(input.name));
+		if (forMeal && !initial) {
+			const { id } = (await res.json()) as { id: number };
+			await sync.send({
+				id: newMutationId(),
+				type: 'link_meal_recipe',
+				mealId: forMeal.id,
+				recipeId: id
+			});
+			await goto(resolve('/(tabs)/week'));
+			return;
+		}
 		await goto(resolve('/(tabs)/recipes'));
 	}
 
@@ -337,6 +351,11 @@
 		</div>
 
 		<h1 class="visually-hidden">{initial?.name ?? nl.recipe.newTitle}</h1>
+		{#if forMeal && !initial}
+			<p class="for-meal">
+				{nl.recipe.forMeal(forMeal.title, forMeal.date ? dayLong(forMeal.date) : '')}
+			</p>
+		{/if}
 
 		<div class="name-row">
 			<label class="field name">
@@ -592,6 +611,15 @@
 
 	[aria-invalid='true'] {
 		border-color: var(--c-warn) !important;
+	}
+
+	.for-meal {
+		margin: 0;
+		padding: 10px 12px;
+		border-radius: var(--radius);
+		background: var(--c-primary-tint);
+		font-size: 13px;
+		color: var(--c-primary-dark);
 	}
 
 	.error {

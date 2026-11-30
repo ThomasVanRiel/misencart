@@ -149,3 +149,120 @@ test('lists perishables by date, also products outside any recipe', async ({ pag
 	await page.getByRole('button', { name: 'Opgebruikt · datum weg' }).click();
 	await expect(row).toBeHidden();
 });
+
+async function newRecipe(page: Page, name: string, lines: string[]) {
+	await page.goto('/recipes/new');
+	await page.getByLabel('Naam', { exact: true }).fill(name);
+	const adder = page.getByRole('textbox', { name: 'Ingrediënt toevoegen' });
+	for (const line of lines) {
+		await adder.fill(line);
+		await adder.press('Enter');
+	}
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+}
+
+const row = (page: Page, text: string) => page.locator('li[data-day]').filter({ hasText: text });
+
+test('gives a free-text meal one of the recipes', async ({ page }) => {
+	const recipe = unique('Lasagne');
+	await newRecipe(page, recipe, [`1 pak ${unique('Vellen')}`]);
+	const title = unique('Italiaans');
+	await page.goto('/week');
+	await addMeal(page, laterName, title);
+
+	await page.getByRole('button', { name: `${title}: details` }).click();
+	await page
+		.getByRole('dialog', { name: title })
+		.getByRole('button', { name: 'Recept kiezen' })
+		.click();
+	const picker = page.getByRole('dialog', { name: 'Recept kiezen' });
+	await expect(picker.getByRole('textbox')).toHaveValue(title);
+	await picker.getByRole('textbox').fill(recipe);
+	await picker.getByRole('button', { name: new RegExp(recipe) }).click();
+
+	await expect(row(page, recipe)).toContainText('nakijken');
+	await expect(row(page, title)).toHaveCount(0);
+});
+
+test('turns a free-text meal into a new recipe', async ({ page }) => {
+	const title = unique('Ovenschotel');
+	await page.goto('/week');
+	await addMeal(page, laterName, title);
+	await page.getByRole('button', { name: `${title}: details` }).click();
+	await page
+		.getByRole('dialog', { name: title })
+		.getByRole('link', { name: 'Maak er een recept van' })
+		.click();
+
+	await expect(page.getByLabel('Naam', { exact: true })).toHaveValue(title);
+	await expect(page.getByText(`Voor ${title}`)).toBeVisible();
+	const adder = page.getByRole('textbox', { name: 'Ingrediënt toevoegen' });
+	await adder.fill(`500 g ${unique('Witloofje')}`);
+	await adder.press('Enter');
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+
+	await expect(page.getByRole('heading', { name: 'Deze week' })).toBeVisible();
+	await expect(row(page, title)).toContainText('nakijken');
+});
+
+test('dates a product for a free-text meal', async ({ page }) => {
+	const title = unique('Restjes');
+	const product = unique('Mozza');
+	await page.goto('/week');
+	await addMeal(page, laterName, title);
+	await page.getByRole('button', { name: `${title}: details` }).click();
+	await page
+		.getByRole('dialog', { name: title })
+		.getByRole('button', { name: '+ Product met datum' })
+		.click();
+
+	const sheet = page.getByRole('dialog', { name: 'Houdbaar tot' });
+	await expect(sheet).toContainText(`voor ${title}`);
+	await sheet.getByRole('textbox').fill(product);
+	await sheet.getByRole('button', { name: `+ ${product}` }).click();
+	const wheel = sheet.getByRole('listbox');
+	await wheel.focus();
+	// placeholder → today → tomorrow → the day after: not before the meal's day
+	for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+	await page.waitForTimeout(600);
+	await sheet.getByRole('button', { name: 'Bewaren' }).click();
+
+	// back in the meal sheet, the product is listed with its date
+	const Product = product[0].toUpperCase() + product.slice(1);
+	const mealSheet = page.getByRole('dialog', { name: title });
+	await expect(mealSheet.getByRole('button', { name: `Houdbaar tot, ${Product}` })).toHaveText(
+		/\w\w \d+\/\d+/
+	);
+	await mealSheet.getByRole('button', { name: 'Sluiten' }).click();
+	await expect(row(page, title)).toContainText(new RegExp(product, 'i'));
+});
+
+test('checks or unchecks a whole group at once', async ({ page }) => {
+	const recipe = unique('Croques');
+	const fresh = unique('Toastkaas');
+	await newRecipe(page, recipe, [`8 ${fresh}`, 'Zout']);
+	await page.goto('/week');
+	await addMeal(page, laterName, recipe.slice(0, 6), recipe);
+	await page.goto('/check');
+
+	const Fresh = fresh[0].toUpperCase() + fresh.slice(1);
+	const freshRow = page.getByRole('button', { name: new RegExp(`^${Fresh}`) });
+	const saltRow = page.getByRole('button', { name: /^Zout/ });
+	await expect(freshRow).toHaveAttribute('aria-pressed', 'true');
+	await expect(saltRow).toHaveAttribute('aria-pressed', 'false');
+
+	await page.getByRole('button', { name: 'Te kopen: alles uitvinken' }).click();
+	await expect(freshRow).toHaveAttribute('aria-pressed', 'false');
+	await page.getByRole('button', { name: 'Te kopen: alles aanvinken' }).click();
+	await expect(freshRow).toHaveAttribute('aria-pressed', 'true');
+
+	await page.getByRole('button', { name: 'Wellicht in huis: alles aanvinken' }).click();
+	await expect(saltRow).toHaveAttribute('aria-pressed', 'true');
+	await page.getByRole('button', { name: 'Wellicht in huis: alles uitvinken' }).click();
+	await expect(saltRow).toHaveAttribute('aria-pressed', 'false');
+
+	// done: nothing left pending for other tests
+	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+});

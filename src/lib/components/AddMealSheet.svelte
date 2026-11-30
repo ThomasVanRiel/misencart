@@ -1,4 +1,7 @@
-<!-- Add a meal to a day: one of your recipes, or free text ("Pizza-avond", "Restjes"). -->
+<!--
+	Add a meal to a day: one of your recipes, or free text ("Pizza-avond", "Restjes").
+	With `linkFor`: pick the recipe for an existing free-text meal (recipes only).
+-->
 <script lang="ts">
 	import { nl } from '#lib/i18n/nl.ts';
 	import { createIndex } from '#lib/search.ts';
@@ -10,27 +13,30 @@
 		open: boolean;
 		date: IsoDate | undefined;
 		recipes: RecipeSummary[];
+		/** the free-text meal to choose a recipe for; its title starts the search */
+		linkFor?: string;
 		onclose: () => void;
 		onadd: (meal: { recipeId: number } | { title: string }) => void;
 	}
 
-	let { open, date, recipes, onclose, onadd }: Props = $props();
+	let { open, date, recipes, linkFor, onclose, onadd }: Props = $props();
 	let query = $state('');
 	let field: HTMLInputElement | undefined = $state();
 
 	const index = $derived(createIndex(recipes.map((r) => ({ ...r, aliases: [] }))));
-	const shown = $derived(
-		query.trim()
-			? index.search(query, 8).map((r) => r.item)
-			: [...recipes]
-					.sort((a, b) => b.freq - a.freq || a.name.localeCompare(b.name, 'nl'))
-					.slice(0, 8)
+	const top = $derived(
+		[...recipes].sort((a, b) => b.freq - a.freq || a.name.localeCompare(b.name, 'nl')).slice(0, 8)
 	);
+	const found = $derived(query.trim() ? index.search(query, 8).map((r) => r.item) : top);
+	// choosing a recipe for a meal: nothing like its title yet → show the usual ones
+	const shown = $derived(linkFor && !found.length ? top : found);
 	const exact = $derived(index.exact(query));
 
 	$effect(() => {
-		if (open) field?.focus();
-		else query = '';
+		if (open) {
+			query = linkFor ?? '';
+			field?.focus();
+		} else query = '';
 	});
 
 	function onkeydown(event: KeyboardEvent) {
@@ -39,7 +45,7 @@
 		if (exact) onadd({ recipeId: exact.id });
 		else if (query.trim() && shown[0] && index.search(query, 1)[0]?.kind !== 'subsequence')
 			onadd({ recipeId: shown[0].id });
-		else if (query.trim()) onadd({ title: query.trim() });
+		else if (query.trim() && !linkFor) onadd({ title: query.trim() });
 	}
 </script>
 
@@ -47,8 +53,11 @@
 	<div class="content">
 		<header>
 			<div>
-				<h1 id="add-meal-title">{nl.week.addSheet.title}</h1>
-				{#if date}<p class="sub">{dayLong(date)}</p>{/if}
+				<h1 id="add-meal-title">
+					{linkFor ? nl.week.addSheet.linkTitle : nl.week.addSheet.title}
+				</h1>
+				{#if linkFor}<p class="sub">{nl.week.addSheet.linkSub(linkFor)}</p>
+				{:else if date}<p class="sub">{dayLong(date)}</p>{/if}
 			</div>
 			<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
 		</header>
@@ -74,7 +83,7 @@
 					</button>
 				</li>
 			{/each}
-			{#if query.trim() && !exact}
+			{#if query.trim() && !exact && !linkFor}
 				<li>
 					<button type="button" class="free" onclick={() => onadd({ title: query.trim() })}>
 						{nl.week.addSheet.freeText(query.trim())}

@@ -103,7 +103,7 @@ describe('expiry dates end to end', () => {
 			date: '2026-12-02'
 		});
 		expect(week.days[3].meals[0].ingredients).toEqual([
-			{ itemId: gehakt, name: 'Gehakt', date: '2026-12-02', kind: 'use_by' },
+			{ itemId: gehakt, name: 'Gehakt', date: '2026-12-02', kind: 'use_by', extra: false },
 			expect.objectContaining({ name: 'Tortillas', date: null })
 		]);
 	});
@@ -126,6 +126,81 @@ describe('expiry dates end to end', () => {
 		expect(db.select().from(expiries).all()).toHaveLength(1);
 		run({ type: 'mark_meal', mealId: b, status: 'skipped' });
 		expect(db.select().from(expiries).all()).toHaveLength(0);
+	});
+
+	it('dates any product for a meal, also a free-text one, and warns about it', () => {
+		const pizza = (
+			run({ type: 'plan_meal', title: 'Pizza-avond', date: '2026-12-04' }) as {
+				mealId: number;
+			}
+		).mealId;
+		run({
+			type: 'set_expiry',
+			name: 'Mozzarella',
+			date: '2026-12-02',
+			kind: 'use_by',
+			mealId: pizza
+		});
+		const week = getWeekView(db, TODAY);
+		const meal = week.days[4].meals[0];
+		expect(meal.ingredients).toEqual([
+			expect.objectContaining({ name: 'Mozzarella', date: '2026-12-02', extra: true })
+		]);
+		expect(meal.expiry).toMatchObject({ itemName: 'Mozzarella', late: true });
+		expect(week.moveSuggestion).toMatchObject({ title: 'Pizza-avond', date: '2026-12-02' });
+		// still listed under "Houdbaar"
+		expect(week.perishables.map((p) => p.name)).toEqual(['Mozzarella']);
+	});
+
+	it('adds a product dated for a recipe meal next to its ingredients, once', () => {
+		const meal = plan('2026-12-03');
+		run({
+			type: 'set_expiry',
+			name: 'Zure room',
+			date: '2026-12-05',
+			kind: 'use_by',
+			mealId: meal
+		});
+		run({ type: 'set_expiry', itemId: gehakt, date: '2026-12-04', kind: 'use_by', mealId: meal });
+		const ingredients = getWeekView(db, TODAY).days[3].meals[0].ingredients;
+		expect(ingredients.map((i) => [i.name, i.extra])).toEqual([
+			['Gehakt', false],
+			['Tortillas', false],
+			['Zure room', true]
+		]);
+	});
+
+	it('clears the dates set for a meal when it is made; removing the meal keeps the date', () => {
+		const pizza = (
+			run({ type: 'plan_meal', title: 'Pizza-avond', date: '2026-12-04' }) as {
+				mealId: number;
+			}
+		).mealId;
+		const restjes = (
+			run({ type: 'plan_meal', title: 'Restjes', date: '2026-12-05' }) as {
+				mealId: number;
+			}
+		).mealId;
+		run({
+			type: 'set_expiry',
+			name: 'Mozzarella',
+			date: '2026-12-06',
+			kind: 'use_by',
+			mealId: pizza
+		});
+		run({ type: 'set_expiry', name: 'Rijst', date: '2026-12-06', kind: 'use_by', mealId: restjes });
+		run({ type: 'mark_meal', mealId: pizza, status: 'made' });
+		expect(
+			db
+				.select()
+				.from(expiries)
+				.all()
+				.map((e) => e.mealId)
+		).toEqual([restjes]);
+		run({ type: 'remove_meal', mealId: restjes });
+		expect(db.select().from(expiries).all()).toEqual([
+			expect.objectContaining({ mealId: null, date: '2026-12-06' })
+		]);
 	});
 
 	it('drops dates from before this week at rollover', () => {

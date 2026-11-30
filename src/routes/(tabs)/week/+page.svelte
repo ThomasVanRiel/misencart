@@ -57,6 +57,18 @@
 	const mealInSheet = $derived(
 		page.state.sheet === 'meal' ? allMeals.find((m) => m.id === page.state.mealId) : undefined
 	);
+	/** the free-text meal whose recipe is being chosen */
+	const linkingMeal = $derived(
+		page.state.sheet === 'addMeal' && page.state.linkMeal
+			? allMeals.find((m) => m.id === page.state.linkMeal)
+			: undefined
+	);
+	/** the meal a product is being dated for */
+	const perishableFor = $derived(
+		page.state.sheet === 'perishable' && page.state.forMeal
+			? allMeals.find((m) => m.id === page.state.forMeal)
+			: undefined
+	);
 
 	async function send(m: Mutation) {
 		const [result] = await sync.send(m);
@@ -74,6 +86,13 @@
 	function mark(meal: MealView, status: MealView['status']) {
 		overrides[meal.id] = { ...overrides[meal.id], status };
 		void send({ id: newMutationId(), type: 'mark_meal', mealId: meal.id, status });
+	}
+
+	async function linkRecipe(mealId: number, recipeId: number) {
+		history.back();
+		const result = await send({ id: newMutationId(), type: 'link_meal_recipe', mealId, recipeId });
+		const recipe = app.view().recipes.find((r) => r.id === recipeId);
+		if (result?.ok && recipe) toasts.show(nl.week.mealSheet.linked(recipe.name));
 	}
 
 	function remove(meal: MealView) {
@@ -505,6 +524,10 @@
 	onremove={() => mealInSheet && remove(mealInSheet)}
 	ondate={(itemId: number, date: string, kind: 'use_by' | 'best_before') =>
 		mealInSheet && setDate(mealInSheet, itemId, date, kind)}
+	onadddate={() =>
+		mealInSheet && void pushState('', { sheet: 'perishable', forMeal: mealInSheet.id })}
+	onchooserecipe={() =>
+		mealInSheet && void pushState('', { sheet: 'addMeal', linkMeal: mealInSheet.id })}
 />
 <PerishableSheet
 	open={page.state.sheet === 'perishable'}
@@ -513,14 +536,16 @@
 		: undefined}
 	catalog={app.view().catalog}
 	today={data.week.today}
+	sub={perishableFor ? nl.week.addSheet.linkSub(perishableFor.title) : undefined}
 	onclose={() => history.back()}
 	onsave={(
 		item: { itemId: number } | { name: string },
 		date: IsoDate,
 		kind: 'use_by' | 'best_before'
 	) => {
+		const mealId = perishableFor?.id;
 		history.back();
-		void send({ id: newMutationId(), type: 'set_expiry', ...item, date, kind });
+		void send({ id: newMutationId(), type: 'set_expiry', ...item, date, kind, mealId });
 	}}
 	onclear={(itemId: number) => {
 		history.back();
@@ -531,9 +556,13 @@
 	open={page.state.sheet === 'addMeal'}
 	date={page.state.date}
 	recipes={app.view().recipes}
+	linkFor={linkingMeal?.title}
 	onclose={() => history.back()}
-	onadd={(meal: { recipeId: number } | { title: string }) =>
-		page.state.date && void addMeal(page.state.date, meal)}
+	onadd={(meal: { recipeId: number } | { title: string }) => {
+		if (linkingMeal) {
+			if ('recipeId' in meal) void linkRecipe(linkingMeal.id, meal.recipeId);
+		} else if (page.state.date) void addMeal(page.state.date, meal);
+	}}
 />
 
 <style>

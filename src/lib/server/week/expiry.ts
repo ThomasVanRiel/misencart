@@ -46,13 +46,20 @@ export function setExpiry(
  */
 export function clearExpiriesForMeal(tx: Tx, mealId: number): void {
 	const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
-	if (!meal?.recipeId) return;
-	const itemIds = tx
-		.select({ itemId: recipeFlat.itemId })
-		.from(recipeFlat)
-		.where(eq(recipeFlat.recipeId, meal.recipeId))
-		.all()
-		.map((r) => r.itemId);
+	if (!meal) return;
+	const fromRecipe = meal.recipeId
+		? tx
+				.select({ itemId: recipeFlat.itemId })
+				.from(recipeFlat)
+				.where(eq(recipeFlat.recipeId, meal.recipeId))
+				.all()
+		: [];
+	const forMeal = tx
+		.select({ itemId: expiries.itemId })
+		.from(expiries)
+		.where(eq(expiries.mealId, mealId))
+		.all();
+	const itemIds = [...new Set([...fromRecipe, ...forMeal].map((r) => r.itemId))];
 	if (!itemIds.length) return;
 	const stillNeeded = new Set(
 		tx
@@ -77,19 +84,20 @@ export function pruneExpiries(tx: Tx, monday: IsoDate): void {
 /** Active dates by product. */
 export function activeExpiries(
 	db: Reader
-): Map<number, { date: IsoDate; kind: ExpiryKind; name: string }> {
+): Map<number, { date: IsoDate; kind: ExpiryKind; name: string; mealId: number | null }> {
 	return new Map(
 		db
 			.select({
 				itemId: expiries.itemId,
 				date: expiries.date,
 				kind: expiries.kind,
-				name: items.name
+				name: items.name,
+				mealId: expiries.mealId
 			})
 			.from(expiries)
 			.innerJoin(items, eq(items.id, expiries.itemId))
 			.all()
-			.map((e) => [e.itemId, { date: e.date, kind: e.kind, name: e.name }])
+			.map((e) => [e.itemId, { date: e.date, kind: e.kind, name: e.name, mealId: e.mealId }])
 	);
 }
 

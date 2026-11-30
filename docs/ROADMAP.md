@@ -90,6 +90,11 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] MCP resources (list, week, recipes) and prompts (Wat moet ik nog kopen?, Op de lijst zetten, Plan mijn week, Vervalt er iets?)
 - [x] `POST /api/add` for voice clients that don't speak MCP (token header, text in, a sentence to read out)
 
+### M11 · Week and check follow-ups
+- [x] Free-text meal → recipe: in the meal sheet, *Recept kiezen* (link an existing recipe; the meal keeps its day and who added it) and *Maak er een recept van* (new recipe pre-filled with the title, linked on save). New `link_meal_recipe` mutation + event; the ingredients then wait on *Nakijken* like any new meal
+- [x] Date on any product for a meal, also free-text ones ("Pizza-avond: mozzarella tot do"): *+ Product met datum* in the meal sheet stores the expiry with `meal_id`; warnings and the move suggestion count these dates too; cleared when the meal is made/skipped; removing the meal keeps the date
+- [x] *Nakijken*: all / none toggle per group (Te kopen, Wellicht in huis, Al op de lijst)
+
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.

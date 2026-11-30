@@ -2,7 +2,7 @@ import { and, asc, eq, gte, inArray, isNull, lt, lte, max, sql } from 'drizzle-o
 import { addDays, daysBetween, isoWeek, mondayOf, type IsoDate } from '../../week';
 import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
-import { items, mealChecks, meals, members, recipeFlat, recipes } from '../db/schema';
+import { expiries, items, mealChecks, meals, members, recipeFlat, recipes } from '../db/schema';
 import { activeExpiries, clearExpiriesForMeal, mealExpiry, suggestMove } from './expiry';
 import { SUGGEST_AFTER_WEEKS, SUGGEST_MAX } from '../learning/config';
 import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
@@ -36,12 +36,15 @@ function mealRows(db: Reader, where: ReturnType<typeof and>) {
 		}));
 }
 
-/** Attach ingredient dates and the most urgent one to recipe meals. */
+/**
+ * Attach ingredient dates and the most urgent one to meals: the recipe's products, plus any
+ * product dated for this meal in particular (also for free-text meals).
+ */
 function withExpiries(db: Reader, list: MealView[]): MealView[] {
+	if (!list.length) return list;
 	const recipeIds = [
 		...new Set(list.map((m) => m.recipeId).filter((id): id is number => id !== null))
 	];
-	if (!recipeIds.length) return list;
 	const ingredients = db
 		.select({
 			recipeId: recipeFlat.recipeId,
@@ -55,13 +58,23 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 		.all();
 	const dates = activeExpiries(db);
 	return list.map((m) => {
-		if (!m.recipeId) return m;
-		const own = ingredients
+		const own: MealView['ingredients'] = ingredients
 			.filter((i) => i.recipeId === m.recipeId)
 			.map((i) => {
 				const e = dates.get(i.itemId);
-				return { itemId: i.itemId, name: i.name, date: e?.date ?? null, kind: e?.kind ?? null };
+				return {
+					itemId: i.itemId,
+					name: i.name,
+					date: e?.date ?? null,
+					kind: e?.kind ?? null,
+					extra: false
+				};
 			});
+		for (const [itemId, e] of dates) {
+			if (e.mealId === m.id && !own.some((i) => i.itemId === itemId))
+				own.push({ itemId, name: e.name, date: e.date, kind: e.kind, extra: true });
+		}
+		if (!own.length) return m;
 		const dated = own
 			.filter((i) => i.date && i.kind)
 			.map((i) => ({ name: i.name, date: i.date!, kind: i.kind! }));
@@ -230,11 +243,36 @@ export function markMeal(
 	logEvent(tx, actor, 'meal_marked', { mealId, payload: { status, from: meal.status } });
 }
 
-/** Take a meal off the menu. Its check decisions go too; list entries stay. */
+/**
+ * Give a free-text meal a recipe. The meal keeps its day, position and who added it, and takes
+ * the recipe's name; its ingredients then wait on the check screen like any new meal.
+ */
+export function linkMealRecipe(tx: Tx, actor: Actor, mealId: number, recipeId: number) {
+	const meal = getMeal(tx, mealId);
+	if (meal.recipeId === recipeId) return;
+	if (meal.recipeId) throw new MutationError(409, 'meal already has a recipe');
+	const recipe = tx
+		.select({ name: recipes.name })
+		.from(recipes)
+		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
+		.get();
+	if (!recipe) throw new MutationError(404, 'recipe not found');
+	tx.update(meals).set({ recipeId, title: recipe.name }).where(eq(meals.id, mealId)).run();
+	logEvent(tx, actor, 'meal_recipe_linked', {
+		mealId,
+		payload: { recipeId, from: meal.title, title: recipe.name }
+	});
+}
+
+/**
+ * Take a meal off the menu. Its check decisions go too; list entries stay, and so do dates set
+ * for it (the product is still in the fridge), no longer tied to the meal.
+ */
 export function removeMeal(tx: Tx, actor: Actor, mealId: number) {
 	const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
 	if (!meal) return;
 	tx.delete(mealChecks).where(eq(mealChecks.mealId, mealId)).run();
+	tx.update(expiries).set({ mealId: null }).where(eq(expiries.mealId, mealId)).run();
 	tx.delete(meals).where(eq(meals.id, mealId)).run();
 	logEvent(tx, actor, 'meal_marked', {
 		mealId,

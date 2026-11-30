@@ -14,6 +14,10 @@ declare global {
 			sheet?: 'add' | 'entry' | 'meal' | 'addMeal' | 'perishable' | 'product' | 'check' | 'keys';
 			/** for sheet = 'perishable': the product being edited (absent = adding) */
 			itemId?: number;
+			/** for sheet = 'perishable': dating a product for this meal */
+			forMeal?: number;
+			/** for sheet = 'addMeal': choosing the recipe for this free-text meal */
+			linkMeal?: number;
 			/** for sheet = 'entry' */
 			entryId?: number;
 			/** for sheet = 'meal' */

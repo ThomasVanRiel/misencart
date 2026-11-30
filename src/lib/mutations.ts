@@ -49,6 +49,8 @@ export type Mutation =
 	| { id: string; type: 'move_meal'; mealId: number; date: string; position?: number }
 	| { id: string; type: 'mark_meal'; mealId: number; status: 'planned' | 'made' | 'skipped' }
 	| { id: string; type: 'remove_meal'; mealId: number }
+	/** give a free-text meal a recipe ("Pizza-avond" → Pizza margherita) */
+	| { id: string; type: 'link_meal_recipe'; mealId: number; recipeId: number }
 	// "Producten opruimen"
 	| { id: string; type: 'rename_item'; itemId: number; name: string }
 	| { id: string; type: 'add_alias'; itemId: number; alias: string }
@@ -212,6 +214,10 @@ export function parseMutation(raw: unknown): Mutation | string {
 				date: raw.date,
 				position: raw.position as number | undefined
 			};
+		case 'link_meal_recipe':
+			if (!isId(raw.mealId)) return 'invalid mealId';
+			if (!isId(raw.recipeId)) return 'invalid recipeId';
+			return { id, type: 'link_meal_recipe', mealId: raw.mealId, recipeId: raw.recipeId };
 		case 'mark_meal':
 			if (!isId(raw.mealId)) return 'invalid mealId';
 			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')

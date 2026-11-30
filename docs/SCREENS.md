@@ -64,6 +64,8 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - "Al even niet gemaakt": chips of recipes with weeks since last made; tap to plan on the first free day.
 - "Houdbaar": products with a date that aren't tied to a meal.
 - Primary button when something needs checking: "Lasagne: 14 nakijken".
+- Tapping a meal opens its sheet: move to a day, Gepland / Gemaakt / Niet gemaakt, _Houdbaarheid_ (a date per ingredient, plus "+ Product met datum" for anything else this meal uses, also on a free-text meal: "Pizza-avond: mozzarella tot do"), _Recept openen_, _Van het menu halen_.
+- A free-text meal's sheet offers _Recept kiezen_ (one of your recipes; the meal keeps its day and who added it) and _Maak er een recept van_ (a new recipe with the meal's title, linked when saved). Its ingredients then wait on _Nakijken_ like any new meal.
 
 <br clear="right">
 
@@ -76,6 +78,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - **Wellicht in huis**: unticked rows with the reason ("8 van de laatste 9 keer overgeslagen · 2 dagen geleden gekocht"). Collapsed after 4.
 - Optional recipe ingredients start unticked.
 - **Al op de lijst**: ticked adds the recipe's amount; unticked shares what's already there.
+- Each group has _Alles_ / _Geen_ to tick or untick the whole group at once.
 - Button: "7 producten op de lijst zetten". Every decision is logged and feeds "Wellicht in huis".
 
 <br clear="right">

@@ -449,6 +449,10 @@ export const nl = {
 				.join(' · '),
 		toBuy: 'Te kopen',
 		toBuyHint: 'tik om uit te vinken',
+		all: 'Alles',
+		none: 'Geen',
+		allLabel: (group: string) => `${group}: alles aanvinken`,
+		noneLabel: (group: string) => `${group}: alles uitvinken`,
 		maybeHome: 'Wellicht in huis',
 		maybeHomeHint: 'Die sla je meestal over. Vink enkel aan wat op is.',
 		more: (n: number) => `+ ${n} meer`,
@@ -476,6 +480,8 @@ export const nl = {
 	recipe: {
 		back: '‹ Recepten',
 		newTitle: 'Nieuw recept',
+		forMeal: (title: string, day: string) =>
+			`Voor ${title}${day ? ` op ${day}` : ''}: na het bewaren staat dit recept op het weekmenu.`,
 		save: 'Bewaren',
 		name: 'Naam',
 		servings: 'Porties',
@@ -668,6 +674,12 @@ export const nl = {
 			status: 'Status',
 			planned: 'Gepland',
 			recipe: 'Recept openen',
+			noRecipe:
+				'Nog zonder recept. Met een recept kijk je de ingrediënten na en komen ze op de lijst.',
+			chooseRecipe: 'Recept kiezen',
+			makeRecipe: 'Maak er een recept van',
+			linked: (title: string) => `Recept ${title} gekoppeld`,
+			addDate: '+ Product met datum',
 			remove: 'Van het menu halen',
 			removed: (title: string) => `${title} van het menu gehaald`,
 			addedBy: (name: string) => `Toegevoegd door ${name}`
@@ -676,6 +688,8 @@ export const nl = {
 			title: 'Maaltijd toevoegen',
 			search: 'Zoek een recept of typ een maaltijd',
 			freeText: (title: string) => `+ “${title}” als maaltijd zonder recept`,
+			linkTitle: 'Recept kiezen',
+			linkSub: (title: string) => `voor ${title}`,
 			recipes: 'Recepten'
 		}
 	},
