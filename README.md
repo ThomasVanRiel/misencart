@@ -53,7 +53,7 @@ cp .env.example .env   # set ORIGIN to your public URL
 docker compose up -d --build
 ```
 
-The app listens on `127.0.0.1:3000`; data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, updating and backups.
+The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, updating and backups.
 
 ## Development
 

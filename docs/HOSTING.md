@@ -12,10 +12,10 @@ cd misencart
 cp .env.example .env
 # edit .env: ORIGIN=https://boodschappen.example.com
 docker compose up -d --build
-curl -s http://127.0.0.1:3000/health   # {"status":"ok"}
+curl -s http://127.0.0.1:8091/health   # {"status":"ok"}
 ```
 
-The container listens on `127.0.0.1:3000` only, so it's reachable just from the server itself (and from nginx). The database lives in the Docker volume `misencart-data` at `/data/misencart.db`.
+The container is published on `127.0.0.1:8091` only (change `HOST_PORT` in `.env` if that port is taken), so it's reachable just from the server itself (and from nginx). The database lives in the Docker volume `misencart-data` at `/data/misencart.db`.
 
 `ORIGIN` must match the public URL exactly (scheme + host, no trailing slash), otherwise SvelteKit rejects form submissions as cross-site.
 
@@ -43,7 +43,7 @@ Create `/etc/nginx/sites-available/misencart.conf`:
 
 ```nginx
 upstream misencart {
-    server 127.0.0.1:3000;
+    server 127.0.0.1:8091;   # HOST_PORT from .env
     keepalive 8;
 }
 
@@ -119,7 +119,7 @@ Open `https://boodschappen.example.com` on your phone.
 ### Notes
 
 - **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts. The app sends a keep-alive every 25 s, so `proxy_read_timeout` only needs to be longer than that; 1 h is generous.
-- **Forwarded headers**: `docker-compose.yml` tells the app to trust `X-Forwarded-Proto` and `X-Forwarded-Host`, which this config sets. The app port is bound to localhost, so nothing else can spoof them. If nginx runs on another machine, publish the port on the LAN instead (`"3000:3000"` in `docker-compose.yml`) and firewall it to the proxy's IP.
+- **Forwarded headers**: `docker-compose.yml` tells the app to trust `X-Forwarded-Proto` and `X-Forwarded-Host`, which this config sets. The app port is bound to localhost, so nothing else can spoof them. If nginx runs on another machine, publish the port on the LAN instead (drop `127.0.0.1:` from the port mapping in `docker-compose.yml`) and firewall it to the proxy's IP.
 - **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual. The app adds its own PIN with rate limiting (milestone M4).
 
 ## Updating

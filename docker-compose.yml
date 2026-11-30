@@ -11,8 +11,9 @@ services:
       HOST_HEADER: x-forwarded-host
     ports:
       # Only reachable from this machine; point your reverse proxy at it.
-      # Use "3000:3000" if the proxy runs on another host.
-      - '127.0.0.1:3000:3000'
+      # HOST_PORT (default 8091) is the port on the server; the app listens on 3000 inside.
+      # Drop "127.0.0.1:" if the proxy runs on another host.
+      - '127.0.0.1:${HOST_PORT:-8091}:3000'
     volumes:
       - misencart-data:/data
 
