@@ -225,7 +225,11 @@ Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
   The mutation id is derived from the token and that id, so a retried call returns the stored
   result instead of adding twice. Without it, every call gets a fresh id.
 - **`add_meal` with a title** that is exactly a recipe's name links the recipe, so "Woensdag
-  eten we lasagne" works with an `add` token, which can't list recipes.
+  eten we lasagne" works with an `add` token, which can't list recipes. A title that only
+  resembles recipes ("lasagne" for *Lasagne bolognese*) is not planned: the candidates come
+  back with their `recipe_id`, and `free_text: true` plans it without a recipe. Without this, an
+  agent silently planned a free-text meal, which has no ingredients and so never shows
+  *Nakijken*.
 - **`save_recipe` only creates new recipes** (no editing, no sub-recipes). Ingredients are a
   `product_id` or a name; `source` + `english` from `import_recipe` teach aliases as in the app.
 - **`tokenId`**: events written through MCP carry `payload.tokenId`, for a future "via Home

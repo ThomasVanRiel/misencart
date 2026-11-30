@@ -5,9 +5,13 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { normalizeName } from '../../../normalize';
+import { createIndex, editDistance } from '../../../search';
 import type { MealView } from '../../../types';
+import type { Db } from '../../db/client';
 import { recipes } from '../../db/schema';
 import { getCheckView } from '../../recipes/check';
+import { listRecipes } from '../../recipes/recipes';
+import { stem } from './list';
 import { getWeekView } from '../../week/week';
 import { amountText } from '../format';
 import { AF, F, isoDate, listByKind, mutate, requestId, RF, tool, ToolError } from '../tool';
@@ -79,13 +83,36 @@ const suggestMeals = tool({
 	}
 });
 
+/**
+ * Recipes a meal title probably means when it isn't exactly a recipe's name: "lasagne" for
+ * "Lasagne bolognese", "kipcurry met rijst" for "Kipcurry", "currys" for "Curry".
+ */
+export function recipeCandidates(db: Db, title: string): { recipe_id: number; name: string }[] {
+	const all = listRecipes(db).map((r) => ({ ...r, aliases: [] as string[] }));
+	const q = normalizeName(title);
+	const found = createIndex(all)
+		.search(title, 5)
+		.filter((r) => r.kind !== 'subsequence')
+		.map((r) => r.item);
+	for (const r of all) {
+		const n = normalizeName(r.name);
+		const near =
+			(n.length >= 4 && q.includes(n)) ||
+			stem(n) === stem(q) ||
+			(q.length >= 5 && editDistance(stem(q), stem(n), 1) <= 1);
+		if (near && !found.includes(r)) found.push(r);
+	}
+	return found.slice(0, 5).map((r) => ({ recipe_id: r.id, name: r.name }));
+}
+
 const addMeal = tool({
 	name: 'add_meal',
 	scopes: AF,
 	title: 'Plan a meal',
 	description: [
-		'Put a meal on a day of the week menu: a recipe (recipe_id from list_recipes, or its exact name as title) or free text ("Pizza-avond", "Restjes").',
-		'This does NOT put the ingredients on the shopping list. The meal waits until someone in the family checks its ingredients in the app; the app reminds them. Do not add the ingredients with add_items either.'
+		'Put a meal on a day of the week menu: a recipe (recipe_id from list_recipes or save_recipe, or its exact name as title) or free text ("Pizza-avond", "Restjes").',
+		'Only a meal linked to a recipe has ingredients to check. A title that only resembles recipe names is not planned: you get the candidates back; call again with the right recipe_id, or with free_text=true for a meal without a recipe.',
+		'This does NOT put the ingredients on the shopping list. A recipe meal waits until someone in the family checks its ingredients in the app ("Nakijken"); the app reminds them. Do not add the ingredients with add_items either.'
 	].join('\n\n'),
 	input: {
 		date: isoDate.describe('The day (YYYY-MM-DD)'),
@@ -96,10 +123,14 @@ const addMeal = tool({
 			.max(80)
 			.optional()
 			.describe('Free text, or a recipe name (an exact recipe name links the recipe)'),
+		free_text: z
+			.boolean()
+			.default(false)
+			.describe('Plan the title as a meal without a recipe, even if it resembles a recipe'),
 		request_id: requestId
 	},
 	write: true,
-	run(ctx, { date, recipe_id, title, request_id }) {
+	run(ctx, { date, recipe_id, title, free_text, request_id }) {
 		if (!recipe_id && !title) throw new ToolError('give recipe_id or title');
 		let recipeId = recipe_id;
 		if (!recipeId && title) {
@@ -108,6 +139,16 @@ const addMeal = tool({
 				.from(recipes)
 				.where(and(eq(recipes.normalizedName, normalizeName(title)), isNull(recipes.archivedAt)))
 				.get()?.id;
+			if (!recipeId && !free_text) {
+				const candidates = recipeCandidates(ctx.db, title);
+				if (candidates.length)
+					return {
+						status: 'needs_choice',
+						title,
+						candidates,
+						note: 'Not planned: this resembles existing recipes. Call add_meal again with the recipe_id the user meant, or with free_text=true for a meal without a recipe.'
+					};
+			}
 		}
 		const r = mutate(
 			ctx,
@@ -115,13 +156,14 @@ const addMeal = tool({
 			request_id ? `add_meal:${request_id}` : undefined
 		) as { mealId: number };
 		return {
+			status: 'planned',
 			meal_id: r.mealId,
 			date,
 			day: weekday(date),
 			recipe_id: recipeId,
 			note: recipeId
-				? 'Planned. Its ingredients are not on the list yet: someone in the family checks them in the app.'
-				: 'Planned (free text, no recipe linked).'
+				? 'Planned. Its ingredients are not on the list yet: someone in the family checks them in the app (Nakijken).'
+				: 'Planned as free text: no recipe is linked, so there are no ingredients to check or buy for it.'
 		};
 	}
 });

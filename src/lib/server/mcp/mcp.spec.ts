@@ -244,6 +244,33 @@ describe('week tools', () => {
 				.map((m) => m.t)
 		).toEqual(['Curry', 'Pizza-avond']);
 		expect(await call('add_meal', { date: TODAY })).toEqual({ error: 'give recipe_id or title' });
+	});
+
+	it('asks instead of planning a free-text meal that resembles a recipe', async () => {
+		const lasagne = saveRecipe(
+			db,
+			{ memberId: lies },
+			{
+				name: 'Lasagne bolognese',
+				servings: 4,
+				instructions: null,
+				ingredients: [{ item: { name: 'Gehakt' }, qty: [], optional: false }]
+			}
+		);
+		for (const title of ['lasagne', 'Currys', 'kipcurry met rijst']) {
+			const r = await call('add_meal', { date: TODAY, title });
+			expect(r.status).toBe('needs_choice');
+		}
+		expect((await call('add_meal', { date: TODAY, title: 'lasagne' })).candidates).toEqual([
+			{ recipe_id: lasagne, name: 'Lasagne bolognese' }
+		]);
+		expect(db.select().from(meals).all()).toEqual([]);
+
+		const free = await call('add_meal', { date: TODAY, title: 'lasagne', free_text: true });
+		expect(free.status).toBe('planned');
+		expect(free.recipe_id).toBeUndefined();
+		const linked = await call('add_meal', { date: TODAY, recipe_id: lasagne });
+		expect(linked).toMatchObject({ status: 'planned', recipe_id: lasagne });
 		expect(await call('add_meal', { date: '2026-13-01', title: 'x' })).toHaveProperty('error');
 	});
 

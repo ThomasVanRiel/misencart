@@ -169,7 +169,12 @@ const saveRecipeTool = tool({
 		});
 		if (typeof input === 'string') throw new ToolError(input);
 		const id = saveRecipe(ctx.db, ctx.actor, input);
-		return { recipe_id: id, name: input.name, ingredients: ingredients.length };
+		return {
+			recipe_id: id,
+			name: input.name,
+			ingredients: ingredients.length,
+			note: 'Saved, not planned. To put it on the menu, call add_meal with this recipe_id.'
+		};
 	}
 });
 
