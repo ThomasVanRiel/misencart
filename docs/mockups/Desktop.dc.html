@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Weekplanning op groot scherm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2F7D4F}a:hover{color:#21603B}
+.col{background:#fff;border:1px solid #E6E9E6;border-radius:16px;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700}
+.lib{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;border:1px solid #E6E9E6;cursor:grab}
+.tag{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5E6662}
+.plus{width:32px;height:32px;border-radius:16px;border:1px solid #D5DAD6;background:#fff;color:#21603B;font:600 18px Inter,sans-serif}
+.day{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 14px;border-bottom:1px solid #E6E9E6}
+.dn{width:84px;font-size:13px;font-weight:600;color:#5E6662}
+.s{font-size:12px;color:#5E6662}
+.it{display:flex;align-items:center;gap:10px;min-height:40px;padding:2px 4px;border-bottom:1px solid #EEF0EE;font-size:14px}
+.off{width:18px;height:18px;flex:none;border-radius:10px;border:1.5px solid #9AA39E;box-sizing:border-box}
+.kbd{font:600 11px Inter,sans-serif;padding:2px 6px;border:1px solid #D5DAD6;border-bottom-width:2px;border-radius:5px;color:#4A524E;background:#fff}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 840px; box-sizing: border-box; background: #F6F7F5; font-family: Inter, sans-serif; color: #1B1F1D">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 16px 28px; border-bottom: 1px solid #E6E9E6; background: #fff">
+    <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700">MiseEnCart</span>
+    <nav style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="#" style="padding: 8px 14px; border-radius: 10px; background: #EEF5F0; color: #21603B; font-weight: 600; font-size: 14px; text-decoration: none">Week</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 10px; color: #4A524E; font-weight: 500; font-size: 14px; text-decoration: none">Lijst · 14</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 10px; color: #4A524E; font-weight: 500; font-size: 14px; text-decoration: none">Recepten &amp; producten</a>
+      <a href="#" style="padding: 8px 14px; border-radius: 10px; color: #4A524E; font-weight: 500; font-size: 14px; text-decoration: none">Producten opruimen</a>
+    </nav>
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5E6662"><span class="kbd">/</span> zoeken <span class="kbd">Enter</span> toevoegen</span>
+  </header>
+
+  <main style="display: flex; flex-wrap: wrap; gap: 20px; padding: 24px 28px; max-width: 1480px; margin: 0 auto; box-sizing: border-box">
+
+    <section class="col" style="flex: 1 1 280px">
+      <h2 class="h">Recepten &amp; producten</h2>
+      <label for="ds" style="position: absolute; left: -9999px">Zoeken</label>
+      <div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 2px solid #2F7D4F; border-radius: 12px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E6662" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="ds" placeholder="Zoek of typ “melk, brood, eieren”" style="flex: 1; min-width: 0; border: 0; outline: 0; font: 400 14px Inter, sans-serif; color: #1B1F1D; background: none">
+      </div>
+      <div class="s">Sleep naar een dag of naar de lijst · + zet het meteen op de lijst</div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div class="tag" style="margin-top: 4px">Al even niet gemaakt</div>
+        <div class="lib" style="border: 2px dashed #2F7D4F; background: #EEF5F0"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Recept · 6</span><span style="font-size: 14px; font-weight: 500">Shakshuka</span></span><span class="s">wordt versleept…</span></div>
+        <div class="lib"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Recept · 9</span><span style="font-size: 14px; font-weight: 500">Lasagne</span></span><button class="plus" aria-label="Lasagne toevoegen">+</button></div>
+        <div class="lib"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Recept · 7</span><span style="font-size: 14px; font-weight: 500">Wokgerecht</span></span><button class="plus" aria-label="Wokgerecht toevoegen">+</button></div>
+        <div class="tag" style="margin-top: 8px">Vaak gekocht</div>
+        <div class="lib"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Product</span><span style="font-size: 14px; font-weight: 500">Brood</span></span><button class="plus" aria-label="Brood toevoegen">+</button></div>
+        <div class="lib"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Product</span><span style="font-size: 14px; font-weight: 500">Yoghurt</span></span><button class="plus" aria-label="Yoghurt toevoegen">+</button></div>
+        <div class="lib"><span style="flex: 1; display: flex; flex-direction: column"><span class="tag">Product · Grote inkoop</span><span style="font-size: 14px; font-weight: 500">Wc-papier</span></span><button class="plus" aria-label="Wc-papier toevoegen">+</button></div>
+      </div>
+      <a href="Import.dc.html" style="margin-top: auto; display: flex; justify-content: center; align-items: center; height: 44px; border-radius: 12px; border: 1px solid #D5DAD6; font-weight: 600; font-size: 14px; color: #1B1F1D; text-decoration: none">Recept plakken</a>
+    </section>
+
+    <section class="col" style="flex: 2 1 460px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+        <h2 class="h">Deze week <span style="font-family: Inter, sans-serif; font-size: 14px; font-weight: 400; color: #5E6662">· 30 nov – 6 dec</span></h2>
+        <span class="s">Zichtbaar voor het gezin</span>
+      </div>
+      <div style="border: 1px solid #E6E9E6; border-radius: 12px; overflow: hidden">
+        <div class="day"><span class="dn">Maandag</span><span style="flex: 1; font-weight: 500">Kipcurry</span><span class="s">8 ingr. · nagekeken</span></div>
+        <div class="day"><span class="dn">Dinsdag</span><span style="flex: 1; font-weight: 500">Pasta pesto</span><span class="s">5 ingr. · nagekeken</span></div>
+        <div class="day" style="background: #EEF5F0; outline: 2px dashed #2F7D4F; outline-offset: -4px"><span class="dn">Woensdag</span><span style="flex: 1; color: #21603B; font-weight: 600">Laat Shakshuka hier los</span></div>
+        <div class="day"><span class="dn">Donderdag</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Tacos ×2</span><span style="font-size: 12px; color: #9A4414">Gehakt · te gebruiken tot wo — 1 dag te laat</span></span><span class="s">Lies</span></div>
+        <div class="day"><span class="dn">Vrijdag</span><span style="flex: 1; font-weight: 500">Pizza-avond</span><a href="Review.dc.html" style="font-size: 13px; font-weight: 600; color: #9A4414; text-decoration: none">Tom · 3 nakijken ›</a></div>
+        <div class="day"><span class="dn">Zaterdag</span><span style="flex: 1; font-weight: 500">Prei-aardappelsoep</span><span class="s">6 ingr. · nagekeken</span></div>
+        <div class="day" style="border-bottom: 0"><span class="dn">Zondag</span><span style="flex: 1; color: #5E6662">Nog niets gepland</span></div>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: #FBEFE6; border: 1px solid #EBCDB8">
+        <span style="flex: 1; min-width: 200px; font-size: 14px"><b style="font-weight: 600">Pizza-avond</b> · 3 ingrediënten nog na te kijken</span>
+        <a href="Review.dc.html" style="padding: 8px 14px; border-radius: 10px; background: #fff; border: 1px solid #EBCDB8; color: #9A4414; font-weight: 600; font-size: 14px; text-decoration: none">Nakijken in zijpaneel</a>
+      </div>
+    </section>
+
+    <section class="col" style="flex: 1 1 300px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 class="h">Lijst</h2>
+        <span class="s">live gedeeld · 14</span>
+      </div>
+      <div style="display: flex; padding: 3px; background: #E6E9E6; border-radius: 10px">
+        <button style="flex: 1; height: 32px; border: 0; border-radius: 8px; background: #fff; font: 600 13px Inter, sans-serif; color: #1B1F1D">Wekelijks · 14</button>
+        <button style="flex: 1; height: 32px; border: 0; border-radius: 8px; background: none; font: 500 13px Inter, sans-serif; color: #4A524E">Grote inkoop · 3</button>
+      </div>
+      <div>
+        <div class="tag" style="margin-bottom: 4px">Nieuw</div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Graanrepen</span><span class="s">Tom</span></div>
+      </div>
+      <div>
+        <div class="tag" style="margin-bottom: 4px">In de volgorde van je ronde</div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Uien ×4</span><span class="s">Curry, Tacos</span></div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Koriander</span><span class="s">Curry, Tacos</span></div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Prei ×3</span><span class="s">Soep</span></div>
+        <div class="it" style="border-top: 6px solid #fff"><span class="off"></span><span style="flex: 1">Bananen</span><span class="s">Lies</span></div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Kippendijen 600 g</span><span class="s">Curry</span></div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Gehakt 500 g</span><span class="s">Tacos</span></div>
+        <div class="it"><span class="off"></span><span style="flex: 1">Ontbijtgranen</span><span class="s">Lies</span></div>
+        <div class="it" style="border-bottom: 0"><span class="off"></span><span style="flex: 1">Zout</span><span class="s" style="color: #9A4414">ma uitverkocht</span></div>
+      </div>
+      <div class="s" style="text-align: center">+ 5 meer</div>
+    </section>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

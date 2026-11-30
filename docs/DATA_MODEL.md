@@ -1,0 +1,122 @@
+# Data model and learning logic
+
+Guiding rule: **users only type names**. Everything else is either optional input or *derived* from an append-only event log. Derived values are cached in tables and can be dropped and recomputed from the log at any time.
+
+Code, tables and identifiers are in English. Only UI strings are Dutch.
+
+## Tables
+
+SQLite, managed with Drizzle migrations. All ids are integers unless noted; all timestamps are UTC ISO strings.
+
+### People and access
+
+| Table | Columns | Notes |
+|---|---|---|
+| `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
+| `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after a correct household PIN. Long-lived cookie (e.g. 1 year), rotated on use. |
+| `settings` | key, value | Household PIN hash (argon2/scrypt), week start (Monday), etc. |
+
+### Products and recipes
+
+| Table | Columns | Notes |
+|---|---|---|
+| `items` | id, name, normalized_name, created_at, archived_at | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. |
+| `item_aliases` | id, item_id, alias, normalized_alias, source (`user`\|`import`\|`search`), created_at | "onions", "ui", "koriander" typo variants. Learned from search picks and import confirmations. |
+| `recipes` | id, name, servings, original_text, instructions, created_at, archived_at | `original_text` keeps a pasted recipe as-is. |
+| `recipe_ingredients` | id, recipe_id, item_id, qty_value, qty_unit, qty_text, optional (bool), position | `qty_text` keeps the raw line ("a small bunch"). |
+
+Units (`qty_unit`): `st` (pieces), `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `blik`, `pot`, `pak`, `zak`, or null. Imperial units are converted at import (cup → g/ml using a small table per ingredient type).
+
+### Lists
+
+| Table | Columns | Notes |
+|---|---|---|
+| `lists` | id, kind (`weekly`\|`bulk`), name | Two rows, seeded. Each has its own walking order. |
+| `list_entries` | id, list_id, item_id, qty_value, qty_unit, status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
+| `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". |
+
+Merging quantities: same unit → add; different units → keep both ("600 g + 1 pak"); no unit + no unit → add counts.
+
+### Week menu
+
+| Table | Columns | Notes |
+|---|---|---|
+| `meals` | id, date, position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. |
+| `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
+| `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional. Cleared when the linked meal is made/skipped or the week rolls over. |
+
+### Trips and the event log
+
+| Table | Columns | Notes |
+|---|---|---|
+| `trips` | id, list_id, started_at, ended_at, discarded (bool) | Starts with "Start met winkelen"; ends with "Klaar met winkelen" or after ~60 min without ticks. |
+| `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
+
+Event types: `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+
+### Derived (cache)
+
+`item_stats`: item_id, list_id, order_pos (0..1), order_weight, skip_rate, skip_n, usual_qty_value, usual_qty_unit, regular_score, preferred_list, updated_at.
+
+Recomputed incrementally after each relevant event, and fully by a `recompute` script.
+
+## Learning logic
+
+All thresholds are constants in one file (`src/lib/server/learning/config.ts`) and covered by unit tests.
+
+### Walking order (per list)
+
+1. During a trip, collect `entry_ticked` events in time order: t1…tn.
+2. **Discard the trip** for ordering if it looks like batch-ticking: more than 50 % of ticks fall within any 60-second window, or n < 3.
+3. For each ticked item, the observed position is `p = rank / (n − 1)` (0 = entrance, 1 = checkout).
+4. Update with an exponentially weighted average: `order_pos = order_pos + α · (p − order_pos)`, α = 0.35 (recent trips count more, so layout changes are picked up in a few trips). Increment `order_weight`.
+5. **Gaps** (visual separators, no names): within a trip, an inter-tick gap > 2.5 × the trip's median gap marks a boundary. Keep per-item "boundary before" counts; show a separator when two neighbours were separated in most recent trips.
+6. **New items** (no `order_weight`): shown in a "Nog geen plek" group at the top. Before the first trip, estimate a position from (a) an alias/word overlap with a placed item ("rode uien" → Uien), else (b) a small built-in category seed (vegetables early, frozen late), else (c) the middle.
+
+### "Wellicht in huis" (probably in stock)
+
+- On the check screen, each ingredient gets a decision: `buy` or `have`.
+- `skip_rate` = share of `have` in the item's last 10 decisions; needs `skip_n ≥ 3`.
+- `skip_rate ≥ 0.6` → starts in "Wellicht in huis" (unticked); otherwise in "Te kopen" (ticked).
+- Recipe ingredients marked `optional` always start unticked.
+- Cold start: a seed list of pantry staples (zout, peper, olie, bloem, suiker, rijst, pasta, kruiden…) starts as `have`.
+- Show the reason: "9 van de laatste 10 keer overgeslagen", "2 weken geleden gekocht".
+
+### Regulars
+
+`regular_score` = share of the last 8 weeks in which the item was bought on that list. ≥ 0.6 and not currently on the list → suggested as a "Vaste producten" chip.
+
+### Usual amount, preferred list
+
+Most frequent quantity in the last 10 purchases; most frequent list in the last 10 additions. "Te duur" twice within 2 months → suggest the bulk list once (dismissable).
+
+### Search and aliases
+
+- Client-side fuzzy search over items + recipes + aliases (all are small; send them to the client and cache).
+- Two matchers combined: typo-tolerant (e.g. uFuzzy with edit distance) and subsequence ("kpdj" → kippendijen). Normalize case and accents.
+- Ranking: match score, then frequency (last 8 weeks), then recency.
+- Input parsing: leading/trailing amounts (`2 tomaten`, `tomaten 2`, `tomaten x2`, `600 g kip`); commas/newlines split into several items.
+- Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once for an exact non-fuzzy query), the query becomes an alias.
+- "Create new" is always last. If a close match exists (similarity above threshold), it shows "Bedoel je …?".
+
+### Recipe import (later milestone)
+
+1. Split pasted text into ingredient lines and the rest (instructions). If the text includes schema.org Recipe JSON-LD, use that.
+2. Per line: parse amount/unit, strip preparation notes ("finely chopped"), keep `qty_text`.
+3. Translate the product name: built-in EN→NL dictionary of common ingredients first; optional LLM fallback (configured by environment variable; off by default).
+4. Fuzzy-match against items/aliases → `Bekend` / `Nieuw` / `Kies` (ambiguous: show top 2).
+5. On save, record `import_confirm` events and add English names as aliases.
+
+### Week rollover
+
+Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At rollover, `planned` meals from past days move to a "Nog te maken" group in the new week (their ingredient decisions and expiries are kept). Expiries linked to made/skipped meals are deleted.
+
+### Expiry warnings
+
+For each planned meal, take the earliest `use_by` among its linked expiries. If it's earlier than the meal's date → warning, and suggest the latest free day on or before that date. `best_before` dates are shown but never warn.
+
+## Sync
+
+- Server is the source of truth. Mutations go through small JSON endpoints and are broadcast to all clients via Server-Sent Events.
+- Clients apply mutations optimistically. Each mutation carries a client-generated id (idempotent replays).
+- Offline: mutations queue in IndexedDB and replay on reconnect. Conflicts are rare (single household). Last write wins per field, except quantities, which are merged additively.

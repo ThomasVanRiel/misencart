@@ -1,0 +1,68 @@
+# Roadmap
+
+Each milestone should end in a working, deployable app. Milestones map to GitHub issues/PRs; check items off as they land.
+
+## v1 — replaces the Google Doc
+
+### M0 · Project setup
+- [ ] SvelteKit (TypeScript, adapter-node), ESLint + Prettier, Vitest, Playwright (mobile viewport 390×844)
+- [ ] SQLite via better-sqlite3 + Drizzle; migrations; seed script (two lists, staple items)
+- [ ] Dutch UI strings in one module (`src/lib/i18n/nl.ts`)
+- [ ] Base layout: tab bar, + button, bottom-sheet component, fonts and colour tokens from SCREENS.md
+- [ ] Dockerfile + `docker-compose.yml` with a volume for `/data`; health endpoint
+- [ ] CI on GitHub Actions: lint, typecheck, unit tests
+
+### M1 · Shared list + fuzzy add
+- [ ] Items, aliases, list entries, entry sources, event log
+- [ ] Add sheet: fuzzy search (typos + subsequence), amount parsing, comma/newline multi-add, paste a whole list
+- [ ] Merge into existing open entries; "Bedoel je …?" on create
+- [ ] Lijst screen with Wekelijks / Grote inkoop tabs
+- [ ] Live updates between devices (SSE); optimistic UI
+- [ ] Alias learning from search picks
+
+### M2 · Recipes + check screen
+- [ ] Recipes CRUD with ingredient lines and *optioneel*
+- [ ] Add a recipe → check screen → entries with meal sources
+- [ ] Skip-rate learning, "Wellicht in huis" with reasons, staple seed
+- [ ] Regulars chips on Lijst
+
+### M3 · Shop mode + walking order
+- [ ] Trips; full-screen shop mode; Wake Lock; tick/untick in place
+- [ ] Niet gekocht + optional reasons
+- [ ] Walking-order learning (EWMA, batch-trip discard, gaps, new-item group, cold-start category seed)
+- [ ] Offline queue for shop mode (IndexedDB, idempotent replay)
+
+### M4 · Access + home-server deploy
+- [ ] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
+- [ ] "Wie ben je?" member picker per device
+- [ ] PWA manifest, icons, service worker (app shell cached)
+- [ ] DEPLOY.md: reverse proxy example (Caddy), backups (nightly SQLite `.backup`), updating
+- [ ] Import the current Google Doc list by pasting
+
+**→ v1 release**
+
+## Later
+
+### M5 · Week menu
+- [ ] Meals per day, free-text meals, who added; visible/editable by all
+- [ ] Drag to reorder / move between days
+- [ ] ✓ Gemaakt / ✕ Niet gemaakt; week rollover with "Nog te maken"
+- [ ] "Al even niet gemaakt" suggestions
+- [ ] Pending-check dot + banner; reminder on "Start met winkelen"
+- [ ] Optional expiry dates (shop inline chips, long-press, from a meal); warnings + "move meal" suggestion
+
+### M6 · Recipe import
+- [ ] Line parsing, unit conversion, JSON-LD when present
+- [ ] EN→NL ingredient dictionary; optional LLM fallback behind an env var
+- [ ] Bekend / Nieuw / Kies confirmation screen; aliases from confirmations
+
+### M7 · Large screen
+- [ ] Responsive three-column Week view with drag from the library
+- [ ] Side-panel check screen
+- [ ] Producten opruimen: merge, rename, aliases, nudge order
+- [ ] Keyboard shortcuts
+
+### M8 · Polish
+- [ ] "Te duur" → suggest bulk list; usual amounts as defaults
+- [ ] Data export (JSON) and import
+- [ ] Accessibility pass (screen reader labels, focus order, reduced motion)

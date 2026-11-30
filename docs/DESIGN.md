@@ -1,0 +1,79 @@
+# MiseEnCart — design document
+
+*Mise en place, but for your cart. A shared shopping list for one household, with just enough intelligence to save time every week.*
+
+## The problem
+
+Every Monday: plan meals for the week, work out what to buy, go to the shop. Today that happens in a shared Google Doc. It works, but:
+
+- going through each recipe's ingredients and checking what's still in the cupboard is slow and error-prone;
+- the list is in no particular order, so you zigzag through the shop;
+- family members add things during the week ("salt is almost gone") in free text, so you get duplicates and spelling variants.
+
+Grocery and pantry apps that do inventory, expiry tracking and stock levels exist, but they're overkill. **This is a tool to compile a shopping list, not to manage stock.**
+
+## Principles
+
+1. **Mobile first.** The phone is the main target. A large screen is for heavier editing.
+2. **You only ever type names.** No categories, aisles, units or settings to maintain. The app learns the rest from what you do.
+3. **Everything extra is optional.** Expiry dates, reasons for not buying something, recipe details: you *may* add them, you never *must*.
+4. **One shared, live list.** Anyone in the family can add at any time. Changes appear on every phone instantly.
+5. **Dutch UI, English input welcome.** The app speaks Dutch (Flemish usage). English recipes can be pasted and are mapped to your own products.
+
+## How it works
+
+### The weekly routine
+
+1. **Plan** (tab *Week*). Drop recipes onto days. The app suggests meals you haven't made in a while. The menu is visible to the whole family and anyone can edit it; each meal shows who added it.
+2. **Check ingredients** (*Nakijken*). The ingredients of all new meals are merged into one list (2 onions + 2 onions = 4 onions). They're split into **"Te kopen"** (ticked) and **"Wellicht in huis"** (unticked): things you usually skip, like rice or spices. Tick only what has run out. Optional ingredients start unticked.
+3. **The list** (*Lijst*) is always open. Recipe ingredients land there, next to whatever the family added during the week. Every line shows who added it and which meal it's for.
+4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list.
+
+There are two lists: **Wekelijks** (the usual shop) and **Grote inkoop** (occasional bulk trips). Each one learns its own walking order.
+
+### During the week
+
+- **Adding is one tap away from anywhere** (the round + button). Fuzzy search tolerates typos ("tomaaten"), shortcuts ("kpdj" → Kippendijen), amounts ("2 tomaten") and several items at once ("melk, brood, eieren").
+- Adding something already on the list increases the amount instead of duplicating it.
+- If someone adds a meal mid-week, its ingredients wait to be checked. *Start met winkelen* reminds you before you leave.
+- **Meals stay where they are until a day is marked ✓ made or ✕ not made.** No daily upkeep. Meals not marked by the end of the week move to "Nog te maken" next week.
+- **Optional expiry dates.** When you tick e.g. chicken in the shop, the app may offer a quick date ("te gebruiken tot di"). Meals then show their most urgent ingredient. If a meal is planned too late, the app suggests moving it ("Tacos naar woensdag?"). Meals can be dragged to reorder. Dates disappear once the meal is done. There's no stock tracking.
+
+## What the app learns
+
+Everything below is derived from a log of what people do. Nothing needs to be entered by hand.
+
+| It learns | From |
+|---|---|
+| Walking order in the shop | The order items are ticked during trips |
+| "Wellicht in huis" | How often an ingredient is unticked on the check screen |
+| Regulars (milk, bread…) | Items bought in most recent weeks |
+| Usual amount | The amount you usually buy |
+| Weekly vs bulk | Which list an item is usually added to |
+| Synonyms (EN/NL, nicknames, typos) | Which product you pick after typing something |
+| Suggestions | Recipes not made in a while |
+
+New items appear at the top of the shop list ("Nog geen plek") until they've been ticked once.
+
+## Recipes
+
+Recipes are presets: a name, a serving count and ingredient lines ("600 g kippendijen"). Each line can be marked *optioneel*. You can type a recipe, or **paste one** (usually English): lines are parsed, translated and matched to your products. You confirm anything it isn't sure about. The original text is kept for cooking.
+
+## Large screen
+
+Same app, same pages. On a wide screen *Week* shows three columns: recipes & products, the week, and the live list. You drag recipes onto days. There's also a page for tidying products: merge duplicates, rename, fix aliases. Shop mode is phone-only.
+
+## Not in scope
+
+Stock levels, inventory counts, prices, nutrition, multiple households, accounts with passwords.
+
+## Technology (summary)
+
+Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a household PIN, which sets a long-lived cookie per device. Each device picks a family member's name once. Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md), [SCREENS.md](SCREENS.md).
+
+## Plan
+
+- **v1 (replaces the Google Doc):** shared list with fuzzy add, recipes as presets, the check screen with "probably in stock" learning, shop mode with walking-order learning, PIN access, deployable with Docker.
+- **Later:** week menu with made/not-made marks, drag and expiry dates; English recipe import with translation; large-screen layout; product tidy-up page.
+
+Mockups: the design canvas (8 phone screens + 1 desktop view) lives in Claude. Screenshots are in [`docs/screenshots/`](screenshots/); the screen markup is in [`docs/mockups/`](mockups/).
