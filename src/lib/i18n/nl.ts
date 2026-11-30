@@ -53,6 +53,8 @@ export const nl = {
 		tick: (name: string) => `${name} afvinken`,
 		ticked: (name: string) => `${name} afgevinkt`,
 		edit: (name: string) => `${name} bewerken`,
+		remove: (name: string) => `${name} van de lijst halen`,
+		swipeRemove: 'Weg',
 		addedBy: (names: string[]) => `Door ${names.join(', ')}`,
 		regulars: 'Vaste producten die nog niet op de lijst staan',
 		addRegular: (name: string) => `+ ${name}`,

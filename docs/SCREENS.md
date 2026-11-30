@@ -50,6 +50,7 @@ Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a rou
 - "Vaste producten die nog niet op de lijst staan": dashed chips (+ Brood, + Yoghurt, + Eieren).
 - "Nieuw · krijgt een plek bij je volgende ronde": items without a learned position.
 - "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source line ("Curry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht").
+- Tap the circle to tick, the name to edit (amount, remove). Remove straight from the row with the ✕ or by swiping left ("Weg"); undo toast.
 - Button: "Start met winkelen".
 
 ## 4 · In de winkel (`Shop.dc.html`)

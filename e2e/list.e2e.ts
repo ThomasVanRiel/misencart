@@ -119,6 +119,33 @@ test('edits the amount and removes an entry', async ({ page }) => {
 	await expect(row(page, name)).toBeHidden();
 });
 
+test('removes an entry with the cross or a swipe left, with undo', async ({ page }) => {
+	const [crossed, swiped] = [unique('Kruis'), unique('Veeg')];
+	const sheet = await openAdd(page);
+	for (const name of [crossed, swiped]) {
+		await sheet.getByRole('textbox').fill(name);
+		await sheet.getByRole('textbox').press('Enter');
+	}
+	await page.goBack();
+
+	await list(page)
+		.getByRole('button', { name: `${crossed} van de lijst halen` })
+		.click();
+	await expect(row(page, crossed)).toBeHidden();
+	await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+	await expect(row(page, crossed)).toBeVisible();
+
+	const target = row(page, swiped);
+	const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientY: 100 };
+	await target.dispatchEvent('pointerdown', { ...pointer, clientX: 340 });
+	for (const x of [320, 280, 240, 200])
+		await target.dispatchEvent('pointermove', { ...pointer, clientX: x });
+	await target.dispatchEvent('pointerup', { ...pointer, clientX: 200 });
+	await expect(row(page, swiped)).toBeHidden();
+	await expect(page.getByRole('dialog', { name: swiped })).toBeHidden();
+	await expect(row(page, crossed)).toBeVisible();
+});
+
 test('adds to the list that is open (Grote inkoop)', async ({ page }) => {
 	const name = unique('Wcpap');
 	await page.getByRole('tab', { name: /Grote inkoop/ }).click();

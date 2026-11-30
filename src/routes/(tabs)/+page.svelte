@@ -109,6 +109,7 @@
 						{entry}
 						ontick={() => void app.tick(entry)}
 						onopen={() => void app.openEntry(entry)}
+						onremove={() => void app.remove(entry)}
 					/>
 				{/each}
 			</ul>
@@ -124,6 +125,7 @@
 						{gapBefore}
 						ontick={() => void app.tick(entry)}
 						onopen={() => void app.openEntry(entry)}
+						onremove={() => void app.remove(entry)}
 					/>
 				{/each}
 			</ul>

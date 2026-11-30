@@ -130,9 +130,11 @@
 		closeSheet();
 	}
 
-	function remove(entry: EntryView) {
-		void send({ id: newMutationId(), type: 'remove', entryId: entry.id });
-		closeSheet();
+	async function remove(entry: EntryView) {
+		const entryId = await confirmedId(entry);
+		if (!entryId) return;
+		void send({ id: newMutationId(), type: 'remove', entryId });
+		if (page.state.sheet === 'entry') closeSheet();
 		toasts.show(nl.entry.removed(entry.name), {
 			label: nl.common.undo,
 			run: () =>
@@ -195,6 +197,7 @@
 		planRecipe,
 		openEntry,
 		tick,
+		remove,
 		confirmedId,
 		startShopping
 	});
@@ -234,7 +237,7 @@
 			closeSheet();
 		}
 	}}
-	onremove={() => entryInSheet && remove(entryInSheet)}
+	onremove={() => entryInSheet && void remove(entryInSheet)}
 />
 
 <style>
