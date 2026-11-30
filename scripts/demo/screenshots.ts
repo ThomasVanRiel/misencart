@@ -1,0 +1,147 @@
+// Screenshots for the README and docs, from a fresh build with demo data (scripts/demo/seed.ts).
+// Usage: npm run screenshots   (builds first; first time: npx playwright install chromium)
+import { spawn, spawnSync } from 'node:child_process';
+import { chromium, type Page } from '@playwright/test';
+import { DEMO, DEMO_DIR } from './demo';
+
+const PORT = 4174;
+const BASE = `http://localhost:${PORT}`;
+const OUT = 'docs/screenshots';
+const env = { ...process.env, DATA_DIR: DEMO_DIR, TZ: 'Europe/Brussels' };
+
+const seeded = spawnSync('npx', ['tsx', 'scripts/demo/seed.ts'], { env, stdio: 'inherit' });
+if (seeded.status !== 0) process.exit(seeded.status ?? 1);
+
+const server = spawn('node', ['build'], {
+	env: { ...env, PORT: String(PORT), ORIGIN: BASE },
+	stdio: ['ignore', 'inherit', 'inherit']
+});
+const stop = () => server.kill();
+process.on('exit', stop);
+
+for (let i = 0; ; i++) {
+	const ok = await fetch(`${BASE}/health`).then(
+		(r) => r.ok,
+		() => false
+	);
+	if (ok) break;
+	if (i > 100) throw new Error('server did not start');
+	await new Promise((r) => setTimeout(r, 100));
+}
+
+const browser = await chromium.launch();
+const context = await browser.newContext({
+	baseURL: BASE,
+	viewport: { width: 390, height: 844 },
+	deviceScaleFactor: 2,
+	isMobile: true,
+	hasTouch: true,
+	locale: 'nl-BE',
+	timezoneId: 'Europe/Brussels',
+	colorScheme: 'light',
+	reducedMotion: 'reduce'
+});
+const page = await context.newPage();
+
+async function shot(name: string, target: Page = page) {
+	await target.waitForLoadState('networkidle');
+	await target.waitForTimeout(300);
+	await target.screenshot({ path: `${OUT}/${name}.png` });
+	console.log(`${OUT}/${name}.png`);
+}
+
+// sign in as Lies
+await page.goto('/login');
+await page.getByLabel('Naam van je gezin').fill(DEMO.family);
+await page.getByLabel('Gezinscode').fill(DEMO.code);
+await page.getByRole('button', { name: 'Aanmelden' }).click();
+await page.getByRole('button', { name: DEMO.member, exact: true }).click();
+await page.getByRole('heading', { name: 'Boodschappenlijst' }).waitFor();
+
+// Lijst
+await shot('list');
+
+// Snel toevoegen: shortcuts and typos
+await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+await field.fill('kpdj');
+await shot('add');
+await page.goBack();
+
+// Week
+await page.goto('/week');
+await shot('week');
+
+// Nakijken (Tom's lasagne waits to be checked)
+await page.goto('/check');
+await shot('check');
+
+// Recepten and a recipe with sub-recipes
+await page.goto('/recipes');
+await shot('recipes');
+await page.locator('a.tile', { hasText: 'Lasagne' }).click();
+await page.getByLabel('Naam', { exact: true }).waitFor();
+await shot('recipe');
+
+// Recept plakken
+await page.goto('/recipes/import');
+await page.getByRole('textbox', { name: 'Recepttekst' }).fill(`Weeknight chicken fajitas
+
+- 500 g chicken thighs, sliced
+- 2 bell peppers
+- 1 red onion
+- 2 cloves garlic, minced
+- 1 tsp smoked paprika
+- 8 small flour tortillas
+- a handful of fresh coriander
+- 1 lime
+
+Fry the chicken with the spices, add peppers and onion, serve in warm tortillas.`);
+await page.getByRole('button', { name: 'Omzetten' }).click();
+await page.getByRole('heading', { name: 'Nieuw recept' }).waitFor();
+await shot('import');
+
+// Gedeelde recepten
+await page.goto('/public');
+await shot('public');
+
+// In de winkel: a few ticks, one not bought
+await page.goto('/');
+await page.getByRole('button', { name: /Start met winkelen|Verder winkelen/ }).click();
+// the reminder about the lasagne that still needs checking
+await page.getByRole('button', { name: 'Toch winkelen' }).click();
+await page.getByRole('heading', { name: 'In de winkel' }).waitFor();
+for (const name of ['Bananen', 'Tomaten', 'Paprika', 'Uien'])
+	await page
+		.getByRole('button', { name: `${name} afvinken` })
+		.click()
+		.catch(() => {});
+await page
+	.getByRole('button', { name: 'Koriander: niet gekocht' })
+	.click()
+	.catch(() => {});
+await page
+	.getByRole('button', { name: 'Uitverkocht' })
+	.click()
+	.catch(() => {});
+await page.evaluate(() => window.scrollTo(0, 0));
+await shot('shop');
+// ticking a product dated before offers its date (optional)
+await page.getByRole('button', { name: 'Kippendijen afvinken' }).click();
+await shot('shop-expiry');
+
+// Klaar met winkelen: the loyalty card
+await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+await page.getByRole('heading', { name: 'Klaar met winkelen' }).waitFor();
+await shot('card');
+
+// Koppelingen (assistants)
+await page.goto('/connections');
+await shot('connections');
+
+// Producten opruimen
+await page.goto('/products');
+await shot('products');
+
+await browser.close();
+stop();

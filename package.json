@@ -25,7 +25,9 @@
 		"test:all": "npm run test && npm run test:e2e",
 		"recompute": "tsx scripts/recompute.ts",
 		"verify": "npm run lint && npm run check && npm test",
-		"backup": "node scripts/backup.mjs"
+		"backup": "node scripts/backup.mjs",
+		"screenshots": "npm run build && tsx scripts/demo/screenshots.ts",
+		"demo": "tsx scripts/demo/seed.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
