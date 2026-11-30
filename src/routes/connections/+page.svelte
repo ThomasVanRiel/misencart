@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { toasts } from '#lib/client/toast.svelte.ts';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { relativeTime } from '#lib/format.ts';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -33,13 +34,7 @@
 <svelte:head><title>{nl.connections.title}</title></svelte:head>
 
 <main>
-	<a
-		href={resolve('/settings')}
-		class="back"
-		onclick={(e) => history.length > 1 && (e.preventDefault(), history.back())}
-	>
-		{nl.connections.back}
-	</a>
+	<BackLink href={resolve('/settings')} parents={['/settings']} label={nl.connections.back} />
 	<h1>{nl.connections.title}</h1>
 	<p class="muted">{nl.connections.intro}</p>
 
@@ -175,16 +170,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
-	}
-
-	.back {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		align-self: flex-start;
-		font-size: 14px;
-		font-weight: 500;
-		text-decoration: none;
 	}
 
 	h1 {

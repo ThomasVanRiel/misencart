@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import ProductSheet from '#lib/components/ProductSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -119,7 +120,12 @@
 <svelte:head><title>{nl.products.title}</title></svelte:head>
 
 <main>
-	<a href={resolve('/settings')} class="back">{nl.products.back}</a>
+	<!-- reached from Instellingen, or from the top bar on a large screen -->
+	<BackLink
+		href={resolve('/settings')}
+		parents={['/settings', '(tabs)']}
+		label={nl.products.back}
+	/>
 	<h1>{nl.products.title}</h1>
 	<p class="muted">{nl.products.intro}</p>
 
@@ -217,16 +223,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-
-	.back {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		align-self: flex-start;
-		font-size: 14px;
-		font-weight: 500;
-		text-decoration: none;
 	}
 
 	.muted,

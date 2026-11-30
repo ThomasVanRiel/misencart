@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
 	import type { PageProps } from './$types';
 
@@ -9,13 +10,7 @@
 <svelte:head><title>{nl.settings.title}</title></svelte:head>
 
 <main>
-	<a
-		href={resolve('/(tabs)')}
-		class="back"
-		onclick={(e) => history.length > 1 && (e.preventDefault(), history.back())}
-	>
-		{nl.settings.back}
-	</a>
+	<BackLink href={resolve('/(tabs)')} parents={['(tabs)']} toMain label={nl.settings.back} />
 	<h1>{nl.settings.title}</h1>
 
 	<section>
@@ -66,16 +61,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 18px;
-	}
-
-	.back {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		align-self: flex-start;
-		font-size: 14px;
-		font-weight: 500;
-		text-decoration: none;
 	}
 
 	section {

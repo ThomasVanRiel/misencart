@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { goto, preloadData, pushState, replaceState } from '$app/navigation';
+	import { afterNavigate, goto, preloadData, pushState, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { rememberMain } from '#lib/client/back.ts';
 	import { refreshList } from '#lib/client/refresh.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -198,6 +199,11 @@
 				})
 		});
 	}
+
+	// where "‹ Terug" on Instellingen returns to
+	afterNavigate(({ to }) => {
+		if (to?.url && to.route.id !== '/(tabs)/shop') rememberMain(to.url);
+	});
 
 	/** shop mode is full screen: no tab bar, no add button */
 	const shopping = $derived(page.route.id === '/(tabs)/shop');
