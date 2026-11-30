@@ -97,3 +97,21 @@ export const publicRecipeLines = sqliteTable(
 
 export type PublicRecipe = typeof publicRecipes.$inferSelect;
 export type PublicRecipeLine = typeof publicRecipeLines.$inferSelect;
+
+/**
+ * OAuth clients (dynamic client registration, RFC 7591), e.g. claude.ai's connector. Server-wide:
+ * the family is chosen when someone signs in and approves. What they get is an ordinary API
+ * token in their family database, listed and revocable under Koppelingen.
+ */
+export const oauthClients = sqliteTable('oauth_clients', {
+	id: text('id').primaryKey(),
+	name: text('name'),
+	redirectUris: text('redirect_uris', { mode: 'json' }).$type<string[]>().notNull(),
+	/** sha256 of the secret, for clients that asked for one; null = public client (PKCE only) */
+	secretHash: text('secret_hash'),
+	createdAt: text('created_at').notNull().default(nowIso),
+	/** set on the first token; clients never used are pruned after a day */
+	lastUsedAt: text('last_used_at')
+});
+
+export type OauthClient = typeof oauthClients.$inferSelect;

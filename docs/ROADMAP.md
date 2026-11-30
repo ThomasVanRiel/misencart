@@ -85,7 +85,8 @@ Plan and tool list: [MCP.md](MCP.md).
 - [x] List tools: `get_list`, `add_items` (asks instead of creating near-duplicates), `search_products`, `get_regulars`, entry changes
 - [x] Week tools: `get_week`, `suggest_meals`, `add_meal` (never adds ingredients; a person checks them), move/mark/remove, `get_expiring`, read-only `get_check`
 - [x] Recipe tools: `list_recipes`, `get_recipe`, `import_recipe`, `save_recipe`
-- [ ] Later: MCP resources and prompts; `POST /api/add` for voice clients that don't speak MCP; OAuth for claude.ai web connectors
+- [x] OAuth for claude.ai custom connectors (discovery, dynamic registration, PKCE; the approval issues an ordinary token)
+- [ ] Later: MCP resources and prompts; `POST /api/add` for voice clients that don't speak MCP
 
 ## Ideas (not planned yet)
 

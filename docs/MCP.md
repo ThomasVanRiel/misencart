@@ -1,6 +1,6 @@
 # MCP server
 
-Status: **built** (ROADMAP M10), except the "later" items at the bottom. This started as the
+Status: **built** (ROADMAP M10), including OAuth for claude.ai, except the "later" items at the bottom. This started as the
 plan; the sections below describe what exists, and "Decisions while building" lists where it
 differs from the original plan.
 
@@ -202,8 +202,35 @@ To disconnect, tap **Intrekken** next to the connection; the next request from t
 Home Assistant / Siri Shortcuts: for clients that don't speak MCP, the same token could later
 authorize a tiny `POST /api/add` (text in, `add_items` result out). Not built yet.
 
-**Not in this plan:** OAuth (needed for claude.ai web custom connectors). Bearer tokens cover
-Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
+**claude.ai (web, and the apps that share its connectors)**: Settings → Connectors → *Add
+custom connector*, URL `https://boodschappen.example.com/mcp`, nothing else. claude.ai opens
+the app's approval page (sign in first if this browser isn't); see OAuth below.
+
+## OAuth
+
+For clients that connect through a browser sign-in instead of a pasted key. The app is its own
+authorization server; code in `src/lib/server/auth/oauth.ts` (+ spec), routes under
+`src/routes/oauth/`, discovery documents served from the hook.
+
+1. `/mcp` answers 401 with `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp"`.
+2. The client reads that and `/.well-known/oauth-authorization-server` (RFC 9728, RFC 8414).
+3. It registers itself at `POST /oauth/register` (RFC 7591; no sign-in, rate-limited per IP).
+   Clients live in the system database (`oauth_clients`); ones that never get a token are
+   pruned after a day. Redirect URIs: https, or http to localhost only.
+4. It sends the person to `/oauth/authorize` (authorization code, **PKCE S256 required**,
+   `resource` if given must be this `/mcp`). Not signed in → the login, then back here (a
+   10-minute `misencart_next` cookie). The page shows the same choices as Koppelingen: a name
+   (default: the client's name), who it acts as, what it may do (default: what the client
+   asked for), the "Eerlijk is eerlijk" note, and where they'll be sent back to. *Toestaan*
+   / *Weigeren*. An unknown client or redirect URI is shown as an error, never redirected to.
+   The page can't be framed.
+5. `POST /oauth/token` exchanges the code (single use, 10 minutes, in memory) for an
+   **ordinary API token**, created in the approving family, listed and revocable under
+   Koppelingen. No expiry and no refresh token, the same as a key made by hand.
+
+The token endpoint is called server to server, without an `Origin` header. SvelteKit's own
+CSRF check rejects that, so it is switched off (`csrf.trustedOrigins: ['*']`) and done in the
+hook instead (`src/lib/server/csrf.ts`), with only `/oauth/token` exempt.
 
 ## Decisions while building
 
@@ -261,4 +288,5 @@ Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
        meal pending check
 7. [x] Recipe tools (`list`, `get`, `import`, `save`)
 8. [x] Docs: client setup, HOSTING.md note, CLAUDE.md/DESIGN.md privacy wording, ROADMAP
-9. [ ] Later: resources/prompts, `POST /api/add` for non-MCP voice clients, OAuth
+9. [x] OAuth for claude.ai custom connectors
+10. [ ] Later: resources/prompts, `POST /api/add` for non-MCP voice clients

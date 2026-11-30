@@ -73,7 +73,7 @@ Stock levels, inventory counts, prices, nutrition, accounts with passwords, open
 
 ## Assistants
 
-A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Details: [MCP.md](MCP.md).
+A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Assistants that sign in through the browser (claude.ai) ask for the same thing on an approval screen; what they get shows up as a key under Koppelingen. Details: [MCP.md](MCP.md).
 
 ## Several families on one server
 

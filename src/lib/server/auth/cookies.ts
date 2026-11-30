@@ -32,3 +32,26 @@ export function parseSessionCookie(
 export function setFamilyCookie(cookies: Cookies, name: string) {
 	cookies.set(FAMILY_COOKIE, name, { ...options, maxAge: SESSION_MAX_AGE_S });
 }
+
+/** Where to go after signing in (an OAuth approval that needed a login first). */
+export const NEXT_COOKIE = 'misencart_next';
+const NEXT_MAX_AGE_S = 10 * 60;
+
+/** Only same-site paths: never an open redirect. */
+export function safeNext(value: string | undefined): string | null {
+	if (!value || value.length > 4000) return null;
+	return value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
+		? value
+		: null;
+}
+
+export function setNextCookie(cookies: Cookies, path: string) {
+	cookies.set(NEXT_COOKIE, path, { ...options, maxAge: NEXT_MAX_AGE_S });
+}
+
+/** The remembered path, once (the cookie is cleared). */
+export function takeNext(cookies: Cookies): string | null {
+	const next = safeNext(cookies.get(NEXT_COOKIE));
+	if (cookies.get(NEXT_COOKIE) !== undefined) cookies.delete(NEXT_COOKIE, options);
+	return next;
+}

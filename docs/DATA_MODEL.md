@@ -15,6 +15,7 @@ Every family has its own SQLite database (`$DATA_DIR/households/<slug>.db`; a pr
 | `system_settings` | key, value | The admin password hash (scrypt). |
 | `admin_sessions` | id, token_hash, created_at, last_seen_at | Sessions for `/admin` (30 days unused → signed out); a new admin password signs all out. |
 | `public_recipes` | id, household_id, source_recipe_id, name, normalized_name, author, normalized_author, servings, minutes, instructions, created_at, updated_at, removed_at | Shared recipes: a snapshot of the author family's recipe. Unique per (household, source recipe); republished on every save (`updated_at` changes). Hidden when removed or when the family is disabled. |
+| `oauth_clients` | id, name, redirect_uris, secret_hash, created_at, last_used_at | OAuth clients from dynamic registration (e.g. claude.ai). Server-wide; what they get is an `api_tokens` row in the family that approved. Never-used clients are pruned after a day. |
 | `public_recipe_lines` | id, public_recipe_id, position, name, normalized_name, qty, component_id, multiplier, optional | A product *by name* (each family matches it to its own products), or a sub-recipe (`component_id` → another shared recipe). |
 
 The session cookie is `<household id>.<token>`; the session itself lives in the family's database. Live updates (SSE) and the offline outbox are scoped per family.

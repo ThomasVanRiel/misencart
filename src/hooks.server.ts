@@ -20,6 +20,8 @@ import {
 	touchToken
 } from '#lib/server/auth/tokens.ts';
 import { DB_FILENAME } from '#lib/server/db/client.ts';
+import { isCrossSiteForm } from '#lib/server/csrf.ts';
+import { mcpChallenge, wellKnown } from '#lib/server/auth/oauth.ts';
 import { households, type Household } from '#lib/server/system/schema.ts';
 import { eq } from 'drizzle-orm';
 
@@ -63,7 +65,8 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 	const unauthorized = () =>
 		json(
 			{ error: 'unauthorized' },
-			{ status: 401, headers: { 'www-authenticate': 'Bearer realm="misencart"' } }
+			// points OAuth clients (claude.ai) at /.well-known/oauth-protected-resource/mcp
+			{ status: 401, headers: { 'www-authenticate': mcpChallenge(event.url.origin) } }
 		);
 
 	const token = requestToken(event.request.headers);
@@ -88,8 +91,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.apiToken = null;
 
 	const path = event.url.pathname;
+	if (isCrossSiteForm(event.request, event.url.origin, path)) {
+		return new Response('Cross-site form submissions are forbidden', { status: 403 });
+	}
 	if (path === MCP_PATH) {
 		return authenticateMcp(event) ?? resolve(event);
+	}
+	if (path.startsWith('/.well-known/')) {
+		const doc = event.request.method === 'GET' ? wellKnown(path, event.url.origin) : null;
+		if (doc) return json(doc, { headers: { 'access-control-allow-origin': '*' } });
 	}
 
 	const cookie = parseSessionCookie(event.cookies.get(SESSION_COOKIE));

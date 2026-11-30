@@ -226,6 +226,22 @@ export const nl = {
 		done: 'Klaar'
 	},
 
+	oauth: {
+		title: 'Koppeling toestaan',
+		intro: (client: string, family: string) =>
+			`${client} vraagt toegang tot de lijst, het weekmenu en de recepten van ${family}.`,
+		defaultClient: 'Een assistent',
+		defaultLabel: 'Assistent',
+		label: 'Naam van de koppeling',
+		labelHint: 'Zo staat ze onder Instellingen → Koppelingen. Daar kan je ze altijd intrekken.',
+		returnTo: (host: string) => `Daarna ga je terug naar ${host}.`,
+		allow: 'Toestaan',
+		deny: 'Weigeren',
+		invalidTitle: 'Deze koppeling werkt niet',
+		invalid:
+			'De aanvraag van de assistent klopt niet of is verlopen. Begin opnieuw met koppelen in de assistent.'
+	},
+
 	products: {
 		title: 'Producten opruimen',
 		back: '‹ Instellingen',

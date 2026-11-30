@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { clearSessionCookie } from '#lib/server/auth/cookies.ts';
+import { clearSessionCookie, takeNext } from '#lib/server/auth/cookies.ts';
 import {
 	findOrCreateMember,
 	listMembers,
@@ -23,20 +23,20 @@ export const load: PageServerLoad = ({ locals }) => {
 };
 
 export const actions: Actions = {
-	pick: async ({ request, locals }) => {
+	pick: async ({ request, locals, cookies }) => {
 		const { session, db } = signedIn(locals);
 		const id = Number(formString(await request.formData(), 'member'));
 		if (!Number.isSafeInteger(id) || !memberExists(db, id))
 			return fail(400, { error: nl.common.failed });
 		setSessionMember(db, session.id, id);
-		redirect(303, '/');
+		redirect(303, takeNext(cookies) ?? '/');
 	},
-	create: async ({ request, locals }) => {
+	create: async ({ request, locals, cookies }) => {
 		const { session, db } = signedIn(locals);
 		const name = formString(await request.formData(), 'name').trim();
 		if (!name || name.length > MAX_MEMBER_NAME) return fail(400, { error: nl.auth.nameRequired });
 		setSessionMember(db, session.id, findOrCreateMember(db, name));
-		redirect(303, '/');
+		redirect(303, takeNext(cookies) ?? '/');
 	},
 	logout: ({ locals, cookies }) => {
 		if (locals.session && locals.db) deleteSession(locals.db, locals.session.id);
