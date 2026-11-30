@@ -14,17 +14,25 @@
 <main>
 	<div class="logo" aria-hidden="true">
 		<svg viewBox="0 0 32 32">
-			<rect width="32" height="32" rx="8" fill="currentColor" /><path
-				d="M12 10h11M12 16h11M12 22h11"
+			<rect width="32" height="32" rx="8" fill="currentColor" />
+			<path
+				d="M11 13.5 14.5 7M21 13.5 17.5 7"
+				fill="none"
 				stroke="#fff"
-				stroke-width="2.4"
+				stroke-width="2.2"
 				stroke-linecap="round"
-			/><circle cx="8" cy="10" r="1.6" fill="#fff" /><circle
-				cx="8"
-				cy="16"
-				r="1.6"
+			/>
+			<rect x="5.5" y="12.5" width="21" height="3.6" rx="1.8" fill="#fff" />
+			<path
+				d="M7.6 17.4h16.8l-1.5 6.9a2.2 2.2 0 0 1-2.15 1.7h-9.5a2.2 2.2 0 0 1-2.15-1.7z"
 				fill="#fff"
-			/><circle cx="8" cy="22" r="1.6" fill="#fff" />
+			/>
+			<path
+				d="M12.6 19.6v3.8M16 19.6v3.8M19.4 19.6v3.8"
+				stroke="currentColor"
+				stroke-width="1.7"
+				stroke-linecap="round"
+			/>
 		</svg>
 	</div>
 	<h1>{title}</h1>
