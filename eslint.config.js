@@ -37,6 +37,17 @@ export default defineConfig(
 		}
 	},
 	{
+		// The service worker has its own tsconfig (WebWorker types).
+		files: ['src/service-worker.ts'],
+		languageOptions: {
+			parserOptions: {
+				projectService: false,
+				project: './tsconfig.service-worker.json',
+				tsconfigRootDir: import.meta.dirname
+			}
+		}
+	},
+	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}
