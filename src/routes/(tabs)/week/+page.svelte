@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pushState } from '$app/navigation';
+	import { goto, pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { sync } from '#lib/client/sync.svelte.ts';
@@ -76,7 +76,20 @@
 				? meal.title
 				: (app.view().recipes.find((r) => r.id === meal.recipeId)?.name ?? '');
 		const result = await send({ id: newMutationId(), type: 'plan_meal', ...meal, date });
-		if (result?.ok) toasts.show(nl.week.planned(title, dayLong(date)));
+		if (!result?.ok) return;
+		const recipe =
+			'recipeId' in meal ? app.view().recipes.find((r) => r.id === meal.recipeId) : undefined;
+		if (recipe && recipe.ingredientCount > 0) {
+			// ingredients reach the list after checking: offer that right away
+			toasts.show(nl.week.planned(title, dayLong(date)), {
+				label: nl.week.checkNow,
+				run: () => void goto(resolve('/check'))
+			});
+		} else if (!recipe) {
+			toasts.show(nl.week.plannedFree(title, dayLong(date)));
+		} else {
+			toasts.show(nl.week.planned(title, dayLong(date)));
+		}
 	}
 
 	/** First day from today on without a meal (this week), else today. */

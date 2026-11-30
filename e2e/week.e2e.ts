@@ -26,6 +26,7 @@ test('plans a free-text meal today and marks it made', async ({ page }) => {
 	await page.goto('/week');
 	await expect(page.getByRole('heading', { name: 'Deze week' })).toBeVisible();
 	await addMeal(page, todayName, title);
+	await expect(page.getByText(/zonder recept/)).toBeVisible();
 
 	const open = page.getByRole('button', { name: `${title}: details` });
 	await expect(open).toBeVisible();
@@ -48,6 +49,7 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 
 	await page.getByRole('link', { name: 'Week' }).click();
 	await addMeal(page, laterName, recipe.slice(0, 6), recipe);
+	await expect(page.getByRole('button', { name: 'Nakijken', exact: true })).toBeVisible();
 	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText('nakijken');
 	await expect(page.getByRole('img', { name: 'Maaltijden om na te kijken' })).toBeVisible();
 	await expect(page.getByRole('link', { name: /nakijken/ })).toBeVisible();
@@ -55,6 +57,12 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 	// reminder before going to the shop
 	await page.getByRole('link', { name: /^Lijst/ }).click();
 	await page.getByRole('tab', { name: /Wekelijks/ }).click();
+	// something on the list, so there is a "Start met winkelen" button
+	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(unique('Melkje'));
+	await field.press('Enter');
+	await page.goBack();
 	const start = page.getByRole('button', { name: /Start met winkelen|Verder winkelen/ });
 	if ((await start.textContent())?.includes('Start')) {
 		await start.click();

@@ -276,6 +276,8 @@ export const nl = {
 		checkOne: (title: string, n: number) => `${title}: ${n} nakijken`,
 		checkMany: (n: number) => `${n} ingrediënten nakijken`,
 		planned: (title: string, day: string) => `${title} op ${day} gezet`,
+		plannedFree: (title: string, day: string) => `${title} op ${day} gezet (zonder recept)`,
+		checkNow: 'Nakijken',
 		moved: (title: string, day: string) => `${title} naar ${day}`,
 		expiryUseBy: (item: string, day: string) => `${item} tot ${day}`,
 		expiryBestBefore: (item: string, day: string) => `${item} · ten minste tot ${day}`,
