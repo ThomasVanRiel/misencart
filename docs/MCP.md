@@ -1,0 +1,193 @@
+# MCP server: plan
+
+Status: **planned**, not started. Work on it in a worktree; tick the checklist at the bottom as
+it lands, and add the milestone to `ROADMAP.md` (M9) in the first PR.
+
+## Why
+
+Let an assistant (Claude Code, Claude Desktop, a voice assistant, Home Assistant, a script)
+read and change a family's list, week and recipes, through the
+[Model Context Protocol](https://modelcontextprotocol.io). Typical uses:
+
+- "Zet melk, 2 uien en koffie op de lijst."
+- "Wat staat er nog op de wekelijkse lijst?"
+- "Plan deze week vier avondmaaltijden die we al even niet gemaakt hebben en zet wat ontbreekt op
+  de lijst."
+- "Importeer dit recept: <url or pasted text>."
+- "Vervalt er iets? Moet er een maaltijd verschuiven?"
+
+This also covers the "Voice assistants" and part of the "Kitchen device" ideas in `ROADMAP.md`:
+both need a token-authenticated, non-cookie way in, which this adds.
+
+## Principles
+
+- **A thin wrapper.** Every tool calls the existing server functions (`applyMutation`,
+  `getListView`, `getWeekView`, `applyCheck`, `importRecipe`, …). No new business logic in the
+  MCP layer. Anything a tool needs that isn't a function yet gets extracted from the route or
+  form action first, so the UI and MCP share it.
+- **Same product rules.** Tools take names, not categories or aisles. Optional fields stay
+  optional. Item names are Dutch, just as if typed in the add sheet; tool descriptions are English.
+- **Events, idempotency, live updates.** Writes go through the same functions, so events are
+  logged in the same transaction. Every write tool calls `publish(householdId, …)` afterwards,
+  like `src/routes/api/mutations/+server.ts` does, so phones update live. Mutations carry a
+  generated id, so a client that retries doesn't double-add.
+- **Per family, always.** The token identifies the family; the db comes from `dbFor(household)`.
+  Never a global db, never cross-family data.
+- **Off by default.** A family has no MCP access until a member creates a token. Creating
+  the first one shows a short privacy note (see below).
+
+## Access tokens
+
+Family members create **labelled API tokens, one per agent** ("Claude op laptop Thomas",
+"Home Assistant", "Keukentablet") in **Instellingen → Koppelingen**.
+
+Table `api_tokens` in the family DB (`src/lib/server/db/schema.ts`, new migration):
+
+| column | notes |
+|---|---|
+| `id` | pk |
+| `label` | free text, required in the form (it's the only thing typed) |
+| `member_id` | who the agent acts as; defaults to the member creating it; events show this member |
+| `scope` | `read` \| `add` \| `full` (default `full`; `add` = read the list + add items only, for voice and kitchen devices) |
+| `token_hash` | sha256 of the token, unique; the token is shown **once** at creation |
+| `created_at`, `last_used_at` | `last_used_at` touched at most daily, like sessions |
+| `revoked_at` | revoke = set this; keep the row for the audit trail |
+
+- Token format: `mc_<familyId>_<random 32 bytes base64url>`, so the hook finds the family db
+  without scanning every family (same idea as the `<family>.<token>` session cookie).
+- Auth: `Authorization: Bearer <token>` only. Never in a query string (it would end up in
+  nginx logs).
+- Wrong or revoked tokens count against a per-IP limiter (reuse `PinLimiter` with its own
+  instance), so tokens can't be brute-forced.
+- Events: add `api_token_created` / `api_token_revoked` to `EVENT_TYPES`. Optionally store
+  `tokenId` in the payload of events written through MCP, so "via Home Assistant" can be shown
+  later.
+- The settings UI lists tokens with label, member, scope, last used, and a revoke button.
+  Revoking takes effect on the next request.
+- Disabling a family in `/admin` also stops its tokens (the hook already rejects disabled
+  households).
+
+## Transport and wiring
+
+- **Endpoint** `POST /mcp` (plus `GET`/`DELETE` as the spec requires), served by the same
+  SvelteKit process. Use `@modelcontextprotocol/sdk` with the **Streamable HTTP** transport in
+  **stateless mode** (a fresh server and transport per request, no session id). There is no
+  server-side MCP session to scope per family, and a restart loses nothing.
+  Prefer the SDK's web-standard (`Request` → `Response`) transport if the installed version has
+  it; otherwise adapt the Node one. Check the SDK version when starting.
+- **Hook**: in `src/hooks.server.ts`, for `/mcp` read the bearer token, resolve the household
+  and the `api_tokens` row, and set `locals.apiToken` + `locals.household` + `locals.db`. Cookie
+  sessions are **not** accepted on `/mcp`, and tokens are **not** accepted elsewhere (keeps
+  CSRF and scope reasoning simple). Add a `forMcp(locals)` helper next to `forApi`.
+- **Code layout**:
+  - `src/lib/server/mcp/server.ts`: builds the `McpServer` for one request
+    `{ db, householdId, actor, scope }`
+  - `src/lib/server/mcp/tools/*.ts`: one file per area (list, week, recipes, products)
+  - `src/lib/server/auth/tokens.ts`: create, verify, revoke, list (+ spec)
+  - `src/routes/mcp/+server.ts`: transport glue only
+- **Dependency**: `@modelcontextprotocol/sdk` (+ `zod`, which it uses for tool schemas). Check
+  `allowScripts` after install (npm 12).
+- **nginx**: no changes expected for stateless POST. If streaming responses are used, make sure
+  `proxy_buffering off` applies to `/mcp` as it does to `/api/stream`; document it in
+  `HOSTING.md`.
+
+## Tools
+
+Scope column: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tools its
+scope allows (don't even list the others).
+
+### List
+
+| tool | scope | backed by | notes |
+|---|---|---|---|
+| `get_list` | r a f | `getListView` | per list (Wekelijks / Grote inkoop): open entries with amount, who/what added it (meal sources), not-bought + reason |
+| `add_items` | a f | `applyMutation({type:'add'})` per line | free text, comma/newline separated, amounts parsed as in the add sheet; returns what was matched vs. created and any "Bedoel je …?" candidates instead of silently creating near-duplicates |
+| `search_products` | r a f | `getCatalog` + aliases + the add sheet's fuzzy search | lets the agent pick the existing product |
+| `get_regulars` | r a f | `getRegulars` | "usually bought, not on the list" |
+| `remove_entry` / `set_amount` | f | existing mutations | |
+| `tick` / `untick` / `not_bought` | f | existing mutations | for "I already bought eggs"; shop mode stays the main way |
+
+### Week
+
+| tool | scope | backed by |
+|---|---|---|
+| `get_week` | r f | `getWeekView` (meals per day, made / not made, expiry warnings) |
+| `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") |
+| `add_meal` | f | `addMeal` (recipe id or free text, date) |
+| `move_meal` / `mark_meal` / `remove_meal` | f | `moveMeal` / `markMeal` / `removeMeal` |
+| `get_expiring` | r f | `activeExpiries` + `suggestMove` |
+
+### Check (meals → list)
+
+| tool | scope | backed by |
+|---|---|---|
+| `get_check` | r f | `getCheckView`: ingredients for pending meals, split into "op de lijst" and "Wellicht in huis" with reasons |
+| `apply_check` | f | `applyCheck`: the agent passes which "Wellicht in huis" lines to add anyway, or uses the learned default |
+
+The agent must not bypass the check screen's skip learning: adding meal ingredients goes through
+`apply_check`, not through `add_items`.
+
+### Recipes
+
+| tool | scope | backed by |
+|---|---|---|
+| `list_recipes` | r f | `listRecipes` |
+| `get_recipe` | r f | `getRecipe` |
+| `import_recipe` | f | `importRecipe` (text; URL fetch if/when the app supports it) → returns the Bekend / Nieuw / Kies view; **does not save** |
+| `save_recipe` | f | `saveRecipe` with the confirmed lines; confirmations teach aliases as in the UI |
+
+Optional, later: MCP **resources** (`misencart://list/weekly`, `misencart://week/current`) and
+**prompts** ("Plan mijn week", "Wat moet ik nog kopen?").
+
+## Privacy
+
+`CLAUDE.md` says list data is never sent anywhere except the opt-in translation LLM. The MCP
+server sends nothing by itself; the *client* fetches it. But connecting a hosted assistant does
+mean the family's list leaves the server. So:
+
+- Off until someone creates a token (no global switch needed).
+- The "Koppelingen" screen explains, in Dutch, in the tone of the invite page's
+  "Eerlijk is eerlijk" note: what an agent can see and change, that the data goes to whichever
+  assistant you connect, and how to revoke.
+- Update `CLAUDE.md` ("Security and privacy") and `DESIGN.md` to name the MCP endpoint as the
+  second, member-initiated exception.
+
+## Client setup (docs)
+
+Add a section to `HOSTING.md` (or `docs/MCP.md` once built) with copy-paste config:
+
+- Claude Code: `claude mcp add --transport http misencart https://<host>/mcp --header "Authorization: Bearer <token>"`
+- Claude Desktop / other clients: the equivalent JSON config.
+- Home Assistant / Siri Shortcuts: for clients that don't speak MCP, the same token could later
+  authorize a tiny `POST /api/add` (text in, `add_items` result out). Out of scope here; note
+  it as a follow-up.
+
+**Not in this plan:** OAuth (needed for claude.ai web custom connectors). Bearer tokens cover
+Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
+
+## Tests
+
+- Unit (Vitest): `tokens.spec.ts` (create shows token once, hash only stored, revoke, wrong
+  family prefix, scope check, `last_used_at` throttling); limiter on bad tokens.
+- Tool tests: call each tool handler with an in-memory family db (like the existing specs) and
+  assert the state change, the event, and that `publish` was called. One test per scope that a
+  disallowed tool is neither listed nor callable.
+- Integration: start the MCP server in-process with the SDK client and round-trip
+  `tools/list` + `add_items` + `get_list`.
+- Two-family test: a token for family A can never read or write family B.
+- e2e (Playwright): create a token in Instellingen, see it once, revoke it.
+
+## Checklist (suggested PR order)
+
+1. [ ] `api_tokens` table + migration, `tokens.ts` + spec, events, limiter
+2. [ ] Instellingen → Koppelingen: create (label, member, scope), show once, list, revoke; nl.ts
+       strings; privacy note
+3. [ ] Hook + `forMcp` + `/mcp` route with the SDK, stateless; `get_list` and `add_items` only;
+       integration test
+4. [ ] Remaining list tools + `search_products`, `get_regulars`
+5. [ ] Week + expiry tools; extract shared functions from week form actions where needed
+6. [ ] Check tools (`get_check`, `apply_check`)
+7. [ ] Recipe tools (`list`, `get`, `import`, `save`)
+8. [ ] Docs: client setup, HOSTING.md nginx note, CLAUDE.md/DESIGN.md privacy wording,
+       ROADMAP ticks
+9. [ ] Later: resources/prompts, `POST /api/add` for non-MCP voice clients, OAuth
