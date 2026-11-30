@@ -7,7 +7,10 @@ export const STORAGE_STATE = 'test-results/.auth/state.json';
 /** Fresh database: choose the household PIN once and keep the session for all tests. */
 export default async function globalSetup(config: FullConfig) {
 	const baseURL = config.projects[0].use.baseURL!;
-	const ctx = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL, accept: 'text/html' } });
+	const ctx = await request.newContext({
+		baseURL,
+		extraHTTPHeaders: { origin: baseURL, accept: 'text/html' }
+	});
 	const res = await ctx.post('/setup', {
 		form: { code: SETUP_CODE, pin: PIN, repeat: PIN, name: 'Tester' },
 		maxRedirects: 0
