@@ -18,9 +18,10 @@ export interface EntryView {
 	name: string;
 	qty: Qty;
 	createdAt: string;
-	/** member names, oldest first, deduplicated */
+	/** members who added it by hand, oldest first, deduplicated */
 	addedBy: string[];
-	/** meal ids this entry is for (M5) */
+	/** meals it's for ("Curry", "Tacos ×2") */
+	meals: string[];
 	mealIds: number[];
 	/** client-side only: not yet confirmed by the server */
 	pending?: boolean;
@@ -36,12 +37,30 @@ export interface CatalogItem {
 	lastAddedAt: string | null;
 }
 
+export interface RecipeSummary {
+	id: number;
+	name: string;
+	ingredientCount: number;
+	freq: number;
+	lastAddedAt: string | null;
+}
+
+export interface PendingCheck {
+	meals: { id: number; title: string; addedBy: string | null }[];
+	items: number;
+}
+
 export interface ListView {
 	/** id of the latest event included in this view; increases with every change */
 	version: number;
 	lists: ListSummary[];
 	entries: EntryView[];
 	catalog: CatalogItem[];
+	recipes: RecipeSummary[];
+	/** per list id: regular products not on that list */
+	regulars: Record<number, { id: number; name: string }[]>;
+	/** meals waiting to be checked (weekly list), if any */
+	pendingCheck: PendingCheck | null;
 }
 
 /** What the add sheet asks the layout to add. */

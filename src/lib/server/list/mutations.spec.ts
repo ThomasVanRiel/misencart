@@ -312,3 +312,27 @@ describe('getListView', () => {
 		expect(getListView(db, later).catalog.find((c) => c.name === 'Melk')?.freq).toBe(0);
 	});
 });
+
+describe('regulars', () => {
+	it('suggests products bought in most recent weeks that are not on the list', () => {
+		const brood = addName('Brood').itemId;
+		const kaas = addName('Kaas').itemId;
+		for (const e of open()) run({ type: 'remove', entryId: e.id });
+		const weeksAgo = (w: number) => new Date(Date.now() - (w * 7 + 1) * 86_400_000).toISOString();
+		for (const w of [0, 1, 2, 3, 4]) {
+			db.insert(events)
+				.values({ type: 'entry_ticked', listId: weekly, itemId: brood, at: weeksAgo(w) })
+				.run();
+		}
+		db.insert(events)
+			.values({ type: 'entry_ticked', listId: weekly, itemId: kaas, at: weeksAgo(0) })
+			.run();
+
+		const regulars = () => getListView(db).regulars;
+		expect(regulars()[weekly]).toEqual([{ id: brood, name: 'Brood' }]);
+		expect(regulars()[bulk]).toEqual([]);
+
+		addName('brood');
+		expect(regulars()[weekly]).toEqual([]);
+	});
+});

@@ -5,14 +5,9 @@
 import type { Mutation } from './mutations';
 import { displayName, normalizeName } from './normalize';
 import { mergeQty } from './quantity';
-import type { CatalogItem, EntryView, ListSummary } from './types';
+import type { ListView } from './types';
 
-export interface ViewState {
-	version?: number;
-	lists: ListSummary[];
-	entries: EntryView[];
-	catalog: CatalogItem[];
-}
+export type ViewState = Pick<ListView, 'lists' | 'entries' | 'catalog'> & Partial<ListView>;
 
 let tempId = -1;
 
@@ -47,6 +42,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 						qty: m.qty,
 						createdAt: new Date().toISOString(),
 						addedBy: [],
+						meals: [],
 						mealIds: [],
 						pending: true,
 						pendingAdd: m.id

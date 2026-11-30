@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type { Qty } from '../../quantity';
 
 /** UTC ISO-8601 timestamp, e.g. 2026-11-30T09:15:00.000Z */
@@ -70,6 +70,81 @@ export const itemAliases = sqliteTable(
 	(t) => [uniqueIndex('item_aliases_item_alias').on(t.itemId, t.normalizedAlias)]
 );
 
+export const recipes = sqliteTable('recipes', {
+	id: integer('id').primaryKey(),
+	name: text('name').notNull(),
+	normalizedName: text('normalized_name').notNull(),
+	servings: integer('servings'),
+	/** a pasted recipe, kept as-is for cooking */
+	originalText: text('original_text'),
+	instructions: text('instructions'),
+	createdAt: text('created_at').notNull().default(nowIso),
+	updatedAt: text('updated_at').notNull().default(nowIso),
+	archivedAt: text('archived_at')
+});
+
+export const recipeIngredients = sqliteTable(
+	'recipe_ingredients',
+	{
+		id: integer('id').primaryKey(),
+		recipeId: integer('recipe_id')
+			.notNull()
+			.references(() => recipes.id, { onDelete: 'cascade' }),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id),
+		qty: text('qty', { mode: 'json' })
+			.$type<Qty>()
+			.notNull()
+			.default(sql`'[]'`),
+		/** the raw line ("a small bunch"), if any */
+		qtyText: text('qty_text'),
+		optional: integer('optional', { mode: 'boolean' }).notNull().default(false),
+		position: integer('position').notNull().default(0)
+	},
+	(t) => [index('recipe_ingredients_recipe').on(t.recipeId, t.position)]
+);
+
+export const MEAL_STATUSES = ['planned', 'made', 'skipped'] as const;
+
+/**
+ * A recipe (or free text) someone intends to cook. `date` null = a one-off added from the
+ * add sheet, not on the week menu (M5).
+ */
+export const meals = sqliteTable(
+	'meals',
+	{
+		id: integer('id').primaryKey(),
+		date: text('date'),
+		position: integer('position').notNull().default(0),
+		recipeId: integer('recipe_id').references(() => recipes.id),
+		title: text('title').notNull(),
+		multiplier: real('multiplier').notNull().default(1),
+		addedBy: integer('added_by').references(() => members.id),
+		status: text('status', { enum: MEAL_STATUSES }).notNull().default('planned'),
+		statusAt: text('status_at'),
+		createdAt: text('created_at').notNull().default(nowIso)
+	},
+	(t) => [index('meals_date').on(t.date, t.position)]
+);
+
+export const mealChecks = sqliteTable(
+	'meal_checks',
+	{
+		id: integer('id').primaryKey(),
+		mealId: integer('meal_id')
+			.notNull()
+			.references(() => meals.id, { onDelete: 'cascade' }),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id),
+		decision: text('decision', { enum: ['buy', 'have'] }).notNull(),
+		decidedBy: integer('decided_by').references(() => members.id),
+		decidedAt: text('decided_at').notNull().default(nowIso)
+	},
+	(t) => [uniqueIndex('meal_checks_meal_item').on(t.mealId, t.itemId)]
+);
+
 export const ENTRY_STATUSES = ['open', 'bought', 'not_bought'] as const;
 export const NOT_BOUGHT_REASONS = ['sold_out', 'too_pricey', 'not_needed'] as const;
 
@@ -132,7 +207,9 @@ export const EVENT_TYPES = [
 	'search_pick',
 	'import_confirm',
 	'expiry_set',
-	'item_created'
+	'item_created',
+	'recipe_saved',
+	'recipe_archived'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -167,3 +244,5 @@ export type Item = typeof items.$inferSelect;
 export type ListEntry = typeof listEntries.$inferSelect;
 export type Member = typeof members.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
+export type Recipe = typeof recipes.$inferSelect;
+export type Meal = typeof meals.$inferSelect;

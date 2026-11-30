@@ -14,8 +14,9 @@ import {
 	type EventType
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
+import { applyCheck, planMeal } from '../recipes/check';
 
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 export class MutationError extends Error {
 	constructor(
@@ -32,11 +33,17 @@ export interface Actor {
 
 const now = () => new Date().toISOString();
 
-function logEvent(
+export function logEvent(
 	tx: Tx,
 	actor: Actor,
 	type: EventType,
-	fields: { listId?: number; itemId?: number; entryId?: number; payload?: Record<string, unknown> }
+	fields: {
+		listId?: number;
+		itemId?: number;
+		entryId?: number;
+		mealId?: number;
+		payload?: Record<string, unknown>;
+	}
 ) {
 	tx.insert(events)
 		.values({ type, memberId: actor.memberId, ...fields })
@@ -50,7 +57,7 @@ function getEntry(tx: Tx, entryId: number) {
 }
 
 /** Find an active product by exact name or alias, or create it. */
-function resolveItem(
+export function resolveItem(
 	tx: Tx,
 	actor: Actor,
 	item: AddMutation['item']
@@ -140,18 +147,29 @@ function recordSearchPick(
 	}
 }
 
-function add(tx: Tx, actor: Actor, m: AddMutation): AddResult {
-	const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();
-	if (!list) throw new MutationError(404, 'list not found');
-
-	const item = resolveItem(tx, actor, m.item);
+/**
+ * Put a product on a list: merge into the open entry or create one, record who/what added it
+ * (one source per meal, or one for the member) and log `entry_added`.
+ */
+export function addToList(
+	tx: Tx,
+	actor: Actor,
+	input: {
+		listId: number;
+		itemId: number;
+		qty: Qty;
+		mealIds?: number[];
+		itemCreated?: boolean;
+		mutationId?: string;
+	}
+): { entryId: number; created: boolean } {
 	const open = tx
 		.select()
 		.from(listEntries)
 		.where(
 			and(
-				eq(listEntries.listId, m.listId),
-				eq(listEntries.itemId, item.id),
+				eq(listEntries.listId, input.listId),
+				eq(listEntries.itemId, input.itemId),
 				eq(listEntries.status, 'open')
 			)
 		)
@@ -163,40 +181,61 @@ function add(tx: Tx, actor: Actor, m: AddMutation): AddResult {
 		entryId = open.id;
 		prevQty = open.qty;
 		tx.update(listEntries)
-			.set({ qty: mergeQty(open.qty, m.qty), updatedAt: now() })
+			.set({ qty: mergeQty(open.qty, input.qty), updatedAt: now() })
 			.where(eq(listEntries.id, open.id))
 			.run();
 	} else {
 		entryId = tx
 			.insert(listEntries)
-			.values({ listId: m.listId, itemId: item.id, qty: m.qty })
+			.values({ listId: input.listId, itemId: input.itemId, qty: input.qty })
 			.returning({ id: listEntries.id })
 			.get().id;
 	}
 
-	const sourceId = tx
-		.insert(entrySources)
-		.values({ entryId, memberId: actor.memberId })
-		.returning({ id: entrySources.id })
-		.get().id;
+	const mealIds = input.mealIds?.length ? input.mealIds : [null];
+	const sourceIds = mealIds.map(
+		(mealId) =>
+			tx
+				.insert(entrySources)
+				.values({ entryId, memberId: actor.memberId, mealId })
+				.returning({ id: entrySources.id })
+				.get().id
+	);
 
 	logEvent(tx, actor, 'entry_added', {
-		listId: m.listId,
-		itemId: item.id,
+		listId: input.listId,
+		itemId: input.itemId,
 		entryId,
 		payload: {
-			mutationId: m.id,
-			qty: m.qty,
+			mutationId: input.mutationId,
+			qty: input.qty,
 			prevQty,
 			created: !open,
-			itemCreated: item.created,
-			sourceId
+			itemCreated: input.itemCreated ?? false,
+			sourceId: sourceIds[0],
+			mealIds: input.mealIds
 		}
+	});
+
+	return { entryId, created: !open };
+}
+
+function add(tx: Tx, actor: Actor, m: AddMutation): AddResult {
+	const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();
+	if (!list) throw new MutationError(404, 'list not found');
+
+	const item = resolveItem(tx, actor, m.item);
+	const { entryId, created } = addToList(tx, actor, {
+		listId: m.listId,
+		itemId: item.id,
+		qty: m.qty,
+		itemCreated: item.created,
+		mutationId: m.id
 	});
 
 	if (m.search && 'id' in m.item) recordSearchPick(tx, actor, item.id, m.search);
 
-	return { entryId, itemId: item.id, created: !open, itemCreated: item.created };
+	return { entryId, itemId: item.id, created, itemCreated: item.created };
 }
 
 function undoAdd(tx: Tx, actor: Actor, target: string) {
@@ -364,6 +403,19 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 			case 'untick':
 				untick(tx, actor, m.entryId);
 				break;
+			case 'plan_meal':
+				result = { mealId: planMeal(tx, actor, m.recipeId) };
+				break;
+			case 'check': {
+				const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();
+				if (!list) throw new MutationError(404, 'list not found');
+				result = applyCheck(tx, actor, {
+					listId: m.listId,
+					mealIds: m.mealIds,
+					decisions: new Map(m.decisions.map((d) => [d.itemId, d.decision]))
+				});
+				break;
+			}
 		}
 		tx.insert(appliedMutations).values({ id: m.id, result }).run();
 		return result;

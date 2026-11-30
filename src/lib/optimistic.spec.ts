@@ -15,6 +15,7 @@ const view: ViewState = {
 			qty: [{ value: 6, unit: null }],
 			createdAt: '2026-11-30T08:00:00.000Z',
 			addedBy: [],
+			meals: [],
 			mealIds: []
 		}
 	],

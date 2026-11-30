@@ -31,10 +31,20 @@ export type Mutation =
 	| { id: string; type: 'set_qty'; entryId: number; qty: Qty }
 	| { id: string; type: 'remove'; entryId: number }
 	| { id: string; type: 'tick'; entryId: number }
-	| { id: string; type: 'untick'; entryId: number };
+	| { id: string; type: 'untick'; entryId: number }
+	/** plan a recipe as a one-off meal (date null) to check right away */
+	| { id: string; type: 'plan_meal'; recipeId: number }
+	/** check-screen result: decisions per product for these meals */
+	| {
+			id: string;
+			type: 'check';
+			listId: number;
+			mealIds: number[];
+			decisions: { itemId: number; decision: 'buy' | 'have' }[];
+	  };
 
 export type AddResult = { entryId: number; itemId: number; created: boolean; itemCreated: boolean };
-export type MutationResult = AddResult | { ok: true };
+export type MutationResult = AddResult | { mealId: number } | { added: number } | { ok: true };
 
 export type BatchItemResult =
 	{ ok: true; result: MutationResult } | { ok: false; status: number; error: string };
@@ -102,6 +112,28 @@ export function parseMutation(raw: unknown): Mutation | string {
 		case 'untick':
 			if (!isId(raw.entryId)) return 'invalid entryId';
 			return { id, type: raw.type, entryId: raw.entryId };
+		case 'plan_meal':
+			return isId(raw.recipeId)
+				? { id, type: 'plan_meal', recipeId: raw.recipeId }
+				: 'invalid recipeId';
+		case 'check': {
+			if (!isId(raw.listId)) return 'invalid listId';
+			if (
+				!Array.isArray(raw.mealIds) ||
+				!raw.mealIds.length ||
+				raw.mealIds.length > 100 ||
+				!raw.mealIds.every(isId)
+			)
+				return 'invalid mealIds';
+			if (!Array.isArray(raw.decisions) || raw.decisions.length > 1000) return 'invalid decisions';
+			const decisions: { itemId: number; decision: 'buy' | 'have' }[] = [];
+			for (const d of raw.decisions as unknown[]) {
+				if (!isObj(d) || !isId(d.itemId) || (d.decision !== 'buy' && d.decision !== 'have'))
+					return 'invalid decision';
+				decisions.push({ itemId: d.itemId, decision: d.decision });
+			}
+			return { id, type: 'check', listId: raw.listId, mealIds: raw.mealIds, decisions };
+		}
 		default:
 			return 'unknown type';
 	}

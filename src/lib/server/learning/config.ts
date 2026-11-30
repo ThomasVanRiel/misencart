@@ -36,3 +36,16 @@ export const ALIAS_PICKS_NEEDED = 2;
 export const ALIAS_PICKS_NEEDED_CONFIRMED = 1;
 /** Shorter queries are too ambiguous to become aliases. */
 export const ALIAS_MIN_LENGTH = 3;
+
+/** "Wellicht in huis": look at this many of the latest check decisions per product... */
+export const SKIP_WINDOW = 10;
+/** ...needing at least this many before trusting the rate (otherwise cold start rules apply)... */
+export const SKIP_MIN_DECISIONS = 3;
+/** ...and start unticked when at least this share was "have". */
+export const SKIP_RATE_THRESHOLD = 0.6;
+
+/** Regulars: share of the last REGULAR_WEEKS weeks with a purchase on that list. */
+export const REGULAR_WEEKS = 8;
+export const REGULAR_THRESHOLD = 0.6;
+/** Chips shown at most on Lijst. */
+export const REGULAR_MAX_CHIPS = 6;

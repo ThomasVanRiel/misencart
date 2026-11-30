@@ -1,0 +1,226 @@
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Mutation } from '../../mutations';
+import { parseRecipeInput, type RecipeInput } from '../../recipes';
+import { migrateDb, openDb, type Db } from '../db/client';
+import { entrySources, events, items, lists, mealChecks, meals } from '../db/schema';
+import { seed } from '../db/seed';
+import { applyMutation } from '../list/mutations';
+import { getListView } from '../list/queries';
+import { countTitles, getCheckView, pendingCheckSummary, scaleQty } from './check';
+import { archiveRecipe, getRecipe, listRecipes, saveRecipe } from './recipes';
+
+let db: Db;
+let weekly: number;
+let n = 0;
+const actor = { memberId: null };
+const run = (m: Record<string, unknown>) =>
+	applyMutation(db, actor, { id: `recipe-test-${++n}`, ...m } as Mutation);
+
+const curry: RecipeInput = {
+	name: 'kipcurry',
+	servings: 4,
+	instructions: 'Bak de kip.',
+	ingredients: [
+		{ item: { name: 'Kippendijen' }, qty: [{ value: 600, unit: 'g' }], optional: false },
+		{ item: { name: 'Uien' }, qty: [{ value: 2, unit: null }], optional: false },
+		{ item: { name: 'Rijst' }, qty: [{ value: 300, unit: 'g' }], optional: false },
+		{ item: { name: 'Koriander' }, qty: [{ value: 1, unit: 'bosje' }], optional: true }
+	]
+};
+const tacos: RecipeInput = {
+	name: 'Tacos',
+	servings: 4,
+	instructions: null,
+	ingredients: [
+		{ item: { name: 'uien' }, qty: [{ value: 2, unit: null }], optional: false },
+		{ item: { name: 'Tortillas' }, qty: [{ value: 8, unit: null }], optional: false }
+	]
+};
+
+function plan(recipeId: number) {
+	return (run({ type: 'plan_meal', recipeId }) as { mealId: number }).mealId;
+}
+const itemId = (name: string) => db.select().from(items).where(eq(items.name, name)).get()!.id;
+
+beforeEach(() => {
+	db = openDb(':memory:');
+	migrateDb(db);
+	seed(db);
+	weekly = db.select().from(lists).where(eq(lists.kind, 'weekly')).get()!.id;
+});
+
+describe('recipes', () => {
+	it('saves a recipe, creating and reusing products', () => {
+		const id = saveRecipe(db, actor, curry);
+		const r = getRecipe(db, id)!;
+		expect(r.name).toBe('Kipcurry');
+		expect(r.ingredients.map((i) => [i.name, i.optional])).toEqual([
+			['Kippendijen', false],
+			['Uien', false],
+			['Rijst', false], // seeded staple, reused
+			['Koriander', true]
+		]);
+		expect(db.select().from(items).where(eq(items.normalizedName, 'rijst')).all()).toHaveLength(1);
+	});
+
+	it('updates in place and drops duplicate products', () => {
+		const id = saveRecipe(db, actor, curry);
+		saveRecipe(db, actor, {
+			...curry,
+			id,
+			name: 'Curry',
+			ingredients: [curry.ingredients[0], curry.ingredients[0], curry.ingredients[1]]
+		});
+		const r = getRecipe(db, id)!;
+		expect(r.name).toBe('Curry');
+		expect(r.ingredients.map((i) => i.name)).toEqual(['Kippendijen', 'Uien']);
+	});
+
+	it('archives (history is kept) and lists active recipes with counts', () => {
+		const a = saveRecipe(db, actor, curry);
+		saveRecipe(db, actor, tacos);
+		plan(a);
+		expect(listRecipes(db).map((r) => [r.name, r.ingredientCount, r.freq])).toEqual([
+			['Kipcurry', 4, 1],
+			['Tacos', 2, 0]
+		]);
+		archiveRecipe(db, actor, a);
+		expect(getRecipe(db, a)).toBeNull();
+		expect(listRecipes(db).map((r) => r.name)).toEqual(['Tacos']);
+		expect(db.select().from(events).where(eq(events.type, 'recipe_archived')).all()).toHaveLength(
+			1
+		);
+	});
+
+	it('validates editor input', () => {
+		expect(parseRecipeInput({ ...curry })).toMatchObject({ name: 'kipcurry' });
+		expect(parseRecipeInput({ ...curry, name: ' ' })).toBe('invalid name');
+		expect(parseRecipeInput({ ...curry, servings: 0 })).toBe('invalid servings');
+		expect(
+			parseRecipeInput({ ...curry, ingredients: [{ item: {}, qty: [], optional: false }] })
+		).toBe('invalid ingredient');
+		expect(parseRecipeInput({ ...curry, instructions: '  ' })).toMatchObject({
+			instructions: null
+		});
+	});
+});
+
+describe('check screen', () => {
+	it('merges ingredients of several meals and suggests decisions', () => {
+		plan(saveRecipe(db, actor, curry));
+		plan(saveRecipe(db, actor, tacos));
+		const view = getCheckView(db, weekly);
+		expect(view.meals.map((m) => m.title)).toEqual(['Kipcurry', 'Tacos']);
+		const line = (name: string) => view.lines.find((l) => l.name === name)!;
+		expect(line('Uien')).toMatchObject({
+			qty: [{ value: 4, unit: null }],
+			meals: ['Kipcurry', 'Tacos'],
+			decision: 'buy'
+		});
+		expect(line('Rijst')).toMatchObject({ decision: 'have', reason: { kind: 'staple' } });
+		expect(line('Koriander')).toMatchObject({ decision: 'have', reason: { kind: 'optional' } });
+		expect(line('Kippendijen').decision).toBe('buy');
+	});
+
+	it('merges products already on the list without asking', () => {
+		run({ type: 'add', listId: weekly, item: { name: 'Uien' }, qty: [{ value: 1, unit: null }] });
+		plan(saveRecipe(db, actor, curry));
+		const view = getCheckView(db, weekly);
+		expect(view.lines.some((l) => l.name === 'Uien')).toBe(false);
+		expect(view.onList).toEqual([
+			{ itemId: itemId('Uien'), name: 'Uien', qty: [{ value: 2, unit: null }] }
+		]);
+	});
+
+	it('applies decisions: buys go on the list with meal sources, the meal is checked', () => {
+		const meal = plan(saveRecipe(db, actor, curry));
+		run({ type: 'add', listId: weekly, item: { name: 'Uien' }, qty: [{ value: 1, unit: null }] });
+		const result = run({
+			type: 'check',
+			listId: weekly,
+			mealIds: [meal],
+			decisions: [
+				{ itemId: itemId('Kippendijen'), decision: 'buy' },
+				{ itemId: itemId('Rijst'), decision: 'buy' },
+				{ itemId: itemId('Koriander'), decision: 'have' }
+			]
+		});
+		expect(result).toEqual({ added: 3 });
+
+		const entries = getListView(db).entries;
+		expect(entries.map((e) => [e.name, e.qty, e.meals])).toEqual([
+			['Uien', [{ value: 3, unit: null }], ['Kipcurry']],
+			['Kippendijen', [{ value: 600, unit: 'g' }], ['Kipcurry']],
+			['Rijst', [{ value: 300, unit: 'g' }], ['Kipcurry']]
+		]);
+		expect(db.select().from(mealChecks).all()).toHaveLength(4);
+		expect(getCheckView(db, weekly).meals).toEqual([]);
+		expect(pendingCheckSummary(db, weekly)).toBeNull();
+		expect(db.select().from(entrySources).where(eq(entrySources.mealId, meal)).all()).toHaveLength(
+			3
+		);
+	});
+
+	it('is safe to apply twice (another phone checked meanwhile)', () => {
+		const meal = plan(saveRecipe(db, actor, curry));
+		run({ type: 'check', listId: weekly, mealIds: [meal], decisions: [] });
+		expect(run({ type: 'check', listId: weekly, mealIds: [meal], decisions: [] })).toEqual({
+			added: 0
+		});
+		expect(getListView(db).entries).toHaveLength(2);
+	});
+
+	it('only checks the meals asked for', () => {
+		const a = plan(saveRecipe(db, actor, curry));
+		plan(saveRecipe(db, actor, tacos));
+		run({ type: 'check', listId: weekly, mealIds: [a], decisions: [] });
+		expect(getCheckView(db, weekly).meals.map((m) => m.title)).toEqual(['Tacos']);
+		expect(pendingCheckSummary(db, weekly)).toMatchObject({ items: 2 });
+	});
+
+	it('learns "Wellicht in huis" from decisions', () => {
+		const id = saveRecipe(db, actor, tacos);
+		const tortillas = itemId('Tortillas');
+		for (let i = 0; i < 3; i++) {
+			const meal = plan(id);
+			expect(getCheckView(db, weekly).lines.find((l) => l.itemId === tortillas)?.decision).toBe(
+				'buy'
+			);
+			run({
+				type: 'check',
+				listId: weekly,
+				mealIds: [meal],
+				decisions: [{ itemId: tortillas, decision: 'have' }]
+			});
+			// clear the list so "already on the list" doesn't hide lines
+			for (const e of getListView(db).entries) run({ type: 'remove', entryId: e.id });
+		}
+		plan(id);
+		expect(getCheckView(db, weekly).lines.find((l) => l.itemId === tortillas)).toMatchObject({
+			decision: 'have',
+			reason: { kind: 'skipped', have: 3, n: 3 }
+		});
+	});
+
+	it('scales quantities by the meal multiplier', () => {
+		const meal = plan(saveRecipe(db, actor, tacos));
+		db.update(meals).set({ multiplier: 1.5 }).where(eq(meals.id, meal)).run();
+		expect(getCheckView(db, weekly).lines.find((l) => l.name === 'Tortillas')?.qty).toEqual([
+			{ value: 12, unit: null }
+		]);
+		expect(scaleQty([{ value: 1, unit: 'kg' }], 1 / 3)).toEqual([{ value: 0.33, unit: 'kg' }]);
+	});
+
+	it('rejects planning unknown or archived recipes', () => {
+		const id = saveRecipe(db, actor, tacos);
+		archiveRecipe(db, actor, id);
+		expect(() => plan(id)).toThrow(/recipe not found/);
+	});
+});
+
+describe('countTitles', () => {
+	it('folds repeated meals', () => {
+		expect(countTitles(['Tacos', 'Curry', 'Tacos'])).toEqual(['Tacos ×2', 'Curry']);
+	});
+});
