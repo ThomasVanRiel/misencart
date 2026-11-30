@@ -41,7 +41,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 
 | Table | Columns | Notes |
 |---|---|---|
-| `meals` | id, date, position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. |
+| `meals` | id, date (nullable), position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. `date` null = a one-off recipe added from the add sheet (straight to checking, not on the week menu). |
 | `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
 | `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional. Cleared when the linked meal is made/skipped or the week rolls over. |
 
@@ -59,7 +59,7 @@ Event types: `item_created`, `entry_added`, `entry_qty_changed`, `entry_removed`
 
 `item_stats`: item_id, list_id, order_pos (0..1), order_weight, skip_rate, skip_n, usual_qty_value, usual_qty_unit, regular_score, preferred_list, updated_at.
 
-Recomputed incrementally after each relevant event, and fully by a `recompute` script.
+Recomputed incrementally after each relevant event, and fully by a `recompute` script. Until walking order (M3) needs it, skip rates and regular scores are computed from the event log on the fly (the data is small), so there is nothing to cache yet.
 
 ## Learning logic
 

@@ -1,14 +1,16 @@
 <!--
-	Snel toevoegen: fuzzy search, amounts, multi-add and pasted lists.
+	Snel toevoegen: fuzzy search over products and recipes, amounts, multi-add and pasted lists.
 	Enter adds the highlighted top result (or creates a new product) and clears the field.
+	Picking a recipe plans it as a one-off meal and opens the check screen.
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { relativeTime, segments } from '#lib/format.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { parseInput } from '#lib/parse.ts';
 	import { formatQty, mergeQty } from '#lib/quantity.ts';
 	import { confidentMatch, createIndex, didYouMean, type SearchResult } from '#lib/search.ts';
-	import type { AddRequest, CatalogItem, ListView } from '#lib/types.ts';
+	import type { AddRequest, CatalogItem, ListView, RecipeSummary } from '#lib/types.ts';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -18,28 +20,57 @@
 		listId: number;
 		/** add one or more products; the sheet stays open for the next entry */
 		onadd: (requests: AddRequest[]) => void;
+		/** plan a recipe and go to the check screen */
+		onplan: (recipeId: number) => void;
 	}
 
-	let { open, onclose, view, listId, onadd }: Props = $props();
+	type Result =
+		| { kind: 'item'; r: SearchResult<CatalogItem> }
+		| { kind: 'recipe'; r: SearchResult<RecipeSummary & { aliases: string[] }> };
+
+	let { open, onclose, view, listId, onadd, onplan }: Props = $props();
 	let query = $state('');
+	let filter = $state<'all' | 'recipes' | 'products'>('all');
 	let field: HTMLTextAreaElement | undefined = $state();
 
 	const index = $derived(createIndex(view.catalog));
+	const recipeIndex = $derived(createIndex(view.recipes.map((r) => ({ ...r, aliases: [] }))));
 	const lines = $derived(parseInput(query));
 	const line = $derived(lines.length === 1 ? lines[0] : undefined);
-	const results = $derived(line ? index.search(line.name, 6) : []);
-	const exact = $derived(line ? index.exact(line.name) : undefined);
-	const suggestion = $derived(line && !exact ? didYouMean(results) : undefined);
-	const library = $derived(
-		[...view.catalog]
-			.sort(
-				(a, b) =>
-					b.freq - a.freq ||
-					(b.lastAddedAt ?? '').localeCompare(a.lastAddedAt ?? '') ||
-					a.name.localeCompare(b.name, 'nl')
-			)
-			.slice(0, 8)
+	const itemResults = $derived(line ? index.search(line.name, 6) : []);
+	const results = $derived<Result[]>(
+		line
+			? [
+					...itemResults.map((r) => ({ kind: 'item' as const, r })),
+					// amounts make no sense for recipes ("2 tacos" is a product search)
+					...(line.qty.length ? [] : recipeIndex.search(line.name, 3)).map((r) => ({
+						kind: 'recipe' as const,
+						r
+					}))
+				]
+					.sort((a, b) => b.r.score - a.r.score)
+					.slice(0, 6)
+			: []
 	);
+	const exact = $derived(line ? index.exact(line.name) : undefined);
+	const suggestion = $derived(line && !exact ? didYouMean(itemResults) : undefined);
+	const byUse = <T extends { freq: number; lastAddedAt: string | null; name: string }>(
+		a: T,
+		b: T
+	) =>
+		b.freq - a.freq ||
+		(b.lastAddedAt ?? '').localeCompare(a.lastAddedAt ?? '') ||
+		a.name.localeCompare(b.name, 'nl');
+	const library = $derived([
+		...(filter === 'products' ? [] : [...view.recipes].sort(byUse).slice(0, 6)).map((r) => ({
+			kind: 'recipe' as const,
+			r
+		})),
+		...(filter === 'recipes' ? [] : [...view.catalog].sort(byUse).slice(0, 8)).map((r) => ({
+			kind: 'item' as const,
+			r
+		}))
+	]);
 
 	/** What each line of a multi-add resolves to. */
 	const plan = $derived(
@@ -78,10 +109,15 @@
 		field?.focus();
 	}
 
-	function addResult(result: SearchResult<CatalogItem>) {
+	function choose(result: Result) {
 		if (!line) return;
-		const search = result.kind === 'exact' ? undefined : { query: line.name, kind: result.kind };
-		done([{ item: { id: result.item.id, name: result.item.name }, line, search }]);
+		if (result.kind === 'recipe') {
+			onplan(result.r.item.id);
+			return;
+		}
+		const r = result.r;
+		const search = r.kind === 'exact' ? undefined : { query: line.name, kind: r.kind };
+		done([{ item: { id: r.item.id, name: r.item.name }, line, search }]);
 	}
 
 	function addSuggestion(item: CatalogItem) {
@@ -117,8 +153,13 @@
 		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
 		event.preventDefault();
 		if (plan.length) addAll();
-		else if (results[0]) addResult(results[0]);
+		else if (results[0]) choose(results[0]);
 		else if (line) addNew();
+	}
+
+	function tag(result: Result, top: boolean): string {
+		if (result.kind === 'recipe') return nl.add.tagRecipe;
+		return top ? nl.add.tagProductEnter : nl.add.tagProduct;
 	}
 </script>
 
@@ -175,26 +216,25 @@
 		{:else if line}
 			<div class="box">
 				<ul aria-label={nl.add.results}>
-					{#each results as result, i (result.item.id)}
-						{@const sub = stateLine(result.item)}
+					{#each results as result, i (`${result.kind}-${result.r.item.id}`)}
 						<li class="res" class:top={i === 0}>
 							<span class="t">
-								<span class="tag">{i === 0 ? nl.add.tagProductEnter : nl.add.tagProduct}</span>
-								<span>
-									{#each segments(result.item.name, result.highlight) as seg, j (j)}{#if seg.hit}<b>
-												{seg.text}
-											</b>{:else}{seg.text}{/if}{/each}{#if line.qty.length}&nbsp;{formatQty(
-											line.qty
-										)}{/if}
-								</span>
-								{#if result.viaAlias}<span class="s">“{result.matched}”</span>{/if}
-								{#if sub}<span class="s">{sub}</span>{/if}
+								<span class="tag">{tag(result, i === 0)}</span>
+								<!-- prettier-ignore -->
+								<span class="name">{#each segments(result.r.item.name, result.r.highlight) as seg, j (j)}{#if seg.hit}<b>{seg.text}</b>{:else}{seg.text}{/if}{/each}{#if result.kind === 'item' && line.qty.length}&nbsp;{formatQty(line.qty)}{/if}</span>
+								{#if result.r.viaAlias}<span class="s">“{result.r.matched}”</span>{/if}
+								{#if result.kind === 'item'}
+									{@const sub = stateLine(result.r.item)}
+									{#if sub}<span class="s">{sub}</span>{/if}
+								{:else}
+									<span class="s">{nl.add.recipeSub(result.r.item.ingredientCount)}</span>
+								{/if}
 							</span>
 							<button
 								type="button"
 								class="add"
-								aria-label={nl.add.addLabel(result.item.name)}
-								onclick={() => addResult(result)}
+								aria-label={nl.add.addLabel(result.r.item.name)}
+								onclick={() => choose(result)}
 							>
 								{nl.add.addButton}
 							</button>
@@ -223,23 +263,51 @@
 
 		<p class="hint">{nl.add.hint}</p>
 
-		{#if !query.trim() && library.length}
+		{#if !query.trim()}
 			<section class="library">
 				<h2>{nl.add.library}</h2>
-				<div class="grid">
-					{#each library as item (item.id)}
+				<div class="filters" role="group" aria-label={nl.add.library}>
+					{#each [['all', nl.add.filterAll], ['recipes', nl.add.filterRecipes], ['products', nl.add.filterProducts]] as const as [value, label] (value)}
 						<button
 							type="button"
-							class="tile"
-							aria-label={nl.add.addLabel(item.name)}
-							onclick={() => addFromLibrary(item)}
+							class="f"
+							aria-pressed={filter === value}
+							onclick={() => (filter = value)}
 						>
-							<span class="tag">{nl.add.tagProduct}</span>{item.name}
+							{label}
 						</button>
+					{/each}
+				</div>
+				<div class="grid">
+					{#each library as entry (`${entry.kind}-${entry.r.id}`)}
+						{#if entry.kind === 'recipe'}
+							<button
+								type="button"
+								class="tile"
+								aria-label={nl.add.addLabel(entry.r.name)}
+								onclick={() => onplan(entry.r.id)}
+							>
+								<span class="tag">{nl.add.tagRecipeCount(entry.r.ingredientCount)}</span>{entry.r
+									.name}
+							</button>
+						{:else}
+							<button
+								type="button"
+								class="tile"
+								aria-label={nl.add.addLabel(entry.r.name)}
+								onclick={() => addFromLibrary(entry.r)}
+							>
+								<span class="tag">{nl.add.tagProduct}</span>{entry.r.name}
+							</button>
+						{/if}
 					{/each}
 				</div>
 			</section>
 		{/if}
+	</div>
+
+	<div class="actions">
+		<a class="secondary" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.add.newRecipe}</a>
 	</div>
 </Sheet>
 
@@ -444,6 +512,48 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.f {
+		height: 36px;
+		padding: 0 12px;
+		border-radius: 18px;
+		border: 1px solid var(--c-border-strong);
+		background: var(--c-surface);
+		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.f[aria-pressed='true'] {
+		background: var(--c-ink);
+		border-color: var(--c-ink);
+		color: #fff;
+	}
+
+	.actions {
+		display: grid;
+		padding: 0 var(--gutter) 20px;
+	}
+
+	.secondary {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 48px;
+		border-radius: var(--radius);
+		border: 1px solid var(--c-border-strong);
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-size: 14px;
+		font-weight: 600;
+		text-decoration: none;
 	}
 
 	.tile {

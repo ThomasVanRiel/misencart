@@ -48,6 +48,15 @@ export const nl = {
 		ticked: (name: string) => `${name} afgevinkt`,
 		edit: (name: string) => `${name} bewerken`,
 		addedBy: (names: string[]) => `Door ${names.join(', ')}`,
+		regulars: 'Vaste producten die nog niet op de lijst staan',
+		addRegular: (name: string) => `+ ${name}`,
+		addRegularLabel: (name: string) => `${name} toevoegen`,
+		pendingOne: (who: string | null, title: string) =>
+			who ? `${who} voegde ${title} toe` : `${title} wacht om nagekeken te worden`,
+		pendingMany: (n: number) => `${n} maaltijden wachten om nagekeken te worden`,
+		pendingItems: (n: number) =>
+			n === 1 ? 'nog 1 ingrediënt na te kijken' : `nog ${n} ingrediënten na te kijken`,
+		checkLink: 'Nakijken ›',
 		saving: 'Wordt bewaard…'
 	},
 
@@ -84,7 +93,76 @@ export const nl = {
 		addedMany: (n: number) => `${n} producten toegevoegd`,
 		addMany: (n: number) => `${n} producten toevoegen`,
 		isNew: 'nieuw product',
-		library: 'Jouw producten'
+		library: 'Jouw recepten & producten',
+		tagRecipe: 'Recept',
+		tagRecipeCount: (n: number) => `Recept · ${n}`,
+		recipeSub: (n: number) => `${n} ingrediënten · daarna nakijken`,
+		filterAll: 'Alles',
+		filterRecipes: 'Recepten',
+		filterProducts: 'Producten'
+	},
+
+	check: {
+		title: 'Ingrediënten nakijken',
+		back: '‹ Terug',
+		summary: (meals: number, products: number, onList: number) =>
+			[
+				meals === 1 ? '1 maaltijd' : `${meals} maaltijden`,
+				`samengevoegd tot ${products} ${products === 1 ? 'product' : 'producten'}`,
+				onList ? `${onList} al op de lijst` : ''
+			]
+				.filter(Boolean)
+				.join(' · '),
+		toBuy: 'Te kopen',
+		toBuyHint: 'tik om uit te vinken',
+		maybeHome: 'Wellicht in huis',
+		maybeHomeHint: 'Die sla je meestal over. Vink enkel aan wat op is.',
+		more: (n: number) => `+ ${n} meer`,
+		reasonSkipped: (have: number, n: number) => `${have} van de laatste ${n} keer overgeslagen`,
+		reasonStaple: 'Meestal in huis',
+		reasonOptional: 'Optioneel in het recept',
+		bought: (when: string) => `${when} gekocht`,
+		markedOut: 'Op — net door jou aangevinkt',
+		submit: (n: number) =>
+			n === 0
+				? 'Niets op de lijst zetten'
+				: n === 1
+					? '1 product op de lijst zetten'
+					: `${n} producten op de lijst zetten`,
+		done: (n: number) =>
+			n === 1 ? '1 product op de lijst gezet' : `${n} producten op de lijst gezet`,
+		nothing: 'Er is niets na te kijken.',
+		toList: 'Naar de lijst'
+	},
+
+	recipe: {
+		back: '‹ Recepten',
+		newTitle: 'Nieuw recept',
+		save: 'Bewaren',
+		name: 'Naam',
+		servings: 'Porties',
+		fewer: 'Minder porties',
+		more: 'Meer porties',
+		ingredients: 'Ingrediënten',
+		optionalHint: 'optioneel = standaard niet aangevinkt',
+		optional: 'optioneel',
+		optionalLabel: (name: string) => `${name} is optioneel`,
+		amountLabel: (name: string) => `Hoeveelheid ${name}`,
+		removeIngredient: (name: string) => `${name} weghalen`,
+		addIngredient: '+ Ingrediënt toevoegen',
+		addIngredientHint: 'typ “2 uien”',
+		addIngredientLabel: 'Ingrediënt toevoegen',
+		isNew: 'nieuw product',
+		noIngredients: 'Nog geen ingrediënten.',
+		instructions: 'Bereiding & originele tekst',
+		instructionsLabel: 'Bereiding',
+		originalText: 'Originele tekst',
+		delete: 'Recept verwijderen',
+		confirmDelete: 'Dit recept verwijderen? Eerdere maaltijden blijven bewaard.',
+		nameRequired: 'Geef het recept een naam.',
+		saved: (name: string) => `${name} bewaard`,
+		deleted: (name: string) => `${name} verwijderd`,
+		addToList: 'Op de lijst zetten'
 	},
 
 	auth: {
@@ -129,6 +207,10 @@ export const nl = {
 
 	recipes: {
 		title: 'Recepten',
-		comingSoon: 'Recepten komen in een volgende versie.'
+		search: 'Zoek een recept',
+		empty: 'Nog geen recepten. Maak er een met “Nieuw recept”.',
+		noMatch: 'Geen recept gevonden.',
+		new: 'Nieuw recept',
+		count: (n: number) => (n === 1 ? '1 ingrediënt' : `${n} ingrediënten`)
 	}
 } as const;

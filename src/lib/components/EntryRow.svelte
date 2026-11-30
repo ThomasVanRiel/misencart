@@ -11,7 +11,11 @@
 
 	let { entry, ontick, onopen }: Props = $props();
 	const qty = $derived(formatQty(entry.qty));
-	const source = $derived(entry.addedBy.length ? nl.list.addedBy(entry.addedBy) : '');
+	const source = $derived(
+		[entry.meals.join(', '), entry.addedBy.length ? nl.list.addedBy(entry.addedBy) : '']
+			.filter(Boolean)
+			.join(' · ')
+	);
 </script>
 
 <li class:pending={entry.pending}>

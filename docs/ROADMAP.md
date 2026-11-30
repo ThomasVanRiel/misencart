@@ -21,10 +21,10 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Alias learning from search picks
 
 ### M2 · Recipes + check screen
-- [ ] Recipes CRUD with ingredient lines and *optioneel*
-- [ ] Add a recipe → check screen → entries with meal sources
-- [ ] Skip-rate learning, "Wellicht in huis" with reasons, staple seed
-- [ ] Regulars chips on Lijst
+- [x] Recipes CRUD with ingredient lines and *optioneel*
+- [x] Add a recipe → check screen → entries with meal sources
+- [x] Skip-rate learning, "Wellicht in huis" with reasons, staple seed
+- [x] Regulars chips on Lijst
 
 ### M3 · Shop mode + walking order
 - [ ] Trips; full-screen shop mode; Wake Lock; tick/untick in place

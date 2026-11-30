@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import EntryRow from '#lib/components/EntryRow.svelte';
@@ -8,6 +9,8 @@
 	const view = $derived(app.view());
 	const active = $derived(view.lists.find((l) => l.kind === ui.activeList) ?? view.lists[0]);
 	const entries = $derived(view.entries.filter((e) => e.listId === active?.id));
+	const regulars = $derived(active ? (view.regulars[active.id] ?? []) : []);
+	const pending = $derived(view.pendingCheck);
 </script>
 
 <h1>{nl.list.title}</h1>
@@ -27,6 +30,20 @@
 	{/each}
 </div>
 
+{#if pending}
+	<a class="banner" href={resolve('/check')}>
+		<span class="banner-text">
+			<b>
+				{pending.meals.length === 1
+					? nl.list.pendingOne(pending.meals[0].addedBy, pending.meals[0].title)
+					: nl.list.pendingMany(pending.meals.length)}
+			</b>
+			<span>{nl.list.pendingItems(pending.items)}</span>
+		</span>
+		<span class="banner-link">{nl.list.checkLink}</span>
+	</a>
+{/if}
+
 <button type="button" class="add-bar" onclick={app.openAdd}>
 	<svg
 		width="18"
@@ -42,6 +59,27 @@
 	</svg>
 	{nl.list.addPlaceholder}
 </button>
+
+{#if regulars.length}
+	<section class="regulars">
+		<h2>{nl.list.regulars}</h2>
+		<div class="chips">
+			{#each regulars as item (item.id)}
+				<button
+					type="button"
+					class="chip"
+					aria-label={nl.list.addRegularLabel(item.name)}
+					onclick={() =>
+						app.add([
+							{ item: { id: item.id, name: item.name }, line: { name: item.name, qty: [] } }
+						])}
+				>
+					{nl.list.addRegular(item.name)}
+				</button>
+			{/each}
+		</div>
+	</section>
+{/if}
 
 <div role="tabpanel" id="list-panel" aria-labelledby="list-tab-{active?.kind}">
 	{#if entries.length}
@@ -98,6 +136,71 @@
 		font-size: 15px;
 		text-align: left;
 		cursor: text;
+	}
+
+	.banner {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 14px;
+		border-radius: var(--radius);
+		background: var(--c-warn-tint);
+		border: 1px solid var(--c-warn-border);
+		color: var(--c-ink);
+		text-decoration: none;
+	}
+
+	.banner-text {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		font-size: 12px;
+		color: #6b4a33;
+	}
+
+	.banner-text b {
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--c-ink);
+	}
+
+	.banner-link {
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--c-warn);
+	}
+
+	.regulars {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.regulars h2 {
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--c-muted);
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		height: 44px;
+		padding: 0 14px;
+		border-radius: 22px;
+		border: 1px dashed var(--c-control);
+		background: none;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
 	}
 
 	.box {

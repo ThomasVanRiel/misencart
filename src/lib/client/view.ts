@@ -1,10 +1,13 @@
 import { getContext, setContext } from 'svelte';
-import type { EntryView, ListView } from '#lib/types.ts';
+import type { AddRequest, EntryView, ListView } from '#lib/types.ts';
 
 export interface AppContext {
 	/** the list view with pending changes applied */
 	view: () => ListView;
 	openAdd: () => void;
+	add: (requests: AddRequest[]) => void;
+	/** plan a recipe as a one-off meal and open the check screen */
+	planRecipe: (recipeId: number) => Promise<void>;
 	openEntry: (entry: EntryView) => Promise<void>;
 	tick: (entry: EntryView) => Promise<void>;
 }
