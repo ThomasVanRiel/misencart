@@ -308,7 +308,14 @@ export const nl = {
 		rename: 'Naam wijzigen',
 		renameLabel: (name: string) => `Nieuwe naam voor ${name}`,
 		save: 'Bewaren',
-		renameHint: 'Met deze naam meldt het gezin zich aan op nieuwe toestellen.'
+		renameHint: 'Met deze naam meldt het gezin zich aan op nieuwe toestellen.',
+		sharedTitle: 'Gedeelde recepten',
+		sharedBy: (family: string, author: string | null) =>
+			author ? `${family} · door ${author}` : family,
+		removeShared: 'Verwijderen',
+		removeSharedLabel: (name: string) => `${name} verwijderen`,
+		confirmRemoveShared: (name: string) =>
+			`${name} van de server halen? Gezinnen die het toegevoegd hebben, houden een eigen kopie. Het gezin kan het later opnieuw delen.`
 	},
 
 	import: {

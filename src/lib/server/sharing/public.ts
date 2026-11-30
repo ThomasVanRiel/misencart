@@ -194,6 +194,63 @@ export function unpublishRecipe(
 		db.transaction((tx) => logEvent(tx, actor, 'recipe_unpublished', { payload: { recipeId } }));
 }
 
+// --- server admin (`/admin`) ---
+
+export interface AdminShared {
+	id: number;
+	name: string;
+	author: string | null;
+	householdId: number;
+	family: string;
+	updatedAt: string;
+}
+
+/** Every recipe currently shared, with the family that shares it (only `/admin` sees that). */
+export function listSharedForAdmin(system: SystemDb): AdminShared[] {
+	return system
+		.select({
+			id: publicRecipes.id,
+			name: publicRecipes.name,
+			author: publicRecipes.author,
+			householdId: publicRecipes.householdId,
+			family: households.name,
+			updatedAt: publicRecipes.updatedAt
+		})
+		.from(publicRecipes)
+		.innerJoin(households, eq(households.id, publicRecipes.householdId))
+		.where(isNull(publicRecipes.removedAt))
+		.orderBy(asc(publicRecipes.normalizedName))
+		.all();
+}
+
+/**
+ * The server admin takes a shared recipe off the server: the same as the author switching
+ * sharing off (linked copies become their families' own). The author can share it again.
+ * Returns the author family and recipe, so the caller can log it in their database.
+ */
+export function removeSharedByAdmin(
+	system: SystemDb,
+	publicId: number,
+	now = new Date()
+): { householdId: number; recipeId: number } | null {
+	const row = system
+		.update(publicRecipes)
+		.set({ removedAt: now.toISOString() })
+		.where(and(eq(publicRecipes.id, publicId), isNull(publicRecipes.removedAt)))
+		.returning({ householdId: publicRecipes.householdId, recipeId: publicRecipes.sourceRecipeId })
+		.get();
+	return row ?? null;
+}
+
+/** Log the admin's removal in the author family's event log. */
+export function logAdminRemoval(db: Db, recipeId: number): void {
+	db.transaction((tx) =>
+		logEvent(tx, { memberId: null }, 'recipe_unpublished', {
+			payload: { recipeId, reason: 'admin' }
+		})
+	);
+}
+
 /** After saving a shared recipe: share the new version, keeping the author name. */
 export function republishIfShared(
 	system: SystemDb,

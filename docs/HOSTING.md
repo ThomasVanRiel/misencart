@@ -204,6 +204,7 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 | **Naam wijzigen** | Renames a family; they sign in with the new name on new phones (signed-in phones are unaffected). |
 | **Nieuwe gezinscode** (under Naam wijzigen) | For a family that forgot its code: sets a new random code, shown once for you to pass on, and signs out all their phones. |
 | **Uitschakelen / Weer inschakelen** | A switched-off family can't sign in; their data stays. |
+| **Verwijderen** (under Gedeelde recepten) | Takes a shared recipe off the server, as if the family stopped sharing it: families that added it keep their own copy. Only you see which family shared what; the family can share it again. |
 
 Be honest with friends: whoever runs the server can technically read the families' data. The data isn't encrypted per family.
 

@@ -155,6 +155,34 @@
 			</ul>
 		</section>
 	{/if}
+
+	{#if data.shared.length}
+		<section>
+			<h2>{nl.admin.sharedTitle}</h2>
+			<ul class="box">
+				{#each data.shared as r (r.id)}
+					<li>
+						<span class="t">
+							<b>{r.name}</b>
+							<span class="s">{nl.admin.sharedBy(r.family, r.author)}</span>
+						</span>
+						<form
+							method="POST"
+							action="?/removeShared"
+							use:enhance={({ cancel }) => {
+								if (!confirm(nl.admin.confirmRemoveShared(r.name))) cancel();
+							}}
+						>
+							<input type="hidden" name="id" value={r.id} />
+							<button class="small danger" aria-label={nl.admin.removeSharedLabel(r.name)}>
+								{nl.admin.removeShared}
+							</button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 </main>
 
 <Toast />

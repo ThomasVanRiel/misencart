@@ -15,6 +15,9 @@ import {
 	getPublic,
 	linkPublic,
 	listPublic,
+	listSharedForAdmin,
+	logAdminRemoval,
+	removeSharedByAdmin,
 	publicAuthors,
 	publishRecipe,
 	republishIfShared,
@@ -133,6 +136,42 @@ describe('publishing', () => {
 		publish(bolo);
 		setHouseholdDisabled(system, aId, true);
 		expect(listPublic(system)).toEqual([]);
+	});
+});
+
+describe('admin removal', () => {
+	it('lists shared recipes with their family, also of a disabled family', () => {
+		publish(saveRecipe(a, actor, bolognese));
+		setHouseholdDisabled(system, aId, true);
+		expect(listSharedForAdmin(system).map((r) => [r.name, r.author, r.family])).toEqual([
+			['Bolognese', 'Lies', 'peeters']
+		]);
+	});
+
+	it('takes it off the server like unsharing: linked copies become their own', () => {
+		const bolo = saveRecipe(a, actor, bolognese);
+		const publicId = publish(bolo);
+		const linked = linkPublic(system, b, actor, bId, publicId);
+
+		expect(removeSharedByAdmin(system, publicId, tick())).toEqual({
+			householdId: aId,
+			recipeId: bolo
+		});
+		expect(removeSharedByAdmin(system, publicId, tick())).toBeNull();
+		logAdminRemoval(a, bolo);
+
+		expect(listSharedForAdmin(system)).toEqual([]);
+		expect(getPublic(system, publicId)).toBeNull();
+		expect(shareState(system, aId, bolo)).toBeNull();
+		// saving the author's recipe does not bring it back
+		republishIfShared(system, a, actor, aId, bolo);
+		expect(listPublic(system)).toEqual([]);
+		expect(syncLinked(system, b, bId)).toBe(1);
+		expect(getRecipe(b, linked)!.linkedPublicId).toBeNull();
+		expect(
+			a.select().from(events).where(eq(events.type, 'recipe_unpublished')).get()?.payload
+		).toEqual({ recipeId: bolo, reason: 'admin' });
+		expect(removeSharedByAdmin(system, 999)).toBeNull();
 	});
 });
 

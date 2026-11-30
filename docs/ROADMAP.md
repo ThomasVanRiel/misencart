@@ -75,7 +75,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Link a shared recipe (read-only, follows the author's changes; becomes your own if they stop sharing); *Eigen kopie maken*
 - [x] Public page `/public` without sign-in, filterable on name, author, ingredient and time
 - [x] Test that bulk trips leave the weekly walking order alone
-- [ ] Admin: remove a shared recipe from `/admin`
+- [x] Admin: remove a shared recipe from `/admin`
 
 ### M10 · Assistants (MCP)
 Plan and tool list: [MCP.md](MCP.md).

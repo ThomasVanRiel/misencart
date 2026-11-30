@@ -4,6 +4,12 @@ import { hashPin } from '#lib/server/auth/pin.ts';
 import { deleteAllSessions, setPinHash } from '#lib/server/auth/sessions.ts';
 import { dbFor, getSystem } from '#lib/server/db/index.ts';
 import { formString } from '#lib/server/form.ts';
+import { publish } from '#lib/server/bus.ts';
+import {
+	listSharedForAdmin,
+	logAdminRemoval,
+	removeSharedByAdmin
+} from '#lib/server/sharing/public.ts';
 import { ADMIN_COOKIE, deleteAdminSession } from '#lib/server/system/admin.ts';
 import { clearAdminCookie, requireAdmin } from '#lib/server/system/admin-guard.ts';
 import {
@@ -31,7 +37,14 @@ export const load: PageServerLoad = ({ cookies }) => {
 			disabled: !!h.disabledAt,
 			members: h.disabledAt ? null : listMembers(dbFor(h)).length
 		})),
-		invites: openInvites(system)
+		invites: openInvites(system),
+		shared: listSharedForAdmin(system).map((r) => ({
+			id: r.id,
+			name: r.name,
+			author: r.author,
+			family: r.family,
+			updatedAt: r.updatedAt
+		}))
 	};
 };
 
@@ -75,6 +88,17 @@ export const actions: Actions = {
 	enable: async ({ cookies, request }) => {
 		requireAdmin(cookies);
 		setHouseholdDisabled(getSystem(), await idFrom(request), false);
+	},
+	/** Take a shared recipe off the server (as if the author stopped sharing it). */
+	removeShared: async ({ cookies, request }) => {
+		requireAdmin(cookies);
+		const system = getSystem();
+		const removed = removeSharedByAdmin(system, await idFrom(request));
+		if (!removed) return;
+		const household = findHousehold(system, removed.householdId);
+		if (!household) return;
+		logAdminRemoval(dbFor(household), removed.recipeId);
+		publish(household.id, { scope: 'list' });
 	},
 	logout: ({ cookies }) => {
 		deleteAdminSession(getSystem(), cookies.get(ADMIN_COOKIE));
