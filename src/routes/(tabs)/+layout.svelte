@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { goto, pushState } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { refreshList } from '#lib/client/refresh.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
@@ -98,7 +99,7 @@
 
 	async function planRecipe(recipeId: number) {
 		const [result] = await send({ id: newMutationId(), type: 'plan_meal', recipeId });
-		if (result?.ok) await goto('/check', { replaceState: page.state.sheet === 'add' });
+		if (result?.ok) await goto(resolve('/check'), { replaceState: page.state.sheet === 'add' });
 	}
 
 	async function openEntry(entry: EntryView) {
@@ -181,7 +182,7 @@
 		{view}
 		listId={activeList.id}
 		onadd={add}
-		onplan={(id) => void planRecipe(id)}
+		onplan={(id: number) => void planRecipe(id)}
 	/>
 {/if}
 <EntrySheet
