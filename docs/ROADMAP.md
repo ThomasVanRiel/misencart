@@ -33,8 +33,8 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [ ] Offline queue for shop mode (IndexedDB, idempotent replay)
 
 ### M4 · Access + home-server deploy
-- [ ] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
-- [ ] "Wie ben je?" member picker per device
+- [x] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
+- [x] "Wie ben je?" member picker per device
 - [ ] PWA manifest, icons, service worker (app shell cached)
 - [ ] HOSTING.md: nginx + certbot example (done), backups (nightly SQLite `.backup`, built-in command), updating
 - [ ] Import the current Google Doc list by pasting

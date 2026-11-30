@@ -36,6 +36,25 @@ export const members = sqliteTable('members', {
 	createdAt: text('created_at').notNull().default(nowIso)
 });
 
+export const sessions = sqliteTable(
+	'sessions',
+	{
+		id: integer('id').primaryKey(),
+		memberId: integer('member_id').references(() => members.id, { onDelete: 'set null' }),
+		/** sha256 of the cookie token; the token itself is never stored */
+		tokenHash: text('token_hash').notNull().unique(),
+		createdAt: text('created_at').notNull().default(nowIso),
+		lastSeenAt: text('last_seen_at').notNull().default(nowIso),
+		userAgent: text('user_agent')
+	},
+	(t) => [index('sessions_member').on(t.memberId)]
+);
+
+export const settings = sqliteTable('settings', {
+	key: text('key').primaryKey(),
+	value: text('value').notNull()
+});
+
 export const itemAliases = sqliteTable(
 	'item_aliases',
 	{
@@ -147,3 +166,4 @@ export type ListKind = List['kind'];
 export type Item = typeof items.$inferSelect;
 export type ListEntry = typeof listEntries.$inferSelect;
 export type Member = typeof members.$inferSelect;
+export type Session = typeof sessions.$inferSelect;

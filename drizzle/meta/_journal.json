@@ -15,6 +15,13 @@
       "when": 1796029903907,
       "tag": "0001_lists_entries_events",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796030937001,
+      "tag": "0002_auth",
+      "breakpoints": true
     }
   ]
 }

@@ -115,13 +115,24 @@ sudo ln -s /etc/nginx/sites-available/misencart.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Open `https://boodschappen.example.com` on your phone.
+## 5 · First run: choose the household PIN
+
+Open `https://boodschappen.example.com`. A fresh install sends you to **/setup**, which asks for a one-time **setup code**, so a stranger who finds the site first can't claim it. Get it from the log:
+
+```sh
+docker compose logs misencart | grep "setup code"
+```
+
+(or set `SETUP_CODE` in `.env` before the first start). Choose the household PIN (at least 6 characters) and your name. Everyone else signs in once per phone with that PIN and picks their name under "Wie ben je?". Devices stay signed in for a year after their last use.
+
+Wrong PINs are rate-limited: 5 attempts per IP per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses.
 
 ### Notes
 
 - **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts. The app sends a keep-alive every 25 s, so `proxy_read_timeout` only needs to be longer than that; 1 h is generous.
 - **Forwarded headers**: `docker-compose.yml` tells the app to trust `X-Forwarded-Proto` and `X-Forwarded-Host`, which this config sets. The app port is bound to localhost, so nothing else can spoof them. If nginx runs on another machine, publish the port on the LAN instead (drop `127.0.0.1:` from the port mapping in `docker-compose.yml`) and firewall it to the proxy's IP.
-- **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual. The app adds its own PIN with rate limiting (milestone M4).
+- **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual on top of the app's PIN.
+- **Client IPs**: the app reads the last `X-Forwarded-For` hop (set by `proxy_add_x_forwarded_for`) to rate-limit per IP, so a client can't spoof it.
 
 ## Updating
 

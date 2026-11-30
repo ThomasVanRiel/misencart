@@ -9,6 +9,11 @@ services:
       # The reverse proxy terminates HTTPS and forwards these headers.
       PROTOCOL_HEADER: x-forwarded-proto
       HOST_HEADER: x-forwarded-host
+      # Real client IP for PIN rate limiting: the last X-Forwarded-For hop, added by the proxy.
+      ADDRESS_HEADER: x-forwarded-for
+      XFF_DEPTH: 1
+      # Optional fixed code for the first-run setup page; otherwise a random one is logged.
+      SETUP_CODE: ${SETUP_CODE:-}
     ports:
       # Only reachable from this machine; point your reverse proxy at it.
       # HOST_PORT (default 8091) is the port on the server; the app listens on 3000 inside.

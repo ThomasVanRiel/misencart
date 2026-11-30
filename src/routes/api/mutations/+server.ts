@@ -12,7 +12,10 @@ import {
 import type { RequestHandler } from './$types';
 
 /** Apply a batch of client mutations in order. Each one is atomic and idempotent on its id. */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
+	if (!request.headers.get('content-type')?.startsWith('application/json')) {
+		error(415, 'expected application/json');
+	}
 	const body: unknown = await request.json().catch(() => null);
 	const raw = (body as { mutations?: unknown } | null)?.mutations;
 	if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_BATCH) {
@@ -20,8 +23,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const db = getDb();
-	// Until members exist (M4), changes are anonymous.
-	const actor = { memberId: null };
+	const actor = { memberId: locals.session?.memberId ?? null };
 
 	const results: BatchItemResult[] = raw.map((item) => {
 		const m = parseMutation(item);

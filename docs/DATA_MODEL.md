@@ -13,7 +13,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | Table | Columns | Notes |
 |---|---|---|
 | `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
-| `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after a correct household PIN. Long-lived cookie (e.g. 1 year), rotated on use. |
+| `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after a correct household PIN. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
 | `settings` | key, value | Household PIN hash (argon2/scrypt), week start (Monday), etc. |
 
 ### Products and recipes

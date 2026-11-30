@@ -83,6 +83,11 @@ class SyncQueue {
 						headers: { 'content-type': 'application/json' },
 						body: JSON.stringify({ mutations })
 					});
+					if (res.status === 401) {
+						// Session gone (logged out elsewhere, or PIN changed): sign in again.
+						window.location.href = '/login';
+						return;
+					}
 					if (res.status >= 500 || res.status === 0) throw new Error(`server ${res.status}`);
 					if (!res.ok) {
 						// The batch itself was rejected: don't retry it forever.

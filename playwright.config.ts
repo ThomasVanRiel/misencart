@@ -4,6 +4,7 @@ const PORT = 4173;
 
 export default defineConfig({
 	testDir: 'e2e',
+	globalSetup: './e2e/global-setup.ts',
 	testMatch: '**/*.e2e.ts',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
@@ -11,7 +12,8 @@ export default defineConfig({
 	reporter: process.env.CI ? 'github' : 'list',
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		trace: 'retain-on-failure'
+		trace: 'retain-on-failure',
+		storageState: 'test-results/.auth/state.json'
 	},
 	projects: [
 		{
@@ -31,6 +33,7 @@ export default defineConfig({
 		port: PORT,
 		reuseExistingServer: !process.env.CI,
 		env: {
+			SETUP_CODE: 'E2ETEST1',
 			PORT: String(PORT),
 			DATA_DIR: 'test-results/e2e-data',
 			ORIGIN: `http://localhost:${PORT}`

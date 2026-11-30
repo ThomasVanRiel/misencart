@@ -87,6 +87,40 @@ export const nl = {
 		library: 'Jouw producten'
 	},
 
+	auth: {
+		loginTitle: 'Welkom terug',
+		loginIntro: 'Vul de gezinscode in. Dit toestel blijft daarna een jaar aangemeld.',
+		pinLabel: 'Gezinscode',
+		login: 'Aanmelden',
+		wrongPin: 'Die code klopt niet.',
+		locked: (minutes: number) =>
+			`Te veel foute pogingen. Probeer het over ${minutes} ${minutes === 1 ? 'minuut' : 'minuten'} opnieuw.`,
+
+		setupTitle: 'Welkom bij MiseEnCart',
+		setupIntro:
+			'Kies een gezinscode. Iedereen in het gezin gebruikt die code één keer per toestel om zich aan te melden.',
+		setupCodeLabel: 'Installatiecode',
+		setupCodeHint: 'Staat in het serverlog (docker compose logs).',
+		wrongSetupCode: 'Die installatiecode klopt niet.',
+		newPinLabel: 'Gezinscode (minstens 6 tekens)',
+		repeatPinLabel: 'Herhaal de gezinscode',
+		pinTooShort: 'Kies minstens 6 tekens.',
+		pinTooLong: 'Dat is te lang.',
+		pinMismatch: 'De twee codes zijn niet gelijk.',
+		yourName: 'Jouw naam',
+		nameRequired: 'Vul je naam in.',
+		start: 'Starten',
+
+		whoTitle: 'Wie ben je?',
+		whoIntro: 'Zo zie je op de lijst wie iets toevoegde. Je kiest dit één keer per toestel.',
+		someoneElse: 'Iemand anders',
+		newName: 'Naam',
+		addMe: 'Dat ben ik',
+		thisDevice: (name: string) => `Dit toestel: ${name}`,
+		change: 'Wijzigen',
+		logout: 'Afmelden op dit toestel'
+	},
+
 	week: {
 		title: 'Deze week',
 		visibleToFamily: 'Zichtbaar voor het gezin',

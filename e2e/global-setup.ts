@@ -1,0 +1,18 @@
+import { request, type FullConfig } from '@playwright/test';
+
+export const PIN = '246810';
+export const SETUP_CODE = 'E2ETEST1';
+export const STORAGE_STATE = 'test-results/.auth/state.json';
+
+/** Fresh database: choose the household PIN once and keep the session for all tests. */
+export default async function globalSetup(config: FullConfig) {
+	const baseURL = config.projects[0].use.baseURL!;
+	const ctx = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL, accept: 'text/html' } });
+	const res = await ctx.post('/setup', {
+		form: { code: SETUP_CODE, pin: PIN, repeat: PIN, name: 'Tester' },
+		maxRedirects: 0
+	});
+	if (res.status() !== 303) throw new Error(`setup failed: ${res.status()} ${await res.text()}`);
+	await ctx.storageState({ path: STORAGE_STATE });
+	await ctx.dispose();
+}

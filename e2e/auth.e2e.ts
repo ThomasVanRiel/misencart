@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+import { PIN } from './global-setup';
+
+// A device that has never signed in.
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test('setup is closed once the PIN exists', async ({ page }) => {
+	await page.goto('/setup');
+	await expect(page).toHaveURL(/\/login$/);
+});
+
+test('the app and the API require signing in', async ({ page, request }) => {
+	await page.goto('/');
+	await expect(page).toHaveURL(/\/login$/);
+	await page.goto('/week');
+	await expect(page).toHaveURL(/\/login$/);
+
+	const api = await request.post('/api/mutations', {
+		data: { mutations: [] },
+		headers: { 'content-type': 'application/json' }
+	});
+	expect(api.status()).toBe(401);
+	expect((await request.get('/api/stream')).status()).toBe(401);
+	expect((await request.get('/health')).status()).toBe(200);
+});
+
+test('signs in with the PIN, picks a name, and shows it on the list', async ({ page }) => {
+	await page.goto('/login');
+	await page.getByLabel('Gezinscode').fill('000000');
+	await page.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(page.getByRole('alert')).toHaveText('Die code klopt niet.');
+
+	await page.getByLabel('Gezinscode').fill(PIN);
+	await page.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(page.getByRole('heading', { name: 'Wie ben je?' })).toBeVisible();
+
+	const name = `Lies${Math.random().toString(36).slice(2, 6)}`;
+	await page.getByLabel('Iemand anders').fill(name);
+	await page.getByRole('button', { name: 'Dat ben ik' }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+
+	const product = `Wie${Math.random().toString(36).slice(2, 6)}`;
+	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(product);
+	await field.press('Enter');
+	await page.goBack();
+	await expect(page.getByRole('button', { name: `${product} bewerken` })).toContainText(
+		`Door ${name}`
+	);
+
+	await page.getByRole('link', { name: 'Recepten' }).click();
+	await expect(page.getByText(`Dit toestel: ${name}`)).toBeVisible();
+	await page.getByRole('link', { name: 'Wijzigen' }).click();
+	await page.getByRole('button', { name: 'Afmelden op dit toestel' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+	await page.goto('/');
+	await expect(page).toHaveURL(/\/login$/);
+});
