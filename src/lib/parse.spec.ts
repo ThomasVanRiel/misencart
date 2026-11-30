@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { parseInput, parseLine, splitInput } from './parse';
+
+describe('parseLine', () => {
+	it.each([
+		['tomaten', 'tomaten', []],
+		['2 tomaten', 'tomaten', [{ value: 2, unit: null }]],
+		['tomaten 2', 'tomaten', [{ value: 2, unit: null }]],
+		['tomaten x2', 'tomaten', [{ value: 2, unit: null }]],
+		['tomaten ×2', 'tomaten', [{ value: 2, unit: null }]],
+		['2x tomaten', 'tomaten', [{ value: 2, unit: null }]],
+		['2 x tomaten', 'tomaten', [{ value: 2, unit: null }]],
+		['600 g kippendijen', 'kippendijen', [{ value: 600, unit: 'g' }]],
+		['600g kip', 'kip', [{ value: 600, unit: 'g' }]],
+		['kip 600 g', 'kip', [{ value: 600, unit: 'g' }]],
+		['kip 600g', 'kip', [{ value: 600, unit: 'g' }]],
+		['1,5 kg aardappelen', 'aardappelen', [{ value: 1.5, unit: 'kg' }]],
+		['1.5 l melk', 'melk', [{ value: 1.5, unit: 'l' }]],
+		['½ bosje koriander', 'koriander', [{ value: 0.5, unit: 'bosje' }]],
+		['1/2 pak boter', 'boter', [{ value: 0.5, unit: 'pak' }]],
+		['2 pakken melk', 'melk', [{ value: 2, unit: 'pak' }]],
+		['3 blikjes tomatenblokjes', 'tomatenblokjes', [{ value: 3, unit: 'blik' }]],
+		['2 el olijfolie', 'olijfolie', [{ value: 2, unit: 'el' }]],
+		['4 stuks paprika', 'paprika', [{ value: 4, unit: null }]],
+		['Wc-papier 12', 'Wc-papier', [{ value: 12, unit: null }]]
+	])('%s', (input, name, qty) => {
+		expect(parseLine(input)).toEqual({ name, qty });
+	});
+
+	it('does not read a unit out of a word ("2 gehakt" is 2 × gehakt)', () => {
+		expect(parseLine('2 gehakt')).toEqual({ name: 'gehakt', qty: [{ value: 2, unit: null }] });
+	});
+
+	it('keeps names that only look like amounts', () => {
+		expect(parseLine('7up')).toEqual({ name: '7up', qty: [] });
+		expect(parseLine('pakken')).toEqual({ name: 'pakken', qty: [] });
+		expect(parseLine('2 pakken')).toEqual({ name: 'pakken', qty: [{ value: 2, unit: null }] });
+		expect(parseLine('Pizza 4 kazen')).toEqual({ name: 'Pizza 4 kazen', qty: [] });
+	});
+
+	it('keeps casing and trims whitespace', () => {
+		expect(parseLine('  Rode   uien  ')).toEqual({ name: 'Rode uien', qty: [] });
+	});
+
+	it('strips list markers from pasted lists', () => {
+		expect(parseLine('- melk')?.name).toBe('melk');
+		expect(parseLine('• 2 tomaten')).toEqual({ name: 'tomaten', qty: [{ value: 2, unit: null }] });
+		expect(parseLine('[ ] brood')?.name).toBe('brood');
+		expect(parseLine('[x] brood')?.name).toBe('brood');
+		expect(parseLine('☐ eieren')?.name).toBe('eieren');
+		expect(parseLine('1. kaas')).toEqual({ name: 'kaas', qty: [] });
+		expect(parseLine('2) kaas')).toEqual({ name: 'kaas', qty: [] });
+	});
+
+	it('returns null for blank lines', () => {
+		expect(parseLine('   ')).toBeNull();
+		expect(parseLine('- ')).toBeNull();
+	});
+});
+
+describe('splitInput', () => {
+	it('splits on commas, semicolons and newlines', () => {
+		expect(splitInput('melk, brood,eieren')).toEqual(['melk', 'brood', 'eieren']);
+		expect(splitInput('melk; brood')).toEqual(['melk', 'brood']);
+		expect(splitInput('melk\nbrood\r\n\neieren')).toEqual(['melk', 'brood', 'eieren']);
+	});
+
+	it('keeps decimal commas', () => {
+		expect(splitInput('1,5 kg kip, melk')).toEqual(['1,5 kg kip', 'melk']);
+	});
+
+	it('still splits a comma followed by a space and a number', () => {
+		expect(splitInput('tomaten 2, 3 uien')).toEqual(['tomaten 2', '3 uien']);
+	});
+});
+
+describe('parseInput', () => {
+	it('parses a pasted list', () => {
+		const pasted = `Boodschappen
+- 2 tomaten
+- melk
+
+- 600 g kip`;
+		expect(parseInput(pasted)).toEqual([
+			{ name: 'Boodschappen', qty: [] },
+			{ name: 'tomaten', qty: [{ value: 2, unit: null }] },
+			{ name: 'melk', qty: [] },
+			{ name: 'kip', qty: [{ value: 600, unit: 'g' }] }
+		]);
+	});
+});

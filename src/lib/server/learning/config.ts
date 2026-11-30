@@ -26,3 +26,13 @@ export const COLD_START_STAPLES = [
 	'Kerriepoeder',
 	'Bakpoeder'
 ] as const;
+
+/**
+ * Alias learning from search picks (DATA_MODEL.md "Search and aliases").
+ * A query becomes an alias of the picked product after this many picks...
+ */
+export const ALIAS_PICKS_NEEDED = 2;
+/** ...or after a single pick when the person explicitly confirmed it ("Bedoel je …?"). */
+export const ALIAS_PICKS_NEEDED_CONFIRMED = 1;
+/** Shorter queries are too ambiguous to become aliases. */
+export const ALIAS_MIN_LENGTH = 3;

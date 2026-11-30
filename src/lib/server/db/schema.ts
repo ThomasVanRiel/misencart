@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import type { Qty } from '../../quantity';
 
 /** UTC ISO-8601 timestamp, e.g. 2026-11-30T09:15:00.000Z */
 const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
@@ -29,6 +30,120 @@ export const items = sqliteTable(
 	]
 );
 
+export const members = sqliteTable('members', {
+	id: integer('id').primaryKey(),
+	name: text('name').notNull(),
+	createdAt: text('created_at').notNull().default(nowIso)
+});
+
+export const itemAliases = sqliteTable(
+	'item_aliases',
+	{
+		id: integer('id').primaryKey(),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id, { onDelete: 'cascade' }),
+		alias: text('alias').notNull(),
+		normalizedAlias: text('normalized_alias').notNull(),
+		source: text('source', { enum: ['user', 'import', 'search'] }).notNull(),
+		createdAt: text('created_at').notNull().default(nowIso)
+	},
+	(t) => [uniqueIndex('item_aliases_item_alias').on(t.itemId, t.normalizedAlias)]
+);
+
+export const ENTRY_STATUSES = ['open', 'bought', 'not_bought'] as const;
+export const NOT_BOUGHT_REASONS = ['sold_out', 'too_pricey', 'not_needed'] as const;
+
+export const listEntries = sqliteTable(
+	'list_entries',
+	{
+		id: integer('id').primaryKey(),
+		listId: integer('list_id')
+			.notNull()
+			.references(() => lists.id),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id),
+		/** JSON array of {value, unit}; [] = no amount given. See src/lib/quantity.ts */
+		qty: text('qty', { mode: 'json' })
+			.$type<Qty>()
+			.notNull()
+			.default(sql`'[]'`),
+		status: text('status', { enum: ENTRY_STATUSES }).notNull().default('open'),
+		notBoughtReason: text('not_bought_reason', { enum: NOT_BOUGHT_REASONS }),
+		notBoughtAt: text('not_bought_at'),
+		createdAt: text('created_at').notNull().default(nowIso),
+		updatedAt: text('updated_at').notNull().default(nowIso)
+	},
+	(t) => [
+		// At most one open entry per product per list: adding again merges.
+		uniqueIndex('list_entries_open_item')
+			.on(t.listId, t.itemId)
+			.where(sql`${t.status} = 'open'`),
+		index('list_entries_list_status').on(t.listId, t.status)
+	]
+);
+
+export const entrySources = sqliteTable(
+	'entry_sources',
+	{
+		id: integer('id').primaryKey(),
+		entryId: integer('entry_id')
+			.notNull()
+			.references(() => listEntries.id, { onDelete: 'cascade' }),
+		memberId: integer('member_id').references(() => members.id),
+		/** meals arrive in M5; no FK until the table exists */
+		mealId: integer('meal_id'),
+		addedAt: text('added_at').notNull().default(nowIso)
+	},
+	(t) => [index('entry_sources_entry').on(t.entryId)]
+);
+
+export const EVENT_TYPES = [
+	'entry_added',
+	'entry_qty_changed',
+	'entry_removed',
+	'entry_ticked',
+	'entry_unticked',
+	'entry_not_bought',
+	'check_decision',
+	'meal_added',
+	'meal_moved',
+	'meal_marked',
+	'search_pick',
+	'import_confirm',
+	'expiry_set',
+	'item_created'
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+/** Append-only log; the source of truth for all learning. */
+export const events = sqliteTable(
+	'events',
+	{
+		id: integer('id').primaryKey(),
+		at: text('at').notNull().default(nowIso),
+		memberId: integer('member_id'),
+		type: text('type', { enum: EVENT_TYPES }).notNull(),
+		listId: integer('list_id'),
+		itemId: integer('item_id'),
+		entryId: integer('entry_id'),
+		mealId: integer('meal_id'),
+		tripId: integer('trip_id'),
+		payload: text('payload', { mode: 'json' }).$type<Record<string, unknown>>()
+	},
+	(t) => [index('events_type_at').on(t.type, t.at), index('events_item').on(t.itemId)]
+);
+
+/** Client-generated mutation ids already applied, with their result, for idempotent replays. */
+export const appliedMutations = sqliteTable('applied_mutations', {
+	id: text('id').primaryKey(),
+	at: text('at').notNull().default(nowIso),
+	result: text('result', { mode: 'json' }).$type<unknown>()
+});
+
 export type List = typeof lists.$inferSelect;
 export type ListKind = List['kind'];
 export type Item = typeof items.$inferSelect;
+export type ListEntry = typeof listEntries.$inferSelect;
+export type Member = typeof members.$inferSelect;
