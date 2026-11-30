@@ -262,3 +262,27 @@ describe('countTitles', () => {
 		expect(countTitles(['Tacos', 'Curry', 'Tacos'])).toEqual(['Tacos ×2', 'Curry']);
 	});
 });
+
+describe('saving an imported recipe', () => {
+	it('keeps the original text, logs confirmations and learns English names as aliases', () => {
+		const id = saveRecipe(db, actor, {
+			name: 'Tikka masala',
+			servings: 4,
+			instructions: null,
+			originalText: 'Chicken tikka masala\n2 onions\n1 tsp salt',
+			ingredients: [
+				{ item: { name: 'Uien' }, qty: [{ value: 2, unit: null }], optional: false },
+				{ item: { name: 'Zout' }, qty: [{ value: 1, unit: 'tl' }], optional: false }
+			],
+			imports: [
+				{ index: 0, source: '2 onions', english: 'onions' },
+				{ index: 1, source: '1 tsp salt', english: 'Zout' } // same as the name: no alias
+			]
+		});
+		expect(getRecipe(db, id)?.originalText).toBe('Chicken tikka masala\n2 onions\n1 tsp salt');
+		expect(db.select().from(events).where(eq(events.type, 'import_confirm')).all()).toHaveLength(2);
+		const view = getListView(db).catalog;
+		expect(view.find((c) => c.name === 'Uien')?.aliases).toEqual(['onions']);
+		expect(view.find((c) => c.name === 'Zout')?.aliases).toEqual([]);
+	});
+});

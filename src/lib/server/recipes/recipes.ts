@@ -3,8 +3,8 @@ import { displayName, normalizeName } from '../../normalize';
 import type { RecipeInput } from '../../recipes';
 import type { Qty } from '../../quantity';
 import type { Db } from '../db/client';
-import { items, recipeIngredients, recipes } from '../db/schema';
-import { logEvent, MutationError, resolveItem, type Actor } from '../list/mutations';
+import { itemAliases, items, recipeIngredients, recipes } from '../db/schema';
+import { logEvent, MutationError, resolveItem, type Actor, type Tx } from '../list/mutations';
 
 export interface RecipeDetail {
 	id: number;
@@ -54,15 +54,18 @@ export function saveRecipe(db: Db, actor: Actor, input: RecipeInput): number {
 					name,
 					normalizedName: normalizeName(name),
 					servings: input.servings,
-					instructions: input.instructions
+					instructions: input.instructions,
+					originalText: input.originalText ?? null
 				})
 				.returning({ id: recipes.id })
 				.get().id;
 		}
 
 		const seen = new Set<number>();
+		const itemIds: number[] = [];
 		input.ingredients.forEach((ing, position) => {
 			const item = resolveItem(tx, actor, ing.item);
+			itemIds[position] = item.id;
 			// The same product twice in one recipe: keep the first line.
 			if (seen.has(item.id)) return;
 			seen.add(item.id);
@@ -70,6 +73,17 @@ export function saveRecipe(db: Db, actor: Actor, input: RecipeInput): number {
 				.values({ recipeId: id, itemId: item.id, qty: ing.qty, optional: ing.optional, position })
 				.run();
 		});
+
+		// Pasted lines: remember the English names so the next import (and search) finds them.
+		for (const imp of input.imports ?? []) {
+			const itemId = itemIds[imp.index];
+			if (!itemId) continue;
+			logEvent(tx, actor, 'import_confirm', {
+				itemId,
+				payload: { source: imp.source, english: imp.english, recipeId: id }
+			});
+			addImportAlias(tx, itemId, imp.english);
+		}
 
 		logEvent(tx, actor, 'recipe_saved', {
 			payload: { recipeId: id, name, ingredients: seen.size, created: !input.id }
@@ -134,4 +148,27 @@ export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 		.where(isNull(recipes.archivedAt))
 		.orderBy(desc(sql`4`), asc(recipes.name))
 		.all();
+}
+
+/** "onions" → alias of Uien, unless it is the name already or belongs to another product. */
+function addImportAlias(tx: Tx, itemId: number, english: string) {
+	const alias = english.trim().toLowerCase();
+	const normalized = normalizeName(alias);
+	if (normalized.length < 3) return;
+	const taken =
+		tx
+			.select({ id: items.id })
+			.from(items)
+			.where(and(eq(items.normalizedName, normalized), isNull(items.archivedAt)))
+			.get() ??
+		tx
+			.select({ id: itemAliases.itemId })
+			.from(itemAliases)
+			.where(eq(itemAliases.normalizedAlias, normalized))
+			.get();
+	if (taken) return;
+	tx.insert(itemAliases)
+		.values({ itemId, alias, normalizedAlias: normalized, source: 'import' })
+		.onConflictDoNothing()
+		.run();
 }

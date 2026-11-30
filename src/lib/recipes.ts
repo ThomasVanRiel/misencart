@@ -14,6 +14,10 @@ export interface RecipeInput {
 	servings: number | null;
 	instructions: string | null;
 	ingredients: IngredientInput[];
+	/** pasted recipe, kept as-is for cooking (import only) */
+	originalText?: string | null;
+	/** import confirmations: which pasted line and English name became ingredient `index` */
+	imports?: { index: number; source: string; english: string }[];
 }
 
 export const MAX_INGREDIENTS = 100;
@@ -61,7 +65,35 @@ export function parseRecipeInput(raw: unknown): RecipeInput | string {
 		else return 'invalid ingredient';
 	}
 
+	if (
+		raw.originalText !== undefined &&
+		raw.originalText !== null &&
+		(typeof raw.originalText !== 'string' || raw.originalText.length > MAX_INSTRUCTIONS * 2)
+	)
+		return 'invalid originalText';
+	const imports: NonNullable<RecipeInput['imports']> = [];
+	if (raw.imports !== undefined) {
+		if (!Array.isArray(raw.imports) || raw.imports.length > MAX_INGREDIENTS)
+			return 'invalid imports';
+		for (const imp of raw.imports as unknown[]) {
+			if (
+				!isObj(imp) ||
+				!Number.isSafeInteger(imp.index) ||
+				(imp.index as number) < 0 ||
+				(imp.index as number) >= ingredients.length ||
+				typeof imp.source !== 'string' ||
+				imp.source.length > 300 ||
+				typeof imp.english !== 'string' ||
+				imp.english.length > MAX_NAME_LENGTH
+			)
+				return 'invalid import';
+			imports.push({ index: imp.index as number, source: imp.source, english: imp.english });
+		}
+	}
+
 	return {
+		originalText: (raw.originalText) ?? undefined,
+		imports: imports.length ? imports : undefined,
 		id: raw.id,
 		name: raw.name.trim(),
 		servings: raw.servings as number | null,

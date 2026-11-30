@@ -52,9 +52,9 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Optional expiry dates (shop inline chips, long-press, from a meal); warnings + "move meal" suggestion
 
 ### M6 · Recipe import
-- [ ] Line parsing, unit conversion, JSON-LD when present
-- [ ] EN→NL ingredient dictionary; optional LLM fallback behind an env var
-- [ ] Bekend / Nieuw / Kies confirmation screen; aliases from confirmations
+- [x] Line parsing, unit conversion, JSON-LD when present
+- [x] EN→NL ingredient dictionary; optional LLM fallback behind an env var
+- [x] Bekend / Nieuw / Kies confirmation screen; aliases from confirmations
 
 ### M7 · Large screen
 - [ ] Responsive three-column Week view with drag from the library

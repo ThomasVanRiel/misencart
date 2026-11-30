@@ -16,7 +16,10 @@
 
 <div class="top">
 	<h1>{nl.recipes.title}</h1>
-	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
+	<span class="top-actions">
+		<a class="paste" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
+		<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
+	</span>
 </div>
 
 {#if recipes.length}
@@ -68,6 +71,25 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: 12px;
+	}
+
+	.top-actions {
+		display: flex;
+		gap: 8px;
+	}
+
+	.paste {
+		display: inline-flex;
+		align-items: center;
+		height: var(--touch);
+		padding: 0 12px;
+		border-radius: var(--radius);
+		border: 1px solid var(--c-border-strong);
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-size: 14px;
+		font-weight: 600;
+		text-decoration: none;
 	}
 
 	.new {

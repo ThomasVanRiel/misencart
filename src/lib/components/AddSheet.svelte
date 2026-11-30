@@ -308,6 +308,7 @@
 
 	<div class="actions">
 		<a class="secondary" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.add.newRecipe}</a>
+		<a class="secondary" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
 	</div>
 </Sheet>
 
@@ -539,6 +540,8 @@
 
 	.actions {
 		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
 		padding: 0 var(--gutter) 20px;
 	}
 

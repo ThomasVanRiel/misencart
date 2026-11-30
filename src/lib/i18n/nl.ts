@@ -157,6 +157,36 @@ export const nl = {
 		empty: 'De lijst is leeg.'
 	},
 
+	import: {
+		back: '‹ Recepten',
+		title: 'Recept plakken',
+		intro:
+			'Plak een recept uit een website of bericht, gerust in het Engels. Je kijkt alles na voor het bewaard wordt.',
+		textLabel: 'Recepttekst',
+		convert: 'Omzetten',
+		converting: 'Bezig…',
+		nothing: 'Geen ingrediënten gevonden. Staat er een lijst met hoeveelheden in de tekst?',
+		reviewTitle: 'Nieuw recept',
+		reviewSub: 'Geplakt recept · omgezet naar jouw producten',
+		reviewSubLlm: 'Geplakt recept · omgezet naar jouw producten (deels vertaald door AI)',
+		name: 'Naam',
+		ingredients: 'Ingrediënten',
+		tapToChange: 'tik om te wijzigen',
+		status: { known: 'Bekend', new: 'Nieuw', choose: 'Kies' },
+		whichOne: 'Welke bedoel je?',
+		newSuffix: (name: string) => `${name} (nieuw)`,
+		approx: (qty: string) => `± ${qty}`,
+		product: 'Product',
+		amount: 'Hoeveelheid',
+		remove: 'Weglaten',
+		edit: (source: string) => `${source}: wijzigen`,
+		remembered: (names: string) => `${names} … worden onthouden. Volgende keer gaat het vanzelf.`,
+		save: (n: number) => `Recept bewaren · ${n} ${n === 1 ? 'ingrediënt' : 'ingrediënten'}`,
+		saveHint: 'De originele tekst blijft bewaard om mee te koken',
+		chooseFirst: 'Kies eerst bij de oranje regels welk product je bedoelt.',
+		saved: (name: string) => `${name} bewaard`
+	},
+
 	cards: {
 		title: 'Klantenkaarten',
 		back: '‹ Lijst',
