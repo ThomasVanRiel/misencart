@@ -14,6 +14,10 @@
 <svelte:head>
 	<title>{nl.appName}</title>
 	<link rel="icon" href={favicon} />
+	<link rel="manifest" href="/manifest.webmanifest" />
+	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-title" content="Boodschappen" />
 </svelte:head>
 
 {@render children()}

@@ -5,6 +5,15 @@ export const variables = defineEnvVars({
 		description: 'Directory holding the SQLite database (misencart.db) and backups.',
 		schema: (value) => value || './data'
 	},
+	BACKUP_KEEP: {
+		description: 'Daily backups to keep in $DATA_DIR/backups (default 14; 0 turns them off).',
+		schema: (value) => {
+			if (value === undefined || value === '') return 14;
+			const n = Number(value);
+			if (!Number.isInteger(n) || n < 0) throw new Error('BACKUP_KEEP must be a whole number ≥ 0');
+			return n;
+		}
+	},
 	SETUP_CODE: {
 		description:
 			'Optional fixed setup code for choosing the household PIN on first run. If unset, a random code is printed to the server log.',

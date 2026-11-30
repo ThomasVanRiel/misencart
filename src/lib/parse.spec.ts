@@ -112,3 +112,17 @@ describe('parseQtyText', () => {
 		expect(parseQtyText('0')).toBeNull();
 	});
 });
+
+describe('pasting a Google Doc list', () => {
+	it('handles bullets, checklist boxes, tabs and stray headings', () => {
+		const doc = 'Boodschappen\n●\tMelk x2\n○\t600 g gehakt\n■ Wc-papier\n☐ brood\n\n☑ eieren\n';
+		expect(parseInput(doc)).toEqual([
+			{ name: 'Boodschappen', qty: [] },
+			{ name: 'Melk', qty: [{ value: 2, unit: null }] },
+			{ name: 'gehakt', qty: [{ value: 600, unit: 'g' }] },
+			{ name: 'Wc-papier', qty: [] },
+			{ name: 'brood', qty: [] },
+			{ name: 'eieren', qty: [] }
+		]);
+	});
+});

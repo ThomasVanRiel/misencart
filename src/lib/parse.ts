@@ -77,7 +77,7 @@ function toQty(num: string, unit: string | undefined): Qty | null {
 }
 
 /** List markers from pasted lists: "- ", "* ", "• ", "[ ] ", "☐ ", "1. ", "2) ". */
-const BULLET = /^\s*(?:[-*•·◦▪–]|\[[ xX]?\]|[☐☑✓✔]|\d+[.)](?=\s))\s*/u;
+const BULLET = /^\s*(?:[-*•·◦▪–●○■□]|\[[ xX]?\]|[☐☑✓✔]|\d+[.)](?=\s))\s*/u;
 
 /** Parse one line into a name and quantity. Returns null for blank lines. */
 export function parseLine(raw: string): ParsedLine | null {

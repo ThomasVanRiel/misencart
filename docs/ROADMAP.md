@@ -35,9 +35,9 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 ### M4 · Access + home-server deploy
 - [x] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
 - [x] "Wie ben je?" member picker per device
-- [ ] PWA manifest, icons, service worker (app shell cached)
-- [ ] HOSTING.md: nginx + certbot example (done), backups (nightly SQLite `.backup`, built-in command), updating
-- [ ] Import the current Google Doc list by pasting
+- [x] PWA manifest, icons, service worker (app shell cached)
+- [x] HOSTING.md: nginx + certbot example, backups (nightly SQLite `.backup`, built-in), updating
+- [x] Import the current Google Doc list by pasting (paste into the add sheet)
 
 **→ v1 release**
 

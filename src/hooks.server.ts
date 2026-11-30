@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
-import { SETUP_CODE } from '$app/env/private';
+import { BACKUP_KEEP, DATA_DIR, SETUP_CODE } from '$app/env/private';
+import { scheduleBackups } from '#lib/server/db/backup.ts';
 import { setSessionCookie } from '#lib/server/auth/cookies.ts';
 import {
 	getPinHash,
@@ -16,6 +17,7 @@ export const init: ServerInit = () => {
 	prepareDb();
 	const db = getDb();
 	pruneSessions(db);
+	if (BACKUP_KEEP > 0) scheduleBackups(db, DATA_DIR, BACKUP_KEEP);
 	if (!getPinHash(db)) {
 		console.log(
 			`[misencart] No household PIN yet. Open /setup and enter this setup code: ${getSetupCode(SETUP_CODE)}`

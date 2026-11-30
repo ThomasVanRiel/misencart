@@ -34,7 +34,12 @@
 		<button class="primary">{nl.auth.addMe}</button>
 	</form>
 
-	<form method="POST" action="?/logout" class="logout">
+	<form
+		method="POST"
+		action="?/logout"
+		class="logout"
+		onsubmit={() => navigator.serviceWorker?.controller?.postMessage({ type: 'clear-pages' })}
+	>
 		<button class="link">{nl.auth.logout}</button>
 	</form>
 </AuthPage>

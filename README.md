@@ -11,7 +11,7 @@ A self-hosted shopping list for one household, mobile first, with just enough in
 
 It's deliberately **not** a pantry or stock-management system.
 
-UI language: Dutch. Status: design done, implementation starting. See the [roadmap](docs/ROADMAP.md).
+UI language: Dutch. Status: v1 (shared list, recipes, check screen, shop mode with walking order, PIN access, installable PWA). See the [roadmap](docs/ROADMAP.md).
 
 ## Screens
 
@@ -53,7 +53,7 @@ cp .env.example .env   # set ORIGIN to your public URL
 docker compose up -d --build
 ```
 
-The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, updating and backups.
+The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, first-run setup, updating and backups. On a phone, open the site and choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
 
 ## Development
 

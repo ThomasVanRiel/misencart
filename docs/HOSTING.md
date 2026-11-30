@@ -146,15 +146,18 @@ Database migrations run automatically when the container starts.
 
 ## Backups
 
-Everything is in one SQLite file in the `misencart-data` volume. Copy it safely while the app runs with SQLite's online backup, for example nightly from cron:
+The app backs up its database every day by itself, using SQLite's online backup (safe while it runs), into `/data/backups/` inside the volume. It keeps the newest 14; set `BACKUP_KEEP` in `.env` to change that (`0` turns it off).
+
+Make one by hand:
 
 ```sh
-docker compose exec -T misencart node -e "
-  const D = require('better-sqlite3');
-  new D('/data/misencart.db', { readonly: true })
-    .backup('/data/backup-' + new Date().toISOString().slice(0, 10) + '.db')
-    .then(() => console.log('ok'));
-"
+docker compose exec misencart node scripts/backup.mjs
 ```
 
-Then copy `/data/backup-*.db` off the machine (`docker cp`, or mount the volume path in your backup tool). A built-in backup command follows in milestone M4.
+Copy the backups off the machine regularly, for example nightly from cron:
+
+```sh
+docker compose cp misencart:/data/backups ./misencart-backups
+```
+
+To restore: stop the app, copy a backup over `/data/misencart.db` in the volume (and delete `misencart.db-wal` / `-shm` next to it), then start it again.
