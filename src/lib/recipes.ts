@@ -2,18 +2,39 @@
 import { MAX_NAME_LENGTH } from './mutations';
 import { isQty, type Qty } from './quantity';
 
-export interface IngredientInput {
+export interface ItemLineInput {
 	item: { id: number } | { name: string };
 	qty: Qty;
 	optional: boolean;
+}
+
+/** A sub-recipe line: "bolognese ×1" in a lasagne. */
+export interface RecipeLineInput {
+	recipe: { id: number };
+	/** scales the sub-recipe's amounts */
+	multiplier: number;
+	optional: boolean;
+}
+
+export type IngredientInput = ItemLineInput | RecipeLineInput;
+
+export const isRecipeLine = (line: IngredientInput): line is RecipeLineInput => 'recipe' in line;
+
+/** Shared with every family and on the public page; `author` is free text ("door Lies"). */
+export interface ShareInput {
+	author: string | null;
 }
 
 export interface RecipeInput {
 	id?: number;
 	name: string;
 	servings: number | null;
+	/** total time in minutes, optional */
+	minutes?: number | null;
 	instructions: string | null;
 	ingredients: IngredientInput[];
+	/** undefined: leave sharing as it is; null: stop sharing; object: share (again) */
+	share?: ShareInput | null;
 	/** pasted recipe, kept as-is for cooking (import only) */
 	originalText?: string | null;
 	/** import confirmations: which pasted line and English name became ingredient `index` */
@@ -22,6 +43,9 @@ export interface RecipeInput {
 
 export const MAX_INGREDIENTS = 100;
 export const MAX_INSTRUCTIONS = 50_000;
+export const MAX_MINUTES = 7 * 24 * 60;
+export const MAX_MULTIPLIER = 20;
+export const MAX_AUTHOR_LENGTH = 60;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
@@ -50,6 +74,20 @@ export function parseRecipeInput(raw: unknown): RecipeInput | string {
 
 	const ingredients: IngredientInput[] = [];
 	for (const ing of raw.ingredients as unknown[]) {
+		if (isObj(ing) && isObj(ing.recipe)) {
+			const m = ing.multiplier;
+			if (
+				!isId(ing.recipe.id) ||
+				typeof m !== 'number' ||
+				!Number.isFinite(m) ||
+				m <= 0 ||
+				m > MAX_MULTIPLIER ||
+				typeof ing.optional !== 'boolean'
+			)
+				return 'invalid sub-recipe';
+			ingredients.push({ recipe: { id: ing.recipe.id }, multiplier: m, optional: ing.optional });
+			continue;
+		}
 		if (!isObj(ing) || !isQty(ing.qty) || typeof ing.optional !== 'boolean')
 			return 'invalid ingredient';
 		const item = ing.item;
@@ -91,7 +129,28 @@ export function parseRecipeInput(raw: unknown): RecipeInput | string {
 		}
 	}
 
+	if (
+		raw.minutes !== undefined &&
+		raw.minutes !== null &&
+		!(
+			Number.isSafeInteger(raw.minutes) &&
+			(raw.minutes as number) > 0 &&
+			(raw.minutes as number) <= MAX_MINUTES
+		)
+	)
+		return 'invalid minutes';
+	let share: RecipeInput['share'];
+	if (raw.share === null) share = null;
+	else if (raw.share !== undefined) {
+		const author = isObj(raw.share) ? raw.share.author : undefined;
+		if (author !== null && (typeof author !== 'string' || author.length > MAX_AUTHOR_LENGTH))
+			return 'invalid share';
+		share = { author: author?.trim() || null };
+	}
+
 	return {
+		minutes: raw.minutes as number | null | undefined,
+		share,
 		originalText: raw.originalText ?? undefined,
 		imports: imports.length ? imports : undefined,
 		id: raw.id,

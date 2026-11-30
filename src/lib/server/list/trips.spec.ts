@@ -102,6 +102,36 @@ describe('trips', () => {
 		expect(view().entries.every((e) => e.order.placed)).toBe(true);
 	});
 
+	it('a bulk-store trip does not change the weekly walking order', () => {
+		const bulk = db.select().from(lists).where(eq(lists.kind, 'bulk')).get()!.id;
+		const names = ['Bananen', 'Uien', 'Kip', 'Melk'];
+		const weeklyTrip = start();
+		walk(weeklyTrip, names.map(add));
+		end(weeklyTrip);
+		const weeklyOrder = () =>
+			db
+				.select()
+				.from(itemStats)
+				.where(eq(itemStats.listId, weekly))
+				.all()
+				.map((s) => [s.itemId, s.orderPos]);
+		const before = weeklyOrder();
+
+		// the bulk store: same products, opposite order
+		const bulkIds = [...names]
+			.reverse()
+			.map(
+				(name) => (run({ type: 'add', listId: bulk, item: { name }, qty: [] }) as AddResult).entryId
+			);
+		const bulkTrip = (run({ type: 'start_trip', listId: bulk }) as { tripId: number }).tripId;
+		walk(bulkTrip, bulkIds);
+		expect(end(bulkTrip)).toEqual({ learned: true });
+
+		expect(weeklyOrder()).toEqual(before);
+		const bulkStats = db.select().from(itemStats).where(eq(itemStats.listId, bulk)).all();
+		expect(bulkStats).toHaveLength(4);
+	});
+
 	it('does not learn from batch-ticked trips', () => {
 		const ids = ['Bananen', 'Uien', 'Kip'].map(add);
 		const trip = start();

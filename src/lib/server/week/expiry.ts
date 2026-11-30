@@ -2,7 +2,7 @@ import { and, eq, inArray, lt, ne, sql } from 'drizzle-orm';
 import type { ExpiryInfo } from '../../types';
 import type { IsoDate } from '../../week';
 import type { Db } from '../db/client';
-import { events, expiries, items, meals, recipeIngredients, type ExpiryKind } from '../db/schema';
+import { events, expiries, items, meals, recipeFlat, type ExpiryKind } from '../db/schema';
 import { logEvent, type Actor, type Tx } from '../list/mutations';
 
 type Reader = Db | Tx;
@@ -48,23 +48,19 @@ export function clearExpiriesForMeal(tx: Tx, mealId: number): void {
 	const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
 	if (!meal?.recipeId) return;
 	const itemIds = tx
-		.select({ itemId: recipeIngredients.itemId })
-		.from(recipeIngredients)
-		.where(eq(recipeIngredients.recipeId, meal.recipeId))
+		.select({ itemId: recipeFlat.itemId })
+		.from(recipeFlat)
+		.where(eq(recipeFlat.recipeId, meal.recipeId))
 		.all()
 		.map((r) => r.itemId);
 	if (!itemIds.length) return;
 	const stillNeeded = new Set(
 		tx
-			.select({ itemId: recipeIngredients.itemId })
+			.select({ itemId: recipeFlat.itemId })
 			.from(meals)
-			.innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, meals.recipeId))
+			.innerJoin(recipeFlat, eq(recipeFlat.recipeId, meals.recipeId))
 			.where(
-				and(
-					eq(meals.status, 'planned'),
-					ne(meals.id, mealId),
-					inArray(recipeIngredients.itemId, itemIds)
-				)
+				and(eq(meals.status, 'planned'), ne(meals.id, mealId), inArray(recipeFlat.itemId, itemIds))
 			)
 			.all()
 			.map((r) => r.itemId)

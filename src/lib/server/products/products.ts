@@ -14,6 +14,7 @@ import {
 	recipeIngredients
 } from '../db/schema';
 import { logEvent, mergeInto, MutationError, type Actor, type Tx } from '../list/mutations';
+import { rebuildFlat } from '../recipes/recipes';
 
 type Reader = Db | Tx;
 
@@ -185,6 +186,17 @@ export function mergeItems(tx: Tx, actor: Actor, fromId: number, intoId: number)
 				.where(eq(recipeIngredients.id, line.id))
 				.run();
 	}
+
+	// recipes using either product (also through sub-recipes) need their expanded lines again
+	rebuildFlat(
+		tx,
+		tx
+			.select({ recipeId: recipeIngredients.recipeId })
+			.from(recipeIngredients)
+			.where(eq(recipeIngredients.itemId, intoId))
+			.all()
+			.map((r) => r.recipeId)
+	);
 
 	// check decisions per meal (unique per meal + product)
 	const checkedMeals = new Set(

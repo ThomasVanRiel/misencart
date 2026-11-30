@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+test('a recipe with a sub-recipe, shared and filterable on the public page', async ({
+	page,
+	browser
+}) => {
+	const sauce = unique('Saus');
+	const meat = unique('Gehakt');
+	const dish = unique('Lasagne');
+
+	// the sub-recipe
+	await page.goto('/recipes/new');
+	await page.getByLabel('Naam').fill(sauce);
+	const adder = page.getByRole('textbox', { name: 'Ingrediënt toevoegen' });
+	await adder.fill(`500 g ${meat}`);
+	await adder.press('Enter');
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+
+	// the dish: the sauce as a sub-recipe, with a time, shared
+	await page.goto('/recipes/new');
+	await page.getByLabel('Naam').fill(dish);
+	await page.getByLabel('Bereidingstijd in minuten (optioneel)').fill('25');
+	await adder.fill(sauce.toLowerCase());
+	await page.getByRole('button', { name: new RegExp(`${cap(sauce)}.*recept`, 'i') }).click();
+	await expect(page.getByLabel(`Hoeveel keer ${cap(sauce)}`)).toHaveValue('×1');
+	await adder.fill('250 g lasagnevellen');
+	await adder.press('Enter');
+	await page.getByRole('switch', { name: 'Delen met iedereen' }).click();
+	await page.getByLabel('Naam bij het recept (optioneel)').fill('E2E-kok');
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+
+	// anyone can read it, without signing in
+	const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+	const visitor = await anon.newPage();
+	await visitor.goto(`/public?ingredient=${meat}`);
+	await expect(visitor.getByRole('link', { name: new RegExp(cap(dish)) })).toContainText(
+		'door E2E-kok · 25 min'
+	);
+	await visitor.goto(`/public?ingredient=${meat}&max=15`);
+	await expect(visitor.getByRole('link', { name: new RegExp(cap(dish)) })).toHaveCount(0);
+	await visitor.goto(`/public?ingredient=${meat}`);
+	await visitor.getByRole('link', { name: new RegExp(cap(dish)) }).click();
+	await expect(visitor.getByRole('heading', { name: cap(dish) })).toBeVisible();
+	await expect(visitor.getByRole('link', { name: cap(sauce) })).toBeVisible();
+	await expect(visitor.getByText('Meld je aan om dit recept')).toBeVisible();
+	await anon.close();
+
+	// planned, the check screen shows the sub-recipe's products
+	await page.goto('/recipes');
+	await page.getByRole('link', { name: new RegExp(cap(dish)) }).click();
+	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
+	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await expect(page.getByRole('button', { name: new RegExp(cap(meat)) })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Lasagnevellen/ })).toBeVisible();
+	// finish the check so no meal stays pending for other tests
+	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+});

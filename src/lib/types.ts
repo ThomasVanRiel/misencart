@@ -53,6 +53,10 @@ export interface RecipeSummary {
 	id: number;
 	name: string;
 	ingredientCount: number;
+	/** total time, if given */
+	minutes: number | null;
+	/** linked to a recipe another family shared (read-only) */
+	linked: boolean;
 	freq: number;
 	lastAddedAt: string | null;
 }

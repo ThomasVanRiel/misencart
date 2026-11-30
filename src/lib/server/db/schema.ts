@@ -86,6 +86,15 @@ export const recipes = sqliteTable('recipes', {
 	/** a pasted recipe, kept as-is for cooking */
 	originalText: text('original_text'),
 	instructions: text('instructions'),
+	/** optional total time in minutes ("lengte"), used to filter shared recipes */
+	minutes: integer('minutes'),
+	/**
+	 * Linked to a shared recipe (system db `public_recipes.id`): read-only here, its lines are
+	 * re-matched to this family's products when the author changes it.
+	 */
+	linkedPublicId: integer('linked_public_id'),
+	/** `public_recipes.updated_at` of the version the lines were matched from */
+	linkedVersion: text('linked_version'),
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')
@@ -108,9 +117,57 @@ export const recipeIngredients = sqliteTable(
 		/** the raw line ("a small bunch"), if any */
 		qtyText: text('qty_text'),
 		optional: integer('optional', { mode: 'boolean' }).notNull().default(false),
-		position: integer('position').notNull().default(0)
+		position: integer('position').notNull().default(0),
+		/** linked recipes: the shared ingredient name this line was matched from */
+		linkedName: text('linked_name')
 	},
 	(t) => [index('recipe_ingredients_recipe').on(t.recipeId, t.position)]
+);
+
+/** Sub-recipes: lasagne = bolognese ×1 + bechamel ×1 + lasagnevellen. */
+export const recipeComponents = sqliteTable(
+	'recipe_components',
+	{
+		id: integer('id').primaryKey(),
+		recipeId: integer('recipe_id')
+			.notNull()
+			.references(() => recipes.id, { onDelete: 'cascade' }),
+		componentId: integer('component_id')
+			.notNull()
+			.references(() => recipes.id),
+		/** scales the sub-recipe's amounts (½ = half a batch) */
+		multiplier: real('multiplier').notNull().default(1),
+		optional: integer('optional', { mode: 'boolean' }).notNull().default(false),
+		/** shares the numbering of recipe_ingredients.position */
+		position: integer('position').notNull().default(0)
+	},
+	(t) => [
+		index('recipe_components_recipe').on(t.recipeId, t.position),
+		index('recipe_components_component').on(t.componentId)
+	]
+);
+
+/**
+ * Derived: every product a recipe needs, sub-recipes expanded and scaled, one row per product.
+ * Rebuilt when a recipe (or one of its sub-recipes) changes, and by `npm run recompute`.
+ */
+export const recipeFlat = sqliteTable(
+	'recipe_flat',
+	{
+		recipeId: integer('recipe_id')
+			.notNull()
+			.references(() => recipes.id, { onDelete: 'cascade' }),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id),
+		qty: text('qty', { mode: 'json' })
+			.$type<Qty>()
+			.notNull()
+			.default(sql`'[]'`),
+		optional: integer('optional', { mode: 'boolean' }).notNull().default(false),
+		position: integer('position').notNull().default(0)
+	},
+	(t) => [primaryKey({ columns: [t.recipeId, t.itemId] }), index('recipe_flat_item').on(t.itemId)]
 );
 
 export const MEAL_STATUSES = ['planned', 'made', 'skipped'] as const;
@@ -290,6 +347,11 @@ export const EVENT_TYPES = [
 	'item_created',
 	'recipe_saved',
 	'recipe_archived',
+	'recipe_published',
+	'recipe_unpublished',
+	'recipe_linked',
+	'recipe_unlinked',
+	'recipe_synced',
 	'trip_started',
 	'trip_ended',
 	'card_saved',

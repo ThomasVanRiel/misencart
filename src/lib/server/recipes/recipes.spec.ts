@@ -286,3 +286,139 @@ describe('saving an imported recipe', () => {
 		expect(view.find((c) => c.name === 'Zout')?.aliases).toEqual([]);
 	});
 });
+
+describe('sub-recipes', () => {
+	const bolognese: RecipeInput = {
+		name: 'Bolognese',
+		servings: 4,
+		instructions: null,
+		ingredients: [
+			{ item: { name: 'Gehakt' }, qty: [{ value: 500, unit: 'g' }], optional: false },
+			{ item: { name: 'Uien' }, qty: [{ value: 1, unit: null }], optional: false }
+		]
+	};
+	const bechamel: RecipeInput = {
+		name: 'Bechamel',
+		servings: null,
+		instructions: null,
+		ingredients: [
+			{ item: { name: 'Melk' }, qty: [{ value: 500, unit: 'ml' }], optional: false },
+			{ item: { name: 'Boter' }, qty: [{ value: 50, unit: 'g' }], optional: false }
+		]
+	};
+	const lasagne = (bolo: number, bech: number): RecipeInput => ({
+		name: 'Lasagne',
+		servings: 4,
+		minutes: 90,
+		instructions: null,
+		ingredients: [
+			{ recipe: { id: bolo }, multiplier: 1, optional: false },
+			{ recipe: { id: bech }, multiplier: 0.5, optional: false },
+			{ item: { name: 'Lasagnevellen' }, qty: [{ value: 250, unit: 'g' }], optional: false },
+			{ item: { name: 'uien' }, qty: [{ value: 1, unit: null }], optional: false }
+		]
+	});
+
+	it('saves sub-recipe lines in order and reads them back', () => {
+		const bolo = saveRecipe(db, actor, bolognese);
+		const bech = saveRecipe(db, actor, bechamel);
+		const id = saveRecipe(db, actor, lasagne(bolo, bech));
+		const r = getRecipe(db, id)!;
+		expect(r.minutes).toBe(90);
+		expect(r.components.map((c) => [c.name, c.multiplier, c.position])).toEqual([
+			['Bolognese', 1, 0],
+			['Bechamel', 0.5, 1]
+		]);
+		expect(r.ingredients.map((i) => [i.name, i.position])).toEqual([
+			['Lasagnevellen', 2],
+			['Uien', 3]
+		]);
+		// products, sub-recipes expanded: gehakt, uien, melk, boter, lasagnevellen
+		expect(listRecipes(db).find((s) => s.id === id)!.ingredientCount).toBe(5);
+	});
+
+	it('the check screen expands, scales and merges sub-recipes', () => {
+		const bolo = saveRecipe(db, actor, bolognese);
+		const bech = saveRecipe(db, actor, bechamel);
+		const id = saveRecipe(db, actor, lasagne(bolo, bech));
+		plan(id);
+		const view = getCheckView(db, weekly);
+		const qty = Object.fromEntries(view.lines.map((l) => [l.name, l.qty]));
+		expect(qty).toEqual({
+			Gehakt: [{ value: 500, unit: 'g' }],
+			Uien: [{ value: 2, unit: null }],
+			Melk: [{ value: 250, unit: 'ml' }],
+			Boter: [{ value: 25, unit: 'g' }],
+			Lasagnevellen: [{ value: 250, unit: 'g' }]
+		});
+	});
+
+	it('changing a sub-recipe updates the recipes that use it', () => {
+		const bolo = saveRecipe(db, actor, bolognese);
+		const bech = saveRecipe(db, actor, bechamel);
+		const id = saveRecipe(db, actor, lasagne(bolo, bech));
+		saveRecipe(db, actor, {
+			...bolognese,
+			id: bolo,
+			ingredients: [
+				...bolognese.ingredients,
+				{ item: { name: 'Tomatenpassata' }, qty: [{ value: 1, unit: 'pot' }], optional: false }
+			]
+		});
+		plan(id);
+		expect(getCheckView(db, weekly).lines.map((l) => l.name)).toContain('Tomatenpassata');
+	});
+
+	it('refuses a recipe that contains itself', () => {
+		const bolo = saveRecipe(db, actor, bolognese);
+		const bech = saveRecipe(db, actor, bechamel);
+		const id = saveRecipe(db, actor, lasagne(bolo, bech));
+		expect(() =>
+			saveRecipe(db, actor, {
+				...bolognese,
+				id: bolo,
+				ingredients: [{ recipe: { id }, multiplier: 1, optional: false }]
+			})
+		).toThrow(/loop/);
+		expect(() =>
+			saveRecipe(db, actor, {
+				...bolognese,
+				id: bolo,
+				ingredients: [{ recipe: { id: bolo }, multiplier: 1, optional: false }]
+			})
+		).toThrow(/loop/);
+	});
+
+	it('parses sub-recipe lines, minutes and sharing', () => {
+		const parsed = parseRecipeInput({
+			name: 'Lasagne',
+			servings: 4,
+			minutes: 90,
+			instructions: null,
+			share: { author: ' Lies ' },
+			ingredients: [{ recipe: { id: 3 }, multiplier: 0.5, optional: false }]
+		});
+		expect(parsed).toMatchObject({
+			minutes: 90,
+			share: { author: 'Lies' },
+			ingredients: [{ recipe: { id: 3 }, multiplier: 0.5, optional: false }]
+		});
+		expect(
+			parseRecipeInput({
+				name: 'x',
+				servings: null,
+				instructions: null,
+				ingredients: [{ recipe: { id: 3 }, multiplier: 0, optional: false }]
+			})
+		).toBe('invalid sub-recipe');
+		expect(
+			parseRecipeInput({
+				name: 'x',
+				servings: null,
+				instructions: null,
+				minutes: -5,
+				ingredients: []
+			})
+		).toBe('invalid minutes');
+	});
+});

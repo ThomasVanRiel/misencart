@@ -1,6 +1,6 @@
 import { and, eq, inArray, notExists, sql } from 'drizzle-orm';
 import { normalizeName } from '../../normalize';
-import { mergeQty, type Qty } from '../../quantity';
+import { mergeQty, scaleQty, type Qty } from '../../quantity';
 import type { Db } from '../db/client';
 import {
 	events,
@@ -9,7 +9,7 @@ import {
 	mealChecks,
 	meals,
 	members,
-	recipeIngredients,
+	recipeFlat,
 	recipes
 } from '../db/schema';
 import { COLD_START_STAPLES } from '../learning/config';
@@ -51,10 +51,7 @@ export interface CheckView {
 
 const STAPLES = new Set(COLD_START_STAPLES.map(normalizeName));
 
-export function scaleQty(qty: Qty, factor: number): Qty {
-	if (factor === 1) return qty;
-	return qty.map((p) => ({ ...p, value: Math.round(p.value * factor * 100) / 100 }));
-}
+export { scaleQty };
 
 /** Ingredient lines of planned meals that have no decision yet. */
 function pendingRows(db: Reader, mealIds?: number[]) {
@@ -64,16 +61,16 @@ function pendingRows(db: Reader, mealIds?: number[]) {
 			title: meals.title,
 			multiplier: meals.multiplier,
 			addedBy: members.name,
-			itemId: recipeIngredients.itemId,
+			itemId: recipeFlat.itemId,
 			name: items.name,
 			normalizedName: items.normalizedName,
-			qty: recipeIngredients.qty,
-			optional: recipeIngredients.optional
+			qty: recipeFlat.qty,
+			optional: recipeFlat.optional
 		})
 		.from(meals)
 		.innerJoin(recipes, eq(recipes.id, meals.recipeId))
-		.innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, meals.recipeId))
-		.innerJoin(items, eq(items.id, recipeIngredients.itemId))
+		.innerJoin(recipeFlat, eq(recipeFlat.recipeId, meals.recipeId))
+		.innerJoin(items, eq(items.id, recipeFlat.itemId))
 		.leftJoin(members, eq(members.id, meals.addedBy))
 		.where(
 			and(
@@ -83,13 +80,11 @@ function pendingRows(db: Reader, mealIds?: number[]) {
 					db
 						.select({ one: sql`1` })
 						.from(mealChecks)
-						.where(
-							and(eq(mealChecks.mealId, meals.id), eq(mealChecks.itemId, recipeIngredients.itemId))
-						)
+						.where(and(eq(mealChecks.mealId, meals.id), eq(mealChecks.itemId, recipeFlat.itemId)))
 				)
 			)
 		)
-		.orderBy(meals.id, recipeIngredients.position)
+		.orderBy(meals.id, recipeFlat.position)
 		.all();
 }
 

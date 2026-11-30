@@ -2,7 +2,7 @@ import { and, asc, eq, gte, inArray, isNull, lt, lte, max, sql } from 'drizzle-o
 import { addDays, daysBetween, isoWeek, mondayOf, type IsoDate } from '../../week';
 import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
-import { items, mealChecks, meals, members, recipeIngredients, recipes } from '../db/schema';
+import { items, mealChecks, meals, members, recipeFlat, recipes } from '../db/schema';
 import { activeExpiries, clearExpiriesForMeal, mealExpiry, suggestMove } from './expiry';
 import { SUGGEST_AFTER_WEEKS, SUGGEST_MAX } from '../learning/config';
 import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
@@ -20,8 +20,8 @@ function mealRows(db: Reader, where: ReturnType<typeof and>) {
 			addedBy: members.name,
 			addedById: meals.addedBy,
 			status: meals.status,
-			ingredientCount: sql<number>`(select count(*) from recipe_ingredients ri where ri.recipe_id = ${meals.recipeId})`,
-			toCheck: sql<number>`(select count(*) from recipe_ingredients ri where ri.recipe_id = ${meals.recipeId} and not exists (select 1 from meal_checks mc where mc.meal_id = ${meals.id} and mc.item_id = ri.item_id))`
+			ingredientCount: sql<number>`(select count(*) from recipe_flat ri where ri.recipe_id = ${meals.recipeId})`,
+			toCheck: sql<number>`(select count(*) from recipe_flat ri where ri.recipe_id = ${meals.recipeId} and not exists (select 1 from meal_checks mc where mc.meal_id = ${meals.id} and mc.item_id = ri.item_id))`
 		})
 		.from(meals)
 		.leftJoin(members, eq(members.id, meals.addedBy))
@@ -44,14 +44,14 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 	if (!recipeIds.length) return list;
 	const ingredients = db
 		.select({
-			recipeId: recipeIngredients.recipeId,
-			itemId: recipeIngredients.itemId,
+			recipeId: recipeFlat.recipeId,
+			itemId: recipeFlat.itemId,
 			name: items.name
 		})
-		.from(recipeIngredients)
-		.innerJoin(items, eq(items.id, recipeIngredients.itemId))
-		.where(inArray(recipeIngredients.recipeId, recipeIds))
-		.orderBy(asc(recipeIngredients.position))
+		.from(recipeFlat)
+		.innerJoin(items, eq(items.id, recipeFlat.itemId))
+		.where(inArray(recipeFlat.recipeId, recipeIds))
+		.orderBy(asc(recipeFlat.position))
 		.all();
 	const dates = activeExpiries(db);
 	return list.map((m) => {
@@ -246,9 +246,9 @@ export function removeMeal(tx: Tx, actor: Actor, mealId: number) {
 export function mealIngredients(db: Reader, mealIds: number[]) {
 	if (!mealIds.length) return [];
 	return db
-		.select({ mealId: meals.id, itemId: recipeIngredients.itemId })
+		.select({ mealId: meals.id, itemId: recipeFlat.itemId })
 		.from(meals)
-		.innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, meals.recipeId))
+		.innerJoin(recipeFlat, eq(recipeFlat.recipeId, meals.recipeId))
 		.where(inArray(meals.id, mealIds))
 		.all();
 }

@@ -23,6 +23,7 @@
 	<a class="paste" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
 	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
 </div>
+<a class="browse" href={resolve('/public')}>{nl.shared.browse}</a>
 
 {#if recipes.length}
 	<label class="search">
@@ -52,7 +53,15 @@
 		{#each shown as recipe (recipe.id)}
 			<li>
 				<a class="tile" href={resolve('/recipes/[id]', { id: String(recipe.id) })}>
-					<span class="tag">{nl.recipes.count(recipe.ingredientCount)}</span>
+					<span class="tag">
+						{[
+							nl.recipes.count(recipe.ingredientCount),
+							recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
+							recipe.linked ? nl.recipes.linked : null
+						]
+							.filter(Boolean)
+							.join(' · ')}
+					</span>
 					{recipe.name}
 				</a>
 			</li>
@@ -169,5 +178,15 @@
 	.muted {
 		margin: 0;
 		color: var(--c-muted);
+	}
+
+	.browse {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: var(--touch);
+		font-size: 14px;
+		font-weight: 600;
+		text-decoration: none;
 	}
 </style>

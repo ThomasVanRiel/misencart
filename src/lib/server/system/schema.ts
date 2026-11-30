@@ -1,6 +1,7 @@
 /** The system database: which families exist and pending invites. Family data lives in its own file. */
 import { sql } from 'drizzle-orm';
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import type { Qty } from '../../quantity';
 
 const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
@@ -42,3 +43,57 @@ export const adminSessions = sqliteTable('admin_sessions', {
 	createdAt: text('created_at').notNull().default(nowIso),
 	lastSeenAt: text('last_seen_at').notNull().default(nowIso)
 });
+
+/**
+ * Recipes a family shared with every family on this server (and the public page). A snapshot of
+ * the author's recipe, by product *names*: each family matches them to its own products.
+ */
+export const publicRecipes = sqliteTable(
+	'public_recipes',
+	{
+		id: integer('id').primaryKey(),
+		householdId: integer('household_id')
+			.notNull()
+			.references(() => households.id),
+		/** the recipe in the author family's database */
+		sourceRecipeId: integer('source_recipe_id').notNull(),
+		name: text('name').notNull(),
+		normalizedName: text('normalized_name').notNull(),
+		/** free text shown as "door …"; never the family name unless they typed it */
+		author: text('author'),
+		normalizedAuthor: text('normalized_author'),
+		servings: integer('servings'),
+		minutes: integer('minutes'),
+		instructions: text('instructions'),
+		createdAt: text('created_at').notNull().default(nowIso),
+		/** changes on every republish; linked copies compare it to resync */
+		updatedAt: text('updated_at').notNull().default(nowIso),
+		removedAt: text('removed_at')
+	},
+	(t) => [uniqueIndex('public_recipes_source').on(t.householdId, t.sourceRecipeId)]
+);
+
+/** A product line (`name`) or a sub-recipe (`component_id`) of a shared recipe. */
+export const publicRecipeLines = sqliteTable(
+	'public_recipe_lines',
+	{
+		id: integer('id').primaryKey(),
+		publicRecipeId: integer('public_recipe_id')
+			.notNull()
+			.references(() => publicRecipes.id, { onDelete: 'cascade' }),
+		position: integer('position').notNull(),
+		name: text('name'),
+		normalizedName: text('normalized_name'),
+		qty: text('qty', { mode: 'json' })
+			.$type<Qty>()
+			.notNull()
+			.default(sql`'[]'`),
+		componentId: integer('component_id').references(() => publicRecipes.id),
+		multiplier: real('multiplier').notNull().default(1),
+		optional: integer('optional', { mode: 'boolean' }).notNull().default(false)
+	},
+	(t) => [index('public_recipe_lines_recipe').on(t.publicRecipeId, t.position)]
+);
+
+export type PublicRecipe = typeof publicRecipes.$inferSelect;
+export type PublicRecipeLine = typeof publicRecipeLines.$inferSelect;

@@ -381,7 +381,63 @@ export const nl = {
 		nameRequired: 'Geef het recept een naam.',
 		saved: (name: string) => `${name} bewaard`,
 		deleted: (name: string) => `${name} verwijderd`,
-		addToList: 'Op de lijst zetten'
+		addToList: 'Op de lijst zetten',
+		minutes: 'Tijd',
+		minutesLabel: 'Bereidingstijd in minuten (optioneel)',
+		minutesUnit: 'min',
+		isRecipe: 'recept',
+		factorLabel: (name: string) => `Hoeveel keer ${name}`,
+		factorHint: '×1 = het hele recept',
+		loop: 'Een recept kan zichzelf niet bevatten.',
+		usedIn: 'Gebruikt in',
+		share: 'Delen met iedereen',
+		shareHint:
+			'Andere gezinnen op deze server kunnen het toevoegen, en het staat op de openbare receptenpagina (ook zonder aanmelden). Je gezinsnaam wordt niet getoond.',
+		shareAuthor: 'Naam bij het recept (optioneel)',
+		shareView: 'Bekijk op de receptenpagina ›',
+		shareSubs: 'Deelrecepten worden mee gedeeld.',
+		linkedBy: (author: string | null) =>
+			author ? `Gedeeld door ${author}` : 'Gedeeld door een ander gezin',
+		linkedHint: 'Volgt het origineel: wijzigingen van de auteur komen vanzelf mee.',
+		linkedGone: 'Dit recept wordt niet meer gedeeld.',
+		copy: 'Eigen kopie maken',
+		copyHint: 'Daarna kan je het aanpassen; het volgt het origineel niet meer.',
+		copied: 'Nu je eigen recept',
+		removeLinked: 'Uit mijn recepten halen'
+	},
+
+	shared: {
+		title: 'Gedeelde recepten',
+		intro: 'Recepten die gezinnen op deze server met iedereen delen.',
+		back: '‹ Recepten',
+		search: 'Zoek op naam',
+		author: 'Door',
+		anyAuthor: 'Iedereen',
+		ingredient: 'Met ingrediënt',
+		ingredientPlaceholder: 'bv. kip',
+		time: 'Tijd',
+		anyTime: 'Maakt niet uit',
+		maxMinutes: (n: number) => `Hoogstens ${n} min`,
+		filter: 'Filteren',
+		clear: 'Wis filters',
+		count: (n: number) => (n === 1 ? '1 recept' : `${n} recepten`),
+		none: 'Geen gedeelde recepten gevonden.',
+		empty: 'Nog niemand deelt een recept. Zet “Delen met iedereen” aan bij een van je recepten.',
+		by: (author: string) => `door ${author}`,
+		minutes: (n: number) =>
+			n >= 60 ? `${Math.floor(n / 60)} u${n % 60 ? ` ${n % 60}` : ''}` : `${n} min`,
+		servings: (n: number) => `${n} porties`,
+		contains: 'Met',
+		ingredients: 'Ingrediënten',
+		instructions: 'Bereiding',
+		optional: 'optioneel',
+		add: 'Toevoegen aan mijn recepten',
+		addAndList: 'Op de lijst zetten',
+		added: (name: string) => `${name} staat bij je recepten`,
+		open: 'Openen bij mijn recepten',
+		login: 'Meld je aan om dit recept aan je lijst toe te voegen.',
+		loginLink: 'Aanmelden',
+		browse: 'Gedeelde recepten ›'
 	},
 
 	auth: {
@@ -418,7 +474,7 @@ export const nl = {
 		honestTitle: 'Eerlijk is eerlijk',
 		openSource: 'De code is open: kijk gerust mee op GitHub',
 		honestText:
-			'Dit draait op de server van wie je uitnodigde. Die kan jullie lijst, recepten en klantenkaarten in principe inkijken. We gaan ervan uit dat die betere dingen te doen heeft dan bij te houden hoeveel choco jullie kopen.',
+			'Dit draait op de server van wie je uitnodigde. Die kan jullie lijst, recepten en klantenkaarten in principe inkijken. We gaan ervan uit dat die betere dingen te doen heeft dan bij te houden hoeveel choco jullie kopen. Andere gezinnen zien niets van jullie, behalve recepten die je zelf deelt.',
 		family: (name: string) => `Gezin: ${name}`,
 		nameRequired: 'Vul je naam in.',
 		start: 'Starten',
@@ -511,6 +567,7 @@ export const nl = {
 		empty: 'Nog geen recepten. Maak er een met “Nieuw recept”.',
 		noMatch: 'Geen recept gevonden.',
 		new: 'Nieuw recept',
-		count: (n: number) => (n === 1 ? '1 ingrediënt' : `${n} ingrediënten`)
+		count: (n: number) => (n === 1 ? '1 ingrediënt' : `${n} ingrediënten`),
+		linked: 'gedeeld'
 	}
 } as const;

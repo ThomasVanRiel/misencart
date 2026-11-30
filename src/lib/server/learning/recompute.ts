@@ -2,13 +2,16 @@ import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { events, itemAliases, items } from '../db/schema';
 import { recomputeOrder } from '../list/trips';
+import { rebuildFlat } from '../recipes/recipes';
 import { learnAliases, type SearchPick } from './aliases';
 
 /**
  * Rebuild everything derived from the event log. Safe to run at any time.
- * Search aliases, and the walking order (item_stats) replayed from all finished trips.
+ * Search aliases, the walking order (item_stats) replayed from all finished trips, and recipes
+ * with their sub-recipes expanded (recipe_flat).
  */
 export function recompute(db: Db): { searchAliases: number; trips: number; tripsUsed: number } {
+	db.transaction((tx) => rebuildFlat(tx));
 	const order = recomputeOrder(db);
 	const aliases = recomputeAliases(db);
 	return { searchAliases: aliases, trips: order.trips, tripsUsed: order.used };

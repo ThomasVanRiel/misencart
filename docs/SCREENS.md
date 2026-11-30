@@ -86,9 +86,19 @@ Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a rou
 
 ## 8 · Recept bewerken (`Recipe.dc.html`)
 
-- Name + servings stepper. Ingredient rows: amount, product, **optioneel** switch, drag handle. "+ Ingrediënt toevoegen · typ "2 uien"" uses the same fuzzy add.
+- Name; servings stepper and optional time (min) below it. Ingredient rows: amount, product, **optioneel** switch, drag handle. "+ Ingrediënt toevoegen · typ "2 uien"" uses the same fuzzy add; recipes show up too (tagged *recept*) and become sub-recipe rows with a factor (×1, ×½) instead of an amount. "2 bolognese" adds it ×2.
 - "Bereiding & originele tekst ›" opens the stored text. "Recept verwijderen" at the bottom (archives; history is kept).
+- **Delen met iedereen** switch with an explanation, an optional "Naam bij het recept" (pre-filled with the member's name) and, once shared, "Bekijk op de receptenpagina ›".
+- "Gebruikt in: Lasagne" when other recipes use this one.
+- A linked (shared by another family) recipe opens read-only: "Gedeeld door Lies · Volgt het origineel", ingredients (sub-recipes link through), Bereiding, *Op de lijst zetten*, *Eigen kopie maken*, *Uit mijn recepten halen*.
+
+## 9 · Gedeelde recepten (`/public`, not drawn)
+
+- Works without signing in (shareable link); "‹ Recepten" only when signed in. Linked from the Recepten tab ("Gedeelde recepten ›").
+- Filter card (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (Hoogstens 15/30/45/60/90 min); "Wis filters".
+- Cards: name, "door Lies · 25 min · 4 porties", "Met Bolognese, Bechamel".
+- Detail: name, the same meta line, ingredients (sub-recipes link to their own page), Bereiding. Signed in: *Op de lijst zetten* (links it, plans it, opens Nakijken) and *Toevoegen aan mijn recepten* (or *Openen bij mijn recepten* if already there). Signed out: a note with a link to sign in.
 
 ## Recepten tab (not drawn)
 
-Same library grid as in the add sheet, full screen, with search and filters. Tapping a recipe opens *Recept bewerken*; tapping a product opens a small product sheet (rename, aliases, preferred list).
+Same library grid as in the add sheet, full screen, with search and filters. Tiles show "5 ingrediënten · 25 min · gedeeld". Tapping a recipe opens *Recept bewerken*; tapping a product opens a small product sheet (rename, aliases, preferred list). "Gedeelde recepten ›" opens the shared recipes.

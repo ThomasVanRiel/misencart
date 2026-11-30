@@ -29,7 +29,7 @@ Grocery and pantry apps that do inventory, expiry tracking and stock levels exis
 3. **The list** (*Lijst*) is always open. Recipe ingredients land there, next to whatever the family added during the week. Every line shows who added it and which meal it's for.
 4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list.
 
-There are two lists: **Wekelijks** (the usual shop) and **Grote inkoop** (occasional bulk trips). Each one learns its own walking order.
+There are two lists: **Wekelijks** (the usual shop) and **Grote inkoop** (occasional bulk trips). Each one learns its own walking order: the bulk store is usually a different shop, so a bulk trip never changes the weekly order.
 
 ### During the week
 
@@ -57,7 +57,11 @@ New items appear at the top of the shop list ("Nog geen plek") until they've bee
 
 ## Recipes
 
-Recipes are presets: a name, a serving count and ingredient lines ("600 g kippendijen"). Each line can be marked *optioneel*. You can type a recipe, or **paste one** (usually English): lines are parsed, translated and matched to your products. You confirm anything it isn't sure about. The original text is kept for cooking.
+Recipes are presets: a name, a serving count, an optional time and ingredient lines ("600 g kippendijen"). Each line can be marked *optioneel*. You can type a recipe, or **paste one** (usually English): lines are parsed, translated and matched to your products. You confirm anything it isn't sure about. The original text is kept for cooking.
+
+**Sub-recipes.** A line can be another recipe: lasagne = bolognese ×1 + bechamel ×1 + lasagnevellen. Type the recipe's name where you add ingredients. The check screen expands everything into products (scaled, merged with the rest); change the bolognese and every recipe using it follows.
+
+**Shared recipes.** A family can switch on *Delen met iedereen* for a recipe. Every family on the server can then add it to their recipes and put it on their list, and it appears on a **public page** (`/public`, no sign-in needed) that can be filtered on name, author, ingredient and time. The author is a free-text name (pre-filled with the member's name); the family name is never shown. A family that adds a shared recipe gets a read-only copy matched to its own products, which follows the author's changes. If the author stops sharing, it quietly becomes the family's own recipe; *Eigen kopie maken* does that on purpose, to edit it.
 
 ## Large screen
 
@@ -69,7 +73,7 @@ Stock levels, inventory counts, prices, nutrition, accounts with passwords, open
 
 ## Several families on one server
 
-One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families. Families sign in with their family name and code. Only the admin family can create new families, by sending a one-time invite link.
+One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families except recipes a family explicitly shares. Families sign in with their family name and code. Only the admin family can create new families, by sending a one-time invite link.
 
 ## Technology (summary)
 

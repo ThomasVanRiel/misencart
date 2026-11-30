@@ -103,3 +103,9 @@ export function isQty(value: unknown): value is Qty {
 		)
 	);
 }
+
+/** Multiply every amount (a meal ×2, half a batch of a sub-recipe). */
+export function scaleQty(qty: Qty, factor: number): Qty {
+	if (factor === 1) return qty;
+	return qty.map((p) => ({ ...p, value: Math.round(p.value * factor * 100) / 100 }));
+}

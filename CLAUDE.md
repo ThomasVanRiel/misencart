@@ -44,6 +44,7 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 
 - One server hosts several families, each with its own SQLite file. Never use a global database: server code gets the family's db from `locals.db` (pages: `requireMember(locals)`, API: `forApi(locals)`).
 - Anything that fans out or persists across requests must be scoped per family: the SSE bus (`publish(householdId, …)`), the client outbox, caches.
+- The one exception to "nothing shared": recipes a family shares live in the system database (`public_recipes`, by product _name_) and are linked into other families' databases as read-only recipes (`src/lib/server/sharing/`). `/public` shows them without a session; never expose which family shared a recipe.
 - `/admin` (families, invites) has its own password and cookie (`misencart_admin`, path `/admin`), independent of any family session; nothing in the family app links to it. `households.is_admin` is unused.
 
 ## Security and privacy (public repo)

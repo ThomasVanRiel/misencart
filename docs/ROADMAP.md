@@ -68,6 +68,15 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [ ] Data export (JSON) and import
 - [ ] Accessibility pass (screen reader labels, focus order, reduced motion)
 
+### M9 · Sub-recipes and shared recipes
+- [x] Sub-recipes with a factor (lasagne = bolognese ×1 + bechamel ×1 + …), expanded on the check screen; loops refused
+- [x] Optional recipe time (minutes)
+- [x] Share a recipe with every family on the server; free-text author, family name never shown
+- [x] Link a shared recipe (read-only, follows the author's changes; becomes your own if they stop sharing); *Eigen kopie maken*
+- [x] Public page `/public` without sign-in, filterable on name, author, ingredient and time
+- [x] Test that bulk trips leave the weekly walking order alone
+- [ ] Admin: remove a shared recipe from `/admin`
+
 ## Ideas (not planned yet)
 
 - **Kitchen device**: a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.
