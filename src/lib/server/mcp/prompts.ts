@@ -1,0 +1,73 @@
+/**
+ * MCP prompts: ready-made requests a person can pick in their assistant ("Plan mijn week").
+ * A prompt is offered only when the token's scope has every tool it relies on.
+ */
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { nl } from '../../i18n/nl';
+import type { ApiTokenScope } from '../db/schema';
+import { findTool } from './tools/index';
+
+type Args = Record<string, string | undefined>;
+
+export interface PromptDef {
+	name: string;
+	title: string;
+	description: string;
+	/** tools the prompt asks the assistant to use */
+	tools: string[];
+	args: z.ZodRawShape;
+	text(args: Args): string;
+}
+
+const t = nl.mcpPrompts;
+
+export const PROMPTS: PromptDef[] = [
+	{
+		name: 'what_to_buy',
+		...t.whatToBuy,
+		tools: ['get_list', 'get_regulars'],
+		args: {},
+		text: () => t.whatToBuy.text
+	},
+	{
+		name: 'add_to_list',
+		...t.addToList,
+		tools: ['add_items'],
+		args: { items: z.string().min(1).max(2000).describe(t.addToList.itemsArg) },
+		text: (a) => t.addToList.text(a.items ?? '')
+	},
+	{
+		name: 'plan_week',
+		...t.planWeek,
+		tools: ['get_week', 'suggest_meals', 'get_expiring', 'add_meal'],
+		args: {
+			meals: z.string().max(20).optional().describe(t.planWeek.mealsArg),
+			notes: z.string().max(500).optional().describe(t.planWeek.notesArg)
+		},
+		text: (a) => t.planWeek.text(a.meals, a.notes)
+	},
+	{
+		name: 'check_expiring',
+		...t.expiring,
+		tools: ['get_expiring', 'get_week'],
+		args: {},
+		text: () => t.expiring.text
+	}
+];
+
+export function promptsFor(scope: ApiTokenScope): PromptDef[] {
+	return PROMPTS.filter((p) => p.tools.every((name) => findTool(name).scopes.includes(scope)));
+}
+
+export function registerPrompts(server: McpServer, scope: ApiTokenScope): void {
+	for (const p of promptsFor(scope)) {
+		server.registerPrompt(
+			p.name,
+			{ title: p.title, description: p.description, argsSchema: p.args },
+			(args) => ({
+				messages: [{ role: 'user', content: { type: 'text', text: p.text(args as Args) } }]
+			})
+		);
+	}
+}

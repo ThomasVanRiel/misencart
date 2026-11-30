@@ -226,6 +226,52 @@ export const nl = {
 		done: 'Klaar'
 	},
 
+	/** Spoken answers of POST /api/add (voice assistants read them out). */
+	voice: {
+		added: (names: string, list: string) => `${names} op ${list} gezet.`,
+		nothing: 'Er is niets op de lijst gezet.',
+		failed: (names: string) => `Niet gelukt: ${names}.`,
+		and: 'en',
+		lists: { weekly: 'de lijst', bulk: 'de grote inkoop' }
+	},
+
+	/** MCP prompts: people pick these in their assistant, so they are Dutch like the app. */
+	mcpPrompts: {
+		whatToBuy: {
+			title: 'Wat moet ik nog kopen?',
+			description: 'Wat er op de lijst staat en wat we meestal kopen maar er niet op staat.',
+			text: 'Wat moet ik nog kopen? Geef wat er open op de wekelijkse lijst staat (get_list), kort en gegroepeerd. Noem daarna wat we meestal kopen maar er nu niet op staat (get_regulars), als vraag. Zet niets op de lijst zonder dat ik het zeg.'
+		},
+		addToList: {
+			title: 'Op de lijst zetten',
+			description: 'Zet producten op de boodschappenlijst.',
+			itemsArg: 'Wat er op moet, bv. "melk, 2 uien, koffie"',
+			text: (items: string) =>
+				`Zet dit op de boodschappenlijst: ${items}. Gebruik add_items met de namen zoals ik ze zeg. Als een naam op meerdere producten lijkt, vraag welk ik bedoel in plaats van zelf te kiezen. Zeg kort wat er op de lijst staat.`
+		},
+		planWeek: {
+			title: 'Plan mijn week',
+			description: 'Stel maaltijden voor deze week voor en plan ze na akkoord.',
+			mealsArg: 'Hoeveel maaltijden (standaard: de dagen die nog leeg zijn)',
+			notesArg: 'Wensen, bv. "vegetarisch op maandag, snel op woensdag"',
+			text: (meals: string | undefined, notes: string | undefined) =>
+				[
+					`Help me de week plannen${meals ? `: ${meals} maaltijden` : ''}.`,
+					'Bekijk eerst het weekmenu (get_week) en wat we al even niet gegeten hebben (suggest_meals), en kijk of er iets snel vervalt (get_expiring).',
+					notes ? `Wensen: ${notes}.` : '',
+					'Stel een plan per dag voor met onze eigen recepten waar het kan, en plan pas in (add_meal) als ik akkoord ga.',
+					'Zet geen ingrediënten op de lijst: die kijken we zelf na in de app (Nakijken).'
+				]
+					.filter(Boolean)
+					.join(' ')
+		},
+		expiring: {
+			title: 'Vervalt er iets?',
+			description: 'Wat deze week vervalt en of een maaltijd beter verschuift.',
+			text: 'Vervalt er deze week iets? Gebruik get_expiring en get_week. Als een maaltijd beter vroeger komt zodat niets weggegooid wordt, stel dat voor; verschuif pas na mijn akkoord.'
+		}
+	},
+
 	oauth: {
 		title: 'Koppeling toestaan',
 		intro: (client: string, family: string) =>

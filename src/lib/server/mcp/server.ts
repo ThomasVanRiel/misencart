@@ -1,17 +1,16 @@
 /**
- * The MCP server for one request (stateless): only the tools the token's scope allows are
- * listed or callable. Every tool wraps the app's own server functions.
+ * The MCP server for one request (stateless): only the tools (and resources and prompts) the
+ * token's scope allows are listed or callable. Every tool wraps the app's own server functions.
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import type { ApiTokenScope } from '../db/schema';
+import { registerPrompts } from './prompts';
+import { registerResources } from './resources';
 import { runTool, type McpContext, type ToolDef } from './tool';
-import { listTools } from './tools/list';
-import { productTools } from './tools/products';
-import { recipeTools } from './tools/recipes';
-import { weekTools } from './tools/week';
+import { ALL_TOOLS } from './tools/index';
 
-export const ALL_TOOLS: ToolDef[] = [...listTools, ...productTools, ...weekTools, ...recipeTools];
+export { ALL_TOOLS };
 
 export function toolsFor(scope: ApiTokenScope): ToolDef[] {
 	return ALL_TOOLS.filter((t) => t.scopes.includes(scope));
@@ -45,6 +44,8 @@ export function buildMcpServer(ctx: McpContext): McpServer {
 			(args: unknown) => runTool(ctx, def, args)
 		);
 	}
+	registerResources(server, ctx);
+	registerPrompts(server, ctx.scope);
 	return server;
 }
 

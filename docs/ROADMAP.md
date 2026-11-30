@@ -86,9 +86,10 @@ Plan and tool list: [MCP.md](MCP.md).
 - [x] Week tools: `get_week`, `suggest_meals`, `add_meal` (never adds ingredients; a person checks them), move/mark/remove, `get_expiring`, read-only `get_check`
 - [x] Recipe tools: `list_recipes`, `get_recipe`, `import_recipe`, `save_recipe`
 - [x] OAuth for claude.ai custom connectors (discovery, dynamic registration, PKCE; the approval issues an ordinary token)
-- [ ] Later: MCP resources and prompts; `POST /api/add` for voice clients that don't speak MCP
+- [x] MCP resources (list, week, recipes) and prompts (Wat moet ik nog kopen?, Op de lijst zetten, Plan mijn week, Vervalt er iets?)
+- [x] `POST /api/add` for voice clients that don't speak MCP (token header, text in, a sentence to read out)
 
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.
-- **Voice assistants** (M10's tokens and `add_items` are the base; a plain `POST /api/add` is the missing piece for non-MCP clients): add items by voice ("zet melk op de lijst"), e.g. via a small authenticated endpoint (per-integration token) that Home Assistant / Google / Siri Shortcuts can call. Should reuse the same parsing and fuzzy matching as the add sheet.
+- **Voice assistants**: the endpoint exists (`POST /api/add`, M10, see MCP.md). What's left is ready-made setups: a Home Assistant intent ("zet melk op de lijst"), a shareable Siri Shortcut.

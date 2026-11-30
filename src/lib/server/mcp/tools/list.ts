@@ -151,9 +151,26 @@ export interface AddItemsLine {
 	error?: string;
 }
 
+/** The product with the same word as `name`, give or take a plural ("tomaat" → Tomaten). */
+export function sameWord(name: string, catalog: CatalogItem[]): CatalogItem | null {
+	const q = normalizeName(name);
+	if (q.length < 3) return null;
+	const qs = stem(q);
+	return (
+		catalog.find((c) => [c.name, ...c.aliases].some((n) => stem(normalizeName(n)) === qs)) ?? null
+	);
+}
+
 export function addItems(
 	ctx: McpContext,
-	input: { text: string; list: ListKind; create_new: boolean; request_id?: string }
+	input: {
+		text: string;
+		list: ListKind;
+		create_new: boolean;
+		request_id?: string;
+		/** take a product with the same word (singular/plural) instead of asking: for voice */
+		same_word?: boolean;
+	}
 ) {
 	const list = listByKind(ctx.db, input.list);
 	const lines = parseInput(input.text);
@@ -167,7 +184,7 @@ export function addItems(
 		const source = amountText(line.qty) ? `${line.name} (${amountText(line.qty)})` : line.name;
 		if (line.name.length > MAX_NAME_LENGTH)
 			return { input: source, status: 'error', error: 'name too long' };
-		const match = index.exact(line.name);
+		const match = index.exact(line.name) ?? (input.same_word ? sameWord(line.name, catalog) : null);
 		if (!match && !input.create_new) {
 			const candidates = candidatesFor(line.name, catalog, index);
 			if (candidates.length) return { input: source, status: 'needs_choice', candidates };

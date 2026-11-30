@@ -52,6 +52,20 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: `${product} bewerken` })).toBeVisible();
 
+	// voice assistants without MCP: plain text in, a sentence to read out
+	const voice = await api.post('/api/add', {
+		headers: { 'api-key': token, 'content-type': 'text/plain' },
+		data: `Spraakkaas ${label.slice(-4)}`
+	});
+	expect(voice.status()).toBe(200);
+	expect(((await voice.json()) as { speech: string }).speech).toMatch(/op de lijst gezet/);
+	// a cookie session doesn't work there
+	const voiceWithCookie = await page.request.post('/api/add', {
+		headers: { 'content-type': 'application/json' },
+		data: { text: 'melk' }
+	});
+	expect(voiceWithCookie.status()).toBe(401);
+
 	// shown once: gone after reloading the page
 	await page.goto('/connections');
 	await expect(page.getByLabel('Sleutel')).toBeHidden();
@@ -62,6 +76,9 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 
 	const after = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/list', params: {} });
 	expect(after.status()).toBe(401);
+	expect(
+		(await api.post('/api/add', { headers: { 'api-key': token }, data: { text: 'melk' } })).status()
+	).toBe(401);
 	// a cookie session is not accepted on /mcp
 	const withCookie = await page.request.post('/mcp', {
 		headers: { accept: ACCEPT, 'content-type': 'application/json' },

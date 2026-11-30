@@ -1,6 +1,6 @@
 # MCP server
 
-Status: **built** (ROADMAP M10), including OAuth for claude.ai, except the "later" items at the bottom. This started as the
+Status: **built** (ROADMAP M10): tools, resources, prompts, OAuth for claude.ai, and `POST /api/add` for voice clients. This started as the
 plan; the sections below describe what exists, and "Decisions while building" lists where it
 differs from the original plan.
 
@@ -144,8 +144,32 @@ descriptions ("adding a meal does not add its ingredients; someone checks them i
 | `import_recipe` | f | `importRecipe` (text; URL fetch if/when the app supports it) → returns the Bekend / Nieuw / Kies view; **does not save** |
 | `save_recipe` | f | `saveRecipe` with the confirmed lines; confirmations teach aliases as in the UI |
 
-Optional, later: MCP **resources** (`misencart://list/weekly`, `misencart://week/current`) and
-**prompts** ("Plan mijn week", "Wat moet ik nog kopen?").
+### Resources
+
+Read-only documents a person can attach in clients that support it. Each is the matching read
+tool's result (`src/lib/server/mcp/resources.ts`), offered only when the scope has that tool.
+
+| uri | same as | scope |
+|---|---|---|
+| `misencart://list/weekly`, `misencart://list/bulk` | `get_list` | r a f |
+| `misencart://week/current` | `get_week` | r f |
+| `misencart://recipes` | `list_recipes` | r f |
+| `misencart://recipes/{recipe_id}` (template; listed per recipe) | `get_recipe` | r f |
+
+### Prompts
+
+Ready-made requests in Dutch (titles and texts in `nl.ts`, `mcpPrompts`), offered only when the
+scope has every tool they mention (`src/lib/server/mcp/prompts.ts`):
+
+| prompt | title | arguments | tools | scopes |
+|---|---|---|---|---|
+| `what_to_buy` | Wat moet ik nog kopen? | | `get_list`, `get_regulars` | r a f |
+| `add_to_list` | Op de lijst zetten | `items` | `add_items` | a f |
+| `plan_week` | Plan mijn week | `meals`, `notes` (optional) | `get_week`, `suggest_meals`, `get_expiring`, `add_meal` | f |
+| `check_expiring` | Vervalt er iets? | | `get_expiring`, `get_week` | r f |
+
+`plan_week` asks the assistant to propose first and plan only after the person agrees, and
+repeats that ingredients are checked in the app.
 
 ## Privacy
 
@@ -199,8 +223,37 @@ field can use `Authorization: Bearer mc_1_…` instead.
 
 To disconnect, tap **Intrekken** next to the connection; the next request from that agent fails.
 
-Home Assistant / Siri Shortcuts: for clients that don't speak MCP, the same token could later
-authorize a tiny `POST /api/add` (text in, `add_items` result out). Not built yet.
+## Voice and shortcuts: `POST /api/add`
+
+For clients that don't speak MCP (Home Assistant, Siri Shortcuts, Google routines via a
+webhook, a script). Same tokens (scope `add` or `full`), same headers; cookies don't work here
+and a token doesn't work on other `/api/` routes. Code: `src/lib/server/mcp/voice.ts`.
+
+- Body: JSON `{ "text": "melk, 2 uien", "list": "weekly" | "bulk", "request_id": "…" }`
+  (`list` and `request_id` optional), a form with the same fields, or plain text.
+- It adds like `add_items`, but never asks back, because a voice assistant can't answer
+  "Bedoel je …?": a name that is the same word as a product, give or take a plural
+  ("tomaat" → *Tomaten*), goes to that product; anything else that isn't an exact name or alias
+  becomes a new product. Duplicates show up in *Producten opruimen*.
+- Answer: `{ list, added: [{ input, product, new_product, amount_on_list }], failed: [...],
+  speech }`, where `speech` is one Dutch sentence to read out ("Melk en Uien op de lijst gezet.").
+- 400 for no text or an unknown list, 401 for a bad token, 403 for a `read` token.
+
+Home Assistant (`configuration.yaml`; the key in `secrets.yaml`):
+
+```yaml
+rest_command:
+  boodschappen:
+    url: https://boodschappen.example.com/api/add
+    method: POST
+    headers:
+      api-key: !secret misencart_key
+    content_type: application/json
+    payload: '{"text": "{{ items }}"}'
+```
+
+Siri Shortcuts: *Dicteer tekst* → *Haal inhoud op van URL* (method POST, header `api-key`,
+JSON body with `text` = the dictated text) → *Toon* or *Lees voor* the `speech` field.
 
 **claude.ai (web, and the apps that share its connectors)**: Settings → Connectors → *Add
 custom connector*, URL `https://boodschappen.example.com/mcp`, nothing else. claude.ai opens
@@ -289,4 +342,4 @@ hook instead (`src/lib/server/csrf.ts`), with only `/oauth/token` exempt.
 7. [x] Recipe tools (`list`, `get`, `import`, `save`)
 8. [x] Docs: client setup, HOSTING.md note, CLAUDE.md/DESIGN.md privacy wording, ROADMAP
 9. [x] OAuth for claude.ai custom connectors
-10. [ ] Later: resources/prompts, `POST /api/add` for non-MCP voice clients
+10. [x] Resources and prompts; `POST /api/add` for voice clients that don't speak MCP

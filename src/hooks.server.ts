@@ -45,11 +45,14 @@ export const init: ServerInit = () => {
 /** Reachable without a session. Pages enforce login in their layouts; the API is gated here. */
 const PUBLIC_API = new Set<string>();
 
-/** The MCP endpoint: API tokens only, and only here. */
-const MCP_PATH = '/mcp';
+/**
+ * API tokens work only here, and cookie sessions don't: the MCP endpoint and the plain add
+ * endpoint for voice assistants that don't speak MCP.
+ */
+const TOKEN_PATHS = new Set(['/mcp', '/api/add']);
 
 /**
- * /mcp: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
+ * /mcp and /api/add: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
  * (never a cookie, never a
  * query string). Wrong or revoked tokens count against a per-IP limiter.
  */
@@ -94,7 +97,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (isCrossSiteForm(event.request, event.url.origin, path)) {
 		return new Response('Cross-site form submissions are forbidden', { status: 403 });
 	}
-	if (path === MCP_PATH) {
+	if (TOKEN_PATHS.has(path)) {
 		return authenticateMcp(event) ?? resolve(event);
 	}
 	if (path.startsWith('/.well-known/')) {

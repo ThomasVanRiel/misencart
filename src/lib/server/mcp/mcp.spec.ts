@@ -20,7 +20,10 @@ import { pendingCheckSummary } from '../recipes/check';
 import { saveRecipe } from '../recipes/recipes';
 import { ALL_TOOLS, buildMcpServer, handleMcpRequest, toolsFor } from './server';
 import { runTool, type McpContext } from './tool';
+import { promptsFor } from './prompts';
+import { resourcesFor } from './resources';
 import { stem } from './tools/list';
+import { addByVoice, joinNames, parseVoiceRequest, VoiceError } from './voice';
 
 const TODAY = '2026-12-02'; // a Wednesday
 const HOUSEHOLD = 41;
@@ -382,5 +385,128 @@ describe('MCP round trip', () => {
 		const names = (await list.json()).result.tools.map((t: { name: string }) => t.name);
 		expect(names).toContain('get_list');
 		expect(names).not.toContain('add_items');
+	});
+});
+
+describe('resources and prompts', () => {
+	it('offers what the scope allows', () => {
+		expect(resourcesFor('add').map((r) => r.uri)).toEqual([
+			'misencart://list/weekly',
+			'misencart://list/bulk'
+		]);
+		expect(resourcesFor('read').map((r) => r.uri)).toContain('misencart://week/current');
+		expect(promptsFor('read').map((p) => p.name)).toEqual(['what_to_buy', 'check_expiring']);
+		expect(promptsFor('add').map((p) => p.name)).toEqual(['what_to_buy', 'add_to_list']);
+		expect(promptsFor('full').map((p) => p.name)).toEqual([
+			'what_to_buy',
+			'add_to_list',
+			'plan_week',
+			'check_expiring'
+		]);
+	});
+
+	it('reads the list, the week and a recipe as resources over MCP', async () => {
+		await call('add_items', { text: 'melk' });
+		const bolo = saveRecipe(
+			db,
+			{ memberId: lies },
+			{
+				name: 'Bolognese',
+				servings: 4,
+				minutes: null,
+				instructions: null,
+				ingredients: [{ item: { name: 'Gehakt' }, qty: [], optional: false }]
+			}
+		);
+		const client = await connect('read');
+		const read = async (uri: string) =>
+			JSON.parse(((await client.readResource({ uri })).contents[0] as { text: string }).text);
+
+		const { resources } = await client.listResources();
+		expect(resources.map((r) => r.uri)).toEqual(
+			expect.arrayContaining(['misencart://list/weekly', `misencart://recipes/${bolo}`])
+		);
+		expect((await read('misencart://list/weekly')).lists[0].entries[0].name).toBe('Melk');
+		expect((await read('misencart://week/current')).today).toBe(TODAY);
+		expect((await read(`misencart://recipes/${bolo}`)).ingredients[0].product).toBe('Gehakt');
+		await expect(client.readResource({ uri: 'misencart://recipes/999' })).rejects.toThrow();
+		await client.close();
+
+		const adder = await connect('add');
+		await expect(adder.readResource({ uri: 'misencart://week/current' })).rejects.toThrow();
+		await adder.close();
+	});
+
+	it('fills in prompts with their arguments', async () => {
+		const client = await connect('full');
+		const { prompts } = await client.listPrompts();
+		expect(prompts.find((p) => p.name === 'plan_week')?.title).toBe('Plan mijn week');
+		const got = await client.getPrompt({
+			name: 'add_to_list',
+			arguments: { items: 'melk, 2 uien' }
+		});
+		const text = (got.messages[0].content as { text: string }).text;
+		expect(text).toContain('melk, 2 uien');
+		expect(text).toContain('add_items');
+		const plan = await client.getPrompt({ name: 'plan_week', arguments: { meals: '4' } });
+		expect((plan.messages[0].content as { text: string }).text).toContain('4 maaltijden');
+		await client.close();
+	});
+});
+
+describe('voice add (POST /api/add)', () => {
+	const request = (body: string, type: string) =>
+		new Request('http://localhost/api/add', {
+			method: 'POST',
+			headers: { 'content-type': type },
+			body
+		});
+
+	it('reads JSON, forms and plain text', async () => {
+		expect(
+			await parseVoiceRequest(request('{"text":"melk","list":"bulk"}', 'application/json'))
+		).toEqual({
+			text: 'melk',
+			list: 'bulk',
+			request_id: undefined
+		});
+		expect(
+			await parseVoiceRequest(request('text=2+uien', 'application/x-www-form-urlencoded'))
+		).toMatchObject({ text: '2 uien', list: 'weekly' });
+		expect(await parseVoiceRequest(request(' koffie ', 'text/plain'))).toMatchObject({
+			text: 'koffie'
+		});
+		await expect(parseVoiceRequest(request('{}', 'application/json'))).rejects.toBeInstanceOf(
+			VoiceError
+		);
+		await expect(
+			parseVoiceRequest(request('{"text":"x","list":"pantry"}', 'application/json'))
+		).rejects.toBeInstanceOf(VoiceError);
+	});
+
+	it('adds without asking: same word goes to the product, anything else is new', async () => {
+		await call('add_items', { text: 'tomaten' });
+		const r = addByVoice(ctx('add'), { text: 'tomaat, peer, 2 uien', list: 'weekly' });
+		expect(r.added.map((a) => [a.product, a.new_product])).toEqual([
+			['Tomaten', false],
+			['Peer', true],
+			['Uien', true]
+		]);
+		expect(r.speech).toBe('Tomaten, Peer en Uien op de lijst gezet.');
+		expect(openEntries().map(([n]) => n)).toEqual(['Tomaten', 'Peer', 'Uien']);
+	});
+
+	it('is idempotent with a request id and needs an add scope', () => {
+		addByVoice(ctx('full'), { text: 'melk', list: 'bulk', request_id: 'r1' });
+		const again = addByVoice(ctx('full'), { text: 'melk', list: 'bulk', request_id: 'r1' });
+		expect(again.speech).toBe('Melk op de grote inkoop gezet.');
+		expect(getListView(db).entries).toHaveLength(1);
+		expect(() => addByVoice(ctx('read'), { text: 'melk', list: 'weekly' })).toThrow(VoiceError);
+	});
+
+	it('joins names the Dutch way', () => {
+		expect(joinNames(['a'])).toBe('a');
+		expect(joinNames(['a', 'b'])).toBe('a en b');
+		expect(joinNames(['a', 'b', 'c'])).toBe('a, b en c');
 	});
 });
