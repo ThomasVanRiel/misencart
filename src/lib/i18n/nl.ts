@@ -220,7 +220,7 @@ export const nl = {
 		copied: 'Gekopieerd',
 		claudeCode: 'Voor Claude Code, in een terminal:',
 		otherClients: (url: string) =>
-			`Andere assistenten: MCP-server ${url}, met de sleutel als “Authorization: Bearer …”-header.`,
+			`Andere assistenten: MCP-server ${url}, met de sleutel in de header “api-key” (of “Authorization: Bearer …”).`,
 		done: 'Klaar'
 	},
 

@@ -15,7 +15,7 @@ import { findHousehold } from '#lib/server/system/households.ts';
 import { getAdminHash, pruneAdminSessions } from '#lib/server/system/admin.ts';
 import {
 	authenticateToken,
-	bearerToken,
+	requestToken,
 	tokenLimiter,
 	touchToken
 } from '#lib/server/auth/tokens.ts';
@@ -47,7 +47,8 @@ const PUBLIC_API = new Set<string>();
 const MCP_PATH = '/mcp';
 
 /**
- * /mcp: authenticate with `Authorization: Bearer mc_<family>_<secret>` (never a cookie, never a
+ * /mcp: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
+ * (never a cookie, never a
  * query string). Wrong or revoked tokens count against a per-IP limiter.
  */
 function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null {
@@ -65,7 +66,7 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 			{ status: 401, headers: { 'www-authenticate': 'Bearer realm="misencart"' } }
 		);
 
-	const token = bearerToken(event.request.headers.get('authorization'));
+	const token = requestToken(event.request.headers);
 	if (!token) return unauthorized(); // no token at all is not a guess
 	const auth = authenticateToken<Household>(token, (id) => findHousehold(getSystem(), id), dbFor);
 	if (!auth) {

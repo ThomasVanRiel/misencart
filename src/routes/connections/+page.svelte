@@ -16,7 +16,7 @@
 	const created = $derived(form && 'created' in form && !dismissed ? form.created : null);
 	const command = $derived(
 		created
-			? `claude mcp add --transport http misencart ${data.mcpUrl} --header "Authorization: Bearer ${created.token}"`
+			? `claude mcp add --transport http misencart ${data.mcpUrl} --header "api-key: ${created.token}"`
 			: ''
 	);
 

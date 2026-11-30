@@ -60,7 +60,8 @@ Table `api_tokens` in the family DB (`src/lib/server/db/schema.ts`, new migratio
 
 - Token format: `mc_<familyId>_<random 32 bytes base64url>`, so the hook finds the family db
   without scanning every family (same idea as the `<family>.<token>` session cookie).
-- Auth: `Authorization: Bearer <token>` only. Never in a query string (it would end up in
+- Auth: header `api-key: <token>` (Claude Code reserves `Authorization` for its own
+  sign-in) or `Authorization: Bearer <token>`. Never in a query string (it would end up in
   nginx logs).
 - Wrong or revoked tokens count against a per-IP limiter (reuse `PinLimiter` with its own
   instance), so tokens can't be brute-forced.
@@ -170,7 +171,7 @@ mean the family's list leaves the server. So:
 
 ```sh
 claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
-  --header "Authorization: Bearer mc_1_…"
+  --header "api-key: mc_1_…"
 ```
 
 **Other clients** that take a JSON config with remote HTTP servers (for example a project's
@@ -182,7 +183,7 @@ claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
     "misencart": {
       "type": "http",
       "url": "https://boodschappen.example.com/mcp",
-      "headers": { "Authorization": "Bearer mc_1_…" }
+      "headers": { "api-key": "mc_1_…" }
     }
   }
 }
@@ -190,7 +191,8 @@ claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
 
 Clients that only speak stdio (such as Claude Desktop's config file) can use a bridge like
 `mcp-remote`: command `npx`, args `["mcp-remote", "https://…/mcp", "--header",
-"Authorization: Bearer mc_1_…"]`.
+"api-key: mc_1_…"]`. Clients that only offer a bearer token
+field can use `Authorization: Bearer mc_1_…` instead.
 
 **Try it**: "Zet melk en 2 uien op de lijst", "Wat staat er nog op de wekelijkse lijst?",
 "Woensdag eten we lasagne", "Moet er nog iets nagekeken worden?".
@@ -205,6 +207,8 @@ Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
 
 ## Decisions while building
 
+- **Token header**: Claude Code refuses an `Authorization` header in a server config
+  ("reserved when sign-in is enabled"), so `/mcp` also reads `api-key`.
 - **Milestone M10**, not M9 (sub-recipes took M9).
 - **Screen**: `/connections`, linked from Instellingen as *Koppelingen*. The token is shown once in
   the form result; reloading the page hides it.

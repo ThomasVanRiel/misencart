@@ -81,7 +81,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 Plan and tool list: [MCP.md](MCP.md).
 - [x] Per-agent API tokens (label, member, scope `read`/`add`/`full`), shown once, hashed, revocable; bad tokens rate-limited per IP
 - [x] Instellingen → Koppelingen: create, show once, list, revoke; privacy note
-- [x] `POST /mcp` (Streamable HTTP, stateless, JSON responses), bearer tokens only
+- [x] `POST /mcp` (Streamable HTTP, stateless, JSON responses), token header (`api-key` or `Authorization: Bearer`) only
 - [x] List tools: `get_list`, `add_items` (asks instead of creating near-duplicates), `search_products`, `get_regulars`, entry changes
 - [x] Week tools: `get_week`, `suggest_meals`, `add_meal` (never adds ingredients; a person checks them), move/mark/remove, `get_expiring`, read-only `get_check`
 - [x] Recipe tools: `list_recipes`, `get_recipe`, `import_recipe`, `save_recipe`

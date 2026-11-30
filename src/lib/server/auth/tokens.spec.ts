@@ -6,6 +6,7 @@ import { PinLimiter } from './ratelimit';
 import {
 	authenticateToken,
 	bearerToken,
+	requestToken,
 	createToken,
 	listTokens,
 	parseToken,
@@ -90,6 +91,9 @@ describe('api tokens', () => {
 		expect(bearerToken('bearer  abc ')).toBe('abc');
 		expect(bearerToken('Basic abc')).toBeNull();
 		expect(bearerToken(null)).toBeNull();
+		expect(requestToken(new Headers({ 'api-key': ' abc ' }))).toBe('abc');
+		expect(requestToken(new Headers({ authorization: 'Bearer abc' }))).toBe('abc');
+		expect(requestToken(new Headers())).toBeNull();
 	});
 
 	it('touches last_used_at at most daily', () => {

@@ -137,7 +137,7 @@ Notes:
 
 - **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts.
 - **Client IPs**: the app reads the last `X-Forwarded-For` hop (set by `proxy_add_x_forwarded_for`) to rate-limit wrong codes per IP, so a client can't spoof it. If nginx runs on another machine, drop `127.0.0.1:` from the port mapping in `docker-compose.yml` and firewall the port to the proxy's IP.
-- **Assistants (MCP)** use `POST /mcp` with a bearer token. Responses are plain JSON (no streaming), so the regular `location /` block is enough; no extra nginx config. Wrong tokens are rate-limited per IP like wrong codes. See [MCP.md](MCP.md) for connecting Claude.
+- **Assistants (MCP)** use `POST /mcp` with a token header (`api-key`). Responses are plain JSON (no streaming), so the regular `location /` block is enough; no extra nginx config. Wrong tokens are rate-limited per IP like wrong codes. See [MCP.md](MCP.md) for connecting Claude.
 - **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual.
 
 ## 5 · First start: your family and the admin password

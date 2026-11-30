@@ -38,10 +38,21 @@ export function parseToken(token: string): { householdId: number } | null {
 	return householdId > 0 ? { householdId } : null;
 }
 
+/**
+ * Header for the token, for clients that can't set `Authorization` themselves (Claude Code
+ * reserves it for its own sign-in).
+ */
+export const TOKEN_HEADER = 'api-key';
+
 /** The bearer token from an Authorization header, if any. */
 export function bearerToken(header: string | null): string | null {
 	const m = /^Bearer\s+(\S+)\s*$/i.exec(header ?? '');
 	return m ? m[1] : null;
+}
+
+/** The token from `api-key` or `Authorization: Bearer`; never from the URL. */
+export function requestToken(headers: Headers): string | null {
+	return headers.get(TOKEN_HEADER)?.trim() || bearerToken(headers.get('authorization'));
 }
 
 /** Create a token; returns it (shown once) and its id. Only the hash is stored. */

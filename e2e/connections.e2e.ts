@@ -21,11 +21,11 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 	const token = await tokenField.inputValue();
 	await expect(page.getByText('Lezen en toevoegen ·')).toBeVisible();
 
-	// a cookie-less client with the bearer token
+	// a cookie-less client with the token header (Claude Code can't set Authorization)
 	const api = await playwright.request.newContext({ baseURL });
-	const rpc = (body: object, auth = `Bearer ${token}`) =>
+	const rpc = (body: object, auth: Record<string, string> = { 'api-key': token }) =>
 		api.post('/mcp', {
-			headers: { authorization: auth, accept: ACCEPT, 'content-type': 'application/json' },
+			headers: { ...auth, accept: ACCEPT, 'content-type': 'application/json' },
 			data: body
 		});
 	const list = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
@@ -35,6 +35,11 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 	);
 	expect(names).toContain('add_items');
 	expect(names).not.toContain('remove_entry');
+	const viaBearer = await rpc(
+		{ jsonrpc: '2.0', id: 5, method: 'tools/list', params: {} },
+		{ authorization: `Bearer ${token}` }
+	);
+	expect(viaBearer.status()).toBe(200);
 
 	const product = `Mcpthee ${label.slice(-4)}`;
 	const added = await rpc({
