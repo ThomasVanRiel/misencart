@@ -18,6 +18,14 @@ import {
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
 import { applyCheck } from '../recipes/check';
+import {
+	addAlias,
+	archiveItem,
+	mergeItems,
+	nudgeOrder,
+	removeAlias,
+	renameItem
+} from '../products/products';
 import { setExpiry } from '../week/expiry';
 import { addMeal, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
@@ -493,6 +501,24 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'remove_meal':
 				removeMeal(tx, actor, m.mealId);
+				break;
+			case 'rename_item':
+				renameItem(tx, actor, m.itemId, m.name);
+				break;
+			case 'add_alias':
+				addAlias(tx, actor, m.itemId, m.alias);
+				break;
+			case 'remove_alias':
+				removeAlias(tx, actor, m.aliasId);
+				break;
+			case 'merge_items':
+				mergeItems(tx, actor, m.fromId, m.intoId);
+				break;
+			case 'archive_item':
+				archiveItem(tx, actor, m.itemId);
+				break;
+			case 'nudge_order':
+				nudgeOrder(tx, actor, m.itemId, m.listId, m.direction);
 				break;
 			case 'set_expiry': {
 				const item = resolveItem(tx, actor, m.itemId ? { id: m.itemId } : { name: m.name! });

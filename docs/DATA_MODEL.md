@@ -70,7 +70,9 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `item_created`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+Event types: `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+
+Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
 ### Derived (cache)
 

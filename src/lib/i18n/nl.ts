@@ -169,9 +169,54 @@ export const nl = {
 		family: 'Gezin',
 		cards: 'Klantenkaarten',
 		cardsHint: 'Je kaart voor aan de kassa',
+		products: 'Producten opruimen',
+		productsHint: 'Dubbels samenvoegen, namen aanpassen',
 		families: 'Gezinnen beheren',
 		familiesHint: 'Vrienden uitnodigen, gezinnen hernoemen',
 		logout: 'Afmelden op dit toestel'
+	},
+
+	products: {
+		title: 'Producten opruimen',
+		back: '‹ Instellingen',
+		intro: 'Voeg dubbele producten samen, hernoem ze of geef ze andere namen.',
+		search: 'Zoek een product',
+		duplicates: 'Mogelijk dubbel',
+		duplicatesHint: 'Samenvoegen houdt de meest gebruikte naam; de andere blijft vindbaar.',
+		merge: 'Samenvoegen',
+		notDuplicate: 'Niet dubbel',
+		mergeLabel: (a: string, b: string) => `${a} en ${b} samenvoegen`,
+		meta: {
+			uses: (n: number) => `${n}× toegevoegd`,
+			aliases: (n: number) => (n === 1 ? '1 andere naam' : `${n} andere namen`),
+			onList: 'op de lijst',
+			recipes: (n: number) => (n === 1 ? 'in 1 recept' : `in ${n} recepten`)
+		},
+		open: (name: string) => `${name}: bewerken`,
+		name: 'Naam',
+		save: 'Bewaren',
+		aliases: 'Andere namen',
+		aliasesHint: 'Ook zo vind je dit product, bv. “onions” of een tikfout.',
+		addAlias: 'Andere naam toevoegen',
+		add: 'Toevoegen',
+		removeAlias: (alias: string) => `${alias} weghalen`,
+		sameAs: 'Is hetzelfde als…',
+		sameAsHint: 'Alles van dit product (lijst, recepten, geschiedenis) gaat naar het andere.',
+		confirmMerge: (from: string, into: string) =>
+			`${from} samenvoegen met ${into}? ${from} verdwijnt, maar blijft vindbaar als andere naam van ${into}.`,
+		merged: (from: string, into: string) => `${from} samengevoegd met ${into}`,
+		order: 'Plek in de winkel',
+		place: (list: string, n: number, total: number) => `${list}: plek ${n} van ${total}`,
+		noPlace: (list: string) => `${list}: nog geen plek`,
+		earlier: 'Eerder in de winkel',
+		later: 'Later in de winkel',
+		remove: 'Product verwijderen',
+		removeBlocked: 'Kan niet weg zolang het op de lijst of in een recept staat.',
+		confirmRemove: (name: string) =>
+			`${name} verwijderen? Je kan het later gewoon opnieuw toevoegen.`,
+		removed: (name: string) => `${name} verwijderd`,
+		taken: 'Die naam heeft al een ander product.',
+		renamed: 'Naam aangepast'
 	},
 
 	admin: {

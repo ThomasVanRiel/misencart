@@ -49,6 +49,13 @@ export type Mutation =
 	| { id: string; type: 'move_meal'; mealId: number; date: string; position?: number }
 	| { id: string; type: 'mark_meal'; mealId: number; status: 'planned' | 'made' | 'skipped' }
 	| { id: string; type: 'remove_meal'; mealId: number }
+	// "Producten opruimen"
+	| { id: string; type: 'rename_item'; itemId: number; name: string }
+	| { id: string; type: 'add_alias'; itemId: number; alias: string }
+	| { id: string; type: 'remove_alias'; aliasId: number }
+	| { id: string; type: 'merge_items'; fromId: number; intoId: number }
+	| { id: string; type: 'archive_item'; itemId: number }
+	| { id: string; type: 'nudge_order'; itemId: number; listId: number; direction: -1 | 1 }
 	/** optional date for a product; `date` null clears it */
 	| {
 			id: string;
@@ -210,6 +217,36 @@ export function parseMutation(raw: unknown): Mutation | string {
 			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')
 				return 'invalid status';
 			return { id, type: 'mark_meal', mealId: raw.mealId, status: raw.status };
+		case 'rename_item':
+		case 'add_alias': {
+			if (!isId(raw.itemId)) return 'invalid itemId';
+			const text = raw.type === 'rename_item' ? raw.name : raw.alias;
+			if (typeof text !== 'string' || !text.trim() || text.length > MAX_NAME_LENGTH)
+				return 'invalid name';
+			return raw.type === 'rename_item'
+				? { id, type: 'rename_item', itemId: raw.itemId, name: text }
+				: { id, type: 'add_alias', itemId: raw.itemId, alias: text };
+		}
+		case 'remove_alias':
+			return isId(raw.aliasId)
+				? { id, type: 'remove_alias', aliasId: raw.aliasId }
+				: 'invalid aliasId';
+		case 'merge_items':
+			if (!isId(raw.fromId) || !isId(raw.intoId) || raw.fromId === raw.intoId)
+				return 'invalid merge';
+			return { id, type: 'merge_items', fromId: raw.fromId, intoId: raw.intoId };
+		case 'archive_item':
+			return isId(raw.itemId) ? { id, type: 'archive_item', itemId: raw.itemId } : 'invalid itemId';
+		case 'nudge_order':
+			if (!isId(raw.itemId) || !isId(raw.listId)) return 'invalid nudge';
+			if (raw.direction !== -1 && raw.direction !== 1) return 'invalid direction';
+			return {
+				id,
+				type: 'nudge_order',
+				itemId: raw.itemId,
+				listId: raw.listId,
+				direction: raw.direction
+			};
 		case 'set_expiry':
 			if (raw.itemId !== undefined && !isId(raw.itemId)) return 'invalid itemId';
 			if (

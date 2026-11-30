@@ -159,3 +159,15 @@ export interface ImportView {
 	/** the LLM fallback was used for some names */
 	usedLlm: boolean;
 }
+
+/** A product in "Producten opruimen". */
+export interface ProductInfo {
+	id: number;
+	name: string;
+	aliases: { id: number; alias: string; source: string }[];
+	/** times added to a list */
+	uses: number;
+	onList: boolean;
+	/** active recipes using it */
+	recipes: number;
+}

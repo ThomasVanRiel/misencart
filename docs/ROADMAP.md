@@ -59,7 +59,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 ### M7 · Large screen
 - [ ] Responsive three-column Week view with drag from the library
 - [ ] Side-panel check screen
-- [ ] Producten opruimen: merge, rename, aliases, nudge order
+- [x] Producten opruimen: merge, rename, aliases, nudge order (phone too; from Instellingen)
 - [ ] Keyboard shortcuts
 
 ### M8 · Polish

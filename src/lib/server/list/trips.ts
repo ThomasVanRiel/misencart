@@ -150,6 +150,10 @@ export function endTrip(
 }
 
 /** Rebuild item_stats (walking order) from all finished trips, oldest first. */
+/**
+ * Rebuild item_stats (walking order) from all finished trips and manual nudges ("Producten
+ * opruimen"), in the order they happened.
+ */
 export function recomputeOrder(db: Db): { trips: number; used: number } {
 	return db.transaction((tx) => {
 		tx.delete(itemStats).run();
@@ -157,18 +161,41 @@ export function recomputeOrder(db: Db): { trips: number; used: number } {
 			.select()
 			.from(trips)
 			.where(isNotNull(trips.endedAt))
-			.orderBy(asc(trips.endedAt), asc(trips.id))
-			.all();
+			.all()
+			.map((t) => ({ kind: 'trip' as const, at: t.endedAt!, trip: t }));
+		const nudges = tx
+			.select({
+				at: events.at,
+				listId: events.listId,
+				itemId: events.itemId,
+				payload: events.payload
+			})
+			.from(events)
+			.where(eq(events.type, 'order_nudged'))
+			.orderBy(asc(events.id))
+			.all()
+			.map((n) => ({ kind: 'nudge' as const, at: n.at, nudge: n }));
+		const steps = [...finished, ...nudges].sort((a, b) => a.at.localeCompare(b.at));
+
 		const perList = new Map<number, OrderStats>();
+		const statsFor = (listId: number) => perList.get(listId) ?? (new Map() as OrderStats);
 		let used = 0;
-		for (const t of finished) {
-			const result = learnTrip(
-				perList.get(t.listId) ?? (new Map() as OrderStats),
-				tripTicks(tx, t.id)
-			);
-			perList.set(t.listId, result.stats);
-			if (result.used) used++;
-			tx.update(trips).set({ discarded: !result.used }).where(eq(trips.id, t.id)).run();
+		for (const step of steps) {
+			if (step.kind === 'trip') {
+				const t = step.trip;
+				const result = learnTrip(statsFor(t.listId), tripTicks(tx, t.id));
+				perList.set(t.listId, result.stats);
+				if (result.used) used++;
+				tx.update(trips).set({ discarded: !result.used }).where(eq(trips.id, t.id)).run();
+			} else {
+				const { listId, itemId, payload } = step.nudge;
+				const pos = (payload as { pos?: unknown } | null)?.pos;
+				if (!listId || !itemId || typeof pos !== 'number') continue;
+				const stats = new Map(statsFor(listId));
+				const prev = stats.get(itemId);
+				stats.set(itemId, { pos, weight: Math.max(1, prev?.weight ?? 0), gap: prev?.gap ?? 0 });
+				perList.set(listId, stats);
+			}
 		}
 		for (const [listId, stats] of perList) saveStats(tx, listId, stats, [...stats.keys()]);
 		return { trips: finished.length, used };

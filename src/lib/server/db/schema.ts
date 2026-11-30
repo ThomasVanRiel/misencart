@@ -293,7 +293,13 @@ export const EVENT_TYPES = [
 	'trip_started',
 	'trip_ended',
 	'card_saved',
-	'card_removed'
+	'card_removed',
+	'item_renamed',
+	'item_merged',
+	'item_archived',
+	'alias_added',
+	'alias_removed',
+	'order_nudged'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -30,6 +30,12 @@
 		<h2>{nl.settings.family}</h2>
 		<div class="box">
 			<div class="row static"><span class="t"><b>{data.family}</b></span></div>
+			<a class="row" href={resolve('/products')}>
+				<span class="t">
+					{nl.settings.products}<span class="s">{nl.settings.productsHint}</span>
+				</span>
+				<span class="go">›</span>
+			</a>
 			<a class="row" href={resolve('/cards')}>
 				<span class="t">{nl.settings.cards}<span class="s">{nl.settings.cardsHint}</span></span>
 				<span class="go">›</span>
