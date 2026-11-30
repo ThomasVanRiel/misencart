@@ -66,3 +66,8 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [ ] "Te duur" → suggest bulk list; usual amounts as defaults
 - [ ] Data export (JSON) and import
 - [ ] Accessibility pass (screen reader labels, focus order, reduced motion)
+
+## Ideas (not planned yet)
+
+- **Kitchen device**: a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.
+- **Voice assistants**: add items by voice ("zet melk op de lijst"), e.g. via a small authenticated endpoint (per-integration token) that Home Assistant / Google / Siri Shortcuts can call. Should reuse the same parsing and fuzzy matching as the add sheet.
