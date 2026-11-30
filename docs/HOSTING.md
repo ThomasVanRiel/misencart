@@ -127,9 +127,17 @@ docker compose logs misencart | grep "setup code"
 
 Wrong codes are rate-limited: 5 attempts per IP and per family per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses. A wrong family name gets the same answer as a wrong code, so the login doesn't reveal which families exist.
 
-## 6 · Hosting friends
+## 6 · Hosting friends: /admin
 
-The first family is the **admin**. Under Recepten → **Gezinnen beheren** you can:
+Families, invites and switching families off live on **`https://boodschappen.example.com/admin`**, which has its own **admin password**, separate from every family code. No family sees a link to it, and a family code doesn't open it.
+
+The first time you open `/admin`, it asks for the setup code from the log (the server prints it while no admin password exists) and lets you choose the admin password (at least 12 characters):
+
+```sh
+docker compose logs misencart | grep "admin password"
+```
+
+In `/admin` you can:
 
 - **Uitnodiging maken**: a one-time link (valid 14 days) to send to a friend. They choose their own family name, code and names; their list, recipes and learning are completely separate, in their own database file.
 - see all families and how many people each has, rename a family, switch a family off (their data stays) or back on, and revoke unused invites.
@@ -138,7 +146,7 @@ There is no open sign-up. You can technically read every family's data on the se
 
 ### Upgrading from a single-family install
 
-Nothing to do: on start, an existing `/data/misencart.db` becomes the first (admin) family, called "Ons gezin". Existing phones stay signed in. Rename the family under **Gezinnen beheren** to the name you want to sign in with on new phones. Your existing code keeps working, even if it's shorter than 8 characters.
+Nothing to do: on start, an existing `/data/misencart.db` becomes the first (admin) family, called "Ons gezin". Existing phones stay signed in. Then open `/admin`, set the admin password (setup code from the log), and rename the family to the name you want to sign in with on new phones. Your existing code keeps working, even if it's shorter than 8 characters.
 
 ## Updating
 

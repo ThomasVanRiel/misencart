@@ -11,7 +11,7 @@ export const households = sqliteTable('households', {
 	slug: text('slug').notNull().unique(),
 	/** database file, relative to $DATA_DIR */
 	file: text('file').notNull().unique(),
-	/** may create invites and see the other families */
+	/** unused since /admin has its own login; kept for older databases */
 	isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
 	createdAt: text('created_at').notNull().default(nowIso),
 	disabledAt: text('disabled_at')
@@ -28,3 +28,17 @@ export const invites = sqliteTable('invites', {
 });
 
 export type Household = typeof households.$inferSelect;
+
+/** Server-wide settings, e.g. the admin password hash. */
+export const systemSettings = sqliteTable('system_settings', {
+	key: text('key').primaryKey(),
+	value: text('value').notNull()
+});
+
+/** Sessions for /admin (separate from family sessions). */
+export const adminSessions = sqliteTable('admin_sessions', {
+	id: integer('id').primaryKey(),
+	tokenHash: text('token_hash').notNull().unique(),
+	createdAt: text('created_at').notNull().default(nowIso),
+	lastSeenAt: text('last_seen_at').notNull().default(nowIso)
+});

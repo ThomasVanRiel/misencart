@@ -221,9 +221,20 @@ export const nl = {
 
 	admin: {
 		title: 'Gezinnen',
-		back: '‹ Instellingen',
+		loginTitle: 'Beheer',
+		loginIntro: 'Alleen voor wie de server beheert.',
+		password: 'Beheerwachtwoord',
+		newPassword: 'Beheerwachtwoord (minstens 12 tekens)',
+		repeatPassword: 'Herhaal het wachtwoord',
+		passwordTooShort: 'Kies minstens 12 tekens.',
+		passwordMismatch: 'De twee wachtwoorden zijn niet gelijk.',
+		wrongPassword: 'Dat wachtwoord klopt niet.',
+		login: 'Aanmelden',
+		setupTitle: 'Beheer instellen',
+		setupIntro:
+			'Kies een beheerwachtwoord. Daarmee nodig je gezinnen uit en beheer je ze; het staat los van elke gezinscode.',
+		logout: 'Afmelden',
 		intro: 'Gezinnen op deze server. Elk gezin heeft zijn eigen lijst, recepten en code.',
-		you: 'jullie',
 		members: (n: number) => (n === 1 ? '1 persoon' : `${n} personen`),
 		since: (date: string) => `sinds ${date}`,
 		disabled: 'uitgeschakeld',

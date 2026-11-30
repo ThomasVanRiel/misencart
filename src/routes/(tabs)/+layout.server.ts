@@ -8,6 +8,6 @@ export const load: LayoutServerLoad = ({ depends, locals }) => {
 	return {
 		view: getListView(db),
 		me: session.memberName,
-		household: { id: household.id, name: household.name, isAdmin: household.isAdmin }
+		household: { id: household.id, name: household.name }
 	};
 };

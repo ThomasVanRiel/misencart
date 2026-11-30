@@ -12,6 +12,7 @@ import {
 } from '#lib/server/auth/sessions.ts';
 import { dbFor, getSystem, prepareAll } from '#lib/server/db/index.ts';
 import { findHousehold } from '#lib/server/system/households.ts';
+import { getAdminHash, pruneAdminSessions } from '#lib/server/system/admin.ts';
 import { DB_FILENAME } from '#lib/server/db/client.ts';
 import { households } from '#lib/server/system/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -20,9 +21,15 @@ export const init: ServerInit = () => {
 	const all = prepareAll();
 	for (const h of all) pruneSessions(dbFor(h));
 	if (BACKUP_KEEP > 0) scheduleBackups(getSystem(), (h) => dbFor(h), DATA_DIR, BACKUP_KEEP);
+	const code = getSetupCode(SETUP_CODE);
 	if (!all.length) {
+		console.log(`[misencart] No family yet. Open /setup and enter this setup code: ${code}`);
+	}
+	const system = getSystem();
+	pruneAdminSessions(system);
+	if (!getAdminHash(system)) {
 		console.log(
-			`[misencart] No family yet. Open /setup and enter this setup code: ${getSetupCode(SETUP_CODE)}`
+			`[misencart] No admin password yet. Open /admin and enter this setup code: ${code}`
 		);
 	}
 };

@@ -10,8 +10,10 @@ Every family has its own SQLite database (`$DATA_DIR/households/<slug>.db`; a pr
 
 | Table | Columns | Notes |
 |---|---|---|
-| `households` | id, name, normalized_name, slug, file, is_admin, created_at, disabled_at | Sign-in looks up the family by normalized name. The admin family may invite others. |
+| `households` | id, name, normalized_name, slug, file, is_admin (unused), created_at, disabled_at | Sign-in looks up the family by normalized name. |
 | `invites` | id, token_hash, created_at, expires_at, used_at, household_id | One-time links (14 days); only a hash of the token is stored. |
+| `system_settings` | key, value | The admin password hash (scrypt). |
+| `admin_sessions` | id, token_hash, created_at, last_seen_at | Sessions for `/admin` (30 days unused → signed out); a new admin password signs all out. |
 
 The session cookie is `<household id>.<token>`; the session itself lives in the family's database. Live updates (SSE) and the offline outbox are scoped per family.
 

@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { FAMILY, PIN } from './global-setup';
+import { ADMIN_PASSWORD, FAMILY, PIN } from './global-setup';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
 test('the admin invites a friend; their family is separate', async ({ page, browser }) => {
-	// admin: Instellingen → Gezinnen beheren → create an invite link
-	await page.goto('/');
-	await page.getByRole('link', { name: /^Instellingen/ }).click();
-	await page.getByRole('link', { name: /Gezinnen beheren/ }).click();
+	// admin (signed in to /admin in the global setup): create an invite link
+	await page.goto('/admin');
 	await expect(page.getByRole('heading', { name: 'Gezinnen' })).toBeVisible();
 	await page.getByRole('button', { name: 'Uitnodiging maken' }).click();
 	const link = await page.getByRole('textbox', { name: 'Uitnodiging maken' }).inputValue();
@@ -56,12 +54,9 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	await expect(page.getByRole('button', { name: `${ours} bewerken` })).toBeVisible();
 	await expect(page.getByRole('button', { name: `${theirs} bewerken` })).toBeHidden();
 
-	// the friend's family is not an admin: no link in their settings, and the page is hidden
-	await friend.goto('/settings');
-	await expect(friend.getByRole('link', { name: /Gezinnen beheren/ })).toBeHidden();
-	// …and the link is used up
-	const admin = await friend.goto('/admin');
-	expect(admin?.status()).toBe(404);
+	// the friend can't get into /admin (it has its own password), and the link is used up
+	await friend.goto('/admin');
+	await expect(friend).toHaveURL(/\/admin\/login$/);
 	await friend.goto(link);
 	await expect(friend.getByRole('alert')).toContainText('verlopen of al gebruikt');
 
@@ -110,4 +105,30 @@ test('the admin can rename a family', async ({ page }) => {
 	await page.getByRole('textbox', { name: /Nieuwe naam voor/ }).fill(original);
 	await page.getByRole('button', { name: 'Bewaren' }).click();
 	await expect(page.getByText(original, { exact: false }).first()).toBeVisible();
+});
+
+test('/admin needs the admin password, not a family session', async ({ browser }) => {
+	// a family member's phone: family session only
+	const ctx = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		storageState: { cookies: [], origins: [] }
+	});
+	const page = await ctx.newPage();
+	await page.goto('/login');
+	await page.getByLabel('Naam van je gezin').fill(FAMILY);
+	await page.getByLabel('Gezinscode').fill(PIN);
+	await page.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(page.getByRole('heading', { name: 'Wie ben je?' })).toBeVisible();
+
+	await page.goto('/admin');
+	await expect(page).toHaveURL(/\/admin\/login$/);
+	await page.getByLabel('Beheerwachtwoord').fill('fout-wachtwoord');
+	await page.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(page.getByRole('alert')).toHaveText('Dat wachtwoord klopt niet.');
+	await page.getByLabel('Beheerwachtwoord').fill(ADMIN_PASSWORD);
+	await page.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(page.getByRole('heading', { name: 'Gezinnen' })).toBeVisible();
+	await page.getByRole('button', { name: 'Afmelden' }).click();
+	await expect(page).toHaveURL(/\/admin\/login$/);
+	await ctx.close();
 });

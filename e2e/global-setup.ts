@@ -2,6 +2,7 @@ import { request, type FullConfig } from '@playwright/test';
 
 export const PIN = '24681012';
 export const FAMILY = 'Familie Test';
+export const ADMIN_PASSWORD = 'admin-wachtwoord-1';
 export const SETUP_CODE = 'E2ETEST1';
 export const STORAGE_STATE = 'test-results/.auth/state.json';
 
@@ -17,6 +18,11 @@ export default async function globalSetup(config: FullConfig) {
 		maxRedirects: 0
 	});
 	if (res.status() !== 303) throw new Error(`setup failed: ${res.status()} ${await res.text()}`);
+	const admin = await ctx.post('/admin/setup', {
+		form: { code: SETUP_CODE, password: ADMIN_PASSWORD, repeat: ADMIN_PASSWORD },
+		maxRedirects: 0
+	});
+	if (admin.status() !== 303) throw new Error(`admin setup failed: ${admin.status()}`);
 	await ctx.storageState({ path: STORAGE_STATE });
 	await ctx.dispose();
 }

@@ -40,14 +40,6 @@
 				<span class="t">{nl.settings.cards}<span class="s">{nl.settings.cardsHint}</span></span>
 				<span class="go">›</span>
 			</a>
-			{#if data.isAdmin}
-				<a class="row" href={resolve('/admin')}>
-					<span class="t">
-						{nl.settings.families}<span class="s">{nl.settings.familiesHint}</span>
-					</span>
-					<span class="go">›</span>
-				</a>
-			{/if}
 		</div>
 	</section>
 

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Toast from '#lib/components/Toast.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -27,17 +26,19 @@
 <svelte:head><title>{nl.admin.title}</title></svelte:head>
 
 <main>
-	<a href={resolve('/(tabs)/recipes')} class="back">{nl.admin.back}</a>
-	<h1>{nl.admin.title}</h1>
+	<div class="top">
+		<h1>{nl.admin.title}</h1>
+		<form method="POST" action="?/logout">
+			<button class="small">{nl.admin.logout}</button>
+		</form>
+	</div>
 	<p class="muted">{nl.admin.intro}</p>
 
 	<ul class="box">
 		{#each data.families as f (f.id)}
 			<li>
 				<span class="t">
-					<b>
-						{f.name}{#if f.id === data.me}&nbsp;· {nl.admin.you}{/if}
-					</b>
+					<b>{f.name}</b>
 					<span class="s">
 						{nl.admin.since(date(f.createdAt))}{#if f.members !== null}
 							· {nl.admin.members(f.members)}{/if}{#if f.disabled}
@@ -52,20 +53,18 @@
 				>
 					{nl.admin.rename}
 				</button>
-				{#if f.id !== data.me}
-					<form
-						method="POST"
-						action={f.disabled ? '?/enable' : '?/disable'}
-						use:enhance={({ cancel }) => {
-							if (!f.disabled && !confirm(nl.admin.confirmDisable(f.name))) cancel();
-						}}
-					>
-						<input type="hidden" name="id" value={f.id} />
-						<button class="small" class:danger={!f.disabled}>
-							{f.disabled ? nl.admin.enable : nl.admin.disable}
-						</button>
-					</form>
-				{/if}
+				<form
+					method="POST"
+					action={f.disabled ? '?/enable' : '?/disable'}
+					use:enhance={({ cancel }) => {
+						if (!f.disabled && !confirm(nl.admin.confirmDisable(f.name))) cancel();
+					}}
+				>
+					<input type="hidden" name="id" value={f.id} />
+					<button class="small" class:danger={!f.disabled}>
+						{f.disabled ? nl.admin.enable : nl.admin.disable}
+					</button>
+				</form>
 			</li>
 			{#if renaming === f.id}
 				<li class="rename">
@@ -144,14 +143,11 @@
 		gap: 14px;
 	}
 
-	.back {
-		display: inline-flex;
+	.top {
+		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		min-height: var(--touch);
-		align-self: flex-start;
-		font-size: 14px;
-		font-weight: 500;
-		text-decoration: none;
+		padding-top: 8px;
 	}
 
 	.muted {
