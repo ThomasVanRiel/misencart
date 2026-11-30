@@ -33,6 +33,10 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	await expect(
 		friend.getByText(/kan jullie lijst, recepten en klantenkaarten in principe inkijken/)
 	).toBeVisible();
+	await expect(friend.getByRole('link', { name: /kijk gerust mee op GitHub/ })).toHaveAttribute(
+		'href',
+		'https://github.com/ThomasVanRiel/misencart'
+	);
 	const family = unique('Familie Vriend');
 	await friend.getByLabel('Naam van je gezin').fill(FAMILY); // taken
 	await friend.getByLabel('Gezinscode (minstens 8 tekens)').fill('vriend-1234');

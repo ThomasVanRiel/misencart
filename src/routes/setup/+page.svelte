@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import AuthPage from '#lib/components/AuthPage.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
+	import { SOURCE_URL } from '#lib/links.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -22,6 +23,8 @@
 			<aside class="honest">
 				<b>{nl.auth.honestTitle}</b>
 				<span>{nl.auth.honestText}</span>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+				<a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">{nl.auth.openSource} ↗</a>
 			</aside>
 		{/if}
 		<form method="POST">
@@ -79,6 +82,14 @@
 		border: 1px dashed var(--c-control);
 		font-size: 13px;
 		color: var(--c-muted);
+	}
+
+	.honest a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		align-self: flex-start;
+		font-weight: 500;
 	}
 
 	.honest b {
