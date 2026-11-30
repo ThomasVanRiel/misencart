@@ -48,4 +48,20 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 
 ## Commands
 
-To be filled in during M0 (`npm run dev`, `npm test`, `npm run test:e2e`, `npm run db:migrate`, `npm run recompute`, `docker compose up`).
+- `npm run dev`: dev server (migrations + seed run on start; DB at `$DATA_DIR/misencart.db`, default `./data`)
+- `npm run lint` / `npm run format`: Prettier + ESLint
+- `npm run check`: svelte-check (typecheck)
+- `npm test`: Vitest unit tests (`npm run test:unit` for watch mode)
+- `npm run test:e2e`: Playwright at 390×844 against a production build (first time: `npx playwright install chromium`)
+- `npm run db:generate`: create a migration in `drizzle/` after editing `src/lib/server/db/schema.ts`
+- `npm run db:migrate`: apply migrations + seed to `$DATA_DIR` (the server also does this on start)
+- `npm run recompute`: rebuild derived tables from the event log (arrives with `item_stats`)
+- `docker compose up -d --build`: run the image; needs `ORIGIN` in `.env`
+
+## SvelteKit 3 notes
+
+- Kit config lives in `vite.config.ts` (no `svelte.config.js`); env vars are declared in `src/env.ts` and imported from `$app/env/private` / `$app/env/public`.
+- There is no `$lib` alias: use the `#lib/*` subpath import **with the file extension** (`#lib/i18n/nl.ts`, `#lib/server/db/index.ts`).
+- `resolve()` from `$app/paths` takes route ids, including groups: `resolve('/(tabs)/week')`.
+- Code under `scripts/` and `src/lib/server/db/client.ts` must not import `$app/*` (runs under `tsx`/Vitest).
+- npm 12 blocks install scripts unless listed in `allowScripts` in `package.json`.

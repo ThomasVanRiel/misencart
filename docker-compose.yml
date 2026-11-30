@@ -1,0 +1,20 @@
+services:
+  misencart:
+    build: .
+    image: misencart:latest
+    restart: unless-stopped
+    environment:
+      # Public URL as served by your reverse proxy (must match, or form posts are rejected).
+      ORIGIN: ${ORIGIN:?Set ORIGIN in .env, e.g. https://boodschappen.example.com}
+      # The reverse proxy terminates HTTPS and forwards these headers.
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+    ports:
+      # Only reachable from this machine; point your reverse proxy at it.
+      # Use "3000:3000" if the proxy runs on another host.
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - misencart-data:/data
+
+volumes:
+  misencart-data:

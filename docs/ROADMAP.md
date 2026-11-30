@@ -5,12 +5,12 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 ## v1 — replaces the Google Doc
 
 ### M0 · Project setup
-- [ ] SvelteKit (TypeScript, adapter-node), ESLint + Prettier, Vitest, Playwright (mobile viewport 390×844)
-- [ ] SQLite via better-sqlite3 + Drizzle; migrations; seed script (two lists, staple items)
-- [ ] Dutch UI strings in one module (`src/lib/i18n/nl.ts`)
-- [ ] Base layout: tab bar, + button, bottom-sheet component, fonts and colour tokens from SCREENS.md
-- [ ] Dockerfile + `docker-compose.yml` with a volume for `/data`; health endpoint
-- [ ] CI on GitHub Actions: lint, typecheck, unit tests
+- [x] SvelteKit (TypeScript, adapter-node), ESLint + Prettier, Vitest, Playwright (mobile viewport 390×844)
+- [x] SQLite via better-sqlite3 + Drizzle; migrations; seed script (two lists, staple items)
+- [x] Dutch UI strings in one module (`src/lib/i18n/nl.ts`)
+- [x] Base layout: tab bar, + button, bottom-sheet component, fonts and colour tokens from SCREENS.md
+- [x] Dockerfile + `docker-compose.yml` with a volume for `/data`; health endpoint
+- [x] CI on GitHub Actions: lint, typecheck, unit tests
 
 ### M1 · Shared list + fuzzy add
 - [ ] Items, aliases, list entries, entry sources, event log

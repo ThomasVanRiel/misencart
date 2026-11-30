@@ -1,6 +1,6 @@
 # MiseEnCart
 
-*Mise en place, but for your cart: everything ready before you shop.*
+_Mise en place, but for your cart: everything ready before you shop._
 
 A self-hosted shopping list for one household, mobile first, with just enough intelligence:
 
@@ -45,11 +45,27 @@ Design mockups (Dutch UI). Names, meals and dates are placeholders.
 
 ## Running it
 
-Coming with milestone M0: Docker image + `docker-compose.yml`, intended to run on a home server behind a reverse proxy with HTTPS.
+On a home server behind a reverse proxy that terminates HTTPS:
+
+```sh
+cp .env.example .env   # set ORIGIN to your public URL
+docker compose up -d --build
+```
+
+The app listens on `127.0.0.1:3000`; data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. A full deploy guide (proxy example, backups) follows in milestone M4.
 
 ## Development
 
-Built in the open with [Claude Code](https://claude.com/claude-code); see [CLAUDE.md](CLAUDE.md) for project conventions.
+Needs Node 26 (see `.nvmrc`).
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit tests
+npm run test:e2e   # Playwright, phone viewport
+```
+
+Built in the open with [Claude Code](https://claude.com/claude-code); see [CLAUDE.md](CLAUDE.md) for project conventions and all commands.
 
 ## License
 

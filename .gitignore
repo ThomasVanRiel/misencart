@@ -18,3 +18,7 @@ data/
 
 .DS_Store
 *.log
+
+# SvelteKit / Vite
+.output
+vite.config.ts.timestamp-*

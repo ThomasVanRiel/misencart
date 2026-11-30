@@ -1,0 +1,139 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { nl } from '#lib/i18n/nl.ts';
+
+	interface Props {
+		onadd: () => void;
+		/** open entries on the weekly list; shown as "Lijst · n" */
+		listCount?: number;
+		/** orange dot on Week when meals wait to be checked */
+		weekNeedsCheck?: boolean;
+	}
+
+	let { onadd, listCount = 0, weekNeedsCheck = false }: Props = $props();
+
+	const isCurrent = (href: string) =>
+		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
+</script>
+
+<nav aria-label={nl.nav.label}>
+	<a
+		href={resolve('/(tabs)/week')}
+		aria-current={isCurrent(resolve('/(tabs)/week')) ? 'page' : undefined}
+	>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" />
+		</svg>
+		{nl.nav.week}
+		{#if weekNeedsCheck}
+			<span class="dot" role="img" aria-label={nl.nav.mealsToCheck}></span>
+		{/if}
+	</a>
+	<a href={resolve('/(tabs)')} aria-current={isCurrent(resolve('/(tabs)')) ? 'page' : undefined}>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle
+				cx="4.5"
+				cy="12"
+				r="1"
+			/><circle cx="4.5" cy="18" r="1" />
+		</svg>
+		{listCount > 0 ? nl.nav.listWithCount(listCount) : nl.nav.list}
+	</a>
+	<a
+		href={resolve('/(tabs)/recipes')}
+		aria-current={isCurrent(resolve('/(tabs)/recipes')) ? 'page' : undefined}
+	>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M5 17a3 3 0 013-3h11" />
+		</svg>
+		{nl.nav.recipes}
+	</a>
+	<button type="button" class="add" aria-label={nl.nav.add} onclick={onadd}>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+	</button>
+</nav>
+
+<style>
+	nav {
+		position: fixed;
+		inset: auto 0 0 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		height: calc(var(--tabbar-h) + var(--safe-bottom));
+		padding: 0 14px var(--safe-bottom);
+		border-top: 1px solid var(--c-border);
+		background: var(--c-surface);
+	}
+
+	a {
+		position: relative;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		min-height: 56px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--c-muted);
+		text-decoration: none;
+	}
+
+	a[aria-current='page'] {
+		font-weight: 600;
+		color: var(--c-primary-dark);
+	}
+
+	svg {
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	a[aria-current='page'] svg {
+		stroke-width: 2.2;
+	}
+
+	.dot {
+		position: absolute;
+		top: 8px;
+		left: calc(50% + 8px);
+		width: 8px;
+		height: 8px;
+		border-radius: 4px;
+		background: var(--c-warn-dot);
+	}
+
+	.add {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 52px;
+		height: 52px;
+		margin-left: 6px;
+		border: 0;
+		border-radius: 26px;
+		background: var(--c-primary);
+		color: #fff;
+		cursor: pointer;
+	}
+
+	.add:hover {
+		background: var(--c-primary-dark);
+	}
+
+	.add svg {
+		width: 24px;
+		height: 24px;
+		stroke-width: 2.4;
+	}
+</style>
