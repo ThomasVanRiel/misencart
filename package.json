@@ -22,7 +22,8 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "tsx scripts/db-migrate.ts",
 		"db:studio": "drizzle-kit studio",
-		"test:all": "npm run test && npm run test:e2e"
+		"test:all": "npm run test && npm run test:e2e",
+		"recompute": "tsx scripts/recompute.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -36,6 +36,15 @@ export type Mutation =
 export type AddResult = { entryId: number; itemId: number; created: boolean; itemCreated: boolean };
 export type MutationResult = AddResult | { ok: true };
 
+export type BatchItemResult =
+	{ ok: true; result: MutationResult } | { ok: false; status: number; error: string };
+
+export interface BatchResponse {
+	results: BatchItemResult[];
+	/** view version after applying the batch (see ListView.version) */
+	version: number;
+}
+
 export const MAX_NAME_LENGTH = 80;
 export const MAX_BATCH = 200;
 
@@ -98,6 +107,11 @@ export function parseMutation(raw: unknown): Mutation | string {
 	}
 }
 
+/**
+ * Random id for a mutation. Uses getRandomValues rather than randomUUID, which browsers only
+ * offer in secure contexts (plain http on the LAN during setup would break adding).
+ */
 export function newMutationId(): string {
-	return crypto.randomUUID();
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }

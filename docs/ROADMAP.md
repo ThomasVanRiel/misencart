@@ -13,12 +13,12 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] CI on GitHub Actions: lint, typecheck, unit tests
 
 ### M1 · Shared list + fuzzy add
-- [ ] Items, aliases, list entries, entry sources, event log
-- [ ] Add sheet: fuzzy search (typos + subsequence), amount parsing, comma/newline multi-add, paste a whole list
-- [ ] Merge into existing open entries; "Bedoel je …?" on create
-- [ ] Lijst screen with Wekelijks / Grote inkoop tabs
-- [ ] Live updates between devices (SSE); optimistic UI
-- [ ] Alias learning from search picks
+- [x] Items, aliases, list entries, entry sources, event log
+- [x] Add sheet: fuzzy search (typos + subsequence), amount parsing, comma/newline multi-add, paste a whole list
+- [x] Merge into existing open entries; "Bedoel je …?" on create
+- [x] Lijst screen with Wekelijks / Grote inkoop tabs
+- [x] Live updates between devices (SSE); optimistic UI
+- [x] Alias learning from search picks
 
 ### M2 · Recipes + check screen
 - [ ] Recipes CRUD with ingredient lines and *optioneel*

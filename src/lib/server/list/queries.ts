@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
-import type { Qty } from '../../quantity';
+import type { CatalogItem, EntryView, ListView } from '../../types';
 import type { Db } from '../db/client';
 import {
 	entrySources,
@@ -8,42 +8,8 @@ import {
 	items,
 	listEntries,
 	lists,
-	members,
-	type ListKind
+	members
 } from '../db/schema';
-
-export interface ListSummary {
-	id: number;
-	kind: ListKind;
-	openCount: number;
-}
-
-export interface EntryView {
-	id: number;
-	listId: number;
-	itemId: number;
-	name: string;
-	qty: Qty;
-	createdAt: string;
-	/** member names, oldest first, deduplicated */
-	addedBy: string[];
-	/** meal ids this entry is for (M5) */
-	mealIds: number[];
-}
-
-export interface CatalogItem {
-	id: number;
-	name: string;
-	aliases: string[];
-	freq: number;
-	lastAddedAt: string | null;
-}
-
-export interface ListView {
-	lists: ListSummary[];
-	entries: EntryView[];
-	catalog: CatalogItem[];
-}
 
 /** Frequency window for search ranking. */
 export const FREQ_WINDOW_DAYS = 56;
@@ -102,7 +68,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 		if (s.mealId && !entry.mealIds.includes(s.mealId)) entry.mealIds.push(s.mealId);
 	}
 
-	return { lists: listRows, entries, catalog: getCatalog(db, now) };
+	return { version: currentVersion(db), lists: listRows, entries, catalog: getCatalog(db, now) };
 }
 
 export function getCatalog(db: Db, now = new Date()): CatalogItem[] {
@@ -147,4 +113,9 @@ export function getCatalog(db: Db, now = new Date()): CatalogItem[] {
 		}
 	}
 	return catalog;
+}
+
+/** Latest event id: every state change writes an event, so this versions the whole view. */
+export function currentVersion(db: Db): number {
+	return db.get<{ v: number | null }>(sql`select max(id) as v from events`)?.v ?? 0;
 }

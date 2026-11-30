@@ -27,7 +27,7 @@ export default defineConfig({
 		}
 	],
 	webServer: {
-		command: `npm run build && node build`,
+		command: 'rm -rf test-results/e2e-data && npm run build && node build',
 		port: PORT,
 		reuseExistingServer: !process.env.CI,
 		env: {

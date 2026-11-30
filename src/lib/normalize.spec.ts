@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeName } from './normalize';
+import { displayName, normalizeName } from './normalize';
 
 describe('normalizeName', () => {
 	it('lowercases and trims', () => {
@@ -17,5 +17,13 @@ describe('normalizeName', () => {
 
 	it('keeps hyphens and digits', () => {
 		expect(normalizeName('Wc-papier 12')).toBe('wc-papier 12');
+	});
+});
+
+describe('displayName', () => {
+	it('capitalises the first letter and tidies whitespace', () => {
+		expect(displayName('  tomaaten ')).toBe('Tomaaten');
+		expect(displayName('rode  uien')).toBe('Rode uien');
+		expect(displayName('ijsblokjes')).toBe('Ijsblokjes');
 	});
 });

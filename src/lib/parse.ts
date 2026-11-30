@@ -113,3 +113,22 @@ export function parseInput(input: string): ParsedLine[] {
 		.map(parseLine)
 		.filter((l): l is ParsedLine => l !== null);
 }
+
+const QTY_PART = new RegExp(String.raw`^(?:[x×]\s*)?(${NUM_RE})\s*(?:(${UNIT_RE})\.?)?$`, 'iu');
+
+/**
+ * Parse an amount on its own, as typed in the entry sheet: "2", "x2", "600 g", "600 g + 1 pak".
+ * Empty input means "no amount" ([]); returns null when it can't be read.
+ */
+export function parseQtyText(text: string): Qty | null {
+	const trimmed = text.trim();
+	if (!trimmed) return [];
+	const parts: Qty = [];
+	for (const piece of trimmed.split('+')) {
+		const m = QTY_PART.exec(piece.trim());
+		const qty = m ? toQty(m[1], m[2]) : null;
+		if (!qty) return null;
+		parts.push(...qty);
+	}
+	return parts;
+}

@@ -15,6 +15,20 @@ export const nl = {
 		mealsToCheck: 'Maaltijden om na te kijken'
 	},
 
+	common: {
+		undo: 'Ongedaan maken',
+		offline: 'Geen verbinding · je wijzigingen worden bewaard',
+		failed: 'Dat lukte niet. Probeer het opnieuw.'
+	},
+
+	time: {
+		today: 'vandaag',
+		yesterday: 'gisteren',
+		daysAgo: (n: number) => `${n} dagen geleden`,
+		weeksAgo: (n: number) => (n === 1 ? '1 week geleden' : `${n} weken geleden`),
+		monthsAgo: (n: number) => (n === 1 ? '1 maand geleden' : `${n} maanden geleden`)
+	},
+
 	sheet: {
 		close: 'Sluiten'
 	},
@@ -29,7 +43,22 @@ export const nl = {
 		tabWithCount: (name: string, n: number) => (n > 0 ? `${name} · ${n}` : name),
 		addPlaceholder: 'Product of recept toevoegen…',
 		empty: 'Je lijst is leeg. Voeg iets toe met de +.',
-		startShopping: 'Start met winkelen'
+		startShopping: 'Start met winkelen',
+		tick: (name: string) => `${name} afvinken`,
+		ticked: (name: string) => `${name} afgevinkt`,
+		edit: (name: string) => `${name} bewerken`,
+		addedBy: (names: string[]) => `Door ${names.join(', ')}`,
+		saving: 'Wordt bewaard…'
+	},
+
+	entry: {
+		qtyLabel: 'Hoeveelheid',
+		qtyHint: 'Bv. 2, 600 g of 1 pak + 200 g. Leeg = geen hoeveelheid.',
+		qtyInvalid: 'Dat begrijp ik niet. Probeer bv. “2” of “600 g”.',
+		save: 'Opslaan',
+		tick: 'Afvinken',
+		remove: 'Van de lijst halen',
+		removed: (name: string) => `${name} van de lijst gehaald`
 	},
 
 	add: {
@@ -38,7 +67,24 @@ export const nl = {
 		searchLabel: 'Zoek een product of recept',
 		hint: 'Tikfouten mogen · “melk, brood, eieren” voegt er drie toe · plak een hele lijst',
 		newRecipe: 'Nieuw recept',
-		pasteRecipe: 'Recept plakken'
+		pasteRecipe: 'Recept plakken',
+		results: 'Resultaten',
+		tagProduct: 'Product',
+		tagProductEnter: 'Product · Enter voegt toe',
+		addButton: '+ Voeg toe',
+		addLabel: (name: string) => `${name} toevoegen`,
+		onListWillBe: (from: string, to: string) => `Staat al op de lijst ${from} → wordt ${to}`,
+		onList: 'Staat al op de lijst',
+		lastAdded: (when: string) => `${when} toegevoegd`,
+		createNew: (query: string) => `+ “${query}” als nieuw product aanmaken`,
+		didYouMean: (name: string) => `Bedoel je ${name}?`,
+		alreadyExists: 'Dat product bestaat al.',
+		added: (name: string) => `${name} toegevoegd`,
+		addedTo: (name: string, list: string) => `${name} toegevoegd aan ${list}`,
+		addedMany: (n: number) => `${n} producten toegevoegd`,
+		addMany: (n: number) => `${n} producten toevoegen`,
+		isNew: 'nieuw product',
+		library: 'Jouw producten'
 	},
 
 	week: {

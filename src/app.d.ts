@@ -3,7 +3,9 @@ declare global {
 	namespace App {
 		interface PageState {
 			/** Open bottom sheet; set via shallow routing so the back gesture closes it. */
-			sheet?: 'add';
+			sheet?: 'add' | 'entry';
+			/** for sheet = 'entry' */
+			entryId?: number;
 		}
 	}
 }

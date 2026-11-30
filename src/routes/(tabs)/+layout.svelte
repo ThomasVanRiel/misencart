@@ -1,32 +1,219 @@
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
+	import { refreshList } from '#lib/client/refresh.ts';
+	import { sync } from '#lib/client/sync.svelte.ts';
+	import { toasts } from '#lib/client/toast.svelte.ts';
+	import { ui } from '#lib/client/ui.svelte.ts';
+	import { provideApp } from '#lib/client/view.ts';
 	import AddSheet from '#lib/components/AddSheet.svelte';
+	import EntrySheet from '#lib/components/EntrySheet.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
+	import Toast from '#lib/components/Toast.svelte';
+	import { nl } from '#lib/i18n/nl.ts';
+	import { newMutationId, type Mutation } from '#lib/mutations.ts';
+	import { applyPending } from '#lib/optimistic.ts';
+	import type { Qty } from '#lib/quantity.ts';
+	import type { AddRequest, EntryView } from '#lib/types.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
+
+	const view = $derived({
+		...data.view,
+		...applyPending(data.view, sync.pendingFor(data.view.version))
+	});
+
+	$effect(() => {
+		const version = data.view.version;
+		untrack(() => sync.observe(version));
+	});
+
+	const activeList = $derived(view.lists.find((l) => l.kind === ui.activeList) ?? view.lists[0]);
+	const weeklyCount = $derived(view.lists.find((l) => l.kind === 'weekly')?.openCount ?? 0);
 
 	// Shallow routing: opening a sheet adds a history entry, so back closes it first.
 	const openAdd = () => void pushState('', { sheet: 'add' });
 	const closeSheet = () => history.back();
+	const entryInSheet = $derived(
+		page.state.sheet === 'entry' ? view.entries.find((e) => e.id === page.state.entryId) : undefined
+	);
+
+	async function send(...mutations: Mutation[]) {
+		const results = await sync.send(...mutations);
+		if (results.some((r) => !r.ok)) toasts.show(nl.common.failed);
+		return results;
+	}
+
+	function add(requests: AddRequest[]) {
+		if (!activeList) return;
+		const mutations: Mutation[] = requests.map((r) => ({
+			id: newMutationId(),
+			type: 'add',
+			listId: activeList.id,
+			item: 'id' in r.item ? { id: r.item.id } : { name: r.item.name },
+			qty: r.line.qty,
+			search: r.search
+		}));
+		void send(...mutations);
+
+		const listName = nl.list.kind[activeList.kind];
+		const first = 'id' in requests[0].item ? requests[0].item.name : requests[0].line.name;
+		const message =
+			requests.length > 1
+				? nl.add.addedMany(requests.length)
+				: activeList.kind === 'weekly'
+					? nl.add.added(first)
+					: nl.add.addedTo(first, listName);
+		toasts.show(message, {
+			label: nl.common.undo,
+			run: () =>
+				void send(
+					...mutations.map((m) => ({
+						id: newMutationId(),
+						type: 'undo_add' as const,
+						target: m.id
+					}))
+				)
+		});
+	}
+
+	/** The server id of an entry, waiting for its add to be confirmed if needed. */
+	async function confirmedId(entry: EntryView): Promise<number | undefined> {
+		if (entry.id > 0) return entry.id;
+		const result = entry.pendingAdd ? await sync.resultOf(entry.pendingAdd) : undefined;
+		return result?.ok && 'entryId' in result.result ? result.result.entryId : undefined;
+	}
+
+	async function tick(entry: EntryView) {
+		const entryId = await confirmedId(entry);
+		if (!entryId) return;
+		void send({ id: newMutationId(), type: 'tick', entryId });
+		toasts.show(nl.list.ticked(entry.name), {
+			label: nl.common.undo,
+			run: () => void send({ id: newMutationId(), type: 'untick', entryId })
+		});
+	}
+
+	async function openEntry(entry: EntryView) {
+		const entryId = await confirmedId(entry);
+		if (entryId) void pushState('', { sheet: 'entry', entryId });
+	}
+
+	function saveQty(entry: EntryView, qty: Qty) {
+		if (JSON.stringify(qty) !== JSON.stringify(entry.qty)) {
+			void send({ id: newMutationId(), type: 'set_qty', entryId: entry.id, qty });
+		}
+		closeSheet();
+	}
+
+	function remove(entry: EntryView) {
+		void send({ id: newMutationId(), type: 'remove', entryId: entry.id });
+		closeSheet();
+		toasts.show(nl.entry.removed(entry.name), {
+			label: nl.common.undo,
+			run: () =>
+				void send({
+					id: newMutationId(),
+					type: 'add',
+					listId: entry.listId,
+					item: { id: entry.itemId },
+					qty: entry.qty
+				})
+		});
+	}
+
+	onMount(() => {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const refresh = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => void refreshList(), 150);
+		};
+		const events = new EventSource('/api/stream');
+		events.addEventListener('change', refresh);
+		// After a dropped connection, catch up on anything missed.
+		let connected = false;
+		events.addEventListener('open', () => {
+			if (connected) refresh();
+			connected = true;
+		});
+
+		const online = () => {
+			sync.retry();
+			refresh();
+		};
+		const visible = () => {
+			if (document.visibilityState === 'visible') refresh();
+		};
+		window.addEventListener('online', online);
+		document.addEventListener('visibilitychange', visible);
+		return () => {
+			clearTimeout(timer);
+			events.close();
+			window.removeEventListener('online', online);
+			document.removeEventListener('visibilitychange', visible);
+		};
+	});
+
+	provideApp({ view: () => view, openAdd, openEntry, tick });
 </script>
+
+{#if !sync.online}
+	<p class="offline" role="status">{nl.common.offline}</p>
+{/if}
 
 <main>
 	{@render children()}
 </main>
 
-<TabBar onadd={openAdd} />
-<AddSheet open={page.state.sheet === 'add'} onclose={closeSheet} />
+<Toast />
+<TabBar onadd={openAdd} listCount={weeklyCount} />
+{#if activeList}
+	<AddSheet
+		open={page.state.sheet === 'add'}
+		onclose={closeSheet}
+		{view}
+		listId={activeList.id}
+		onadd={add}
+	/>
+{/if}
+<EntrySheet
+	open={page.state.sheet === 'entry' && !!entryInSheet}
+	entry={entryInSheet}
+	onclose={closeSheet}
+	onsave={(qty: Qty) => entryInSheet && saveQty(entryInSheet, qty)}
+	ontick={() => {
+		if (entryInSheet) {
+			void tick(entryInSheet);
+			closeSheet();
+		}
+	}}
+	onremove={() => entryInSheet && remove(entryInSheet)}
+/>
 
 <style>
 	main {
 		min-height: 100dvh;
 		max-width: 560px;
 		margin: 0 auto;
-		padding: 20px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+		padding: 20px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 76px);
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+	}
+
+	.offline {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		margin: 0;
+		padding: 8px var(--gutter);
+		background: var(--c-warn-tint);
+		border-bottom: 1px solid var(--c-warn-border);
+		color: var(--c-warn);
+		font-size: 13px;
+		font-weight: 500;
+		text-align: center;
 	}
 </style>

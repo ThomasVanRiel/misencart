@@ -1,6 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { AddMutation, AddResult, Mutation, MutationResult } from '../../mutations';
-import { normalizeName } from '../../normalize';
+import { displayName, normalizeName } from '../../normalize';
 import { mergeQty, type Qty } from '../../quantity';
 import type { Db } from '../db/client';
 import {
@@ -41,12 +41,6 @@ function logEvent(
 	tx.insert(events)
 		.values({ type, memberId: actor.memberId, ...fields })
 		.run();
-}
-
-/** "tomaaten" → "Tomaaten": products are shown capitalised like the rest of the list. */
-export function displayName(name: string): string {
-	const trimmed = name.replace(/\s+/g, ' ').trim();
-	return trimmed.charAt(0).toLocaleUpperCase('nl') + trimmed.slice(1);
 }
 
 function getEntry(tx: Tx, entryId: number) {

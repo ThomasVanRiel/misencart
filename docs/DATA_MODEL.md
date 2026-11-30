@@ -32,10 +32,10 @@ Units (`qty_unit`): `st` (pieces), `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `b
 | Table | Columns | Notes |
 |---|---|---|
 | `lists` | id, kind (`weekly`\|`bulk`), name | Two rows, seeded. Each has its own walking order. |
-| `list_entries` | id, list_id, item_id, qty_value, qty_unit, status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
+| `list_entries` | id, list_id, item_id, qty (JSON), status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
 | `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". |
 
-Merging quantities: same unit → add; different units → keep both ("600 g + 1 pak"); no unit + no unit → add counts.
+Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units can coexist; `[]` means no amount given. Merging: same unit → add; different units → keep both ("600 g + 1 pak"); no unit + no unit → add counts; an unspecified amount leaves the other side unchanged (two people adding "melk" gives one entry, "Door Lies, Tom"). See `src/lib/quantity.ts`.
 
 ### Week menu
 
@@ -51,8 +51,9 @@ Merging quantities: same unit → add; different units → keep both ("600 g + 1
 |---|---|---|
 | `trips` | id, list_id, started_at, ended_at, discarded (bool) | Starts with "Start met winkelen"; ends with "Klaar met winkelen" or after ~60 min without ticks. |
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
+| `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+Event types: `item_created`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
 
 ### Derived (cache)
 
@@ -96,7 +97,7 @@ Most frequent quantity in the last 10 purchases; most frequent list in the last 
 - Two matchers combined: typo-tolerant (e.g. uFuzzy with edit distance) and subsequence ("kpdj" → kippendijen). Normalize case and accents.
 - Ranking: match score, then frequency (last 8 weeks), then recency.
 - Input parsing: leading/trailing amounts (`2 tomaten`, `tomaten 2`, `tomaten x2`, `600 g kip`); commas/newlines split into several items.
-- Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once for an exact non-fuzzy query), the query becomes an alias.
+- Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once when confirmed via "Bedoel je …?"), the query becomes an alias. Queries under 3 characters and prefixes of the product's name are never learned (prefix search finds them anyway).
 - "Create new" is always last. If a close match exists (similarity above threshold), it shows "Bedoel je …?".
 
 ### Recipe import (later milestone)

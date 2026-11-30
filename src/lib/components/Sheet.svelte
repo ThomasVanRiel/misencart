@@ -11,10 +11,12 @@
 		onclose: () => void;
 		/** id of the element that names the sheet (usually its h1) */
 		labelledby: string;
+		/** full: nearly full height (add sheet); compact: fits its content */
+		size?: 'full' | 'compact';
 		children: Snippet;
 	}
 
-	let { open, onclose, labelledby, children }: Props = $props();
+	let { open, onclose, labelledby, size = 'full', children }: Props = $props();
 	let dialog: HTMLDialogElement | undefined = $state();
 
 	$effect(() => {
@@ -35,7 +37,13 @@
 	}
 </script>
 
-<dialog bind:this={dialog} aria-labelledby={labelledby} {oncancel} {onclick}>
+<dialog
+	bind:this={dialog}
+	class:compact={size === 'compact'}
+	aria-labelledby={labelledby}
+	{oncancel}
+	{onclick}
+>
 	<div class="body">
 		<div class="handle" aria-hidden="true"></div>
 		{@render children()}
@@ -58,6 +66,11 @@
 		color: var(--c-ink);
 	}
 
+	dialog.compact {
+		height: auto;
+		max-height: calc(100dvh - 40px);
+	}
+
 	dialog[open] {
 		animation: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
@@ -70,6 +83,7 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
+		max-height: calc(100dvh - 40px);
 		overflow-y: auto;
 		padding-bottom: var(--safe-bottom);
 	}

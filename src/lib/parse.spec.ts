@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseInput, parseLine, splitInput } from './parse';
+import { parseInput, parseLine, parseQtyText, splitInput } from './parse';
 
 describe('parseLine', () => {
 	it.each([
@@ -87,5 +87,28 @@ describe('parseInput', () => {
 			{ name: 'melk', qty: [] },
 			{ name: 'kip', qty: [{ value: 600, unit: 'g' }] }
 		]);
+	});
+});
+
+describe('parseQtyText', () => {
+	it('reads amounts on their own', () => {
+		expect(parseQtyText('2')).toEqual([{ value: 2, unit: null }]);
+		expect(parseQtyText('x2')).toEqual([{ value: 2, unit: null }]);
+		expect(parseQtyText('600 g')).toEqual([{ value: 600, unit: 'g' }]);
+		expect(parseQtyText('1,5kg')).toEqual([{ value: 1.5, unit: 'kg' }]);
+		expect(parseQtyText('600 g + 1 pak')).toEqual([
+			{ value: 600, unit: 'g' },
+			{ value: 1, unit: 'pak' }
+		]);
+	});
+
+	it('treats empty input as no amount', () => {
+		expect(parseQtyText('  ')).toEqual([]);
+	});
+
+	it('rejects text it cannot read', () => {
+		expect(parseQtyText('veel')).toBeNull();
+		expect(parseQtyText('2 kopjes')).toBeNull();
+		expect(parseQtyText('0')).toBeNull();
 	});
 });

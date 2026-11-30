@@ -55,7 +55,8 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 - `npm run test:e2e`: Playwright at 390×844 against a production build (first time: `npx playwright install chromium`)
 - `npm run db:generate`: create a migration in `drizzle/` after editing `src/lib/server/db/schema.ts`
 - `npm run db:migrate`: apply migrations + seed to `$DATA_DIR` (the server also does this on start)
-- `npm run recompute`: rebuild derived tables from the event log (arrives with `item_stats`)
+- `npm run recompute`: rebuild derived data (search aliases; later `item_stats`) from the event log
+- `invalidate()` resets `page.state` in SvelteKit 3: refresh data with `refreshList()` (`src/lib/client/refresh.ts`) so open sheets stay open
 - `docker compose up -d --build`: run the image; needs `ORIGIN` in `.env`
 
 ## SvelteKit 3 notes

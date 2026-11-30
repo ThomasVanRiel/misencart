@@ -35,7 +35,7 @@ test('+ opens the add sheet; back closes it without leaving the page', async ({ 
 
 	const sheet = page.getByRole('dialog', { name: 'Toevoegen' });
 	await expect(sheet).toBeVisible();
-	await expect(sheet.getByRole('searchbox')).toBeFocused();
+	await expect(sheet.getByRole('textbox')).toBeFocused();
 
 	await page.goBack();
 	await expect(sheet).toBeHidden();
