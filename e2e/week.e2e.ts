@@ -1,0 +1,98 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
+const days = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+const todayName = days[new Date().getDay()];
+/** a day later this week, or today on Sunday */
+const laterName = new Date().getDay() === 0 ? 'zondag' : days[Math.min(new Date().getDay() + 1, 6)];
+
+// Week tests share one week menu: run them one after another.
+test.describe.configure({ mode: 'serial' });
+
+async function addMeal(page: Page, day: string, text: string, pick?: string) {
+	await page
+		.getByRole('button', { name: `Maaltijd toevoegen op ${day}` })
+		.first()
+		.click();
+	const sheet = page.getByRole('dialog', { name: 'Maaltijd toevoegen' });
+	await sheet.getByRole('textbox').fill(text);
+	if (pick) await sheet.getByRole('button', { name: new RegExp(pick) }).click();
+	else await sheet.getByRole('textbox').press('Enter');
+	await expect(sheet).toBeHidden();
+}
+
+test('plans a free-text meal today and marks it made', async ({ page }) => {
+	const title = unique('Pizzavond');
+	await page.goto('/week');
+	await expect(page.getByRole('heading', { name: 'Deze week' })).toBeVisible();
+	await addMeal(page, todayName, title);
+
+	const open = page.getByRole('button', { name: `${title}: details` });
+	await expect(open).toBeVisible();
+	await expect(open).toContainText('Vandaag');
+	await page.getByRole('button', { name: `${title}: gemaakt` }).click();
+	await expect(open).toContainText('Gemaakt');
+	await expect(page.getByRole('button', { name: `${title}: gemaakt` })).toBeHidden();
+});
+
+test('a planned recipe shows the dot, the banner and the shopping reminder', async ({ page }) => {
+	const recipe = unique('Stoof');
+	const ingredient = unique('Stoofvlees');
+	await page.goto('/recipes/new');
+	await page.getByLabel('Naam').fill(recipe);
+	const adder = page.getByRole('textbox', { name: 'Ingrediënt toevoegen' });
+	await adder.fill(`1 kg ${ingredient}`);
+	await adder.press('Enter');
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+
+	await page.getByRole('link', { name: 'Week' }).click();
+	await addMeal(page, laterName, recipe.slice(0, 6), recipe);
+	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText('nakijken');
+	await expect(page.getByRole('img', { name: 'Maaltijden om na te kijken' })).toBeVisible();
+	await expect(page.getByRole('link', { name: /nakijken/ })).toBeVisible();
+
+	// reminder before going to the shop
+	await page.getByRole('link', { name: /^Lijst/ }).click();
+	await page.getByRole('tab', { name: /Wekelijks/ }).click();
+	const start = page.getByRole('button', { name: /Start met winkelen|Verder winkelen/ });
+	if ((await start.textContent())?.includes('Start')) {
+		await start.click();
+		await expect(page.getByRole('alert')).toContainText('na te kijken');
+		await page.getByRole('alert').getByRole('link', { name: 'Nakijken' }).click();
+	} else {
+		await page.goto('/check');
+	}
+	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+	await page.getByRole('link', { name: 'Week' }).click();
+	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText('1 ingr.');
+});
+
+test('moves a meal to another day via its sheet', async ({ page }) => {
+	const title = unique('Soepje');
+	await page.goto('/week');
+	await addMeal(page, todayName, title);
+	await page.getByRole('button', { name: `${title}: details` }).click();
+	const sheet = page.getByRole('dialog', { name: title });
+	await sheet.getByRole('button', { name: laterName, exact: true }).click();
+	await expect(page.getByText(new RegExp(`${title} naar ${laterName}`))).toBeVisible();
+	await expect(page.locator(`li[data-day]`).filter({ hasText: title })).toHaveCount(1);
+});
+
+test('drags a meal to another day', async ({ page }) => {
+	const title = unique('Sleep');
+	await page.goto('/week');
+	// plan it on Sunday (the last row) and drag it up to Monday
+	await addMeal(page, 'zondag', title);
+	const handle = page.getByRole('button', { name: `${title} verslepen` });
+	const monday = page.locator('li[data-day]').first();
+	const from = (await handle.boundingBox())!;
+	const to = (await monday.boundingBox())!;
+	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(from.x + from.width / 2, to.y + to.height / 2, { steps: 12 });
+	await page.mouse.up();
+	await expect(page.getByText(new RegExp(`${title} naar maandag`))).toBeVisible();
+	await expect(monday).toContainText(title);
+});

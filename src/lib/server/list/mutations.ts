@@ -17,7 +17,8 @@ import {
 	type NotBoughtReason
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
-import { applyCheck, planMeal } from '../recipes/check';
+import { applyCheck } from '../recipes/check';
+import { addMeal, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -479,7 +480,18 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				result = endTrip(tx, actor, m.tripId);
 				break;
 			case 'plan_meal':
-				result = { mealId: planMeal(tx, actor, m.recipeId) };
+				result = {
+					mealId: addMeal(tx, actor, { recipeId: m.recipeId, title: m.title, date: m.date ?? null })
+				};
+				break;
+			case 'move_meal':
+				moveMeal(tx, actor, m.mealId, m.date, m.position);
+				break;
+			case 'mark_meal':
+				markMeal(tx, actor, m.mealId, m.status);
+				break;
+			case 'remove_meal':
+				removeMeal(tx, actor, m.mealId);
 				break;
 			case 'check': {
 				const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();

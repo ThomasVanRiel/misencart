@@ -1,0 +1,166 @@
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Mutation } from '../../mutations';
+import { parseMutation } from '../../mutations';
+import { migrateDb, openDb, type Db } from '../db/client';
+import { lists, meals, members } from '../db/schema';
+import { seed } from '../db/seed';
+import { applyMutation } from '../list/mutations';
+import { getCheckView, pendingCheckSummary } from '../recipes/check';
+import { saveRecipe } from '../recipes/recipes';
+import { getWeekView } from './week';
+
+let db: Db;
+let weekly: number;
+let n = 0;
+let lies: number;
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+const run = (m: DistributiveOmit<Mutation, 'id'>, memberId: number | null = null) =>
+	applyMutation(db, { memberId }, { id: `week-test-${++n}`, ...m });
+const plan = (
+	m: { recipeId?: number; title?: string; date?: string | null },
+	memberId: number | null = null
+) => (run({ type: 'plan_meal', ...m }, memberId) as { mealId: number }).mealId;
+
+const TODAY = '2026-12-02'; // a Wednesday in week 49
+let curry: number;
+
+beforeEach(() => {
+	db = openDb(':memory:');
+	migrateDb(db);
+	seed(db);
+	weekly = db.select().from(lists).where(eq(lists.kind, 'weekly')).get()!.id;
+	lies = db.insert(members).values({ name: 'Lies' }).returning().get().id;
+	curry = saveRecipe(
+		db,
+		{ memberId: null },
+		{
+			name: 'Kipcurry',
+			servings: 4,
+			instructions: null,
+			ingredients: [
+				{ item: { name: 'Kippendijen' }, qty: [{ value: 600, unit: 'g' }], optional: false },
+				{ item: { name: 'Uien' }, qty: [{ value: 2, unit: null }], optional: false }
+			]
+		}
+	);
+});
+
+describe('week view', () => {
+	it('places meals on their days, stacked in order, with who added them', () => {
+		plan({ recipeId: curry, date: '2026-11-30' }, lies);
+		plan({ title: 'Pizza-avond', date: '2026-12-04' });
+		plan({ title: 'Restjes', date: '2026-12-04' });
+		const week = getWeekView(db, TODAY);
+		expect(week).toMatchObject({ today: TODAY, monday: '2026-11-30', week: 49 });
+		expect(week.days.map((d) => d.meals.map((m) => m.title))).toEqual([
+			['Kipcurry'],
+			[],
+			[],
+			[],
+			['Pizza-avond', 'Restjes'],
+			[],
+			[]
+		]);
+		expect(week.days[0].meals[0]).toMatchObject({
+			addedBy: 'Lies',
+			ingredientCount: 2,
+			toCheck: 2
+		});
+		expect(week.days[4].meals[0]).toMatchObject({ recipeId: null, ingredientCount: 0, toCheck: 0 });
+	});
+
+	it('does not show one-off meals (no date) on the week', () => {
+		plan({ recipeId: curry });
+		expect(getWeekView(db, TODAY).days.flatMap((d) => d.meals)).toEqual([]);
+	});
+
+	it('carries unmarked meals from earlier weeks over as "Nog te maken"', () => {
+		const old = plan({ title: 'Lasagne', date: '2026-11-27' });
+		plan({ title: 'Soep', date: '2026-11-26' });
+		run({ type: 'mark_meal', mealId: old, status: 'made' });
+		expect(getWeekView(db, TODAY).carryOver.map((m) => m.title)).toEqual(['Soep']);
+	});
+
+	it('marks made / not made and back', () => {
+		const id = plan({ title: 'Pizza', date: TODAY });
+		run({ type: 'mark_meal', mealId: id, status: 'made' });
+		expect(getWeekView(db, TODAY).days[2].meals[0].status).toBe('made');
+		expect(db.select().from(meals).get()?.statusAt).not.toBeNull();
+		run({ type: 'mark_meal', mealId: id, status: 'planned' });
+		expect(db.select().from(meals).get()).toMatchObject({ status: 'planned', statusAt: null });
+	});
+
+	it('moves meals between days and to a position within a day', () => {
+		const a = plan({ title: 'A', date: '2026-12-01' });
+		const b = plan({ title: 'B', date: '2026-12-01' });
+		const c = plan({ title: 'C', date: '2026-12-03' });
+		run({ type: 'move_meal', mealId: c, date: '2026-12-01', position: 0 });
+		expect(getWeekView(db, TODAY).days[1].meals.map((m) => m.title)).toEqual(['C', 'A', 'B']);
+		run({ type: 'move_meal', mealId: a, date: '2026-12-05' });
+		expect(getWeekView(db, TODAY).days[5].meals.map((m) => m.title)).toEqual(['A']);
+		expect(b).toBeGreaterThan(0);
+	});
+
+	it('removes a meal and its check decisions', () => {
+		const id = plan({ recipeId: curry, date: TODAY });
+		run({ type: 'check', listId: weekly, mealIds: [id], decisions: [] });
+		run({ type: 'remove_meal', mealId: id });
+		expect(getWeekView(db, TODAY).days[2].meals).toEqual([]);
+		expect(getCheckView(db, weekly).meals).toEqual([]);
+	});
+
+	it('feeds planned recipes into the check screen and the pending summary', () => {
+		plan({ recipeId: curry, date: '2026-12-03' }, lies);
+		plan({ title: 'Pizza-avond', date: '2026-12-04' });
+		expect(pendingCheckSummary(db, weekly)).toMatchObject({
+			meals: [{ title: 'Kipcurry', addedBy: 'Lies' }],
+			items: 2
+		});
+	});
+
+	it('suggests recipes not made for 3+ weeks, longest ago first, not when already planned', () => {
+		const pasta = saveRecipe(
+			db,
+			{ memberId: null },
+			{ name: 'Pasta', servings: 2, instructions: null, ingredients: [] }
+		);
+		const soep = saveRecipe(
+			db,
+			{ memberId: null },
+			{ name: 'Soep', servings: 2, instructions: null, ingredients: [] }
+		);
+		const made = (recipeId: number, date: string) =>
+			run({ type: 'mark_meal', mealId: plan({ recipeId, date }), status: 'made' });
+		made(curry, '2026-10-28'); // 5 weeks
+		made(pasta, '2026-11-11'); // 3 weeks
+		made(soep, '2026-11-25'); // 1 week: too recent
+		expect(getWeekView(db, TODAY).suggestions).toEqual([
+			{ recipeId: curry, name: 'Kipcurry', weeks: 5 },
+			{ recipeId: pasta, name: 'Pasta', weeks: 3 }
+		]);
+		plan({ recipeId: curry, date: '2026-12-05' });
+		expect(getWeekView(db, TODAY).suggestions.map((s) => s.name)).toEqual(['Pasta']);
+	});
+});
+
+describe('meal mutation validation', () => {
+	it('accepts recipes or titles with an optional date', () => {
+		expect(
+			parseMutation({ id: 'abcdefgh', type: 'plan_meal', title: 'Pizza', date: '2026-12-04' })
+		).toMatchObject({
+			title: 'Pizza',
+			date: '2026-12-04'
+		});
+		expect(parseMutation({ id: 'abcdefgh', type: 'plan_meal', recipeId: 3 })).toMatchObject({
+			date: null
+		});
+		expect(parseMutation({ id: 'abcdefgh', type: 'plan_meal' })).toBe('recipe or title needed');
+		expect(
+			parseMutation({ id: 'abcdefgh', type: 'plan_meal', title: 'x', date: '2026-02-30' })
+		).toBe('invalid date');
+		expect(parseMutation({ id: 'abcdefgh', type: 'mark_meal', mealId: 1, status: 'eaten' })).toBe(
+			'invalid status'
+		);
+	});
+});

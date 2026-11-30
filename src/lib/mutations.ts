@@ -3,6 +3,7 @@
  * Each carries a client-generated id so replays (retries, offline outbox) are idempotent.
  */
 import { isQty, type Qty } from './quantity';
+import { isIsoDate } from './week';
 
 export type PickKind = 'prefix' | 'word' | 'substring' | 'typo' | 'subsequence' | 'suggested';
 const PICK_KINDS: readonly string[] = [
@@ -43,8 +44,11 @@ export type Mutation =
 	  }
 	| { id: string; type: 'start_trip'; listId: number }
 	| { id: string; type: 'end_trip'; tripId: number }
-	/** plan a recipe as a one-off meal (date null) to check right away */
-	| { id: string; type: 'plan_meal'; recipeId: number }
+	/** a recipe or free-text meal on a day; no date = one-off to check right away */
+	| { id: string; type: 'plan_meal'; recipeId?: number; title?: string; date?: string | null }
+	| { id: string; type: 'move_meal'; mealId: number; date: string; position?: number }
+	| { id: string; type: 'mark_meal'; mealId: number; status: 'planned' | 'made' | 'skipped' }
+	| { id: string; type: 'remove_meal'; mealId: number }
 	/** check-screen result: decisions per product for these meals */
 	| {
 			id: string;
@@ -152,10 +156,48 @@ export function parseMutation(raw: unknown): Mutation | string {
 			return isId(raw.listId) ? { id, type: 'start_trip', listId: raw.listId } : 'invalid listId';
 		case 'end_trip':
 			return isId(raw.tripId) ? { id, type: 'end_trip', tripId: raw.tripId } : 'invalid tripId';
-		case 'plan_meal':
-			return isId(raw.recipeId)
-				? { id, type: 'plan_meal', recipeId: raw.recipeId }
-				: 'invalid recipeId';
+		case 'plan_meal': {
+			const recipeId = raw.recipeId;
+			if (recipeId !== undefined && !isId(recipeId)) return 'invalid recipeId';
+			const title = raw.title;
+			if (
+				title !== undefined &&
+				(typeof title !== 'string' || !title.trim() || title.length > MAX_NAME_LENGTH)
+			)
+				return 'invalid title';
+			if (recipeId === undefined && title === undefined) return 'recipe or title needed';
+			if (raw.date !== undefined && raw.date !== null && !isIsoDate(raw.date))
+				return 'invalid date';
+			return {
+				id,
+				type: 'plan_meal',
+				recipeId,
+				title,
+				date: raw.date ?? null
+			};
+		}
+		case 'move_meal':
+			if (!isId(raw.mealId)) return 'invalid mealId';
+			if (!isIsoDate(raw.date)) return 'invalid date';
+			if (
+				raw.position !== undefined &&
+				!(Number.isSafeInteger(raw.position) && (raw.position as number) >= 0)
+			)
+				return 'invalid position';
+			return {
+				id,
+				type: 'move_meal',
+				mealId: raw.mealId,
+				date: raw.date,
+				position: raw.position as number | undefined
+			};
+		case 'mark_meal':
+			if (!isId(raw.mealId)) return 'invalid mealId';
+			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')
+				return 'invalid status';
+			return { id, type: 'mark_meal', mealId: raw.mealId, status: raw.status };
+		case 'remove_meal':
+			return isId(raw.mealId) ? { id, type: 'remove_meal', mealId: raw.mealId } : 'invalid mealId';
 		case 'check': {
 			if (!isId(raw.listId)) return 'invalid listId';
 			if (

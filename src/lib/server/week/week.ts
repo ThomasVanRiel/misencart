@@ -1,0 +1,186 @@
+import { and, asc, eq, gte, inArray, isNull, lt, lte, max, sql } from 'drizzle-orm';
+import { addDays, daysBetween, isoWeek, mondayOf, type IsoDate } from '../../week';
+import type { WeekView } from '../../types';
+import type { Db } from '../db/client';
+import { mealChecks, meals, members, recipeIngredients, recipes } from '../db/schema';
+import { SUGGEST_AFTER_WEEKS, SUGGEST_MAX } from '../learning/config';
+import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
+
+type Reader = Db | Tx;
+
+function mealRows(db: Reader, where: ReturnType<typeof and>) {
+	return db
+		.select({
+			id: meals.id,
+			date: meals.date,
+			position: meals.position,
+			title: meals.title,
+			recipeId: meals.recipeId,
+			addedBy: members.name,
+			addedById: meals.addedBy,
+			status: meals.status,
+			ingredientCount: sql<number>`(select count(*) from recipe_ingredients ri where ri.recipe_id = ${meals.recipeId})`,
+			toCheck: sql<number>`(select count(*) from recipe_ingredients ri where ri.recipe_id = ${meals.recipeId} and not exists (select 1 from meal_checks mc where mc.meal_id = ${meals.id} and mc.item_id = ri.item_id))`
+		})
+		.from(meals)
+		.leftJoin(members, eq(members.id, meals.addedBy))
+		.where(where)
+		.orderBy(asc(meals.date), asc(meals.position), asc(meals.id))
+		.all()
+		.map((m) => ({ ...m, toCheck: m.status === 'planned' ? m.toCheck : 0 }));
+}
+
+export function getWeekView(db: Reader, today: IsoDate): WeekView {
+	const monday = mondayOf(today);
+	const sunday = addDays(monday, 6);
+	const inWeek = mealRows(db, and(gte(meals.date, monday), lte(meals.date, sunday)));
+	const carryOver = mealRows(db, and(lt(meals.date, monday), eq(meals.status, 'planned')));
+
+	const days = Array.from({ length: 7 }, (_, i) => {
+		const date = addDays(monday, i);
+		return { date, meals: inWeek.filter((m) => m.date === date) };
+	});
+
+	const plannedRecipes = new Set(
+		[...inWeek, ...carryOver].map((m) => m.recipeId).filter((id): id is number => id !== null)
+	);
+	return {
+		today,
+		monday,
+		week: isoWeek(monday),
+		days,
+		carryOver,
+		suggestions: suggestions(db, today, plannedRecipes)
+	};
+}
+
+/** Recipes made before, but not for SUGGEST_AFTER_WEEKS weeks, longest ago first. */
+export function suggestions(db: Reader, today: IsoDate, exclude: Set<number>) {
+	const rows = db
+		.select({ recipeId: recipes.id, name: recipes.name, lastMade: max(meals.date) })
+		.from(recipes)
+		.innerJoin(meals, and(eq(meals.recipeId, recipes.id), eq(meals.status, 'made')))
+		.where(isNull(recipes.archivedAt))
+		.groupBy(recipes.id)
+		.all();
+	return rows
+		.filter((r) => r.lastMade && !exclude.has(r.recipeId))
+		.map((r) => ({
+			recipeId: r.recipeId,
+			name: r.name,
+			weeks: Math.floor(daysBetween(r.lastMade!, today) / 7)
+		}))
+		.filter((r) => r.weeks >= SUGGEST_AFTER_WEEKS)
+		.sort((a, b) => b.weeks - a.weeks || a.name.localeCompare(b.name, 'nl'))
+		.slice(0, SUGGEST_MAX);
+}
+
+function nextPosition(tx: Tx, date: IsoDate, except?: number): number {
+	const row = tx
+		.select({ p: sql<number | null>`max(${meals.position})` })
+		.from(meals)
+		.where(and(eq(meals.date, date), except ? sql`${meals.id} <> ${except}` : undefined))
+		.get();
+	return (row?.p ?? -1) + 1;
+}
+
+/**
+ * Add a meal: a recipe or free text ("Pizza-avond"). `date` null = a one-off from the add
+ * sheet (checked right away, not on the week menu).
+ */
+export function addMeal(
+	tx: Tx,
+	actor: Actor,
+	input: { recipeId?: number; title?: string; date: IsoDate | null }
+): number {
+	let title = input.title?.trim() ?? '';
+	if (input.recipeId) {
+		const recipe = tx
+			.select({ name: recipes.name })
+			.from(recipes)
+			.where(and(eq(recipes.id, input.recipeId), isNull(recipes.archivedAt)))
+			.get();
+		if (!recipe) throw new MutationError(404, 'recipe not found');
+		title = recipe.name;
+	}
+	if (!title) throw new MutationError(400, 'meal needs a recipe or a title');
+	const mealId = tx
+		.insert(meals)
+		.values({
+			recipeId: input.recipeId ?? null,
+			title,
+			date: input.date,
+			position: input.date ? nextPosition(tx, input.date) : 0,
+			addedBy: actor.memberId
+		})
+		.returning({ id: meals.id })
+		.get().id;
+	logEvent(tx, actor, 'meal_added', {
+		mealId,
+		payload: { recipeId: input.recipeId ?? null, title, date: input.date }
+	});
+	return mealId;
+}
+
+function getMeal(tx: Tx, mealId: number) {
+	const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
+	if (!meal) throw new MutationError(404, 'meal not found');
+	return meal;
+}
+
+/** Drag to another day (or within a day). Without a position it goes to the end of the day. */
+export function moveMeal(tx: Tx, actor: Actor, mealId: number, date: IsoDate, position?: number) {
+	const meal = getMeal(tx, mealId);
+	const pos = position ?? nextPosition(tx, date, mealId);
+	if (position !== undefined) {
+		// make room: shift later meals on that day down
+		tx.update(meals)
+			.set({ position: sql`${meals.position} + 1` })
+			.where(and(eq(meals.date, date), gte(meals.position, pos), sql`${meals.id} <> ${mealId}`))
+			.run();
+	}
+	tx.update(meals).set({ date, position: pos }).where(eq(meals.id, mealId)).run();
+	logEvent(tx, actor, 'meal_moved', {
+		mealId,
+		payload: { from: meal.date, to: date, position: pos }
+	});
+}
+
+/** ✓ Gemaakt / ✕ Niet gemaakt (or back to planned). */
+export function markMeal(
+	tx: Tx,
+	actor: Actor,
+	mealId: number,
+	status: 'planned' | 'made' | 'skipped'
+) {
+	const meal = getMeal(tx, mealId);
+	if (meal.status === status) return;
+	tx.update(meals)
+		.set({ status, statusAt: status === 'planned' ? null : new Date().toISOString() })
+		.where(eq(meals.id, mealId))
+		.run();
+	logEvent(tx, actor, 'meal_marked', { mealId, payload: { status, from: meal.status } });
+}
+
+/** Take a meal off the menu. Its check decisions go too; list entries stay. */
+export function removeMeal(tx: Tx, actor: Actor, mealId: number) {
+	const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
+	if (!meal) return;
+	tx.delete(mealChecks).where(eq(mealChecks.mealId, mealId)).run();
+	tx.delete(meals).where(eq(meals.id, mealId)).run();
+	logEvent(tx, actor, 'meal_marked', {
+		mealId,
+		payload: { status: 'removed', title: meal.title, date: meal.date }
+	});
+}
+
+/** Ingredients of a meal (for the meal sheet). */
+export function mealIngredients(db: Reader, mealIds: number[]) {
+	if (!mealIds.length) return [];
+	return db
+		.select({ mealId: meals.id, itemId: recipeIngredients.itemId })
+		.from(meals)
+		.innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, meals.recipeId))
+		.where(inArray(meals.id, mealIds))
+		.all();
+}

@@ -44,11 +44,11 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 ## Later
 
 ### M5 · Week menu
-- [ ] Meals per day, free-text meals, who added; visible/editable by all
-- [ ] Drag to reorder / move between days
-- [ ] ✓ Gemaakt / ✕ Niet gemaakt; week rollover with "Nog te maken"
-- [ ] "Al even niet gemaakt" suggestions
-- [ ] Pending-check dot + banner; reminder on "Start met winkelen"
+- [x] Meals per day, free-text meals, who added; visible/editable by all
+- [x] Drag to reorder / move between days
+- [x] ✓ Gemaakt / ✕ Niet gemaakt; week rollover with "Nog te maken"
+- [x] "Al even niet gemaakt" suggestions
+- [x] Pending-check dot + banner; reminder on "Start met winkelen"
 - [ ] Optional expiry dates (shop inline chips, long-press, from a meal); warnings + "move meal" suggestion
 
 ### M6 · Recipe import

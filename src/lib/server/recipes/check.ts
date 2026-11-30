@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, notExists, sql } from 'drizzle-orm';
+import { and, eq, inArray, notExists, sql } from 'drizzle-orm';
 import { normalizeName } from '../../normalize';
 import { mergeQty, type Qty } from '../../quantity';
 import type { Db } from '../db/client';
@@ -14,7 +14,7 @@ import {
 } from '../db/schema';
 import { COLD_START_STAPLES } from '../learning/config';
 import { initialDecision, skipStats, type CheckReason, type Decision } from '../learning/skip';
-import { addToList, logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
+import { addToList, logEvent, type Actor, type Tx } from '../list/mutations';
 
 type Reader = Db | Tx;
 
@@ -190,28 +190,6 @@ export function countTitles(titles: string[]): string[] {
 	const counts = new Map<string, number>();
 	for (const t of titles) counts.set(t, (counts.get(t) ?? 0) + 1);
 	return [...counts].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t));
-}
-
-/** Plan a recipe as a meal. `date` null: a one-off from the add sheet, straight to checking. */
-export function planMeal(
-	tx: Tx,
-	actor: Actor,
-	recipeId: number,
-	date: string | null = null
-): number {
-	const recipe = tx
-		.select({ name: recipes.name })
-		.from(recipes)
-		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
-		.get();
-	if (!recipe) throw new MutationError(404, 'recipe not found');
-	const mealId = tx
-		.insert(meals)
-		.values({ recipeId, title: recipe.name, date, addedBy: actor.memberId })
-		.returning({ id: meals.id })
-		.get().id;
-	logEvent(tx, actor, 'meal_added', { mealId, payload: { recipeId, date } });
-	return mealId;
 }
 
 /**

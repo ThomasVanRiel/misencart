@@ -14,6 +14,14 @@
 	);
 	const grouped = $derived(groupByOrder(entries));
 	const trip = $derived(view.trips.find((t) => t.listId === active?.id));
+	let remind = $state(false);
+
+	/** Meals still waiting to be checked? Say so before leaving for the shop. */
+	function start() {
+		if (!active) return;
+		if (pending && !trip && active.kind === 'weekly') remind = true;
+		else void app.startShopping(active.id);
+	}
 	const regulars = $derived(active ? (view.regulars[active.id] ?? []) : []);
 	const pending = $derived(view.pendingCheck);
 </script>
@@ -122,13 +130,26 @@
 
 {#if entries.length || trip}
 	<div class="start">
-		<button
-			type="button"
-			class="primary"
-			onclick={() => active && void app.startShopping(active.id)}
-		>
-			{trip ? nl.list.continueShopping : nl.list.startShopping}
-		</button>
+		{#if remind && pending && !trip}
+			<div class="reminder" role="alert">
+				<b>{nl.list.reminderTitle(pending.items)}</b>
+				<span>{nl.list.reminderText}</span>
+				<div class="reminder-actions">
+					<a class="primary small" href={resolve('/check')}>{nl.list.reminderCheck}</a>
+					<button
+						type="button"
+						class="secondary small"
+						onclick={() => active && void app.startShopping(active.id)}
+					>
+						{nl.list.reminderSkip}
+					</button>
+				</div>
+			</div>
+		{:else}
+			<button type="button" class="primary" onclick={start}>
+				{trip ? nl.list.continueShopping : nl.list.startShopping}
+			</button>
+		{/if}
 	</div>
 {/if}
 
@@ -158,6 +179,55 @@
 		bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
 		margin-top: auto;
 		padding-top: 12px;
+	}
+
+	.reminder {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px 14px;
+		border-radius: var(--radius);
+		background: var(--c-warn-tint);
+		border: 1px solid var(--c-warn-border);
+		font-size: 13px;
+		color: #6b4a33;
+		box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+	}
+
+	.reminder b {
+		font-size: 15px;
+		color: var(--c-ink);
+	}
+
+	.reminder-actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.primary.small,
+	.secondary.small {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 44px;
+		box-shadow: none;
+		font-size: 15px;
+		text-decoration: none;
+	}
+
+	.primary.small:hover {
+		color: #fff;
+	}
+
+	.secondary.small {
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	.primary {

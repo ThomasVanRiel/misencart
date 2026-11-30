@@ -1,22 +1,650 @@
 <script lang="ts">
+	import { pushState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { sync } from '#lib/client/sync.svelte.ts';
+	import { toasts } from '#lib/client/toast.svelte.ts';
+	import { useApp } from '#lib/client/view.ts';
+	import AddMealSheet from '#lib/components/AddMealSheet.svelte';
+	import MealSheet from '#lib/components/MealSheet.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
+	import { newMutationId, type Mutation } from '#lib/mutations.ts';
+	import type { MealView } from '#lib/types.ts';
+	import { dayLong, dayShort, weekRange, type IsoDate } from '#lib/week.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const app = useApp();
+	const pending = $derived(app.view().pendingCheck);
+
+	/** Optimistic changes until the refreshed week arrives. */
+	let overrides = $state<
+		Record<number, Partial<Pick<MealView, 'date' | 'status'>> & { removed?: true }>
+	>({});
+	$effect(() => {
+		void data.week;
+		overrides = {};
+	});
+
+	const apply = (m: MealView): MealView | null =>
+		overrides[m.id]?.removed ? null : { ...m, ...overrides[m.id] };
+	const allMeals = $derived(
+		[...data.week.carryOver, ...data.week.days.flatMap((d) => d.meals)]
+			.map(apply)
+			.filter((m): m is MealView => m !== null)
+	);
+	const dayDates = $derived(data.week.days.map((d) => d.date));
+	const days = $derived(
+		dayDates.map((date) => ({ date, meals: allMeals.filter((m) => m.date === date) }))
+	);
+	const carryOver = $derived(
+		allMeals.filter((m) => m.date !== null && m.date < data.week.monday && m.status === 'planned')
+	);
+	const mealInSheet = $derived(
+		page.state.sheet === 'meal' ? allMeals.find((m) => m.id === page.state.mealId) : undefined
+	);
+
+	async function send(m: Mutation) {
+		const [result] = await sync.send(m);
+		if (!result?.ok) toasts.show(nl.common.failed);
+		return result;
+	}
+
+	function move(meal: MealView, date: IsoDate) {
+		if (meal.date === date) return;
+		overrides[meal.id] = { ...overrides[meal.id], date };
+		void send({ id: newMutationId(), type: 'move_meal', mealId: meal.id, date });
+		toasts.show(nl.week.moved(meal.title, dayLong(date)));
+	}
+
+	function mark(meal: MealView, status: MealView['status']) {
+		overrides[meal.id] = { ...overrides[meal.id], status };
+		void send({ id: newMutationId(), type: 'mark_meal', mealId: meal.id, status });
+	}
+
+	function remove(meal: MealView) {
+		overrides[meal.id] = { removed: true };
+		history.back();
+		void send({ id: newMutationId(), type: 'remove_meal', mealId: meal.id });
+		toasts.show(nl.week.mealSheet.removed(meal.title));
+	}
+
+	async function addMeal(date: IsoDate, meal: { recipeId: number } | { title: string }) {
+		if (page.state.sheet === 'addMeal') history.back();
+		const title =
+			'title' in meal
+				? meal.title
+				: (app.view().recipes.find((r) => r.id === meal.recipeId)?.name ?? '');
+		const result = await send({ id: newMutationId(), type: 'plan_meal', ...meal, date });
+		if (result?.ok) toasts.show(nl.week.planned(title, dayLong(date)));
+	}
+
+	/** First day from today on without a meal (this week), else today. */
+	function firstFreeDay(): IsoDate {
+		return (
+			days.find((d) => d.date >= data.week.today && d.meals.length === 0)?.date ?? data.week.today
+		);
+	}
+
+	// Drag a meal by its handle to another day.
+	let drag = $state<{ mealId: number; startY: number; dy: number; over: IsoDate | null } | null>(
+		null
+	);
+
+	function dragStart(event: PointerEvent, meal: MealView) {
+		event.preventDefault();
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		drag = { mealId: meal.id, startY: event.clientY, dy: 0, over: meal.date };
+	}
+
+	function dragMove(event: PointerEvent) {
+		if (!drag) return;
+		drag.dy = event.clientY - drag.startY;
+		const target = document
+			.elementsFromPoint(event.clientX, event.clientY)
+			.find((el) => el instanceof HTMLElement && el.dataset.day) as HTMLElement | undefined;
+		drag.over = target?.dataset.day ?? drag.over;
+	}
+
+	function dragEnd() {
+		if (!drag) return;
+		const meal = allMeals.find((m) => m.id === drag!.mealId);
+		const over = drag.over;
+		drag = null;
+		if (meal && over) move(meal, over);
+	}
+
+	function meta(meal: MealView): string {
+		return [
+			meal.addedById !== data.memberId ? meal.addedBy : null,
+			meal.toCheck
+				? nl.week.toCheck
+				: meal.ingredientCount
+					? nl.week.ingredients(meal.ingredientCount)
+					: null
+		]
+			.filter(Boolean)
+			.join(' · ');
+	}
+
+	function sub(meal: MealView): string {
+		if (meal.status === 'made') return nl.week.made;
+		if (meal.status === 'skipped') return nl.week.skipped;
+		return '';
+	}
 </script>
 
+{#snippet mealRow(
+	meal: MealView,
+	dayLabel: string,
+	isToday: boolean,
+	past: boolean,
+	addDate?: IsoDate
+)}
+	<div
+		class="row"
+		class:dragging={drag?.mealId === meal.id}
+		class:done={meal.status !== 'planned'}
+		style:transform={drag?.mealId === meal.id ? `translateY(${drag.dy}px)` : undefined}
+	>
+		<span class="dn" class:today={isToday}>
+			{dayLabel}
+			{#if addDate}
+				<button
+					type="button"
+					class="add-more"
+					aria-label={nl.week.addMealTo(dayLong(addDate))}
+					onclick={() => void pushState('', { sheet: 'addMeal', date: addDate })}
+				>
+					+
+				</button>
+			{/if}
+		</span>
+		<button
+			type="button"
+			class="meal"
+			aria-label={nl.week.open(meal.title)}
+			onclick={() => void pushState('', { sheet: 'meal', mealId: meal.id })}
+		>
+			<span class="title">{meal.title}</span>
+			{#if isToday || sub(meal)}
+				<span class="sub">
+					{#if isToday}<b>{nl.week.today}</b>{/if}{#if isToday && sub(meal)}&nbsp;·
+					{/if}{sub(meal)}
+				</span>
+			{/if}
+		</button>
+		{#if meta(meal)}<span class="meta">{meta(meal)}</span>{/if}
+		{#if past && meal.status === 'planned'}
+			<span class="marks">
+				<button
+					type="button"
+					class="mark made"
+					aria-label={nl.week.markMade(meal.title)}
+					onclick={() => mark(meal, 'made')}
+				>
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.6"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M5 12l5 5L20 7" />
+					</svg>
+				</button>
+				<button
+					type="button"
+					class="mark skip"
+					aria-label={nl.week.markSkipped(meal.title)}
+					onclick={() => mark(meal, 'skipped')}
+				>
+					<svg
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.6"
+						stroke-linecap="round"
+						aria-hidden="true"
+					>
+						<path d="M6 6l12 12M18 6L6 18" />
+					</svg>
+				</button>
+			</span>
+		{/if}
+		{#if meal.status === 'planned' && (!past || meal.date! < data.week.monday)}
+			<button
+				type="button"
+				class="handle"
+				aria-label={nl.week.drag(meal.title)}
+				onpointerdown={(e) => dragStart(e, meal)}
+				onpointermove={dragMove}
+				onpointerup={dragEnd}
+				onpointercancel={() => (drag = null)}
+			>
+				<svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true">
+					<circle cx="4" cy="3" r="1.6" /><circle cx="10" cy="3" r="1.6" /><circle
+						cx="4"
+						cy="9"
+						r="1.6"
+					/><circle cx="10" cy="9" r="1.6" /><circle cx="4" cy="15" r="1.6" /><circle
+						cx="10"
+						cy="15"
+						r="1.6"
+					/>
+				</svg>
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
 <header>
-	<h1>{nl.week.title}</h1>
-	<p class="sub">{nl.week.visibleToFamily}</p>
+	<div>
+		<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
+		<h1>{nl.week.title}</h1>
+	</div>
+	<p class="visible">
+		<svg
+			width="14"
+			height="14"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+		</svg>
+		{nl.week.visibleToFamily}
+	</p>
 </header>
-<p class="soon">{nl.week.comingSoon}</p>
+
+{#if carryOver.length}
+	<section class="carry">
+		<h2>{nl.week.carryOver}</h2>
+		<p class="hint">{nl.week.carryOverHint}</p>
+		<div class="box">
+			{#each carryOver as meal (meal.id)}
+				{@render mealRow(meal, dayShort(meal.date!), false, true)}
+			{/each}
+		</div>
+	</section>
+{/if}
+
+<ul class="box days" aria-label={nl.week.days}>
+	{#each days as day (day.date)}
+		{@const isToday = day.date === data.week.today}
+		{@const past = day.date <= data.week.today}
+		<li data-day={day.date} class:over={drag && drag.over === day.date}>
+			{#each day.meals as meal, i (meal.id)}
+				{@render mealRow(
+					meal,
+					i === 0 ? dayShort(day.date) : '',
+					isToday,
+					past,
+					i === 0 ? day.date : undefined
+				)}
+			{/each}
+			{#if day.meals.length === 0}
+				<div class="row">
+					<span class="dn" class:today={isToday}>{dayShort(day.date)}</span>
+					<button
+						type="button"
+						class="add"
+						aria-label={nl.week.addMealTo(dayLong(day.date))}
+						onclick={() => void pushState('', { sheet: 'addMeal', date: day.date })}
+					>
+						{nl.week.addMeal}
+					</button>
+				</div>
+			{/if}
+		</li>
+	{/each}
+</ul>
+<p class="hint">{nl.week.hint}</p>
+
+{#if data.week.suggestions.length}
+	<section>
+		<h2>{nl.week.suggestions}</h2>
+		<div class="chips">
+			{#each data.week.suggestions as s (s.recipeId)}
+				<button
+					type="button"
+					class="chip"
+					aria-label={nl.week.suggestLabel(s.name, s.weeks)}
+					onclick={() => void addMeal(firstFreeDay(), { recipeId: s.recipeId })}
+				>
+					{s.name} <span>{nl.week.weeksAgo(s.weeks)}</span>
+				</button>
+			{/each}
+		</div>
+	</section>
+{/if}
+
+{#if pending}
+	<div class="cta">
+		<a class="primary" href={resolve('/check')}>
+			{pending.meals.length === 1
+				? nl.week.checkOne(pending.meals[0].title, pending.items)
+				: nl.week.checkMany(pending.items)}
+		</a>
+	</div>
+{/if}
+
+<MealSheet
+	open={page.state.sheet === 'meal' && !!mealInSheet}
+	meal={mealInSheet}
+	days={dayDates}
+	today={data.week.today}
+	onclose={() => history.back()}
+	onmove={(date: IsoDate) => {
+		if (mealInSheet) move(mealInSheet, date);
+		history.back();
+	}}
+	onmark={(status: MealView['status']) => mealInSheet && mark(mealInSheet, status)}
+	onremove={() => mealInSheet && remove(mealInSheet)}
+/>
+<AddMealSheet
+	open={page.state.sheet === 'addMeal'}
+	date={page.state.date}
+	recipes={app.view().recipes}
+	onclose={() => history.back()}
+	onadd={(meal: { recipeId: number } | { title: string }) =>
+		page.state.date && void addMeal(page.state.date, meal)}
+/>
 
 <style>
-	.sub {
-		margin: 4px 0 0;
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 12px;
+	}
+
+	.kicker {
+		margin: 0;
 		font-size: 13px;
 		color: var(--c-muted);
 	}
 
-	.soon {
-		margin: 0;
+	h1 {
+		margin-top: 2px;
+		font-size: 32px;
+	}
+
+	.visible {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0 0 4px;
+		font-size: 12px;
 		color: var(--c-muted);
+		text-align: right;
+	}
+
+	h2 {
+		font-family: var(--font-body);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.box {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		background: var(--c-surface);
+		border-radius: var(--radius-lg);
+		border: 1px solid var(--c-border);
+		overflow: hidden;
+	}
+
+	.days li {
+		position: relative;
+		border-bottom: 1px solid var(--c-border);
+		transition: background 100ms;
+	}
+
+	.days li:last-child {
+		border-bottom: 0;
+	}
+
+	.days li.over {
+		background: var(--c-primary-tint);
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 52px;
+		padding: 4px 4px 4px 14px;
+		background: inherit;
+	}
+
+	.carry .row + .row {
+		border-top: 1px solid var(--c-border);
+	}
+
+	.row.dragging {
+		position: relative;
+		z-index: 5;
+		background: var(--c-surface);
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+		border-radius: var(--radius);
+	}
+
+	.dn {
+		flex: none;
+		width: 30px;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--c-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.dn.today {
+		color: var(--c-primary-dark);
+	}
+
+	.meal {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-height: var(--touch);
+		justify-content: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.title {
+		font-size: 15px;
+		font-weight: 500;
+	}
+
+	.done .title {
+		color: var(--c-muted);
+	}
+
+	.sub {
+		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	.sub b {
+		color: var(--c-primary-dark);
+		font-weight: 600;
+	}
+
+	.meta {
+		flex: none;
+		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	.marks {
+		display: flex;
+		gap: 6px;
+		padding-right: 4px;
+	}
+
+	.mark {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 18px;
+		background: var(--c-surface);
+		cursor: pointer;
+	}
+
+	.mark::after {
+		content: '';
+		position: absolute;
+		inset: -4px;
+	}
+
+	.mark.made {
+		border: 1px solid var(--c-primary);
+		color: var(--c-primary-dark);
+	}
+
+	.mark.skip {
+		border: 1px solid var(--c-border-strong);
+		color: var(--c-muted);
+	}
+
+	.handle {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--touch);
+		height: var(--touch);
+		border: 0;
+		background: none;
+		color: var(--c-control);
+		touch-action: none;
+		cursor: grab;
+	}
+
+	.add {
+		flex: 1;
+		min-height: var(--touch);
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		font-size: 15px;
+		color: var(--c-muted);
+		cursor: pointer;
+	}
+
+	.dn {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.add-more {
+		position: relative;
+		width: 24px;
+		height: 22px;
+		margin-left: -4px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--c-control);
+		font-size: 18px;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	/* 44 px hit area */
+	.add-more::after {
+		content: '';
+		position: absolute;
+		inset: -11px -10px;
+	}
+
+	.hint {
+		margin: -6px 0 0;
+		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	.carry .hint {
+		margin: -4px 0 0;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 44px;
+		padding: 0 12px;
+		border-radius: 22px;
+		border: 1px solid var(--c-border-strong);
+		background: var(--c-surface);
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.chip span {
+		color: var(--c-muted);
+		font-weight: 400;
+	}
+
+	.cta {
+		position: sticky;
+		bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+		margin-top: auto;
+		padding-top: 12px;
+	}
+
+	.primary {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		height: 52px;
+		border-radius: var(--radius-lg);
+		background: var(--c-primary);
+		color: #fff;
+		font-size: 16px;
+		font-weight: 600;
+		text-decoration: none;
+		box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+	}
+
+	.primary:hover {
+		color: #fff;
 	}
 </style>

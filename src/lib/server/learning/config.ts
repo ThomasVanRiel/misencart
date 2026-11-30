@@ -64,3 +64,8 @@ export const GAP_FACTOR = 2.5;
 export const GAP_THRESHOLD = 0.5;
 /** A trip ends by itself after this long without ticks. */
 export const TRIP_IDLE_MS = 60 * 60_000;
+
+/** "Al even niet gemaakt": recipes last made at least this many weeks ago... */
+export const SUGGEST_AFTER_WEEKS = 3;
+/** ...showing at most this many chips. */
+export const SUGGEST_MAX = 5;

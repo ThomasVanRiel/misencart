@@ -78,3 +78,29 @@ export interface AddRequest {
 	line: ParsedLine;
 	search?: { query: string; kind: PickKind };
 }
+
+export interface MealView {
+	id: number;
+	/** "YYYY-MM-DD"; null = one-off (not on the week menu) */
+	date: string | null;
+	position: number;
+	title: string;
+	recipeId: number | null;
+	addedBy: string | null;
+	addedById: number | null;
+	status: 'planned' | 'made' | 'skipped';
+	ingredientCount: number;
+	/** ingredients without a check decision yet */
+	toCheck: number;
+}
+
+export interface WeekView {
+	today: string;
+	monday: string;
+	week: number;
+	days: { date: string; meals: MealView[] }[];
+	/** planned meals from earlier weeks that were never marked ("Nog te maken") */
+	carryOver: MealView[];
+	/** "Al even niet gemaakt" */
+	suggestions: { recipeId: number; name: string; weeks: number }[];
+}

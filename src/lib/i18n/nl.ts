@@ -62,6 +62,11 @@ export const nl = {
 		notBoughtOn: (day: string, reason: string | null) =>
 			reason ? `${day} niet gekocht: ${reason}` : `${day} niet gekocht`,
 		continueShopping: 'Verder winkelen',
+		reminderTitle: (n: number) =>
+			n === 1 ? 'Nog 1 ingrediënt na te kijken' : `Nog ${n} ingrediënten na te kijken`,
+		reminderText: 'Kijk ze eerst na, dan staat alles op de lijst.',
+		reminderCheck: 'Nakijken',
+		reminderSkip: 'Toch winkelen',
 		saving: 'Wordt bewaard…'
 	},
 
@@ -235,8 +240,45 @@ export const nl = {
 
 	week: {
 		title: 'Deze week',
+		heading: (week: number, range: string) => `Week ${week} · ${range}`,
 		visibleToFamily: 'Zichtbaar voor het gezin',
-		comingSoon: 'Het weekmenu komt in een latere versie.'
+		days: 'Dagen van de week',
+		today: 'Vandaag',
+		addMeal: '+ Maaltijd toevoegen',
+		addMealTo: (day: string) => `Maaltijd toevoegen op ${day}`,
+		carryOver: 'Nog te maken',
+		carryOverHint: 'Vorige week niet afgevinkt. Sleep naar een dag of vink af.',
+		made: 'Gemaakt',
+		skipped: 'Niet gemaakt',
+		markMade: (title: string) => `${title}: gemaakt`,
+		markSkipped: (title: string) => `${title}: niet gemaakt`,
+		toCheck: 'nakijken',
+		ingredients: (n: number) => `${n} ingr.`,
+		drag: (title: string) => `${title} verslepen`,
+		open: (title: string) => `${title}: details`,
+		hint: 'Sleep om te herschikken. Vink een dag af als hij gemaakt is; niet afgevinkt schuift mee naar volgende week.',
+		suggestions: 'Al even niet gemaakt',
+		weeksAgo: (n: number) => `${n} wk`,
+		suggestLabel: (name: string, n: number) => `${name}, ${n} weken niet gemaakt: toevoegen`,
+		checkOne: (title: string, n: number) => `${title}: ${n} nakijken`,
+		checkMany: (n: number) => `${n} ingrediënten nakijken`,
+		planned: (title: string, day: string) => `${title} op ${day} gezet`,
+		moved: (title: string, day: string) => `${title} naar ${day}`,
+		mealSheet: {
+			moveTo: 'Verplaatsen naar',
+			status: 'Status',
+			planned: 'Gepland',
+			recipe: 'Recept openen',
+			remove: 'Van het menu halen',
+			removed: (title: string) => `${title} van het menu gehaald`,
+			addedBy: (name: string) => `Toegevoegd door ${name}`
+		},
+		addSheet: {
+			title: 'Maaltijd toevoegen',
+			search: 'Zoek een recept of typ een maaltijd',
+			freeText: (title: string) => `+ “${title}” als maaltijd zonder recept`,
+			recipes: 'Recepten'
+		}
 	},
 
 	recipes: {

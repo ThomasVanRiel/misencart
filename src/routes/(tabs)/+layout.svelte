@@ -194,7 +194,7 @@
 
 <Toast />
 {#if !shopping}
-	<TabBar onadd={openAdd} listCount={weeklyCount} />
+	<TabBar onadd={openAdd} listCount={weeklyCount} weekNeedsCheck={!!view.pendingCheck} />
 {/if}
 {#if activeList}
 	<AddSheet

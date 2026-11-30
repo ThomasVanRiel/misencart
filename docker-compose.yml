@@ -15,6 +15,8 @@ services:
       # Optional fixed code for the first-run setup page; otherwise a random one is logged.
       SETUP_CODE: ${SETUP_CODE:-}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # Household time zone: decides what "today" is on the week menu
+      TZ: ${TZ:-Europe/Brussels}
     ports:
       # Only reachable from this machine; point your reverse proxy at it.
       # HOST_PORT (default 8091) is the port on the server; the app listens on 3000 inside.

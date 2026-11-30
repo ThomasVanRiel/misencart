@@ -248,6 +248,7 @@ export const EVENT_TYPES = [
 	'meal_added',
 	'meal_moved',
 	'meal_marked',
+	'meal_removed',
 	'search_pick',
 	'import_confirm',
 	'expiry_set',
