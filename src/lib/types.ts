@@ -20,6 +20,10 @@ export interface EntryView {
 	qty: Qty;
 	/** open; bought (only while its trip is in progress); not_bought (until the trip ends) */
 	status: 'open' | 'bought' | 'not_bought';
+	/** the product's current date, if set */
+	expiry: { date: string; kind: 'use_by' | 'best_before' } | null;
+	/** the kind used last time if this product was dated before (shop mode offers date chips) */
+	datedBefore: 'use_by' | 'best_before' | null;
 	/** last "niet gekocht", kept after the trip for "ma niet gekocht: uitverkocht" */
 	notBought: { at: string; reason: NotBoughtReason | null } | null;
 	order: EntryOrder;
@@ -79,6 +83,15 @@ export interface AddRequest {
 	search?: { query: string; kind: PickKind };
 }
 
+export interface ExpiryInfo {
+	itemName: string;
+	/** "YYYY-MM-DD" */
+	date: string;
+	kind: 'use_by' | 'best_before';
+	/** a use-by date before the meal's day */
+	late: boolean;
+}
+
 export interface MealView {
 	id: number;
 	/** "YYYY-MM-DD"; null = one-off (not on the week menu) */
@@ -92,6 +105,15 @@ export interface MealView {
 	ingredientCount: number;
 	/** ingredients without a check decision yet */
 	toCheck: number;
+	/** most urgent ingredient date, if any were set */
+	expiry: ExpiryInfo | null;
+	/** ingredients with their dates (recipe meals), for setting dates from the meal sheet */
+	ingredients: {
+		itemId: number;
+		name: string;
+		date: string | null;
+		kind: 'use_by' | 'best_before' | null;
+	}[];
 }
 
 export interface WeekView {
@@ -103,4 +125,6 @@ export interface WeekView {
 	carryOver: MealView[];
 	/** "Al even niet gemaakt" */
 	suggestions: { recipeId: number; name: string; weeks: number }[];
+	/** "Tacos naar woensdag?" */
+	moveSuggestion: { mealId: number; title: string; itemName: string; date: string } | null;
 }

@@ -43,6 +43,8 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 						status: 'open',
 						notBought: null,
 						order: { pos: 0.5, placed: false, gapBefore: false },
+						expiry: null,
+						datedBefore: null,
 						createdAt: new Date().toISOString(),
 						addedBy: [],
 						meals: [],
@@ -74,6 +76,13 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 								status: 'not_bought',
 								notBought: { at: m.at ?? new Date().toISOString(), reason: m.reason }
 							}
+						: e
+				);
+				break;
+			case 'set_expiry':
+				entries = entries.map((e) =>
+					e.itemId === m.itemId
+						? { ...e, expiry: m.date ? { date: m.date, kind: m.kind } : null, datedBefore: m.kind }
 						: e
 				);
 				break;

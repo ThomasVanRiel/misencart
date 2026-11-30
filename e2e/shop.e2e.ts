@@ -120,3 +120,61 @@ test('a queued tick survives closing the tab', async ({ page, context }) => {
 	});
 	await again.getByRole('button', { name: 'Klaar met winkelen' }).click();
 });
+
+test('dates: long-press to add one; next time ticking offers the chips', async ({ page }) => {
+	const name = unique('Gehakt');
+	await prepare(page, [name]);
+	await startShopping(page);
+
+	// long press
+	const row = page.getByRole('button', { name: `${name} afvinken` });
+	const pointer = {
+		pointerId: 1,
+		pointerType: 'touch',
+		isPrimary: true,
+		button: 0,
+		clientX: 200,
+		clientY: 100
+	};
+	await row.dispatchEvent('pointerdown', pointer);
+	await page.waitForTimeout(700);
+	await row.dispatchEvent('pointerup', pointer);
+	await expect(page.getByText('Houdbaar tot? Optioneel', { exact: true })).toBeVisible();
+	const chip = page.getByRole('button', { name: /^(ma|di|wo|do|vr|za|zo) \d+\/\d+$/ }).first();
+	await chip.click();
+	await expect(chip).toHaveAttribute('aria-pressed', 'true');
+	await page.getByRole('button', { name: 'Ten minste houdbaar' }).click();
+
+	// further out: the day wheel (keyboard: arrow keys on the listbox)
+	await page.getByRole('button', { name: 'Datum…' }).click();
+	const wheel = page.getByRole('listbox', { name: `Datum voor ${name}` });
+	await expect(wheel).toBeVisible();
+	await wheel.focus();
+	for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+	await expect(wheel.getByRole('option', { selected: true })).toHaveText(/^\w\w \d+\/\d+$/);
+	const picked = (await wheel.getByRole('option', { selected: true }).textContent())!.trim();
+	await page.waitForTimeout(600); // commits when scrolling settles
+	await page.getByRole('button', { name: 'Klaar', exact: true }).click();
+	// reopen with a long press: the picked date is the current one
+	await row.dispatchEvent('pointerdown', pointer);
+	await page.waitForTimeout(700);
+	await row.dispatchEvent('pointerup', pointer);
+	await expect(page.getByRole('button', { name: picked, exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await page.getByRole('button', { name: 'Klaar', exact: true }).click();
+	await page.getByRole('button', { name: `${name} afvinken` }).click();
+	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+
+	// next week: same product again
+	await prepare(page, [name]);
+	await startShopping(page);
+	await page.getByRole('button', { name: `${name} afvinken` }).click();
+	await expect(page.getByText(/gevraagd omdat je dit vorige keer ook invulde/)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Ten minste houdbaar' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+});

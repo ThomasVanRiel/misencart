@@ -33,6 +33,11 @@ export const nl = {
 		close: 'Sluiten'
 	},
 
+	wheel: {
+		today: 'vandaag',
+		calendar: 'Kalender…'
+	},
+
 	list: {
 		title: 'Boodschappenlijst',
 		listsLabel: 'Lijsten',
@@ -129,6 +134,14 @@ export const nl = {
 		reasons: { sold_out: 'Uitverkocht', too_pricey: 'Te duur', not_needed: 'Niet nodig' },
 		reasonsLower: { sold_out: 'uitverkocht', too_pricey: 'te duur', not_needed: 'niet nodig' },
 		undo: 'Ongedaan',
+		expiryAsk: 'Houdbaar tot? Optioneel',
+		expiryAskWhy: 'Houdbaar tot? Optioneel · gevraagd omdat je dit vorige keer ook invulde',
+		expiryOther: 'Datum…',
+		expiryDateLabel: (name: string) => `Datum voor ${name}`,
+		useBy: 'Te gebruiken tot',
+		bestBefore: 'Ten minste houdbaar',
+		expiryClose: 'Klaar',
+		longPressHint: 'Lang drukken voor een houdbaarheidsdatum',
 		markNotBought: (name: string) => `${name}: niet gekocht`,
 		tickLabel: (name: string) => `${name} afvinken`,
 		untickLabel: (name: string) => `${name} terugzetten`,
@@ -264,7 +277,21 @@ export const nl = {
 		checkMany: (n: number) => `${n} ingrediënten nakijken`,
 		planned: (title: string, day: string) => `${title} op ${day} gezet`,
 		moved: (title: string, day: string) => `${title} naar ${day}`,
+		expiryUseBy: (item: string, day: string) => `${item} tot ${day}`,
+		expiryBestBefore: (item: string, day: string) => `${item} · ten minste tot ${day}`,
+		expiryLate: (item: string, day: string, n: number) =>
+			`${item} · te gebruiken tot ${day} — ${n === 1 ? '1 dag' : `${n} dagen`} te laat`,
+		moveTitle: (title: string, day: string) => `${title} naar ${day}?`,
+		moveText: (item: string, day: string) =>
+			`Dan is ${item.toLowerCase()} nog goed. ${day} is vrij.`,
+		moveButton: 'Verplaatsen',
 		mealSheet: {
+			dates: 'Houdbaarheid',
+			datesHint: 'Optioneel. Zo zie je welke maaltijd eerst moet.',
+			dateLabel: (name: string) => `Houdbaar tot, ${name}`,
+			kindLabel: (name: string) => `Soort datum, ${name}`,
+			noDate: 'Geen datum',
+			setDate: 'Datum…',
 			moveTo: 'Verplaatsen naar',
 			status: 'Status',
 			planned: 'Gepland',

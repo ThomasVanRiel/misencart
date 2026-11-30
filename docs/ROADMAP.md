@@ -49,7 +49,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] ✓ Gemaakt / ✕ Niet gemaakt; week rollover with "Nog te maken"
 - [x] "Al even niet gemaakt" suggestions
 - [x] Pending-check dot + banner; reminder on "Start met winkelen"
-- [ ] Optional expiry dates (shop inline chips, long-press, from a meal); warnings + "move meal" suggestion
+- [x] Optional expiry dates (shop inline chips, long-press, from a meal); warnings + "move meal" suggestion
 
 ### M6 · Recipe import
 - [ ] Line parsing, unit conversion, JSON-LD when present

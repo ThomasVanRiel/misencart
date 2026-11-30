@@ -43,7 +43,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 |---|---|---|
 | `meals` | id, date (nullable), position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. `date` null = a one-off recipe added from the add sheet (straight to checking, not on the week menu). |
 | `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
-| `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional. Cleared when the linked meal is made/skipped or the week rolls over. |
+| `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional; one active date per product (the latest set wins). Cleared when a meal using it is made/skipped and no other planned meal needs the product, or when the date is before the current week. |
 
 ### Trips and the event log
 

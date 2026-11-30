@@ -6,7 +6,9 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
+	import ExpiryPanel from '#lib/components/ExpiryPanel.svelte';
 	import ShopRow from '#lib/components/ShopRow.svelte';
+	import { toIsoDate } from '#lib/week.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId, type NotBoughtReason } from '#lib/mutations.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
@@ -53,7 +55,27 @@
 			});
 	}
 
+	const today = toIsoDate(new Date());
+	/** entry whose date chips are open, and whether we asked (dated before) */
+	let dating = $state<{ entryId: number; asked: boolean } | null>(null);
+
+	function setExpiry(entry: EntryView, date: string | null, kind: 'use_by' | 'best_before') {
+		void sync
+			.send({
+				id: newMutationId(),
+				type: 'set_expiry',
+				itemId: entry.itemId,
+				entryId: entry.id > 0 ? entry.id : undefined,
+				date,
+				kind
+			})
+			.then((r) => r.some((x) => !x.ok) && toasts.show(nl.common.failed));
+	}
+
 	function toggle(entry: EntryView) {
+		// ticking a product you dated before: offer the date chips (ignoring them is fine)
+		if (entry.status !== 'bought' && entry.datedBefore) dating = { entryId: entry.id, asked: true };
+		else if (dating?.entryId === entry.id) dating = null;
 		void send({ type: entry.status === 'bought' ? 'untick' : 'tick', entryId: entry.id }, entry);
 	}
 
@@ -145,7 +167,21 @@
 								ontoggle={() => toggle(entry)}
 								onnotbought={(r: NotBoughtReason | null) => markNotBought(entry, r)}
 								onundo={() => void send({ type: 'untick', entryId: entry.id }, entry)}
-							/>
+								onlongpress={() => (dating = { entryId: entry.id, asked: false })}
+							>
+								{#snippet extra()}
+									{#if dating?.entryId === entry.id}
+										<ExpiryPanel
+											{entry}
+											{today}
+											asked={dating.asked}
+											onset={(date: string | null, kind: 'use_by' | 'best_before') =>
+												setExpiry(entry, date, kind)}
+											onclose={() => (dating = null)}
+										/>
+									{/if}
+								{/snippet}
+							</ShopRow>
 						{/each}
 					</ul>
 				</section>
@@ -162,7 +198,21 @@
 								ontoggle={() => toggle(entry)}
 								onnotbought={(r: NotBoughtReason | null) => markNotBought(entry, r)}
 								onundo={() => void send({ type: 'untick', entryId: entry.id }, entry)}
-							/>
+								onlongpress={() => (dating = { entryId: entry.id, asked: false })}
+							>
+								{#snippet extra()}
+									{#if dating?.entryId === entry.id}
+										<ExpiryPanel
+											{entry}
+											{today}
+											asked={dating.asked}
+											onset={(date: string | null, kind: 'use_by' | 'best_before') =>
+												setExpiry(entry, date, kind)}
+											onclose={() => (dating = null)}
+										/>
+									{/if}
+								{/snippet}
+							</ShopRow>
 						{/each}
 					</ul>
 				</section>

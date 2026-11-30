@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { nl } from '#lib/i18n/nl.ts';
 	import type { MealView } from '#lib/types.ts';
-	import { dayLong, dayShort, type IsoDate } from '#lib/week.ts';
+	import { dayLong, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
+	import DayWheel from './DayWheel.svelte';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -15,9 +16,13 @@
 		onmove: (date: IsoDate) => void;
 		onmark: (status: MealView['status']) => void;
 		onremove: () => void;
+		/** set (or with '' clear) an ingredient's date */
+		ondate: (itemId: number, date: string, kind: 'use_by' | 'best_before') => void;
 	}
 
-	let { open, meal, days, today, onclose, onmove, onmark, onremove }: Props = $props();
+	let { open, meal, days, today, onclose, onmove, onmark, onremove, ondate }: Props = $props();
+	/** ingredient whose date wheel is open */
+	let editing = $state<number | null>(null);
 	const statuses = [
 		['planned', nl.week.mealSheet.planned],
 		['made', nl.week.made],
@@ -70,6 +75,65 @@
 					{/each}
 				</div>
 			</section>
+
+			{#if meal.ingredients.length && meal.status === 'planned'}
+				<section>
+					<h2>{nl.week.mealSheet.dates}</h2>
+					<p class="hint">{nl.week.mealSheet.datesHint}</p>
+					<ul class="dates">
+						{#each meal.ingredients as ing (ing.itemId)}
+							{@const kind = ing.kind ?? 'use_by'}
+							<li>
+								<span class="name">{ing.name}</span>
+								<button
+									type="button"
+									class="date"
+									aria-expanded={editing === ing.itemId}
+									aria-label={nl.week.mealSheet.dateLabel(ing.name)}
+									onclick={() => (editing = editing === ing.itemId ? null : ing.itemId)}
+								>
+									{ing.date
+										? `${dayShort(ing.date)} ${dayMonth(ing.date)}`
+										: nl.week.mealSheet.setDate}
+								</button>
+								<select
+									value={kind}
+									aria-label={nl.week.mealSheet.kindLabel(ing.name)}
+									disabled={!ing.date}
+									onchange={(e) =>
+										ing.date &&
+										ondate(ing.itemId, ing.date, e.currentTarget.value as 'use_by' | 'best_before')}
+								>
+									<option value="use_by">{nl.shop.useBy}</option>
+									<option value="best_before">{nl.shop.bestBefore}</option>
+								</select>
+								{#if editing === ing.itemId}
+									<div class="wheel">
+										<DayWheel
+											from={today}
+											value={ing.date}
+											label={nl.week.mealSheet.dateLabel(ing.name)}
+											onchange={(date: IsoDate) => ondate(ing.itemId, date, kind)}
+										/>
+										{#if ing.date}
+											<button
+												type="button"
+												class="clear"
+												onclick={() => {
+													ondate(ing.itemId, '', kind);
+													editing = null;
+												}}
+											>
+												{nl.week.mealSheet.noDate}
+											</button>
+										{/if}
+									</div>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 
 			{#if meal.recipeId}
 				<a class="secondary" href={resolve('/recipes/[id]', { id: String(meal.recipeId) })}>
@@ -151,6 +215,69 @@
 		border-color: var(--c-ink);
 		background: var(--c-ink);
 		color: #fff;
+	}
+
+	.hint {
+		margin: -4px 0 0;
+		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	.dates {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.dates li {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 6px 8px;
+		align-items: center;
+	}
+
+	.dates .name {
+		grid-column: 1 / -1;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.dates .date,
+	.dates select {
+		height: var(--touch);
+		padding: 0 10px;
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius);
+		background: var(--c-surface);
+		font-size: 15px;
+	}
+
+	.dates .date {
+		text-align: left;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.dates .wheel {
+		grid-column: 1 / -1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+
+	.clear {
+		min-height: var(--touch);
+		padding: 0 4px;
+		border: 0;
+		background: none;
+		color: var(--c-warn);
+		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
 	}
 
 	.secondary {

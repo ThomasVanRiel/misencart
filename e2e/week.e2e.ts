@@ -67,6 +67,23 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
 	await page.getByRole('link', { name: 'Week' }).click();
 	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText('1 ingr.');
+
+	// optional date for an ingredient, from the meal sheet
+	await page.getByRole('button', { name: `${recipe}: details` }).click();
+	const sheet = page.getByRole('dialog', { name: recipe });
+	const Ingredient = ingredient[0].toUpperCase() + ingredient.slice(1);
+	await sheet.getByRole('button', { name: `Houdbaar tot, ${Ingredient}` }).click();
+	const wheel = sheet.getByRole('listbox', { name: `Houdbaar tot, ${Ingredient}` });
+	await wheel.focus();
+	await page.keyboard.press('ArrowDown');
+	await page.waitForTimeout(600);
+	await expect(sheet.getByRole('button', { name: `Houdbaar tot, ${Ingredient}` })).toHaveText(
+		/\w\w \d+\/\d+/
+	);
+	await sheet.getByRole('button', { name: 'Sluiten' }).click();
+	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText(
+		`${ingredient.toLowerCase()} tot`
+	);
 });
 
 test('moves a meal to another day via its sheet', async ({ page }) => {

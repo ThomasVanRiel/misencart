@@ -49,6 +49,16 @@ export type Mutation =
 	| { id: string; type: 'move_meal'; mealId: number; date: string; position?: number }
 	| { id: string; type: 'mark_meal'; mealId: number; status: 'planned' | 'made' | 'skipped' }
 	| { id: string; type: 'remove_meal'; mealId: number }
+	/** optional date for a product; `date` null clears it */
+	| {
+			id: string;
+			type: 'set_expiry';
+			itemId: number;
+			date: string | null;
+			kind: 'use_by' | 'best_before';
+			entryId?: number;
+			mealId?: number;
+	  }
 	/** check-screen result: decisions per product for these meals */
 	| {
 			id: string;
@@ -196,6 +206,21 @@ export function parseMutation(raw: unknown): Mutation | string {
 			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')
 				return 'invalid status';
 			return { id, type: 'mark_meal', mealId: raw.mealId, status: raw.status };
+		case 'set_expiry':
+			if (!isId(raw.itemId)) return 'invalid itemId';
+			if (raw.date !== null && !isIsoDate(raw.date)) return 'invalid date';
+			if (raw.kind !== 'use_by' && raw.kind !== 'best_before') return 'invalid kind';
+			if (raw.entryId !== undefined && !isId(raw.entryId)) return 'invalid entryId';
+			if (raw.mealId !== undefined && !isId(raw.mealId)) return 'invalid mealId';
+			return {
+				id,
+				type: 'set_expiry',
+				itemId: raw.itemId,
+				date: raw.date,
+				kind: raw.kind,
+				entryId: raw.entryId,
+				mealId: raw.mealId
+			};
 		case 'remove_meal':
 			return isId(raw.mealId) ? { id, type: 'remove_meal', mealId: raw.mealId } : 'invalid mealId';
 		case 'check': {

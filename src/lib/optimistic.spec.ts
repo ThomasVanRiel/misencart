@@ -16,6 +16,8 @@ const view: ViewState = {
 			status: 'open',
 			notBought: null,
 			order: { pos: 0.1, placed: true, gapBefore: false },
+			expiry: null,
+			datedBefore: null,
 			createdAt: '2026-11-30T08:00:00.000Z',
 			addedBy: [],
 			meals: [],

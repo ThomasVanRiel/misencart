@@ -18,6 +18,7 @@ import {
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
 import { applyCheck } from '../recipes/check';
+import { setExpiry } from '../week/expiry';
 import { addMeal, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
 
@@ -492,6 +493,11 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'remove_meal':
 				removeMeal(tx, actor, m.mealId);
+				break;
+			case 'set_expiry':
+				if (!tx.select({ id: items.id }).from(items).where(eq(items.id, m.itemId)).get())
+					throw new MutationError(404, 'item not found');
+				setExpiry(tx, actor, m);
 				break;
 			case 'check': {
 				const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();

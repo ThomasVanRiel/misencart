@@ -36,6 +36,13 @@
       "when": 1796032224333,
       "tag": "0004_trips_item_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796034430336,
+      "tag": "0005_expiries",
+      "breakpoints": true
     }
   ]
 }

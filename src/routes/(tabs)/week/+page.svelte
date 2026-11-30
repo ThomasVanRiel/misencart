@@ -10,7 +10,7 @@
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import type { MealView } from '#lib/types.ts';
-	import { dayLong, dayShort, weekRange, type IsoDate } from '#lib/week.ts';
+	import { dayLong, dayShort, daysBetween, weekRange, type IsoDate } from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -127,11 +127,43 @@
 			.join(' · ');
 	}
 
-	function sub(meal: MealView): string {
-		if (meal.status === 'made') return nl.week.made;
-		if (meal.status === 'skipped') return nl.week.skipped;
-		return '';
+	function sub(meal: MealView): { text: string; warn: boolean } {
+		if (meal.status === 'made') return { text: nl.week.made, warn: false };
+		if (meal.status === 'skipped') return { text: nl.week.skipped, warn: false };
+		const e = meal.expiry;
+		if (!e) return { text: '', warn: false };
+		const day = dayShort(e.date);
+		if (e.late && meal.date)
+			return {
+				text: nl.week.expiryLate(e.itemName, day, daysBetween(e.date, meal.date)),
+				warn: true
+			};
+		return {
+			text:
+				e.kind === 'use_by'
+					? nl.week.expiryUseBy(e.itemName.toLowerCase(), day)
+					: nl.week.expiryBestBefore(e.itemName, day),
+			warn: false
+		};
 	}
+
+	function setDate(meal: MealView, itemId: number, date: string, kind: 'use_by' | 'best_before') {
+		void send({
+			id: newMutationId(),
+			type: 'set_expiry',
+			itemId,
+			date: date || null,
+			kind,
+			mealId: meal.id
+		});
+	}
+
+	const suggestion = $derived(data.week.moveSuggestion);
+	const suggestedMeal = $derived(
+		suggestion
+			? allMeals.find((m) => m.id === suggestion.mealId && m.date !== suggestion.date)
+			: undefined
+	);
 </script>
 
 {#snippet mealRow(
@@ -167,10 +199,11 @@
 			onclick={() => void pushState('', { sheet: 'meal', mealId: meal.id })}
 		>
 			<span class="title">{meal.title}</span>
-			{#if isToday || sub(meal)}
-				<span class="sub">
-					{#if isToday}<b>{nl.week.today}</b>{/if}{#if isToday && sub(meal)}&nbsp;·
-					{/if}{sub(meal)}
+			{#if isToday || sub(meal).text}
+				{@const info = sub(meal)}
+				<span class="sub" class:warn={info.warn}>
+					{#if isToday}<b>{nl.week.today}</b>{/if}{#if isToday && info.text}&nbsp;·
+					{/if}{info.text}
 				</span>
 			{/if}
 		</button>
@@ -309,6 +342,22 @@
 		</li>
 	{/each}
 </ul>
+{#if suggestion && suggestedMeal}
+	<div class="suggest-move" role="status">
+		<span>
+			<b>{nl.week.moveTitle(suggestion.title, dayLong(suggestion.date))}</b>
+			<span>
+				{nl.week.moveText(
+					suggestion.itemName,
+					dayLong(suggestion.date).replace(/^./, (c) => c.toUpperCase())
+				)}
+			</span>
+		</span>
+		<button type="button" onclick={() => move(suggestedMeal, suggestion.date)}>
+			{nl.week.moveButton}
+		</button>
+	</div>
+{/if}
 <p class="hint">{nl.week.hint}</p>
 
 {#if data.week.suggestions.length}
@@ -351,6 +400,8 @@
 	}}
 	onmark={(status: MealView['status']) => mealInSheet && mark(mealInSheet, status)}
 	onremove={() => mealInSheet && remove(mealInSheet)}
+	ondate={(itemId: number, date: string, kind: 'use_by' | 'best_before') =>
+		mealInSheet && setDate(mealInSheet, itemId, date, kind)}
 />
 <AddMealSheet
 	open={page.state.sheet === 'addMeal'}
@@ -488,6 +539,48 @@
 	.sub {
 		font-size: 12px;
 		color: var(--c-muted);
+	}
+
+	.sub.warn {
+		color: var(--c-warn);
+	}
+
+	.suggest-move {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding: 12px 14px;
+		border-radius: var(--radius);
+		background: var(--c-warn-tint);
+		border: 1px solid var(--c-warn-border);
+	}
+
+	.suggest-move > span {
+		flex: 1;
+		min-width: 180px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		font-size: 12px;
+		color: #6b4a33;
+	}
+
+	.suggest-move b {
+		font-size: 14px;
+		color: var(--c-ink);
+	}
+
+	.suggest-move button {
+		height: var(--touch);
+		padding: 0 14px;
+		border: 0;
+		border-radius: 10px;
+		background: var(--c-warn);
+		color: #fff;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	.sub b {

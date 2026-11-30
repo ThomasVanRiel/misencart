@@ -4,6 +4,7 @@
 	"niet gekocht" button.
 -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { NOT_BOUGHT_REASONS, type NotBoughtReason } from '#lib/mutations.ts';
 	import { formatQty } from '#lib/quantity.ts';
@@ -16,9 +17,24 @@
 		ontoggle: () => void;
 		onnotbought: (reason: NotBoughtReason | null) => void;
 		onundo: () => void;
+		/** long press: e.g. to add a date */
+		onlongpress?: () => void;
+		/** extra content under the row (date chips) */
+		extra?: Snippet;
 	}
 
-	let { entry, sub, gapBefore = false, ontoggle, onnotbought, onundo }: Props = $props();
+	let {
+		entry,
+		sub,
+		gapBefore = false,
+		ontoggle,
+		onnotbought,
+		onundo,
+		onlongpress,
+		extra
+	}: Props = $props();
+	const LONG_PRESS_MS = 550;
+	let pressTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const SWIPE_PX = 70;
 	let startX = 0;
@@ -37,12 +53,21 @@
 		startY = e.clientY;
 		swiping = true;
 		dx = 0;
+		clearTimeout(pressTimer);
+		if (onlongpress) {
+			pressTimer = setTimeout(() => {
+				swiping = false;
+				suppressClick = true;
+				onlongpress();
+			}, LONG_PRESS_MS);
+		}
 	}
 
 	function move(e: PointerEvent) {
 		if (!swiping) return;
 		const x = e.clientX - startX;
 		const y = e.clientY - startY;
+		if (Math.abs(x) > 10 || Math.abs(y) > 10) clearTimeout(pressTimer);
 		// vertical scroll wins
 		if (Math.abs(y) > 20 && Math.abs(y) > Math.abs(x)) {
 			swiping = false;
@@ -53,6 +78,7 @@
 	}
 
 	function up() {
+		clearTimeout(pressTimer);
 		if (!swiping) return;
 		swiping = false;
 		if (dx < -SWIPE_PX) {
@@ -86,7 +112,8 @@
 		onpointerdown={down}
 		onpointermove={move}
 		onpointerup={up}
-		onpointercancel={() => ((swiping = false), (dx = 0))}
+		onpointercancel={() => (clearTimeout(pressTimer), (swiping = false), (dx = 0))}
+		oncontextmenu={(e) => onlongpress && e.preventDefault()}
 		onclick={click}
 	>
 		{#if bought}
@@ -141,6 +168,7 @@
 			{nl.shop.markNotBought(entry.name)}
 		</button>
 	{/if}
+	{@render extra?.()}
 </li>
 
 <style>

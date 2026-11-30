@@ -22,6 +22,7 @@ import {
 import { regularScore } from '../learning/regulars';
 import { estimatePosition } from '../learning/order';
 import { closeStaleTrips } from './trips';
+import { activeExpiries, datedBefore } from '../week/expiry';
 import type { EntryOrder } from '../../ordering';
 import { countTitles, pendingCheckSummary } from '../recipes/check';
 import { listRecipes } from '../recipes/recipes';
@@ -103,10 +104,16 @@ export function getListView(db: Db, now = new Date()): ListView {
 		: [];
 
 	const orders = entryOrders(db, entryRows);
+	const dates = activeExpiries(db);
+	const dated = datedBefore(db);
 	const entries: EntryView[] = entryRows.map(({ notBoughtReason, notBoughtAt, ...e }) => ({
 		...e,
 		notBought: notBoughtAt ? { at: notBoughtAt, reason: notBoughtReason } : null,
 		order: orders.get(e.id)!,
+		expiry: dates.has(e.itemId)
+			? { date: dates.get(e.itemId)!.date, kind: dates.get(e.itemId)!.kind }
+			: null,
+		datedBefore: dated.get(e.itemId) ?? null,
 		addedBy: [],
 		meals: [],
 		mealIds: []

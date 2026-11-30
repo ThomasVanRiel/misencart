@@ -201,6 +201,28 @@ export const entrySources = sqliteTable(
 	(t) => [index('entry_sources_entry').on(t.entryId)]
 );
 
+export const EXPIRY_KINDS = ['use_by', 'best_before'] as const;
+export type ExpiryKind = (typeof EXPIRY_KINDS)[number];
+
+/** Optional "te gebruiken tot" / "ten minste houdbaar tot" for a product bought for this week. */
+export const expiries = sqliteTable(
+	'expiries',
+	{
+		id: integer('id').primaryKey(),
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id, { onDelete: 'cascade' }),
+		entryId: integer('entry_id'),
+		mealId: integer('meal_id'),
+		/** "YYYY-MM-DD" */
+		date: text('date').notNull(),
+		kind: text('kind', { enum: EXPIRY_KINDS }).notNull(),
+		createdBy: integer('created_by').references(() => members.id),
+		createdAt: text('created_at').notNull().default(nowIso)
+	},
+	(t) => [index('expiries_item').on(t.itemId)]
+);
+
 /** One walk through the shop for one list. */
 export const trips = sqliteTable(
 	'trips',

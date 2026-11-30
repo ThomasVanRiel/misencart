@@ -1,8 +1,9 @@
 import { and, asc, eq, gte, inArray, isNull, lt, lte, max, sql } from 'drizzle-orm';
 import { addDays, daysBetween, isoWeek, mondayOf, type IsoDate } from '../../week';
-import type { WeekView } from '../../types';
+import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
-import { mealChecks, meals, members, recipeIngredients, recipes } from '../db/schema';
+import { items, mealChecks, meals, members, recipeIngredients, recipes } from '../db/schema';
+import { activeExpiries, clearExpiriesForMeal, mealExpiry, suggestMove } from './expiry';
 import { SUGGEST_AFTER_WEEKS, SUGGEST_MAX } from '../learning/config';
 import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
 
@@ -27,14 +28,62 @@ function mealRows(db: Reader, where: ReturnType<typeof and>) {
 		.where(where)
 		.orderBy(asc(meals.date), asc(meals.position), asc(meals.id))
 		.all()
-		.map((m) => ({ ...m, toCheck: m.status === 'planned' ? m.toCheck : 0 }));
+		.map((m) => ({
+			...m,
+			toCheck: m.status === 'planned' ? m.toCheck : 0,
+			expiry: null as MealView['expiry'],
+			ingredients: [] as MealView['ingredients']
+		}));
+}
+
+/** Attach ingredient dates and the most urgent one to recipe meals. */
+function withExpiries(db: Reader, list: MealView[]): MealView[] {
+	const recipeIds = [
+		...new Set(list.map((m) => m.recipeId).filter((id): id is number => id !== null))
+	];
+	if (!recipeIds.length) return list;
+	const ingredients = db
+		.select({
+			recipeId: recipeIngredients.recipeId,
+			itemId: recipeIngredients.itemId,
+			name: items.name
+		})
+		.from(recipeIngredients)
+		.innerJoin(items, eq(items.id, recipeIngredients.itemId))
+		.where(inArray(recipeIngredients.recipeId, recipeIds))
+		.orderBy(asc(recipeIngredients.position))
+		.all();
+	const dates = activeExpiries(db);
+	return list.map((m) => {
+		if (!m.recipeId) return m;
+		const own = ingredients
+			.filter((i) => i.recipeId === m.recipeId)
+			.map((i) => {
+				const e = dates.get(i.itemId);
+				return { itemId: i.itemId, name: i.name, date: e?.date ?? null, kind: e?.kind ?? null };
+			});
+		const dated = own
+			.filter((i) => i.date && i.kind)
+			.map((i) => ({ name: i.name, date: i.date!, kind: i.kind! }));
+		return {
+			...m,
+			ingredients: own,
+			expiry: m.status === 'planned' ? mealExpiry(m.date, dated) : null
+		};
+	});
 }
 
 export function getWeekView(db: Reader, today: IsoDate): WeekView {
 	const monday = mondayOf(today);
 	const sunday = addDays(monday, 6);
-	const inWeek = mealRows(db, and(gte(meals.date, monday), lte(meals.date, sunday)));
-	const carryOver = mealRows(db, and(lt(meals.date, monday), eq(meals.status, 'planned')));
+	const inWeek = withExpiries(
+		db,
+		mealRows(db, and(gte(meals.date, monday), lte(meals.date, sunday)))
+	);
+	const carryOver = withExpiries(
+		db,
+		mealRows(db, and(lt(meals.date, monday), eq(meals.status, 'planned')))
+	);
 
 	const days = Array.from({ length: 7 }, (_, i) => {
 		const date = addDays(monday, i);
@@ -50,8 +99,23 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 		week: isoWeek(monday),
 		days,
 		carryOver,
-		suggestions: suggestions(db, today, plannedRecipes)
+		suggestions: suggestions(db, today, plannedRecipes),
+		moveSuggestion: moveSuggestion(days, today)
 	};
+}
+
+/** The first late meal that can move to an earlier free day. */
+function moveSuggestion(days: WeekView['days'], today: IsoDate): WeekView['moveSuggestion'] {
+	const counts = days.map((d) => ({
+		date: d.date,
+		mealCount: d.meals.filter((m) => m.status === 'planned').length
+	}));
+	for (const meal of days.flatMap((d) => d.meals)) {
+		if (!meal.expiry?.late || meal.status !== 'planned') continue;
+		const date = suggestMove(meal.expiry.date, today, counts);
+		if (date) return { mealId: meal.id, title: meal.title, itemName: meal.expiry.itemName, date };
+	}
+	return null;
 }
 
 /** Recipes made before, but not for SUGGEST_AFTER_WEEKS weeks, longest ago first. */
@@ -159,6 +223,7 @@ export function markMeal(
 		.set({ status, statusAt: status === 'planned' ? null : new Date().toISOString() })
 		.where(eq(meals.id, mealId))
 		.run();
+	if (status !== 'planned') clearExpiriesForMeal(tx, mealId);
 	logEvent(tx, actor, 'meal_marked', { mealId, payload: { status, from: meal.status } });
 }
 
