@@ -1,7 +1,7 @@
 <!--
-	Scroll wheel of upcoming days (dates are rarely far from today), plus a "Kalender…" button
-	for the native date picker. Commits only when scrolling settles.
-	Keyboard: the wheel is a listbox; arrow keys move one day.
+	Scroll wheel of upcoming days (dates are rarely far from today). Scrolling picks a day (committed
+	when scrolling settles); tapping the wheel opens the calendar for any other date.
+	Keyboard: the wheel is a listbox; arrow keys move one day, Enter or Space opens the calendar.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -69,6 +69,11 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			openCalendar();
+			return;
+		}
 		const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 7, PageUp: -7 }[event.key];
 		if (!step) return;
 		event.preventDefault();
@@ -93,41 +98,39 @@
 </script>
 
 <div class="picker">
-	<div class="wheel-wrap">
-		<div
-			bind:this={wheel}
-			class="wheel"
-			role="listbox"
-			tabindex="0"
-			aria-label={label}
-			aria-activedescendant="day-{days[centre]}"
-			{onscroll}
-			onkeydown={(e) => {
-				touch();
-				onkeydown(e);
-			}}
-			onpointerdown={touch}
-			ontouchstart={touch}
-			onwheel={touch}
-		>
-			{#each days as date, i (date)}
-				<!-- svelte-ignore a11y_click_events_have_key_events (keyboard handled on the listbox) -->
-				<div
-					id="day-{date}"
-					class="day"
-					role="option"
-					tabindex="-1"
-					aria-selected={i === centre}
-					class:centre={i === centre}
-					onclick={() => (i === centre ? onchange(date) : scrollTo(i))}
-				>
-					{display(date)}
-				</div>
-			{/each}
-		</div>
-		<div class="lens" aria-hidden="true"></div>
+	<div
+		bind:this={wheel}
+		class="wheel"
+		role="listbox"
+		tabindex="0"
+		aria-label={label}
+		aria-activedescendant="day-{days[centre]}"
+		aria-describedby="wheel-hint-{days[0]}"
+		{onscroll}
+		onkeydown={(e) => {
+			touch();
+			onkeydown(e);
+		}}
+		onpointerdown={touch}
+		ontouchstart={touch}
+		onwheel={touch}
+		onclick={openCalendar}
+	>
+		{#each days as date, i (date)}
+			<div
+				id="day-{date}"
+				class="day"
+				role="option"
+				tabindex="-1"
+				aria-selected={i === centre}
+				class:centre={i === centre}
+			>
+				{display(date)}
+			</div>
+		{/each}
 	</div>
-	<button type="button" class="calendar" onclick={openCalendar}>{nl.wheel.calendar}</button>
+	<div class="lens" aria-hidden="true"></div>
+	<span id="wheel-hint-{days[0]}" class="visually-hidden">{nl.wheel.hint}</span>
 	<input
 		bind:this={calendar}
 		class="native"
@@ -143,15 +146,8 @@
 <style>
 	.picker {
 		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-
-	.wheel-wrap {
-		position: relative;
-		flex: 1;
-		max-width: 180px;
+		width: 100%;
+		max-width: 200px;
 		height: 120px;
 		border-radius: var(--radius);
 		border: 1px solid var(--c-border-strong);
@@ -161,6 +157,7 @@
 
 	.wheel {
 		height: 100%;
+		cursor: pointer;
 		overflow-y: scroll;
 		scroll-snap-type: y mandatory;
 		scrollbar-width: none;
@@ -208,24 +205,12 @@
 		pointer-events: none;
 	}
 
-	.calendar {
-		height: var(--touch);
-		padding: 0 12px;
-		border-radius: var(--radius);
-		border: 1px solid var(--c-border-strong);
-		background: var(--c-surface);
-		font-size: 13px;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	/* kept in the layout so showPicker() can anchor to it, but invisible */
+	/* over the wheel (so the calendar opens next to it), but invisible and not clickable */
 	.native {
 		position: absolute;
-		right: 0;
-		bottom: 0;
-		width: 1px;
-		height: 1px;
+		inset: 0;
+		width: 100%;
+		height: 100%;
 		opacity: 0;
 		pointer-events: none;
 	}

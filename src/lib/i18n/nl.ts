@@ -35,7 +35,7 @@ export const nl = {
 
 	wheel: {
 		today: 'vandaag',
-		calendar: 'Kalender…'
+		hint: 'Scrol om een dag te kiezen, tik voor de kalender.'
 	},
 
 	list: {
