@@ -1,0 +1,148 @@
+# Hosting
+
+MiseEnCart runs as one Docker container on a home server. A reverse proxy in front of it terminates HTTPS. This guide uses **nginx** with a free **Let's Encrypt** certificate from **certbot**.
+
+Replace `boodschappen.example.com` with your own (sub)domain throughout.
+
+## 1 · Run the container
+
+```sh
+git clone https://github.com/ThomasVanRiel/misencart.git
+cd misencart
+cp .env.example .env
+# edit .env: ORIGIN=https://boodschappen.example.com
+docker compose up -d --build
+curl -s http://127.0.0.1:3000/health   # {"status":"ok"}
+```
+
+The container listens on `127.0.0.1:3000` only, so it's reachable just from the server itself (and from nginx). The database lives in the Docker volume `misencart-data` at `/data/misencart.db`.
+
+`ORIGIN` must match the public URL exactly (scheme + host, no trailing slash), otherwise SvelteKit rejects form submissions as cross-site.
+
+## 2 · DNS
+
+Point an `A` (and `AAAA`, if you have IPv6) record for `boodschappen.example.com` at your public IP, and forward ports 80 and 443 on your router to the server.
+
+## 3 · Certificate with certbot
+
+Install certbot with its nginx plugin (Debian/Ubuntu: `sudo apt install certbot python3-certbot-nginx`), then request a certificate. Port 80 must be reachable for the HTTP challenge:
+
+```sh
+sudo certbot certonly --nginx -d boodschappen.example.com
+```
+
+The certificate ends up in `/etc/letsencrypt/live/boodschappen.example.com/`. Certbot installs a systemd timer (or cron job) that renews it automatically; check with:
+
+```sh
+sudo certbot renew --dry-run
+```
+
+## 4 · nginx site
+
+Create `/etc/nginx/sites-available/misencart.conf`:
+
+```nginx
+upstream misencart {
+    server 127.0.0.1:3000;
+    keepalive 8;
+}
+
+# Redirect HTTP to HTTPS
+server {
+    listen 80;
+    listen [::]:80;
+    server_name boodschappen.example.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;   # nginx < 1.25.1: drop this line and use "listen 443 ssl http2;"
+    server_name boodschappen.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/boodschappen.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/boodschappen.example.com/privkey.pem;
+
+    # TLS (Mozilla "intermediate"); fine to replace with your own shared snippet
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_tickets off;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=63072000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header X-Frame-Options "DENY" always;
+
+    # Pasted shopping lists and recipes are small
+    client_max_body_size 1m;
+
+    access_log /var/log/nginx/misencart-access.log;
+    error_log  /var/log/nginx/misencart-error.log;
+
+    # Shared proxy settings
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host  $host;
+    proxy_set_header Connection        "";
+
+    # Live updates (Server-Sent Events): no buffering, long-lived connection
+    location = /api/stream {
+        proxy_pass http://misencart;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    location / {
+        proxy_pass http://misencart;
+    }
+}
+```
+
+Enable it and reload:
+
+```sh
+sudo ln -s /etc/nginx/sites-available/misencart.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Open `https://boodschappen.example.com` on your phone.
+
+### Notes
+
+- **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts. The app sends a keep-alive every 25 s, so `proxy_read_timeout` only needs to be longer than that; 1 h is generous.
+- **Forwarded headers**: `docker-compose.yml` tells the app to trust `X-Forwarded-Proto` and `X-Forwarded-Host`, which this config sets. The app port is bound to localhost, so nothing else can spoof them. If nginx runs on another machine, publish the port on the LAN instead (`"3000:3000"` in `docker-compose.yml`) and firewall it to the proxy's IP.
+- **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual. The app adds its own PIN with rate limiting (milestone M4).
+
+## Updating
+
+```sh
+cd misencart
+git pull
+docker compose up -d --build
+```
+
+Database migrations run automatically when the container starts.
+
+## Backups
+
+Everything is in one SQLite file in the `misencart-data` volume. Copy it safely while the app runs with SQLite's online backup, for example nightly from cron:
+
+```sh
+docker compose exec -T misencart node -e "
+  const D = require('better-sqlite3');
+  new D('/data/misencart.db', { readonly: true })
+    .backup('/data/backup-' + new Date().toISOString().slice(0, 10) + '.db')
+    .then(() => console.log('ok'));
+"
+```
+
+Then copy `/data/backup-*.db` off the machine (`docker cp`, or mount the volume path in your backup tool). A built-in backup command follows in milestone M4.

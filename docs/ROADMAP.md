@@ -36,7 +36,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [ ] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
 - [ ] "Wie ben je?" member picker per device
 - [ ] PWA manifest, icons, service worker (app shell cached)
-- [ ] DEPLOY.md: reverse proxy example (Caddy), backups (nightly SQLite `.backup`), updating
+- [ ] HOSTING.md: nginx + certbot example (done), backups (nightly SQLite `.backup`, built-in command), updating
 - [ ] Import the current Google Doc list by pasting
 
 **→ v1 release**

@@ -40,6 +40,7 @@ Design mockups (Dutch UI). Names, meals and dates are placeholders.
 - [Design](docs/DESIGN.md): what and why, in two pages
 - [Screens](docs/SCREENS.md): behaviour per screen, visual style
 - [Data model](docs/DATA_MODEL.md): tables, event log, learning logic, sync
+- [Hosting](docs/HOSTING.md): nginx + certbot, updates, backups
 - [Roadmap](docs/ROADMAP.md)
 - [Mockups](docs/mockups/) and [screenshots](docs/screenshots/)
 
@@ -52,7 +53,7 @@ cp .env.example .env   # set ORIGIN to your public URL
 docker compose up -d --build
 ```
 
-The app listens on `127.0.0.1:3000`; data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. A full deploy guide (proxy example, backups) follows in milestone M4.
+The app listens on `127.0.0.1:3000`; data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, updating and backups.
 
 ## Development
 
