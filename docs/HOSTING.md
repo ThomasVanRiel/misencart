@@ -57,9 +57,10 @@ server {
 }
 
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;   # nginx < 1.25.1: drop this line and use "listen 443 ssl http2;"
+    # nginx ≥ 1.25.1 prefers "listen 443 ssl;" plus a separate "http2 on;".
+    # Keep the same listen options in every site on port 443, or nginx warns.
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name boodschappen.example.com;
 
     ssl_certificate     /etc/letsencrypt/live/boodschappen.example.com/fullchain.pem;
