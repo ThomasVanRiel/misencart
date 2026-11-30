@@ -157,9 +157,24 @@ export const nl = {
 		empty: 'De lijst is leeg.'
 	},
 
+	settings: {
+		title: 'Instellingen',
+		back: '‹ Terug',
+		open: (name: string) => `Instellingen · ${name}`,
+		device: 'Dit toestel',
+		youAre: (name: string) => `Je bent ${name}`,
+		change: 'Wijzigen',
+		family: 'Gezin',
+		cards: 'Klantenkaarten',
+		cardsHint: 'Je kaart voor aan de kassa',
+		families: 'Gezinnen beheren',
+		familiesHint: 'Vrienden uitnodigen, gezinnen hernoemen',
+		logout: 'Afmelden op dit toestel'
+	},
+
 	admin: {
 		title: 'Gezinnen',
-		back: '‹ Recepten',
+		back: '‹ Instellingen',
 		intro: 'Gezinnen op deze server. Elk gezin heeft zijn eigen lijst, recepten en code.',
 		you: 'jullie',
 		members: (n: number) => (n === 1 ? '1 persoon' : `${n} personen`),
@@ -346,8 +361,6 @@ export const nl = {
 		someoneElse: 'Iemand anders',
 		newName: 'Naam',
 		addMe: 'Dat ben ik',
-		thisDevice: (name: string) => `Dit toestel: ${name}`,
-		change: 'Wijzigen',
 		logout: 'Afmelden op dit toestel'
 	},
 

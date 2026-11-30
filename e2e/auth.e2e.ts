@@ -50,9 +50,12 @@ test('signs in with the PIN, picks a name, and shows it on the list', async ({ p
 		`Door ${name}`
 	);
 
-	await page.getByRole('link', { name: 'Recepten' }).click();
-	await expect(page.getByText(`Dit toestel: ${name}`)).toBeVisible();
-	await page.getByRole('link', { name: 'Wijzigen' }).click();
+	// the round button with the initial leads to the settings
+	const account = page.getByRole('link', { name: `Instellingen · ${name}` });
+	await expect(account).toHaveText(name[0].toUpperCase());
+	await account.click();
+	await expect(page.getByText(`Je bent ${name}`)).toBeVisible();
+	await expect(page.getByRole('link', { name: /Klantenkaarten/ })).toBeVisible();
 	await page.getByRole('button', { name: 'Afmelden op dit toestel' }).click();
 	await expect(page).toHaveURL(/\/login$/);
 	await page.goto('/');

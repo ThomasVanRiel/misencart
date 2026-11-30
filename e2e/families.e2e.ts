@@ -4,8 +4,10 @@ import { FAMILY, PIN } from './global-setup';
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
 test('the admin invites a friend; their family is separate', async ({ page, browser }) => {
-	// admin: create an invite link
-	await page.goto('/admin');
+	// admin: Instellingen → Gezinnen beheren → create an invite link
+	await page.goto('/');
+	await page.getByRole('link', { name: /^Instellingen/ }).click();
+	await page.getByRole('link', { name: /Gezinnen beheren/ }).click();
 	await expect(page.getByRole('heading', { name: 'Gezinnen' })).toBeVisible();
 	await page.getByRole('button', { name: 'Uitnodiging maken' }).click();
 	const link = await page.getByRole('textbox', { name: 'Uitnodiging maken' }).inputValue();
@@ -54,7 +56,10 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	await expect(page.getByRole('button', { name: `${ours} bewerken` })).toBeVisible();
 	await expect(page.getByRole('button', { name: `${theirs} bewerken` })).toBeHidden();
 
-	// the friend's family is not an admin, and the link is used up
+	// the friend's family is not an admin: no link in their settings, and the page is hidden
+	await friend.goto('/settings');
+	await expect(friend.getByRole('link', { name: /Gezinnen beheren/ })).toBeHidden();
+	// …and the link is used up
 	const admin = await friend.goto('/admin');
 	expect(admin?.status()).toBe(404);
 	await friend.goto(link);

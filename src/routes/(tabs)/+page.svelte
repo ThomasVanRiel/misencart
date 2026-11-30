@@ -2,7 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
+	import AccountButton from '#lib/components/AccountButton.svelte';
 	import EntryRow from '#lib/components/EntryRow.svelte';
+	import { page } from '$app/state';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
 
@@ -26,7 +28,10 @@
 	const pending = $derived(view.pendingCheck);
 </script>
 
-<h1>{nl.list.title}</h1>
+<div class="title-row">
+	<h1>{nl.list.title}</h1>
+	<AccountButton name={page.data.me ?? null} />
+</div>
 
 <div role="tablist" aria-label={nl.list.listsLabel} class="segmented">
 	{#each view.lists as list (list.id)}
@@ -154,6 +159,13 @@
 {/if}
 
 <style>
+	.title-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+	}
+
 	.group {
 		margin: 4px 0 6px 2px;
 		font-family: var(--font-body);

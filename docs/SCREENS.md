@@ -15,6 +15,7 @@ The reference mockups are in [`mockups/`](mockups/) (one HTML file per screen, i
 Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a round green **+** button at the right that opens *Snel toevoegen* as a bottom sheet from anywhere.
 
 - The app opens on **Lijst**.
+- A round button with the member's initial, top right on Week, Lijst and Recepten, opens **Instellingen**: who this phone is (switch), the family, Klantenkaarten, Gezinnen beheren (admin family only), sign out.
 - The Week tab shows an orange dot when meals are waiting to be checked.
 - *Nakijken* opens as a sheet over Week, or from the banner on Lijst.
 - *In de winkel* is full screen without tabs; *Klaar met winkelen* returns to Lijst.

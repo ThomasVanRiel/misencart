@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { useApp } from '#lib/client/view.ts';
 	import { nl } from '#lib/i18n/nl.ts';
+	import AccountButton from '#lib/components/AccountButton.svelte';
 	import { createIndex } from '#lib/search.ts';
 	import type { PageProps } from './$types';
 
@@ -16,10 +17,11 @@
 
 <div class="top">
 	<h1>{nl.recipes.title}</h1>
-	<span class="top-actions">
-		<a class="paste" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
-		<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
-	</span>
+	<AccountButton name={data.me} />
+</div>
+<div class="top-actions">
+	<a class="paste" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
+	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
 </div>
 
 {#if recipes.length}
@@ -58,16 +60,6 @@
 	</ul>
 {/if}
 
-<p class="device">
-	{nl.auth.family(data.household.name)} · <a href={resolve('/cards')}>{nl.cards.title}</a>
-	{#if data.household.isAdmin}
-		· <a href={resolve('/admin')}>{nl.admin.link}</a>
-	{/if}
-</p>
-<p class="device">
-	{nl.auth.thisDevice(data.me ?? '')} · <a href={resolve('/who')}>{nl.auth.change}</a>
-</p>
-
 <style>
 	.top {
 		display: flex;
@@ -77,8 +69,13 @@
 	}
 
 	.top-actions {
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 		gap: 8px;
+	}
+
+	.top-actions a {
+		justify-content: center;
 	}
 
 	.paste {
@@ -172,17 +169,5 @@
 	.muted {
 		margin: 0;
 		color: var(--c-muted);
-	}
-
-	.device {
-		margin: 24px 0 0;
-		font-size: 13px;
-		color: var(--c-muted);
-	}
-
-	.device a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
 	}
 </style>

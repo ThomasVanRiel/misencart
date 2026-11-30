@@ -6,6 +6,7 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import AddMealSheet from '#lib/components/AddMealSheet.svelte';
+	import AccountButton from '#lib/components/AccountButton.svelte';
 	import MealSheet from '#lib/components/MealSheet.svelte';
 	import PerishableSheet from '#lib/components/PerishableSheet.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -303,23 +304,28 @@
 	<div>
 		<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
 		<h1>{nl.week.title}</h1>
+		<p class="visible">
+			<svg
+				width="14"
+				height="14"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle
+					cx="12"
+					cy="12"
+					r="3"
+				/>
+			</svg>
+			{nl.week.visibleToFamily}
+		</p>
 	</div>
-	<p class="visible">
-		<svg
-			width="14"
-			height="14"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-		>
-			<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
-		</svg>
-		{nl.week.visibleToFamily}
-	</p>
+	<AccountButton name={page.data.me ?? null} />
 </header>
 
 {#if carryOver.length}
@@ -494,7 +500,7 @@
 	header {
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-end;
+		align-items: flex-start;
 		gap: 12px;
 	}
 
@@ -513,10 +519,9 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		margin: 0 0 4px;
+		margin: 4px 0 0;
 		font-size: 12px;
 		color: var(--c-muted);
-		text-align: right;
 	}
 
 	h2 {
