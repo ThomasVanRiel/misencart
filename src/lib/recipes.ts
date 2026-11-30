@@ -92,7 +92,7 @@ export function parseRecipeInput(raw: unknown): RecipeInput | string {
 	}
 
 	return {
-		originalText: (raw.originalText) ?? undefined,
+		originalText: raw.originalText ?? undefined,
 		imports: imports.length ? imports : undefined,
 		id: raw.id,
 		name: raw.name.trim(),
