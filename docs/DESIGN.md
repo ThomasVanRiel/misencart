@@ -71,7 +71,7 @@ Because people only type names, duplicates happen ("Tomaat" next to "Tomaten"). 
 
 ## Phone first
 
-Everything is designed for a phone at 390×844 and works the same on a larger screen. A dedicated wide layout (three columns for planning) is on the roadmap as an enhancement, not a need.
+Everything is designed for a phone at 390×844 and works the same on a larger screen. A wide layout for planning (three columns: library, week, live list) is coming as an optional extra; the phone stays the reference, and the screenshots show the phone.
 
 ## Not in scope
 

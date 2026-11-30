@@ -96,4 +96,4 @@ SvelteKit + TypeScript, SQLite (better-sqlite3 + Drizzle), Server-Sent Events, a
 
 ## License
 
-To be decided.
+[MIT](LICENSE)
