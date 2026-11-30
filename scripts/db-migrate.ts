@@ -1,10 +1,18 @@
-// Apply pending migrations and seed data to $DATA_DIR/misencart.db.
+// Apply pending migrations to the system database and every family's database.
 // The server does the same on start; this is for manual use.
-import { dbPathFor, migrateDb, openDb } from '../src/lib/server/db/client';
-import { seed } from '../src/lib/server/db/seed';
+import { join } from 'node:path';
+import {
+	adoptLegacyDatabase,
+	householdDb,
+	listHouseholds,
+	openSystemDb,
+	SYSTEM_DB
+} from '../src/lib/server/system/households';
 
-const file = dbPathFor(process.env.DATA_DIR || './data');
-const db = openDb(file);
-migrateDb(db);
-const result = seed(db);
-console.log(`Migrated ${file}; seed added ${result.listsAdded} lists, ${result.itemsAdded} items.`);
+const dataDir = process.env.DATA_DIR || './data';
+const system = openSystemDb(join(dataDir, SYSTEM_DB));
+adoptLegacyDatabase(system, dataDir);
+for (const h of listHouseholds(system)) {
+	householdDb(dataDir, h);
+	console.log(`Migrated ${h.name} (${h.file})`);
+}

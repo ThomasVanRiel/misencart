@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test';
+import { FAMILY, PIN } from './global-setup';
+
+const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
+
+test('the admin invites a friend; their family is separate', async ({ page, browser }) => {
+	// admin: create an invite link
+	await page.goto('/admin');
+	await expect(page.getByRole('heading', { name: 'Gezinnen' })).toBeVisible();
+	await page.getByRole('button', { name: 'Uitnodiging maken' }).click();
+	const link = await page.getByRole('textbox', { name: 'Uitnodiging maken' }).inputValue();
+	expect(link).toMatch(/\/setup\?invite=[\w-]+$/);
+
+	// something only the admin's family has
+	const ours = unique('Ons');
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(ours);
+	await field.press('Enter');
+	await page.goBack();
+
+	// friend: open the link on their own phone
+	const friendCtx = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		storageState: { cookies: [], origins: [] }
+	});
+	const friend = await friendCtx.newPage();
+	await friend.goto(link);
+	await expect(friend.getByRole('heading', { name: 'Welkom!' })).toBeVisible();
+	const family = unique('Familie Vriend');
+	await friend.getByLabel('Naam van je gezin').fill(FAMILY); // taken
+	await friend.getByLabel('Gezinscode (minstens 8 tekens)').fill('vriend-1234');
+	await friend.getByLabel('Herhaal de gezinscode').fill('vriend-1234');
+	await friend.getByLabel('Jouw naam').fill('Vriend');
+	await friend.getByRole('button', { name: 'Starten' }).click();
+	await expect(friend.getByRole('alert')).toContainText('al in gebruik');
+	await friend.getByLabel('Naam van je gezin').fill(family);
+	await friend.getByLabel('Gezinscode (minstens 8 tekens)').fill('vriend-1234');
+	await friend.getByLabel('Herhaal de gezinscode').fill('vriend-1234');
+	await friend.getByRole('button', { name: 'Starten' }).click();
+	await expect(friend.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+
+	// separate data
+	await expect(friend.getByRole('button', { name: `${ours} bewerken` })).toBeHidden();
+	const theirs = unique('Hunne');
+	await friend.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const friendField = friend.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await friendField.fill(theirs);
+	await friendField.press('Enter');
+	await friend.goBack();
+	await expect(friend.getByRole('button', { name: `${theirs} bewerken` })).toBeVisible();
+	await page.reload();
+	await expect(page.getByRole('button', { name: `${ours} bewerken` })).toBeVisible();
+	await expect(page.getByRole('button', { name: `${theirs} bewerken` })).toBeHidden();
+
+	// the friend's family is not an admin, and the link is used up
+	const admin = await friend.goto('/admin');
+	expect(admin?.status()).toBe(404);
+	await friend.goto(link);
+	await expect(friend.getByRole('alert')).toContainText('verlopen of al gebruikt');
+
+	// the admin sees the new family
+	await page.goto('/admin');
+	await expect(page.getByText(family)).toBeVisible();
+
+	// another phone of the friend's family signs in with name + code
+	const second = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		storageState: { cookies: [], origins: [] }
+	});
+	const phone = await second.newPage();
+	await phone.goto('/login');
+	await phone.getByLabel('Naam van je gezin').fill(family.toUpperCase());
+	await phone.getByLabel('Gezinscode').fill('vriend-1234');
+	await phone.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(phone.getByRole('heading', { name: 'Wie ben je?' })).toBeVisible();
+	await expect(phone.getByText(`Gezin: ${family}`)).toBeVisible();
+
+	// right code, wrong family: no way in
+	await phone.goto('/login');
+	await phone.context().clearCookies();
+	await phone.goto('/login');
+	await phone.getByLabel('Naam van je gezin').fill(FAMILY);
+	await phone.getByLabel('Gezinscode').fill('vriend-1234');
+	await phone.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(phone.getByRole('alert')).toHaveText('Gezinsnaam of code klopt niet.');
+	expect(PIN).not.toBe('vriend-1234');
+
+	await friendCtx.close();
+	await second.close();
+});
+
+test('the admin can rename a family', async ({ page }) => {
+	await page.goto('/admin');
+	const name = unique('Familie Nieuw');
+	// rename a fresh family created through an invite would need a second phone; rename ours and back
+	await page.getByRole('button', { name: 'Naam wijzigen' }).first().click();
+	const field = page.getByRole('textbox', { name: /Nieuwe naam voor/ });
+	const original = await field.inputValue();
+	await field.fill(name);
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByText(name)).toBeVisible();
+	await page.getByRole('button', { name: 'Naam wijzigen' }).first().click();
+	await page.getByRole('textbox', { name: /Nieuwe naam voor/ }).fill(original);
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByText(original, { exact: false }).first()).toBeVisible();
+});

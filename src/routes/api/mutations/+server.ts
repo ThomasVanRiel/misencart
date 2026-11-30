@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { getDb } from '#lib/server/db/index.ts';
+import { forApi } from '#lib/server/auth/api.ts';
 import { publish } from '#lib/server/bus.ts';
 import { applyMutation, MutationError } from '#lib/server/list/mutations.ts';
 import { currentVersion } from '#lib/server/list/queries.ts';
@@ -22,8 +22,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		error(400, 'expected { mutations: [...] }');
 	}
 
-	const db = getDb();
-	const actor = { memberId: locals.session?.memberId ?? null };
+	const { db, householdId, actor } = forApi(locals);
 
 	const results: BatchItemResult[] = raw.map((item) => {
 		const m = parseMutation(item);
@@ -36,6 +35,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		}
 	});
 
-	if (results.some((r) => r.ok)) publish({ scope: 'list' });
+	if (results.some((r) => r.ok)) publish(householdId, { scope: 'list' });
 	return json({ results, version: currentVersion(db) } satisfies BatchResponse);
 };

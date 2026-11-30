@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { parseRecipeInput } from '#lib/recipes.ts';
 import { publish } from '#lib/server/bus.ts';
-import { getDb } from '#lib/server/db/index.ts';
+import { forApi } from '#lib/server/auth/api.ts';
 import { MutationError } from '#lib/server/list/mutations.ts';
 import { saveRecipe } from '#lib/server/recipes/recipes.ts';
 import type { RequestHandler } from './$types';
@@ -12,8 +12,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const input = parseRecipeInput(await request.json().catch(() => null));
 	if (typeof input === 'string') error(400, input);
 	try {
-		const id = saveRecipe(getDb(), { memberId: locals.session?.memberId ?? null }, input);
-		publish({ scope: 'list' });
+		const { db, householdId, actor } = forApi(locals);
+		const id = saveRecipe(db, actor, input);
+		publish(householdId, { scope: 'list' });
 		return json({ id });
 	} catch (e) {
 		if (e instanceof MutationError) error(e.status, e.message);

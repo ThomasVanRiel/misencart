@@ -65,11 +65,15 @@ Same app, same pages. On a wide screen *Week* shows three columns: recipes & pro
 
 ## Not in scope
 
-Stock levels, inventory counts, prices, nutrition, multiple households, accounts with passwords.
+Stock levels, inventory counts, prices, nutrition, accounts with passwords, open sign-up.
+
+## Several families on one server
+
+One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families. Families sign in with their family name and code. Only the admin family can create new families, by sending a one-time invite link.
 
 ## Technology (summary)
 
-Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a household PIN, which sets a long-lived cookie per device. Each device picks a family member's name once. Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md), [SCREENS.md](SCREENS.md).
+Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a family name and family code, which set a long-lived cookie per device. Each device picks a family member's name once. Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md), [SCREENS.md](SCREENS.md).
 
 ## Plan
 

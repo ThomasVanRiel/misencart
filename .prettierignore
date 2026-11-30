@@ -8,6 +8,7 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
+/drizzle-system/
 
 # Design docs and mockups are hand-written / exported; leave as-is
 /docs/

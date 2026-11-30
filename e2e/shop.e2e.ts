@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PIN } from './global-setup';
+import { FAMILY, PIN } from './global-setup';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -209,6 +209,7 @@ test('adds something while shopping; additions by others show up marked new', as
 	});
 	const other = await otherContext.newPage();
 	await other.goto('/login');
+	await other.getByLabel('Naam van je gezin').fill(FAMILY);
 	await other.getByLabel('Gezinscode').fill(PIN);
 	await other.getByRole('button', { name: 'Aanmelden' }).click();
 	await other.getByLabel(/Iemand anders|Jouw naam/).fill('Lies');

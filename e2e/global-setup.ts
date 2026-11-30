@@ -1,6 +1,7 @@
 import { request, type FullConfig } from '@playwright/test';
 
-export const PIN = '246810';
+export const PIN = '24681012';
+export const FAMILY = 'Familie Test';
 export const SETUP_CODE = 'E2ETEST1';
 export const STORAGE_STATE = 'test-results/.auth/state.json';
 
@@ -12,7 +13,7 @@ export default async function globalSetup(config: FullConfig) {
 		extraHTTPHeaders: { origin: baseURL, accept: 'text/html' }
 	});
 	const res = await ctx.post('/setup', {
-		form: { code: SETUP_CODE, pin: PIN, repeat: PIN, name: 'Tester' },
+		form: { code: SETUP_CODE, family: FAMILY, pin: PIN, repeat: PIN, name: 'Tester' },
 		maxRedirects: 0
 	});
 	if (res.status() !== 303) throw new Error(`setup failed: ${res.status()} ${await res.text()}`);

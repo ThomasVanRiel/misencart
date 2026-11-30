@@ -157,6 +157,32 @@ export const nl = {
 		empty: 'De lijst is leeg.'
 	},
 
+	admin: {
+		title: 'Gezinnen',
+		back: '‹ Recepten',
+		intro: 'Gezinnen op deze server. Elk gezin heeft zijn eigen lijst, recepten en code.',
+		you: 'jullie',
+		members: (n: number) => (n === 1 ? '1 persoon' : `${n} personen`),
+		since: (date: string) => `sinds ${date}`,
+		disabled: 'uitgeschakeld',
+		disable: 'Uitschakelen',
+		enable: 'Weer inschakelen',
+		confirmDisable: (name: string) =>
+			`${name} uitschakelen? Ze kunnen zich dan niet meer aanmelden. Hun gegevens blijven bewaard.`,
+		invite: 'Uitnodiging maken',
+		inviteHint: 'Stuur deze link naar een vriend. Hij werkt één keer en 14 dagen lang.',
+		copy: 'Kopiëren',
+		copied: 'Link gekopieerd',
+		openInvites: 'Openstaande uitnodigingen',
+		expires: (date: string) => `geldig tot ${date}`,
+		revoke: 'Intrekken',
+		link: 'Gezinnen beheren',
+		rename: 'Naam wijzigen',
+		renameLabel: (name: string) => `Nieuwe naam voor ${name}`,
+		save: 'Bewaren',
+		renameHint: 'Met deze naam meldt het gezin zich aan op nieuwe toestellen.'
+	},
+
 	import: {
 		back: '‹ Recepten',
 		title: 'Recept plakken',
@@ -282,7 +308,10 @@ export const nl = {
 
 	auth: {
 		loginTitle: 'Welkom terug',
-		loginIntro: 'Vul de gezinscode in. Dit toestel blijft daarna een jaar aangemeld.',
+		loginIntro:
+			'Vul de naam van je gezin en de gezinscode in. Dit toestel blijft daarna een jaar aangemeld.',
+		familyLabel: 'Naam van je gezin',
+		wrongFamilyOrPin: 'Gezinsnaam of code klopt niet.',
 		pinLabel: 'Gezinscode',
 		login: 'Aanmelden',
 		wrongPin: 'Die code klopt niet.',
@@ -295,12 +324,20 @@ export const nl = {
 		setupCodeLabel: 'Installatiecode',
 		setupCodeHint: 'Staat in het serverlog (docker compose logs).',
 		wrongSetupCode: 'Die installatiecode klopt niet.',
-		newPinLabel: 'Gezinscode (minstens 6 tekens)',
+		newPinLabel: 'Gezinscode (minstens 8 tekens)',
 		repeatPinLabel: 'Herhaal de gezinscode',
-		pinTooShort: 'Kies minstens 6 tekens.',
+		pinTooShort: 'Kies minstens 8 tekens.',
 		pinTooLong: 'Dat is te lang.',
 		pinMismatch: 'De twee codes zijn niet gelijk.',
 		yourName: 'Jouw naam',
+		familyRequired: 'Geef je gezin een naam.',
+		familyTaken: 'Die gezinsnaam is al in gebruik. Kies een andere, bv. met je familienaam erbij.',
+		familyHint: 'Daarmee meld je je straks aan, samen met de code. Bv. “Familie Peeters”.',
+		inviteTitle: 'Welkom!',
+		inviteIntro:
+			'Je bent uitgenodigd voor MiseEnCart. Kies een naam voor je gezin en een gezinscode; daarmee melden je huisgenoten zich aan.',
+		inviteInvalid: 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe link.',
+		family: (name: string) => `Gezin: ${name}`,
 		nameRequired: 'Vul je naam in.',
 		start: 'Starten',
 

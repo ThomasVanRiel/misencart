@@ -2,25 +2,27 @@ import { json } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { BACKUP_KEEP, DATA_DIR, SETUP_CODE } from '$app/env/private';
 import { scheduleBackups } from '#lib/server/db/backup.ts';
-import { setSessionCookie } from '#lib/server/auth/cookies.ts';
+import { parseSessionCookie, setSessionCookie } from '#lib/server/auth/cookies.ts';
 import {
-	getPinHash,
 	getSession,
 	getSetupCode,
 	pruneSessions,
 	SESSION_COOKIE,
 	touchSession
 } from '#lib/server/auth/sessions.ts';
-import { getDb, prepareDb } from '#lib/server/db/index.ts';
+import { dbFor, getSystem, prepareAll } from '#lib/server/db/index.ts';
+import { findHousehold } from '#lib/server/system/households.ts';
+import { DB_FILENAME } from '#lib/server/db/client.ts';
+import { households } from '#lib/server/system/schema.ts';
+import { eq } from 'drizzle-orm';
 
 export const init: ServerInit = () => {
-	prepareDb();
-	const db = getDb();
-	pruneSessions(db);
-	if (BACKUP_KEEP > 0) scheduleBackups(db, DATA_DIR, BACKUP_KEEP);
-	if (!getPinHash(db)) {
+	const all = prepareAll();
+	for (const h of all) pruneSessions(dbFor(h));
+	if (BACKUP_KEEP > 0) scheduleBackups(getSystem(), (h) => dbFor(h), DATA_DIR, BACKUP_KEEP);
+	if (!all.length) {
 		console.log(
-			`[misencart] No household PIN yet. Open /setup and enter this setup code: ${getSetupCode(SETUP_CODE)}`
+			`[misencart] No family yet. Open /setup and enter this setup code: ${getSetupCode(SETUP_CODE)}`
 		);
 	}
 };
@@ -29,14 +31,34 @@ export const init: ServerInit = () => {
 const PUBLIC_API = new Set<string>();
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const db = getDb();
-	const token = event.cookies.get(SESSION_COOKIE);
-	const session = getSession(db, token);
-	event.locals.session = session;
-	if (session && token && touchSession(db, session)) setSessionCookie(event.cookies, token);
+	event.locals.session = null;
+	event.locals.household = null;
+	event.locals.db = null;
+
+	const cookie = parseSessionCookie(event.cookies.get(SESSION_COOKIE));
+	if (cookie) {
+		const system = getSystem();
+		// cookies from before multi-family hosting belong to the adopted original database
+		const household = cookie.householdId
+			? findHousehold(system, cookie.householdId)
+			: system.select().from(households).where(eq(households.file, DB_FILENAME)).get();
+		if (household && !household.disabledAt) {
+			const db = dbFor(household);
+			const session = getSession(db, cookie.token);
+			if (session) {
+				event.locals.session = session;
+				event.locals.household = household;
+				event.locals.db = db;
+				// refresh the expiry (and upgrade old cookies to "<family>.<token>")
+				if (touchSession(db, session) || !cookie.householdId) {
+					setSessionCookie(event.cookies, household.id, cookie.token);
+				}
+			}
+		}
+	}
 
 	const path = event.url.pathname;
-	if (path.startsWith('/api/') && !PUBLIC_API.has(path) && !session) {
+	if (path.startsWith('/api/') && !PUBLIC_API.has(path) && !event.locals.session) {
 		return json({ error: 'unauthorized' }, { status: 401 });
 	}
 

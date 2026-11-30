@@ -7,6 +7,14 @@ import type { Mutation } from '#lib/mutations.ts';
 
 const DB_NAME = 'misencart';
 const STORE = 'outbox';
+const VERSION = 2;
+
+/** Stored per mutation, tagged with the family it belongs to. */
+interface Record_ {
+	id: string;
+	household: number;
+	mutation: Mutation;
+}
 
 let dbPromise: Promise<IDBDatabase | null> | undefined;
 
@@ -14,12 +22,15 @@ function db(): Promise<IDBDatabase | null> {
 	dbPromise ??= new Promise((resolve) => {
 		if (typeof indexedDB === 'undefined') return resolve(null);
 		try {
-			const req = indexedDB.open(DB_NAME, 1);
+			const req = indexedDB.open(DB_NAME, VERSION);
 			req.onupgradeneeded = () => {
+				// v1 stored bare mutations without a family: start over (nothing of value is lost
+				// once the page has been online; pending v1 items predate multi-family hosting)
+				if (req.result.objectStoreNames.contains(STORE)) req.result.deleteObjectStore(STORE);
 				// autoIncrement keys keep insertion order for replay
-				req.result.createObjectStore(STORE, { autoIncrement: true }).createIndex('id', 'id', {
-					unique: true
-				});
+				const store = req.result.createObjectStore(STORE, { autoIncrement: true });
+				store.createIndex('id', 'id', { unique: true });
+				store.createIndex('household', 'household');
 			};
 			req.onsuccess = () => resolve(req.result);
 			req.onerror = () => resolve(null);
@@ -49,9 +60,10 @@ function tx<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequ
 	);
 }
 
-export function saveMutations(mutations: Mutation[]): Promise<unknown> {
+export function saveMutations(household: number, mutations: Mutation[]): Promise<unknown> {
 	return tx('readwrite', (store) => {
-		for (const m of mutations) store.put(m);
+		for (const mutation of mutations)
+			store.put({ id: mutation.id, household, mutation } satisfies Record_);
 	});
 }
 
@@ -67,6 +79,10 @@ export function removeMutations(ids: string[]): Promise<unknown> {
 	});
 }
 
-export async function loadMutations(): Promise<Mutation[]> {
-	return ((await tx('readonly', (store) => store.getAll())) as Mutation[] | undefined) ?? [];
+/** This family's queued mutations, oldest first. */
+export async function loadMutations(household: number): Promise<Mutation[]> {
+	const rows =
+		((await tx('readonly', (store) => store.index('household').getAll(household))) as
+			Record_[] | undefined) ?? [];
+	return rows.map((r) => r.mutation);
 }

@@ -4,6 +4,17 @@ Guiding rule: **users only type names**. Everything else is either optional inpu
 
 Code, tables and identifiers are in English. Only UI strings are Dutch.
 
+## Families and files
+
+Every family has its own SQLite database (`$DATA_DIR/households/<slug>.db`; a pre-multi-family install keeps `$DATA_DIR/misencart.db`). All tables below live in a family's database, so learning is per family. A small system database (`$DATA_DIR/system.db`, migrations in `drizzle-system/`) lists the families:
+
+| Table | Columns | Notes |
+|---|---|---|
+| `households` | id, name, normalized_name, slug, file, is_admin, created_at, disabled_at | Sign-in looks up the family by normalized name. The admin family may invite others. |
+| `invites` | id, token_hash, created_at, expires_at, used_at, household_id | One-time links (14 days); only a hash of the token is stored. |
+
+The session cookie is `<household id>.<token>`; the session itself lives in the family's database. Live updates (SSE) and the offline outbox are scoped per family.
+
 ## Tables
 
 SQLite, managed with Drizzle migrations. All ids are integers unless noted; all timestamps are UTC ISO strings.

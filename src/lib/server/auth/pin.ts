@@ -4,7 +4,8 @@ import { randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from 'node:c
 const PARAMS = { N: 2 ** 15, r: 8, p: 1 };
 const KEY_LENGTH = 32;
 
-export const MIN_PIN_LENGTH = 6;
+/** Several families share the server and the login page, so codes are a bit longer than a PIN. */
+export const MIN_PIN_LENGTH = 8;
 export const MAX_PIN_LENGTH = 64;
 
 function derive(pin: string, salt: Buffer, params: ScryptOptions): Promise<Buffer> {

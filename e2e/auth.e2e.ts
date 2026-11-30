@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PIN } from './global-setup';
+import { FAMILY, PIN } from './global-setup';
 
 // A device that has never signed in.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -26,9 +26,10 @@ test('the app and the API require signing in', async ({ page, request }) => {
 
 test('signs in with the PIN, picks a name, and shows it on the list', async ({ page }) => {
 	await page.goto('/login');
-	await page.getByLabel('Gezinscode').fill('000000');
+	await page.getByLabel('Naam van je gezin').fill(FAMILY.toLowerCase());
+	await page.getByLabel('Gezinscode').fill('00000000');
 	await page.getByRole('button', { name: 'Aanmelden' }).click();
-	await expect(page.getByRole('alert')).toHaveText('Die code klopt niet.');
+	await expect(page.getByRole('alert')).toHaveText('Gezinsnaam of code klopt niet.');
 
 	await page.getByLabel('Gezinscode').fill(PIN);
 	await page.getByRole('button', { name: 'Aanmelden' }).click();

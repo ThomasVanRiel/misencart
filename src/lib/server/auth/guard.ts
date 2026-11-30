@@ -1,10 +1,22 @@
 import { redirect } from '@sveltejs/kit';
-import { getDb } from '../db/index';
-import { getPinHash, type SessionInfo } from './sessions';
+import type { Db } from '../db/client';
+import { getSystem } from '../db/index';
+import { listHouseholds } from '../system/households';
+import type { Household } from '../system/schema';
+import type { SessionInfo } from './sessions';
+
+export interface Member {
+	session: SessionInfo & { memberId: number };
+	household: Household;
+	db: Db;
+}
 
 /** For page loads: a signed-in device with a chosen member, or a redirect. */
-export function requireMember(session: SessionInfo | null): SessionInfo & { memberId: number } {
-	if (!session) redirect(303, getPinHash(getDb()) ? '/login' : '/setup');
+export function requireMember(locals: App.Locals): Member {
+	const { session, household, db } = locals;
+	if (!session || !household || !db) {
+		redirect(303, listHouseholds(getSystem()).length ? '/login' : '/setup');
+	}
 	if (!session.memberId) redirect(303, '/who');
-	return session as SessionInfo & { memberId: number };
+	return { session: session as Member['session'], household, db };
 }

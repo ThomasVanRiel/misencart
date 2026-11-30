@@ -134,6 +134,7 @@
 	const shopping = $derived(page.route.id === '/(tabs)/shop');
 
 	onMount(() => {
+		sync.setHousehold(data.household.id);
 		void sync.restore();
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const refresh = () => {

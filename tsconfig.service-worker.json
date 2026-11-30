@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"strict": true
 	},
-	"include": ["src/service-worker.ts", ".svelte-kit/ambient.d.ts", ".svelte-kit/types/**/*.d.ts"]
+	"include": ["src/service-worker.ts", ".svelte-kit/ambient.d.ts"]
 }

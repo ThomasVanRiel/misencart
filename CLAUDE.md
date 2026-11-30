@@ -40,6 +40,12 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 - Small PRs, one roadmap item (or a few related ones) each. Update the roadmap checkboxes in the same PR.
 - Run lint, typecheck and tests before committing.
 
+## Multiple families
+
+- One server hosts several families, each with its own SQLite file. Never use a global database: server code gets the family's db from `locals.db` (pages: `requireMember(locals)`, API: `forApi(locals)`).
+- Anything that fans out or persists across requests must be scoped per family: the SSE bus (`publish(householdId, …)`), the client outbox, caches.
+- Only the admin family (`households.is_admin`) may see `/admin` and create invites; other families get a 404.
+
 ## Security and privacy (public repo)
 
 - Never commit secrets, real household data, the database, or `.env`. Use `.env.example`.
@@ -54,8 +60,8 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 - `npm run verify`: lint + typecheck + unit tests; run before every commit
 - `npm test`: Vitest unit tests (`npm run test:unit` for watch mode)
 - `npm run test:e2e`: Playwright at 390×844 against a production build (first time: `npx playwright install chromium`)
-- `npm run db:generate`: create a migration in `drizzle/` after editing `src/lib/server/db/schema.ts`
-- `npm run db:migrate`: apply migrations + seed to `$DATA_DIR` (the server also does this on start)
+- `npm run db:generate`: create migrations after editing `src/lib/server/db/schema.ts` (family data, `drizzle/`) or `src/lib/server/system/schema.ts` (families and invites, `drizzle-system/`)
+- `npm run db:migrate`: apply migrations to the system database and every family (the server also does this on start)
 - `npm run recompute`: rebuild derived data (search aliases; later `item_stats`) from the event log
 - `invalidate()` resets `page.state` in SvelteKit 3: refresh data with `refreshList()` (`src/lib/client/refresh.ts`) so open sheets stay open
 - `docker compose up -d --build`: run the image; needs `ORIGIN` in `.env`

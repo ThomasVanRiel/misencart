@@ -8,7 +8,7 @@
 
 <svelte:head><title>{nl.auth.whoTitle}</title></svelte:head>
 
-<AuthPage title={nl.auth.whoTitle} intro={nl.auth.whoIntro}>
+<AuthPage title={nl.auth.whoTitle} intro={`${nl.auth.family(data.family)}. ${nl.auth.whoIntro}`}>
 	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
 	{#if data.members.length}

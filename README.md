@@ -7,6 +7,7 @@ A self-hosted shopping list for one household, mobile first, with just enough in
 - recipes as presets: pick this week's meals, tick what's actually missing;
 - learns what's usually in stock, your regulars, and **the order you walk through your shop**;
 - one shared, live list the whole family can add to, with forgiving fuzzy search;
+- host your friends' families too: separate lists per family, invite-only;
 - optional extras: expiry dates that show up in the week menu, "didn't buy" reasons, English recipe import.
 
 It's deliberately **not** a pantry or stock-management system.

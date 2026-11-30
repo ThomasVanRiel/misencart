@@ -115,7 +115,7 @@ sudo ln -s /etc/nginx/sites-available/misencart.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-## 5 · First run: choose the household PIN
+## 5 · First run: your family
 
 Open `https://boodschappen.example.com`. A fresh install sends you to **/setup**, which asks for a one-time **setup code**, so a stranger who finds the site first can't claim it. Get it from the log:
 
@@ -123,16 +123,22 @@ Open `https://boodschappen.example.com`. A fresh install sends you to **/setup**
 docker compose logs misencart | grep "setup code"
 ```
 
-(or set `SETUP_CODE` in `.env` before the first start). Choose the household PIN (at least 6 characters) and your name. Everyone else signs in once per phone with that PIN and picks their name under "Wie ben je?". Devices stay signed in for a year after their last use.
+(or set `SETUP_CODE` in `.env` before the first start). Choose your **family name** and **family code** (at least 8 characters) and your name. Everyone in the family signs in once per phone with the family name and code, then picks their name under "Wie ben je?". Devices stay signed in for a year after their last use.
 
-Wrong PINs are rate-limited: 5 attempts per IP per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses.
+Wrong codes are rate-limited: 5 attempts per IP and per family per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses. A wrong family name gets the same answer as a wrong code, so the login doesn't reveal which families exist.
 
-### Notes
+## 6 · Hosting friends
 
-- **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts. The app sends a keep-alive every 25 s, so `proxy_read_timeout` only needs to be longer than that; 1 h is generous.
-- **Forwarded headers**: `docker-compose.yml` tells the app to trust `X-Forwarded-Proto` and `X-Forwarded-Host`, which this config sets. The app port is bound to localhost, so nothing else can spoof them. If nginx runs on another machine, publish the port on the LAN instead (drop `127.0.0.1:` from the port mapping in `docker-compose.yml`) and firewall it to the proxy's IP.
-- **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual on top of the app's PIN.
-- **Client IPs**: the app reads the last `X-Forwarded-For` hop (set by `proxy_add_x_forwarded_for`) to rate-limit per IP, so a client can't spoof it.
+The first family is the **admin**. Under Recepten → **Gezinnen beheren** you can:
+
+- **Uitnodiging maken**: a one-time link (valid 14 days) to send to a friend. They choose their own family name, code and names; their list, recipes and learning are completely separate, in their own database file.
+- see all families and how many people each has, rename a family, switch a family off (their data stays) or back on, and revoke unused invites.
+
+There is no open sign-up. You can technically read every family's data on the server; tell your friends.
+
+### Upgrading from a single-family install
+
+Nothing to do: on start, an existing `/data/misencart.db` becomes the first (admin) family, called "Ons gezin". Existing phones stay signed in. Rename the family under **Gezinnen beheren** to the name you want to sign in with on new phones. Your existing code keeps working, even if it's shorter than 8 characters.
 
 ## Updating
 
@@ -146,7 +152,7 @@ Database migrations run automatically when the container starts.
 
 ## Backups
 
-The app backs up its database every day by itself, using SQLite's online backup (safe while it runs), into `/data/backups/` inside the volume. It keeps the newest 14; set `BACKUP_KEEP` in `.env` to change that (`0` turns it off).
+The app backs up every family's database (and the small `system.db` that lists the families) every day by itself, using SQLite's online backup (safe while it runs), into `/data/backups/` inside the volume, named `<family>-<date>.db`. It keeps the newest 14 per family; set `BACKUP_KEEP` in `.env` to change that (`0` turns it off).
 
 Make one by hand:
 
@@ -160,4 +166,4 @@ Copy the backups off the machine regularly, for example nightly from cron:
 docker compose cp misencart:/data/backups ./misencart-backups
 ```
 
-To restore: stop the app, copy a backup over `/data/misencart.db` in the volume (and delete `misencart.db-wal` / `-shm` next to it), then start it again.
+To restore a family: stop the app, copy its backup over that family's file (`/data/households/<family>.db`, or `/data/misencart.db` for an upgraded install; delete the `-wal` / `-shm` files next to it), then start it again.

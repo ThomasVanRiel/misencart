@@ -53,14 +53,21 @@ class SyncQueue {
 			})
 		);
 		this.items.push(...mutations.map((mutation) => ({ mutation })));
-		void saveMutations(mutations);
+		void saveMutations(this.#household, mutations);
 		void this.#flush();
 		return done;
 	}
 
-	/** Replay mutations saved by an earlier page load that never reached the server. */
+	#household = 0;
+
+	/** The signed-in family: queued mutations are stored and replayed per family. */
+	setHousehold(id: number) {
+		this.#household = id;
+	}
+
+	/** Replay this family's mutations saved by an earlier page load that never reached the server. */
 	async restore() {
-		const saved = await loadMutations();
+		const saved = await loadMutations(this.#household);
 		const known = new Set(this.items.map((p) => p.mutation.id));
 		const missing = saved.filter((m) => !known.has(m.id));
 		if (!missing.length) return;

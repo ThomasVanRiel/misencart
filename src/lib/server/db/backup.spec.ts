@@ -30,6 +30,7 @@ describe('backup', () => {
 		const b = join(dir, 'backups');
 		rmSync(b, { recursive: true, force: true });
 		mkdirSync(b);
+		writeFileSync(join(b, 'other-2026-11-01T03-00-00.db'), '');
 		for (const day of ['01', '02', '03', '04'])
 			writeFileSync(join(b, `misencart-2026-11-${day}T03-00-00.db`), '');
 		writeFileSync(join(b, 'notes.txt'), '');
@@ -40,7 +41,8 @@ describe('backup', () => {
 		expect(readdirSync(b).sort()).toEqual([
 			'misencart-2026-11-03T03-00-00.db',
 			'misencart-2026-11-04T03-00-00.db',
-			'notes.txt'
+			'notes.txt',
+			'other-2026-11-01T03-00-00.db' // other families' backups are kept
 		]);
 	});
 

@@ -1,10 +1,12 @@
+import { forApi } from '#lib/server/auth/api.ts';
 import { subscribe } from '#lib/server/bus.ts';
 import type { RequestHandler } from './$types';
 
 const PING_MS = 25_000;
 
 /** Server-Sent Events: tells clients something changed so they refresh. */
-export const GET: RequestHandler = ({ request }) => {
+export const GET: RequestHandler = ({ request, locals }) => {
+	const { householdId } = forApi(locals);
 	const encoder = new TextEncoder();
 	let cleanup = () => {};
 
@@ -17,7 +19,7 @@ export const GET: RequestHandler = ({ request }) => {
 					cleanup();
 				}
 			};
-			const unsubscribe = subscribe((message) => {
+			const unsubscribe = subscribe(householdId, (message) => {
 				send(`event: change\ndata: ${JSON.stringify(message)}\n\n`);
 			});
 			const ping = setInterval(() => send(': ping\n\n'), PING_MS);

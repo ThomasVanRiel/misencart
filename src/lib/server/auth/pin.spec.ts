@@ -20,8 +20,8 @@ describe('PIN hashing', () => {
 	});
 
 	it('validates length', () => {
-		expect(validatePin('12345')).toBe('too_short');
-		expect(validatePin('123456')).toBeNull();
+		expect(validatePin('1234567')).toBe('too_short');
+		expect(validatePin('12345678')).toBeNull();
 		expect(validatePin('x'.repeat(65))).toBe('too_long');
 	});
 });
