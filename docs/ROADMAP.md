@@ -94,6 +94,7 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Free-text meal → recipe: in the meal sheet, *Recept kiezen* (link an existing recipe; the meal keeps its day and who added it) and *Maak er een recept van* (new recipe pre-filled with the title, linked on save). New `link_meal_recipe` mutation + event; the ingredients then wait on *Nakijken* like any new meal
 - [x] Date on any product for a meal, also free-text ones ("Pizza-avond: mozzarella tot do"): *+ Product met datum* in the meal sheet stores the expiry with `meal_id`; warnings and the move suggestion count these dates too; cleared when the meal is made/skipped; removing the meal keeps the date
 - [x] *Nakijken*: all / none toggle per group (Te kopen, Wellicht in huis, Al op de lijst)
+- [x] MCP tool `link_meal_recipe` (scope `full`)
 
 ## Ideas (not planned yet)
 

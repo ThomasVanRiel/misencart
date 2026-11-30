@@ -163,7 +163,7 @@ const addMeal = tool({
 			recipe_id: recipeId,
 			note: recipeId
 				? 'Planned. Its ingredients are not on the list yet: someone in the family checks them in the app (Nakijken).'
-				: 'Planned as free text: no recipe is linked, so there are no ingredients to check or buy for it.'
+				: 'Planned as free text: no recipe is linked, so there are no ingredients to check or buy for it. link_meal_recipe can give it a recipe later.'
 		};
 	}
 });
@@ -194,6 +194,60 @@ const markMeal = tool({
 	run(ctx, { meal_id, status }) {
 		mutate(ctx, { type: 'mark_meal', mealId: meal_id, status });
 		return { meal_id, status };
+	}
+});
+
+const linkMealRecipe = tool({
+	name: 'link_meal_recipe',
+	scopes: F,
+	title: 'Give a free-text meal a recipe',
+	description: [
+		'Link one of the recipes to a meal planned as free text ("Pizza-avond" → the recipe "Pizza margherita"). The meal keeps its day and who added it, and takes the recipe\'s name. Give recipe_id (from list_recipes or save_recipe) or the recipe\'s name; a name that only resembles recipes returns candidates instead.',
+		"A meal that already has a recipe can't get another one (remove it and plan again).",
+		'This does NOT put the ingredients on the shopping list: the meal now waits until someone in the family checks them in the app ("Nakijken"). Do not add them with add_items.'
+	].join('\n\n'),
+	input: {
+		meal_id: mealId,
+		recipe_id: z.number().int().positive().optional(),
+		recipe: z.string().min(1).max(80).optional().describe("The recipe's name, instead of recipe_id")
+	},
+	write: true,
+	run(ctx, { meal_id, recipe_id, recipe }) {
+		if (!recipe_id && !recipe) throw new ToolError('give recipe_id or recipe');
+		let recipeId = recipe_id;
+		if (!recipeId && recipe) {
+			recipeId = ctx.db
+				.select({ id: recipes.id })
+				.from(recipes)
+				.where(and(eq(recipes.normalizedName, normalizeName(recipe)), isNull(recipes.archivedAt)))
+				.get()?.id;
+			if (!recipeId) {
+				const candidates = recipeCandidates(ctx.db, recipe);
+				if (!candidates.length)
+					throw new ToolError(
+						`no recipe like "${recipe}": save it first with save_recipe, or pick one from list_recipes`
+					);
+				return {
+					status: 'needs_choice',
+					recipe,
+					candidates,
+					note: 'Not linked: call link_meal_recipe again with the recipe_id the user meant.'
+				};
+			}
+		}
+		mutate(ctx, { type: 'link_meal_recipe', mealId: meal_id, recipeId: recipeId! });
+		const linked = getWeekView(ctx.db, ctx.today());
+		const m = [...linked.days.flatMap((d) => d.meals), ...linked.carryOver].find(
+			(x) => x.id === meal_id
+		);
+		return {
+			status: 'linked',
+			meal_id,
+			recipe_id: recipeId,
+			title: m?.title,
+			ingredients_to_check: m?.toCheck || undefined,
+			note: 'Its ingredients are not on the list yet: someone in the family checks them in the app (Nakijken).'
+		};
 	}
 });
 
@@ -291,6 +345,7 @@ export const weekTools = [
 	addMeal,
 	moveMeal,
 	markMeal,
+	linkMealRecipe,
 	removeMeal,
 	getExpiring,
 	getCheck

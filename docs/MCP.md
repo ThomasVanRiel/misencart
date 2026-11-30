@@ -71,6 +71,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") |
 | `add_meal` | a f | `addMeal` (recipe or free text, date); stays pending check, adds nothing to the list |
 | `move_meal`, `mark_meal`, `remove_meal` | f | `moveMeal`, `markMeal`, `removeMeal` |
+| `link_meal_recipe` | f | `linkMealRecipe`: a recipe (id, or name with candidates as in `add_meal`) for a free-text meal; it then waits for checking |
 | `get_expiring` | r f | `activeExpiries` + `suggestMove` |
 | `get_check` | r f | `getCheckView`, read-only: which meals still need checking |
 

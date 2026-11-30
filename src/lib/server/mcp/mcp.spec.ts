@@ -277,6 +277,41 @@ describe('week tools', () => {
 		expect(await call('add_meal', { date: '2026-13-01', title: 'x' })).toHaveProperty('error');
 	});
 
+	it('gives a free-text meal a recipe, by id or name, without touching the list', async () => {
+		const { meal_id } = await call('add_meal', { date: '2026-12-04', title: 'Pizza-avond' });
+		expect(await call('link_meal_recipe', { meal_id, recipe: 'Curr' })).toMatchObject({
+			status: 'needs_choice',
+			candidates: [{ recipe_id: curry, name: 'Curry' }]
+		});
+		expect(await call('link_meal_recipe', { meal_id, recipe: 'Wafels' })).toHaveProperty('error');
+		expect(await call('link_meal_recipe', { meal_id })).toEqual({
+			error: 'give recipe_id or recipe'
+		});
+
+		const r = await call('link_meal_recipe', { meal_id, recipe: 'curry' });
+		expect(r).toMatchObject({
+			status: 'linked',
+			recipe_id: curry,
+			title: 'Curry',
+			ingredients_to_check: 2
+		});
+		expect(db.select().from(meals).get()).toMatchObject({ date: '2026-12-04', recipeId: curry });
+		expect(openEntries()).toEqual([]);
+		expect(published).toBeGreaterThan(0);
+
+		const other = saveRecipe(
+			db,
+			{ memberId: lies },
+			{ name: 'Soep', servings: 2, instructions: null, ingredients: [] }
+		);
+		expect(await call('link_meal_recipe', { meal_id, recipe_id: other })).toEqual({
+			error: 'meal already has a recipe'
+		});
+		expect(await call('link_meal_recipe', { meal_id, recipe_id: curry }, 'add')).toEqual({
+			error: 'tool not available: link_meal_recipe'
+		});
+	});
+
 	it('moves, marks and removes meals; suggests and reports dates', async () => {
 		const { meal_id } = await call('add_meal', { date: TODAY, recipe_id: curry });
 		await call('move_meal', { meal_id, date: '2026-12-05' });
