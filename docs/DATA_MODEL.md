@@ -45,6 +45,12 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
 | `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional; one active date per product (the latest set wins). Cleared when a meal using it is made/skipped and no other planned meal needs the product, or when the date is before the current week. |
 
+### Loyalty cards
+
+| Table | Columns | Notes |
+|---|---|---|
+| `loyalty_cards` | id, name, code, format (`code128`\|`ean13`\|`qr`), position, created_at | Shown after "Klaar met winkelen" and on /cards. Codes are not copied into the event log. |
+
 ### Trips and the event log
 
 | Table | Columns | Notes |
@@ -83,6 +89,7 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 - Recipe ingredients marked `optional` always start unticked.
 - Cold start: a seed list of pantry staples (zout, peper, olie, bloem, suiker, rijst, pasta, kruiden…) starts as `have`.
 - Show the reason: "9 van de laatste 10 keer overgeslagen", "2 weken geleden gekocht".
+- Products already on the list are shown in their own group ("Al op de lijst"), ticked: the recipe's amount is added. Unticked = shared: the meal is linked to the existing entry and the amount stays. These lines don't count as skip decisions.
 
 ### Regulars
 
