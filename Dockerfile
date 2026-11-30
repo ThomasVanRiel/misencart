@@ -19,6 +19,7 @@ COPY --from=build /app/build ./build
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/drizzle-system ./drizzle-system
 COPY --from=build /app/scripts/backup.mjs ./scripts/backup.mjs
+COPY --from=build /app/scripts/reset-admin.mjs ./scripts/reset-admin.mjs
 RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME ["/data"]

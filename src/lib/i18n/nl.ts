@@ -250,6 +250,11 @@ export const nl = {
 		expires: (date: string) => `geldig tot ${date}`,
 		revoke: 'Intrekken',
 		link: 'Gezinnen beheren',
+		resetCode: 'Nieuwe gezinscode',
+		confirmResetCode: (name: string) =>
+			`Nieuwe gezinscode voor ${name}? Hun toestellen worden afgemeld en hebben de nieuwe code nodig.`,
+		newCode: (name: string) => `Nieuwe gezinscode voor ${name}`,
+		newCodeHint: 'Geef deze code door; hij wordt maar één keer getoond.',
 		rename: 'Naam wijzigen',
 		renameLabel: (name: string) => `Nieuwe naam voor ${name}`,
 		save: 'Bewaren',

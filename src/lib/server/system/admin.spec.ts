@@ -36,3 +36,44 @@ describe('admin', () => {
 		expect(isAdminSession(system, c)).toBe(false);
 	});
 });
+
+describe('scripts/reset-admin.mjs', () => {
+	it('removes the admin password and sessions, not the families', async () => {
+		const { mkdtempSync, rmSync } = await import('node:fs');
+		const { tmpdir } = await import('node:os');
+		const { join } = await import('node:path');
+		const { execFileSync } = await import('node:child_process');
+		const { createHousehold, listHouseholds, closeAll } = await import('./households');
+		const dir = mkdtempSync(join(tmpdir(), 'misencart-reset-'));
+		try {
+			const system = openSystemDb(join(dir, 'system.db'));
+			createHousehold(system, dir, 'Familie Reset');
+			setAdminHash(system, 'scrypt$x');
+			const token = createAdminSession(system);
+			system.$client.close();
+			closeAll();
+
+			execFileSync(process.execPath, ['scripts/reset-admin.mjs'], {
+				env: { ...process.env, DATA_DIR: dir }
+			});
+
+			const after = openSystemDb(join(dir, 'system.db'));
+			expect(getAdminHash(after)).toBeUndefined();
+			expect(isAdminSession(after, token)).toBe(false);
+			expect(listHouseholds(after).map((h) => h.name)).toEqual(['Familie Reset']);
+			after.$client.close();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('randomFamilyCode', () => {
+	it('is long enough and avoids look-alike characters', async () => {
+		const { randomFamilyCode } = await import('./households');
+		const code = randomFamilyCode();
+		expect(code).toMatch(/^[a-km-np-z2-9]{10}$/);
+		expect(code).not.toMatch(/[01lIoO]/);
+		expect(randomFamilyCode()).not.toBe(code);
+	});
+});

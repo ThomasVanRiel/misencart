@@ -1,12 +1,16 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { listMembers } from '#lib/server/auth/members.ts';
+import { hashPin } from '#lib/server/auth/pin.ts';
+import { deleteAllSessions, setPinHash } from '#lib/server/auth/sessions.ts';
 import { dbFor, getSystem } from '#lib/server/db/index.ts';
 import { formString } from '#lib/server/form.ts';
 import { ADMIN_COOKIE, deleteAdminSession } from '#lib/server/system/admin.ts';
 import { clearAdminCookie, requireAdmin } from '#lib/server/system/admin-guard.ts';
 import {
 	createInvite,
+	findHousehold,
 	HouseholdError,
+	randomFamilyCode,
 	listHouseholds,
 	openInvites,
 	renameHousehold,
@@ -52,6 +56,17 @@ export const actions: Actions = {
 			if (e instanceof HouseholdError) return fail(400, { renameError: nl.auth.familyTaken });
 			throw e;
 		}
+	},
+	/** A friend forgot their family code: set a new random one, sign their phones out. */
+	resetCode: async ({ cookies, request }) => {
+		requireAdmin(cookies);
+		const household = findHousehold(getSystem(), await idFrom(request));
+		if (!household) return fail(404);
+		const code = randomFamilyCode();
+		const db = dbFor(household);
+		setPinHash(db, await hashPin(code));
+		deleteAllSessions(db);
+		return { newCode: { family: household.name, code } };
 	},
 	disable: async ({ cookies, request }) => {
 		requireAdmin(cookies);

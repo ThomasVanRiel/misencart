@@ -70,6 +70,20 @@
 				<li class="rename">
 					<form
 						method="POST"
+						action="?/resetCode"
+						use:enhance={({ cancel }) => {
+							if (!confirm(nl.admin.confirmResetCode(f.name))) cancel();
+						}}
+					>
+						<input type="hidden" name="id" value={f.id} />
+						<button class="small">{nl.admin.resetCode}</button>
+					</form>
+				</li>
+			{/if}
+			{#if renaming === f.id}
+				<li class="rename">
+					<form
+						method="POST"
 						action="?/rename"
 						use:enhance={() =>
 							async ({ update, result }) => {
@@ -96,6 +110,18 @@
 			{/if}
 		{/each}
 	</ul>
+
+	{#if form && 'newCode' in form && form.newCode}
+		<div class="invite" role="status">
+			<p><b>{nl.admin.newCode(form.newCode.family)}</b></p>
+			<p>{nl.admin.newCodeHint}</p>
+			<input
+				readonly
+				value={form.newCode.code}
+				aria-label={nl.admin.newCode(form.newCode.family)}
+			/>
+		</div>
+	{/if}
 
 	<form method="POST" action="?/invite" use:enhance>
 		<button class="primary">{nl.admin.invite}</button>

@@ -3,6 +3,9 @@ import { ADMIN_PASSWORD, FAMILY, PIN } from './global-setup';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
+// These tests share families (the friend's family from the first test): run them in order.
+test.describe.configure({ mode: 'serial' });
+
 test('the admin invites a friend; their family is separate', async ({ page, browser }) => {
 	// admin (signed in to /admin in the global setup): create an invite link
 	await page.goto('/admin');
@@ -96,24 +99,47 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	await expect(phone.getByRole('alert')).toHaveText('Gezinsnaam of code klopt niet.');
 	expect(PIN).not.toBe('vriend-1234');
 
+	// the friend forgot their code: the admin sets a new one, their phones are signed out
+	await phone.goto('/login');
+	await phone.getByLabel('Naam van je gezin').fill(family);
+	await phone.getByLabel('Gezinscode').fill('vriend-1234');
+	await phone.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(phone.getByRole('heading', { name: 'Wie ben je?' })).toBeVisible();
+	await page.goto('/admin');
+	await page
+		.getByRole('listitem')
+		.filter({ hasText: family })
+		.getByRole('button', { name: 'Naam wijzigen' })
+		.click();
+	page.once('dialog', (d) => void d.accept());
+	await page.getByRole('button', { name: 'Nieuwe gezinscode' }).click();
+	const newCode = await page
+		.getByRole('textbox', { name: `Nieuwe gezinscode voor ${family}` })
+		.inputValue();
+	expect(newCode).toMatch(/^[a-z2-9]{10}$/);
+	await phone.goto('/');
+	await expect(phone).toHaveURL(/\/login$/);
+	await phone.getByLabel('Naam van je gezin').fill(family);
+	await phone.getByLabel('Gezinscode').fill(newCode);
+	await phone.getByRole('button', { name: 'Aanmelden' }).click();
+	await expect(phone.getByRole('heading', { name: 'Wie ben je?' })).toBeVisible();
+
 	await friendCtx.close();
 	await second.close();
 });
 
 test('the admin can rename a family', async ({ page }) => {
+	// rename the friend's family from the first test (not the shared test family)
 	await page.goto('/admin');
-	const name = unique('Familie Nieuw');
-	// rename a fresh family created through an invite would need a second phone; rename ours and back
-	await page.getByRole('button', { name: 'Naam wijzigen' }).first().click();
-	const field = page.getByRole('textbox', { name: /Nieuwe naam voor/ });
-	const original = await field.inputValue();
-	await field.fill(name);
+	const row = page
+		.getByRole('listitem')
+		.filter({ hasText: /Familie Vriend/ })
+		.first();
+	await row.getByRole('button', { name: 'Naam wijzigen' }).click();
+	const name = unique('Familie Hernoemd');
+	await page.getByRole('textbox', { name: /Nieuwe naam voor/ }).fill(name);
 	await page.getByRole('button', { name: 'Bewaren' }).click();
 	await expect(page.getByText(name)).toBeVisible();
-	await page.getByRole('button', { name: 'Naam wijzigen' }).first().click();
-	await page.getByRole('textbox', { name: /Nieuwe naam voor/ }).fill(original);
-	await page.getByRole('button', { name: 'Bewaren' }).click();
-	await expect(page.getByText(original, { exact: false }).first()).toBeVisible();
 });
 
 test('/admin needs the admin password, not a family session', async ({ browser }) => {

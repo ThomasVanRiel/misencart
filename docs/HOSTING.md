@@ -1,8 +1,17 @@
 # Hosting
 
-MiseEnCart runs as one Docker container on a home server. A reverse proxy in front of it terminates HTTPS. This guide uses **nginx** with a free **Let's Encrypt** certificate from **certbot**.
+MiseEnCart runs as one Docker container on a home server, behind a reverse proxy that handles HTTPS. This guide uses **nginx** with a free **Let's Encrypt** certificate from **certbot**. One server can host your own family and, if you like, friends' families, each with their own separate list.
 
 Replace `boodschappen.example.com` with your own (sub)domain throughout.
+
+**What you'll set up**
+
+1. The container (section 1)
+2. DNS, a certificate and nginx (sections 2–4)
+3. On first start (section 5):
+   - your family, at `/setup`: family name, family code, your name;
+   - the admin password, at `/admin`: only for you, to invite friends and manage families.
+4. Optionally, invite friends (section 6)
 
 ## 1 · Run the container
 
@@ -15,9 +24,18 @@ docker compose up -d --build
 curl -s http://127.0.0.1:8091/health   # {"status":"ok"}
 ```
 
-The container is published on `127.0.0.1:8091` only (change `HOST_PORT` in `.env` if that port is taken), so it's reachable just from the server itself (and from nginx). The database lives in the Docker volume `misencart-data` at `/data/misencart.db`.
+Settings in `.env`:
 
-`ORIGIN` must match the public URL exactly (scheme + host, no trailing slash), otherwise SvelteKit rejects form submissions as cross-site.
+| Setting | What it does |
+|---|---|
+| `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
+| `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
+| `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
+| `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
+| `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |
+| `TRANSLATE_API_URL`, `TRANSLATE_API_KEY`, `TRANSLATE_MODEL` | Optional AI fallback for translating unknown ingredients in pasted recipes. Off when empty. Only ingredient names are sent. |
+
+All data lives in the Docker volume `misencart-data` (mounted at `/data`): one database file per family under `/data/households/`, a small `/data/system.db` that lists the families and holds the admin password, and `/data/backups/`.
 
 ## 2 · DNS
 
@@ -115,38 +133,79 @@ sudo ln -s /etc/nginx/sites-available/misencart.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-## 5 · First run: your family
+Notes:
 
-Open `https://boodschappen.example.com`. A fresh install sends you to **/setup**, which asks for a one-time **setup code**, so a stranger who finds the site first can't claim it. Get it from the log:
+- **Live updates** use Server-Sent Events on `/api/stream`. Without `proxy_buffering off`, changes from other phones arrive late or in bursts.
+- **Client IPs**: the app reads the last `X-Forwarded-For` hop (set by `proxy_add_x_forwarded_for`) to rate-limit wrong codes per IP, so a client can't spoof it. If nginx runs on another machine, drop `127.0.0.1:` from the port mapping in `docker-compose.yml` and firewall the port to the proxy's IP.
+- **Extra restrictions** (IP allow-lists, geo-blocking, fail2ban) can be added as usual.
+
+## 5 · First start: your family and the admin password
+
+A fresh install has no families and no admin password yet. Both are claimed with a one-time **setup code**, so a stranger who finds the site first can't take it over. The code is printed in the log on every start while something still needs setting up:
 
 ```sh
 docker compose logs misencart | grep "setup code"
+# [misencart] No family yet. Open /setup and enter this setup code: 3F9A1C27B0
+# [misencart] No admin password yet. Open /admin and enter this setup code: 3F9A1C27B0
 ```
 
-(or set `SETUP_CODE` in `.env` before the first start). Choose your **family name** and **family code** (at least 8 characters) and your name. Everyone in the family signs in once per phone with the family name and code, then picks their name under "Wie ben je?". Devices stay signed in for a year after their last use.
+(A random code changes on every restart. To choose one yourself, set `SETUP_CODE` in `.env` before starting.)
 
-Wrong codes are rate-limited: 5 attempts per IP and per family per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses. A wrong family name gets the same answer as a wrong code, so the login doesn't reveal which families exist.
+**Your family**: open `https://boodschappen.example.com`. You land on **/setup**:
 
-## 6 · Hosting friends: /admin
+1. Enter the setup code.
+2. Choose your **family name** (e.g. "Familie Peeters"). Everyone in your family signs in with this name.
+3. Choose the **family code** (at least 8 characters) and enter it twice. Share it with your family.
+4. Enter your own name.
 
-Families, invites and switching families off live on **`https://boodschappen.example.com/admin`**, which has its own **admin password**, separate from every family code. No family sees a link to it, and a family code doesn't open it.
+Others in your family then open the site on their phone, sign in with the family name and code, and pick their name under "Wie ben je?". A phone stays signed in for a year after its last use; the round button with your initial (top right) shows who the phone is and leads to Instellingen.
 
-The first time you open `/admin`, it asks for the setup code from the log (the server prints it while no admin password exists) and lets you choose the admin password (at least 12 characters):
+**The admin password**: open **`https://boodschappen.example.com/admin`**:
 
-```sh
-docker compose logs misencart | grep "admin password"
-```
+1. Enter the same setup code.
+2. Choose the **admin password** (at least 12 characters) and enter it twice.
 
-In `/admin` you can:
+That's yours alone: it is separate from every family code, nothing in the app links to `/admin`, and a family code doesn't open it. `/admin` stays signed in on that device for 30 days of use; "Afmelden" signs out.
 
-- **Uitnodiging maken**: a one-time link (valid 14 days) to send to a friend. They choose their own family name, code and names; their list, recipes and learning are completely separate, in their own database file.
-- see all families and how many people each has, rename a family, switch a family off (their data stays) or back on, and revoke unused invites.
+Wrong codes and passwords are rate-limited: 5 attempts per IP and per family per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses. A wrong family name gets the same answer as a wrong code, so the login doesn't reveal which families exist.
 
-There is no open sign-up. You can technically read every family's data on the server; tell your friends.
+## 6 · Hosting friends
 
-### Upgrading from a single-family install
+Friends don't need to host anything. Each invited family gets its own list, recipes, learning and loyalty cards, in its own database file. There is no open sign-up.
 
-Nothing to do: on start, an existing `/data/misencart.db` becomes the first (admin) family, called "Ons gezin". Existing phones stay signed in. Then open `/admin`, set the admin password (setup code from the log), and rename the family to the name you want to sign in with on new phones. Your existing code keeps working, even if it's shorter than 8 characters.
+**To invite a friend:**
+
+1. Open `/admin` and tap **Uitnodiging maken**.
+2. Copy the link and send it (it works once and for 14 days).
+3. Your friend opens it on their phone and chooses their own family name, family code and name, just like you did. The page tells them, honestly, that the server owner can in principle see their data, and links to the source code.
+4. They share their family name and code with their household; everyone signs in on `https://boodschappen.example.com`.
+
+**What you can do in `/admin`:**
+
+| Action | What happens |
+|---|---|
+| **Uitnodiging maken** | A new one-time link (14 days). |
+| **Intrekken** (under open invites) | An unused link stops working. |
+| **Naam wijzigen** | Renames a family; they sign in with the new name on new phones (signed-in phones are unaffected). |
+| **Nieuwe gezinscode** (under Naam wijzigen) | For a family that forgot its code: sets a new random code, shown once for you to pass on, and signs out all their phones. |
+| **Uitschakelen / Weer inschakelen** | A switched-off family can't sign in; their data stays. |
+
+Be honest with friends: whoever runs the server can technically read the families' data. The data isn't encrypted per family.
+
+## Upgrading from a single-family install
+
+Versions before multi-family hosting kept everything in `/data/misencart.db`. On the first start of a newer version:
+
+- that database becomes the first family, called **"Ons gezin"**, in place (nothing is moved);
+- existing phones stay signed in;
+- your existing family code keeps working, even if it's shorter than 8 characters.
+
+Then:
+
+1. `docker compose logs misencart | grep "admin password"` and open `/admin` to set the admin password (section 5).
+2. In `/admin`, tap **Naam wijzigen** on "Ons gezin" and give it the name your family will sign in with on new phones.
+
+Make sure phones are online and synced before updating: changes made without signal that are still waiting on a phone at that moment are discarded by this particular update.
 
 ## Updating
 
@@ -156,11 +215,11 @@ git pull
 docker compose up -d --build
 ```
 
-Database migrations run automatically when the container starts.
+Database migrations (system and every family) run automatically when the container starts.
 
 ## Backups
 
-The app backs up every family's database (and the small `system.db` that lists the families) every day by itself, using SQLite's online backup (safe while it runs), into `/data/backups/` inside the volume, named `<family>-<date>.db`. It keeps the newest 14 per family; set `BACKUP_KEEP` in `.env` to change that (`0` turns it off).
+The app backs up every family's database, and `system.db`, every day by itself, using SQLite's online backup (safe while it runs), into `/data/backups/`, named `<family>-<date>.db` and `system-<date>.db`. It keeps the newest 14 per file; change that with `BACKUP_KEEP`.
 
 Make one by hand:
 
@@ -174,4 +233,28 @@ Copy the backups off the machine regularly, for example nightly from cron:
 docker compose cp misencart:/data/backups ./misencart-backups
 ```
 
-To restore a family: stop the app, copy its backup over that family's file (`/data/households/<family>.db`, or `/data/misencart.db` for an upgraded install; delete the `-wal` / `-shm` files next to it), then start it again.
+**To restore a family**: stop the app (`docker compose stop`), copy its backup over that family's file (`/data/households/<family>.db`, or `/data/misencart.db` for an upgraded install) and delete the `-wal` / `-shm` files next to it, then start again (`docker compose start`). Restoring `system.db` brings back the list of families, invites and the admin password as they were.
+
+## Als het misloopt (troubleshooting)
+
+**I forgot the admin password.**
+
+```sh
+docker compose exec misencart node scripts/reset-admin.mjs
+docker compose restart misencart
+docker compose logs misencart | grep "admin password"
+```
+
+Then open `/admin` with the new setup code and choose a new password. Families and their data are not touched.
+
+**A family forgot its family code** (yours or a friend's): in `/admin`, tap **Naam wijzigen** on that family, then **Nieuwe gezinscode**. Pass the code on; their phones need to sign in again with it.
+
+**There's no setup code in the log.** It's only printed while a family or the admin password still needs setting up. Look further back (`docker compose logs misencart`), or restart to print a new one.
+
+**"Gezinsnaam of code klopt niet" although it's right.** Check the family name (case and accents don't matter, but the name does: maybe it was renamed in `/admin`), and whether the family was switched off.
+
+**"Te veel foute pogingen".** Wait 15 minutes (or an hour after many failures from different addresses). Restarting the app also clears the counters.
+
+**Forms fail with "Cross-site POST form submissions are forbidden".** `ORIGIN` in `.env` doesn't match the address in the browser exactly (`https://`, no trailing slash, same host). Fix it and `docker compose up -d`.
+
+**Other phones see changes late.** nginx is buffering `/api/stream`; check the `location = /api/stream` block from section 4.

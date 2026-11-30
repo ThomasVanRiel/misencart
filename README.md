@@ -54,7 +54,7 @@ cp .env.example .env   # set ORIGIN to your public URL
 docker compose up -d --build
 ```
 
-The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume (`/data/misencart.db`). `GET /health` reports status. See [docs/HOSTING.md](docs/HOSTING.md) for an nginx + certbot setup, first-run setup, updating and backups. On a phone, open the site and choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
+The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume. On the first start, use the setup code from `docker compose logs misencart | grep "setup code"` to create your family at `/setup` and your admin password at `/admin` (for inviting friends' families). The full guide, with nginx + certbot, inviting friends, updating, backups and troubleshooting, is in [docs/HOSTING.md](docs/HOSTING.md). On a phone, open the site and choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
 
 ## Development
 

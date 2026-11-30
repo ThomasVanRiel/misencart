@@ -220,3 +220,10 @@ export function revokeInvite(system: SystemDb, inviteId: number): void {
 		.where(and(eq(invites.id, inviteId), isNull(invites.usedAt)))
 		.run();
 }
+
+/** A readable random family code (no 0/O, 1/l/I), for resetting a forgotten one. */
+export function randomFamilyCode(length = 10): string {
+	const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+	const bytes = randomBytes(length);
+	return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+}
