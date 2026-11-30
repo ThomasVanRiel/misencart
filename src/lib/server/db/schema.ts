@@ -223,6 +223,19 @@ export const expiries = sqliteTable(
 	(t) => [index('expiries_item').on(t.itemId)]
 );
 
+export const CARD_FORMATS = ['code128', 'ean13', 'qr'] as const;
+export type CardFormat = (typeof CARD_FORMATS)[number];
+
+/** Loyalty cards and coupons shown at the checkout (e.g. Colruyt Xtra). */
+export const loyaltyCards = sqliteTable('loyalty_cards', {
+	id: integer('id').primaryKey(),
+	name: text('name').notNull(),
+	code: text('code').notNull(),
+	format: text('format', { enum: CARD_FORMATS }).notNull(),
+	position: integer('position').notNull().default(0),
+	createdAt: text('created_at').notNull().default(nowIso)
+});
+
 /** One walk through the shop for one list. */
 export const trips = sqliteTable(
 	'trips',
@@ -278,7 +291,9 @@ export const EVENT_TYPES = [
 	'recipe_saved',
 	'recipe_archived',
 	'trip_started',
-	'trip_ended'
+	'trip_ended',
+	'card_saved',
+	'card_removed'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -53,7 +53,9 @@ export type Mutation =
 	| {
 			id: string;
 			type: 'set_expiry';
-			itemId: number;
+			/** an existing product, or a name to find-or-create (dating something not on the list) */
+			itemId?: number;
+			name?: string;
 			date: string | null;
 			kind: 'use_by' | 'best_before';
 			entryId?: number;
@@ -66,6 +68,8 @@ export type Mutation =
 			listId: number;
 			mealIds: number[];
 			decisions: { itemId: number; decision: 'buy' | 'have' }[];
+			/** already on the list: don't add the recipe's amount, just link the meal */
+			share?: number[];
 	  };
 
 export type AddResult = { entryId: number; itemId: number; created: boolean; itemCreated: boolean };
@@ -207,7 +211,13 @@ export function parseMutation(raw: unknown): Mutation | string {
 				return 'invalid status';
 			return { id, type: 'mark_meal', mealId: raw.mealId, status: raw.status };
 		case 'set_expiry':
-			if (!isId(raw.itemId)) return 'invalid itemId';
+			if (raw.itemId !== undefined && !isId(raw.itemId)) return 'invalid itemId';
+			if (
+				raw.name !== undefined &&
+				(typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > MAX_NAME_LENGTH)
+			)
+				return 'invalid name';
+			if (raw.itemId === undefined && raw.name === undefined) return 'item needed';
 			if (raw.date !== null && !isIsoDate(raw.date)) return 'invalid date';
 			if (raw.kind !== 'use_by' && raw.kind !== 'best_before') return 'invalid kind';
 			if (raw.entryId !== undefined && !isId(raw.entryId)) return 'invalid entryId';
@@ -216,6 +226,7 @@ export function parseMutation(raw: unknown): Mutation | string {
 				id,
 				type: 'set_expiry',
 				itemId: raw.itemId,
+				name: raw.name,
 				date: raw.date,
 				kind: raw.kind,
 				entryId: raw.entryId,
@@ -239,7 +250,16 @@ export function parseMutation(raw: unknown): Mutation | string {
 					return 'invalid decision';
 				decisions.push({ itemId: d.itemId, decision: d.decision });
 			}
-			return { id, type: 'check', listId: raw.listId, mealIds: raw.mealIds, decisions };
+			if (raw.share !== undefined && (!Array.isArray(raw.share) || !raw.share.every(isId)))
+				return 'invalid share';
+			return {
+				id,
+				type: 'check',
+				listId: raw.listId,
+				mealIds: raw.mealIds,
+				decisions,
+				share: raw.share
+			};
 		}
 		default:
 			return 'unknown type';

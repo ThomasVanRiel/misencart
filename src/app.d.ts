@@ -6,7 +6,9 @@ declare global {
 		}
 		interface PageState {
 			/** Open bottom sheet; set via shallow routing so the back gesture closes it. */
-			sheet?: 'add' | 'entry' | 'meal' | 'addMeal';
+			sheet?: 'add' | 'entry' | 'meal' | 'addMeal' | 'perishable';
+			/** for sheet = 'perishable': the product being edited (absent = adding) */
+			itemId?: number;
 			/** for sheet = 'entry' */
 			entryId?: number;
 			/** for sheet = 'meal' */

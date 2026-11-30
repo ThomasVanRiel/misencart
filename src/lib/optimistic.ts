@@ -81,7 +81,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 				break;
 			case 'set_expiry':
 				entries = entries.map((e) =>
-					e.itemId === m.itemId
+					m.itemId !== undefined && e.itemId === m.itemId
 						? { ...e, expiry: m.date ? { date: m.date, kind: m.kind } : null, datedBefore: m.kind }
 						: e
 				);

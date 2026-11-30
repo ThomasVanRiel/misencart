@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PIN } from './global-setup';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -6,6 +7,12 @@ const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7
 async function startShopping(page: Page) {
 	await page.getByRole('button', { name: /Start met winkelen|Verder winkelen/ }).click();
 	await expect(page.getByRole('heading', { name: 'In de winkel' })).toBeVisible();
+}
+
+/** "Klaar met winkelen" ends the trip and shows the loyalty cards. */
+async function finish(page: Page) {
+	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await expect(page.getByRole('heading', { name: 'Klaar met winkelen' })).toBeVisible();
 }
 
 async function prepare(page: Page, names: string[]) {
@@ -45,7 +52,9 @@ test('shops: tick in place, not bought with a reason, finish', async ({ page }) 
 		'true'
 	);
 
-	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(page);
+	await expect(page.getByText('1 product gekocht')).toBeVisible();
+	await page.getByRole('link', { name: 'Naar de lijst' }).click();
 	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
 	await expect(page.getByRole('button', { name: `${a} bewerken` })).toBeHidden();
 	await expect(page.getByRole('button', { name: `${b} bewerken` })).toContainText(
@@ -73,7 +82,7 @@ test('swipe left marks "niet gekocht"; Ongedaan brings it back', async ({ page }
 		'aria-pressed',
 		'false'
 	);
-	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(page);
 });
 
 test('ticks made without signal are kept and sent later', async ({ page, context, browser }) => {
@@ -98,7 +107,7 @@ test('ticks made without signal are kept and sent later', async ({ page, context
 	await other.goto('/shop');
 	await expect(other.getByRole('button', { name: `${name} terugzetten` })).toBeVisible();
 	await other.close();
-	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(page);
 });
 
 test('a queued tick survives closing the tab', async ({ page, context }) => {
@@ -118,7 +127,7 @@ test('a queued tick survives closing the tab', async ({ page, context }) => {
 	await expect(again.getByRole('button', { name: `${name} terugzetten` })).toBeVisible({
 		timeout: 10_000
 	});
-	await again.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(again);
 });
 
 test('dates: long-press to add one; next time ticking offers the chips', async ({ page }) => {
@@ -162,7 +171,7 @@ test('dates: long-press to add one; next time ticking offers the chips', async (
 	await expect(wheel.getByRole('option', { selected: true })).toHaveText(picked);
 	await page.getByRole('button', { name: 'Klaar', exact: true }).click();
 	await page.getByRole('button', { name: `${name} afvinken` }).click();
-	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(page);
 
 	// next week: same product again
 	await prepare(page, [name]);
@@ -173,5 +182,46 @@ test('dates: long-press to add one; next time ticking offers the chips', async (
 		'aria-pressed',
 		'true'
 	);
-	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();
+	await finish(page);
+});
+
+test('adds something while shopping; additions by others show up marked new', async ({
+	page,
+	browser
+}) => {
+	const own = unique('Tiramisu');
+	await prepare(page, [unique('Basis')]);
+	await startShopping(page);
+
+	// impulse buy from the shop itself
+	await page.getByRole('button', { name: 'Iets toevoegen' }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(own);
+	await field.press('Enter');
+	await page.goBack();
+	await expect(page.getByRole('button', { name: `${own} afvinken` })).toContainText('nieuw');
+
+	// someone at home adds something
+	// a second phone, signed in separately
+	const otherContext = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		storageState: { cookies: [], origins: [] }
+	});
+	const other = await otherContext.newPage();
+	await other.goto('/login');
+	await other.getByLabel('Gezinscode').fill(PIN);
+	await other.getByRole('button', { name: 'Aanmelden' }).click();
+	await other.getByLabel(/Iemand anders|Jouw naam/).fill('Lies');
+	await other.getByRole('button', { name: 'Dat ben ik' }).click();
+	await other.getByRole('tab', { name: /Grote inkoop/ }).click();
+	const theirs = unique('Melkje');
+	await other.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const otherField = other.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await otherField.fill(theirs);
+	await otherField.press('Enter');
+
+	await expect(page.getByText(`Lies zette ${theirs} op de lijst`)).toBeVisible({ timeout: 5_000 });
+	await expect(page.getByRole('button', { name: `${theirs} afvinken` })).toContainText('nieuw');
+	await otherContext.close();
+	await finish(page);
 });

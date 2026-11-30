@@ -494,18 +494,19 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 			case 'remove_meal':
 				removeMeal(tx, actor, m.mealId);
 				break;
-			case 'set_expiry':
-				if (!tx.select({ id: items.id }).from(items).where(eq(items.id, m.itemId)).get())
-					throw new MutationError(404, 'item not found');
-				setExpiry(tx, actor, m);
+			case 'set_expiry': {
+				const item = resolveItem(tx, actor, m.itemId ? { id: m.itemId } : { name: m.name! });
+				setExpiry(tx, actor, { ...m, itemId: item.id });
 				break;
+			}
 			case 'check': {
 				const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();
 				if (!list) throw new MutationError(404, 'list not found');
 				result = applyCheck(tx, actor, {
 					listId: m.listId,
 					mealIds: m.mealIds,
-					decisions: new Map(m.decisions.map((d) => [d.itemId, d.decision]))
+					decisions: new Map(m.decisions.map((d) => [d.itemId, d.decision])),
+					share: new Set(m.share ?? [])
 				});
 				break;
 			}

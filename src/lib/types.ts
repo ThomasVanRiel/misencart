@@ -127,6 +127,8 @@ export interface WeekView {
 	suggestions: { recipeId: number; name: string; weeks: number }[];
 	/** "Tacos naar woensdag?" */
 	moveSuggestion: { mealId: number; title: string; itemName: string; date: string } | null;
+	/** every dated product, soonest first (not only recipe ingredients) */
+	perishables: { itemId: number; name: string; date: string; kind: 'use_by' | 'best_before' }[];
 }
 
 /** One pasted ingredient line on the import confirmation screen. */

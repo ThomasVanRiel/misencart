@@ -121,3 +121,25 @@ test('drags a meal to another day', async ({ page }) => {
 	await expect(page.getByText(new RegExp(`${title} naar maandag`))).toBeVisible();
 	await expect(monday).toContainText(title);
 });
+
+test('lists perishables by date, also products outside any recipe', async ({ page }) => {
+	const name = unique('Tiramisu');
+	await page.goto('/week');
+	await page.getByRole('button', { name: '+ Product met datum' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Houdbaar tot' });
+	await sheet.getByRole('textbox').fill(name);
+	await sheet.getByRole('button', { name: `+ ${name}` }).click();
+	const wheel = sheet.getByRole('listbox');
+	await wheel.focus();
+	await page.keyboard.press('ArrowDown');
+	await page.waitForTimeout(600);
+	await sheet.getByRole('button', { name: 'Bewaren' }).click();
+
+	const row = page.getByRole('button', {
+		name: `${name[0].toUpperCase()}${name.slice(1)}: datum wijzigen`
+	});
+	await expect(row).toContainText('te gebruiken tot');
+	await row.click();
+	await page.getByRole('button', { name: 'Opgebruikt · datum weg' }).click();
+	await expect(row).toBeHidden();
+});

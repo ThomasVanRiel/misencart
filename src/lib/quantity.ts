@@ -30,16 +30,40 @@ export type Qty = QtyPart[];
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
+/** Units that convert into each other: [small, large, factor]. */
+const FAMILIES: [Unit, Unit, number][] = [
+	['g', 'kg', 1000],
+	['ml', 'l', 1000]
+];
+
+function family(unit: Unit | null) {
+	return FAMILIES.find(([small, large]) => unit === small || unit === large);
+}
+
 /**
- * Merge `add` into `base`: same unit adds up, a new unit is appended,
- * and an unspecified amount leaves the other side unchanged.
+ * Merge `add` into `base`: amounts add up (also across g/kg and ml/l; the sum keeps the larger
+ * unit if either side used it), other units are kept side by side ("600 g + 1 pak"), and an
+ * unspecified amount leaves the other side unchanged.
  */
 export function mergeQty(base: Qty, add: Qty): Qty {
 	const result = base.map((p) => ({ ...p }));
 	for (const part of add) {
 		const same = result.find((p) => p.unit === part.unit);
-		if (same) same.value = round(same.value + part.value);
-		else result.push({ ...part });
+		if (same) {
+			same.value = round(same.value + part.value);
+			continue;
+		}
+		const fam = family(part.unit);
+		const related = fam && result.find((p) => p.unit !== null && family(p.unit) === fam);
+		if (fam && related) {
+			const [small, large, factor] = fam;
+			const inSmall = (p: QtyPart) => (p.unit === large ? p.value * factor : p.value);
+			const total = inSmall(related) + inSmall(part);
+			related.unit = related.unit === large || part.unit === large ? large : small;
+			related.value = round(related.unit === large ? total / factor : total);
+			continue;
+		}
+		result.push({ ...part });
 	}
 	return result;
 }

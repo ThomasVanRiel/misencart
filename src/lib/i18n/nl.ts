@@ -142,6 +142,9 @@ export const nl = {
 		expiryClose: 'Klaar',
 		expiryClear: 'Geen datum',
 		longPressHint: 'Lang drukken voor een houdbaarheidsdatum',
+		add: 'Iets toevoegen',
+		newOnList: 'nieuw',
+		addedWhileShopping: (who: string, name: string) => `${who} zette ${name} op de lijst`,
 		markNotBought: (name: string) => `${name}: niet gekocht`,
 		tickLabel: (name: string) => `${name} afvinken`,
 		untickLabel: (name: string) => `${name} terugzetten`,
@@ -152,6 +155,32 @@ export const nl = {
 		noTrip: 'Je bent niet aan het winkelen.',
 		start: 'Start met winkelen',
 		empty: 'De lijst is leeg.'
+	},
+
+	cards: {
+		title: 'Klantenkaarten',
+		back: '‹ Lijst',
+		finished: 'Klaar met winkelen',
+		finishedText: (n: number) =>
+			n === 1
+				? '1 product gekocht. Toon je kaart aan de kassa.'
+				: `${n} producten gekocht. Toon je kaart aan de kassa.`,
+		empty:
+			'Nog geen kaarten. Voeg je klantenkaart of een kortingsbon toe, dan staat hij hier klaar aan de kassa.',
+		add: '+ Kaart toevoegen',
+		edit: 'Bewerken',
+		done: 'Klaar',
+		name: 'Naam',
+		namePlaceholder: 'bv. Colruyt Xtra',
+		code: 'Code of nummer',
+		format: 'Soort code',
+		formats: { code128: 'Streepjescode', ean13: 'EAN-13 (13 cijfers)', qr: 'QR-code' },
+		save: 'Bewaren',
+		remove: (name: string) => `${name} verwijderen`,
+		confirmRemove: (name: string) => `${name} verwijderen?`,
+		invalid: 'Die code past niet bij deze soort. EAN-13 heeft 13 cijfers.',
+		toList: 'Naar de lijst',
+		open: 'Kaarten'
 	},
 
 	check: {
@@ -175,6 +204,10 @@ export const nl = {
 		reasonOptional: 'Optioneel in het recept',
 		bought: (when: string) => `${when} gekocht`,
 		markedOut: 'Op — net door jou aangevinkt',
+		onList: 'Al op de lijst',
+		onListHint: 'Vink uit om te delen met wat er al op staat.',
+		onListAdd: (now: string, to: string) => `Op de lijst ${now} → wordt ${to}`,
+		onListShared: (now: string) => `Gedeeld: ${now || 'wat op de lijst staat'} blijft`,
 		submit: (n: number) =>
 			n === 0
 				? 'Niets op de lijst zetten'
@@ -287,6 +320,21 @@ export const nl = {
 		moveText: (item: string, day: string) =>
 			`Dan is ${item.toLowerCase()} nog goed. ${day} is vrij.`,
 		moveButton: 'Verplaatsen',
+		perishables: 'Houdbaar',
+		perishablesHint: 'Wat binnenkort op moet, ook wat niet in een recept zit.',
+		addPerishable: '+ Product met datum',
+		useByShort: (day: string) => `te gebruiken tot ${day}`,
+		bestBeforeShort: (day: string) => `ten minste tot ${day}`,
+		expired: 'over datum',
+		editPerishable: (name: string) => `${name}: datum wijzigen`,
+		perishableSheet: {
+			title: 'Houdbaar tot',
+			product: 'Product',
+			search: 'Zoek of typ een product',
+			date: (name: string) => `Datum voor ${name}`,
+			save: 'Bewaren',
+			usedUp: 'Opgebruikt · datum weg'
+		},
 		mealSheet: {
 			dates: 'Houdbaarheid',
 			datesHint: 'Optioneel. Zo zie je welke maaltijd eerst moet.',

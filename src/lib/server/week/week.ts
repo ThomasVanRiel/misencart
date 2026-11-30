@@ -100,7 +100,10 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 		days,
 		carryOver,
 		suggestions: suggestions(db, today, plannedRecipes),
-		moveSuggestion: moveSuggestion(days, today)
+		moveSuggestion: moveSuggestion(days, today),
+		perishables: [...activeExpiries(db)]
+			.map(([itemId, e]) => ({ itemId, name: e.name, date: e.date, kind: e.kind }))
+			.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'nl'))
 	};
 }
 

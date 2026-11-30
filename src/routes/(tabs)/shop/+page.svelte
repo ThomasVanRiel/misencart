@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { ui } from '#lib/client/ui.svelte.ts';
@@ -56,6 +57,20 @@
 	}
 
 	const today = toIsoDate(new Date());
+	const isNew = (e: EntryView) => !!trip && e.createdAt > trip.startedAt;
+
+	// Someone else put something on the list while we're in the shop: say so.
+	let known: Set<number> | null = null;
+	$effect(() => {
+		const ids = entries.filter((e) => e.id > 0);
+		if (known) {
+			for (const e of ids) {
+				const by = e.addedBy.find((name) => name !== page.data.me);
+				if (!known.has(e.id) && isNew(e) && by) toasts.show(nl.shop.addedWhileShopping(by, e.name));
+			}
+		}
+		known = new Set(ids.map((e) => e.id));
+	});
 	/** entry whose date chips are open, and whether we asked (dated before) */
 	let dating = $state<{ entryId: number; asked: boolean } | null>(null);
 
@@ -87,8 +102,8 @@
 		if (!trip) return;
 		const [result] = await sync.send({ id: newMutationId(), type: 'end_trip', tripId: trip.id });
 		if (result?.ok) {
-			toasts.show(nl.shop.finished(inCart));
-			await goto(resolve('/(tabs)'));
+			// straight to the loyalty cards for the checkout
+			await goto(resolve(`/cards?klaar=${inCart}`));
 		} else toasts.show(nl.common.failed);
 	}
 
@@ -123,6 +138,21 @@
 		<div class="top">
 			<a href={resolve('/(tabs)')} class="back">{nl.shop.back}</a>
 			{#if awake}<span class="awake">{nl.shop.awake}</span>{/if}
+			<a class="cards" href={resolve('/cards')}>{nl.cards.open}</a>
+			<button type="button" class="add" aria-label={nl.shop.add} onclick={app.openAdd}>
+				<svg
+					width="22"
+					height="22"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.4"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d="M12 5v14M5 12h14" />
+				</svg>
+			</button>
 		</div>
 		<div class="title">
 			<h1>{nl.shop.title}</h1>
@@ -163,6 +193,7 @@
 						{#each grouped.unplaced as entry (entry.id)}
 							<ShopRow
 								{entry}
+								isNew={isNew(entry)}
 								sub={sub(entry)}
 								ontoggle={() => toggle(entry)}
 								onnotbought={(r: NotBoughtReason | null) => markNotBought(entry, r)}
@@ -193,6 +224,7 @@
 						{#each grouped.placed as { entry, gapBefore } (entry.id)}
 							<ShopRow
 								{entry}
+								isNew={isNew(entry)}
 								{gapBefore}
 								sub={sub(entry)}
 								ontoggle={() => toggle(entry)}
@@ -269,7 +301,33 @@
 		text-decoration: none;
 	}
 
+	.cards {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		padding: 0 10px;
+		font-size: 14px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.add {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--touch);
+		height: var(--touch);
+		border: 0;
+		border-radius: 22px;
+		background: var(--c-primary);
+		color: #fff;
+		cursor: pointer;
+	}
+
 	.awake {
+		flex: 1;
+		padding-right: 10px;
+		text-align: right;
 		font-size: 12px;
 		color: var(--c-muted);
 	}

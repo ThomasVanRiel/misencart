@@ -21,6 +21,8 @@
 		onlongpress?: () => void;
 		/** extra content under the row (date chips) */
 		extra?: Snippet;
+		/** added to the list during this trip */
+		isNew?: boolean;
 	}
 
 	let {
@@ -31,7 +33,8 @@
 		onnotbought,
 		onundo,
 		onlongpress,
-		extra
+		extra,
+		isNew = false
 	}: Props = $props();
 	const LONG_PRESS_MS = 550;
 	let pressTimer: ReturnType<typeof setTimeout> | undefined;
@@ -137,9 +140,8 @@
 			<span class="mark off" aria-hidden="true"></span>
 		{/if}
 		<span class="t">
-			<span class:done={bought}>
-				{entry.name}{#if qty}&nbsp;{qty}{/if}
-			</span>
+			<!-- prettier-ignore -->
+			<span class:done={bought}>{entry.name}{#if qty}&nbsp;{qty}{/if}{#if isNew && !bought}<span class="new">{nl.shop.newOnList}</span>{/if}</span>
 			{#if notBought}
 				<span class="s warn">{nl.shop.notBoughtRow}</span>
 			{:else if sub && !bought}
@@ -264,6 +266,20 @@
 		font-size: 18px;
 		font-weight: 500;
 		min-width: 0;
+	}
+
+	.new {
+		display: inline-block;
+		margin-left: 8px;
+		padding: 2px 7px;
+		border-radius: 6px;
+		background: #e8ecf7;
+		color: #2c4a8c;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		vertical-align: 2px;
 	}
 
 	.done {

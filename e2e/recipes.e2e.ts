@@ -96,3 +96,33 @@ test('deletes a recipe', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
 	await expect(page.getByRole('link', { name: new RegExp(recipe) })).toBeHidden();
 });
+
+test('products already on the list can be shared instead of added', async ({ page }) => {
+	const veg = unique('Bloemkool');
+	const Veg = veg[0].toUpperCase() + veg.slice(1);
+	// one on the list already
+	await page.goto('/');
+	await page.getByRole('tab', { name: /Wekelijks/ }).click();
+	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(`1 ${veg}`);
+	await field.press('Enter');
+	await page.goBack();
+
+	const recipe = unique('Soep');
+	await createRecipe(page, recipe, [`1 ${veg}`]);
+	await page.getByRole('link', { name: new RegExp(recipe) }).click();
+	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
+
+	const row = page.getByRole('button', { name: new RegExp(Veg) });
+	await expect(page.getByRole('heading', { name: 'Al op de lijst' })).toBeVisible();
+	await expect(row).toContainText('×1 → wordt ×2');
+	await row.click(); // share
+	await expect(row).toContainText('Gedeeld');
+	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+	await page.getByRole('tab', { name: /Wekelijks/ }).click();
+	const entry = page.getByRole('button', { name: `${Veg} bewerken` });
+	await expect(entry).toContainText('×1');
+	await expect(entry).toContainText(recipe);
+});

@@ -147,3 +147,20 @@ describe('expiry dates end to end', () => {
 		expect(getListView(db).entries[0]).toMatchObject({ expiry: null, datedBefore: 'use_by' });
 	});
 });
+
+describe('perishables on the week', () => {
+	it('lists every dated product soonest first, also ones not in any meal, created by name', () => {
+		const db = openDb(':memory:');
+		migrateDb(db);
+		seed(db);
+		let n = 0;
+		const run = (m: Record<string, unknown>) =>
+			applyMutation(db, { memberId: null }, { id: `perishable-${++n}`, ...m } as Mutation);
+		run({ type: 'set_expiry', name: 'tiramisu', date: '2026-12-03', kind: 'use_by' });
+		run({ type: 'set_expiry', name: 'Yoghurt', date: '2026-12-01', kind: 'best_before' });
+		expect(getWeekView(db, '2026-11-30').perishables).toEqual([
+			expect.objectContaining({ name: 'Yoghurt', date: '2026-12-01', kind: 'best_before' }),
+			expect.objectContaining({ name: 'Tiramisu', date: '2026-12-03', kind: 'use_by' })
+		]);
+	});
+});

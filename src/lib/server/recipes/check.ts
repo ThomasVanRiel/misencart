@@ -34,8 +34,19 @@ export interface CheckView {
 	meals: { id: number; title: string; addedBy: string | null }[];
 	/** lines to decide on, "Te kopen" and "Wellicht in huis" */
 	lines: CheckLine[];
-	/** products already on the list: merged without asking */
-	onList: { itemId: number; name: string; qty: Qty }[];
+	/**
+	 * Products already on the list. Ticked: the recipe's amount is added; unticked: shared (the
+	 * meal is linked to the entry, the amount stays).
+	 */
+	onList: {
+		itemId: number;
+		name: string;
+		qty: Qty;
+		/** amount on the list now */
+		listQty: Qty;
+		meals: string[];
+		mealIds: number[];
+	}[];
 }
 
 const STAPLES = new Set(COLD_START_STAPLES.map(normalizeName));
@@ -110,14 +121,15 @@ function lastBought(db: Reader, itemIds: number[]): Map<number, string> {
 	return new Map(rows.map((r) => [r.itemId!, r.at]));
 }
 
-function openItemIds(db: Reader, listId: number): Set<number> {
-	return new Set(
+/** Open entries on the list: item → current amount. */
+function openItemIds(db: Reader, listId: number): Map<number, Qty> {
+	return new Map(
 		db
-			.select({ itemId: listEntries.itemId })
+			.select({ itemId: listEntries.itemId, qty: listEntries.qty })
 			.from(listEntries)
 			.where(and(eq(listEntries.listId, listId), eq(listEntries.status, 'open')))
 			.all()
-			.map((r) => r.itemId)
+			.map((r) => [r.itemId, r.qty])
 	);
 }
 
@@ -162,8 +174,16 @@ export function getCheckView(db: Reader, listId: number, mealIds?: number[]): Ch
 	const lines: CheckLine[] = [];
 	const onList: CheckView['onList'] = [];
 	for (const [itemId, g] of groups) {
-		if (onListIds.has(itemId)) {
-			onList.push({ itemId, name: g.name, qty: g.qty });
+		const listed = onListIds.get(itemId);
+		if (listed) {
+			onList.push({
+				itemId,
+				name: g.name,
+				qty: g.qty,
+				listQty: listed,
+				meals: countTitles(g.titles),
+				mealIds: g.mealIds
+			});
 			continue;
 		}
 		const { decision, reason } = initialDecision({
@@ -200,10 +220,15 @@ export function countTitles(titles: string[]): string[] {
 export function applyCheck(
 	tx: Tx,
 	actor: Actor,
-	input: { listId: number; mealIds: number[]; decisions: Map<number, Decision> }
+	input: {
+		listId: number;
+		mealIds: number[];
+		decisions: Map<number, Decision>;
+		/** products already on the list whose amount should not grow (shared between meals) */
+		share?: Set<number>;
+	}
 ): { added: number } {
 	const view = getCheckView(tx, input.listId, input.mealIds);
-	const rows = pendingRows(tx, input.mealIds);
 	let added = 0;
 
 	const record = (itemId: number, mealIds: number[], decision: Decision) => {
@@ -235,10 +260,16 @@ export function applyCheck(
 	}
 
 	for (const item of view.onList) {
-		const mealIds = [...new Set(rows.filter((r) => r.itemId === item.itemId).map((r) => r.mealId))];
-		addToList(tx, actor, { listId: input.listId, itemId: item.itemId, qty: item.qty, mealIds });
-		record(item.itemId, mealIds, 'buy');
-		added++;
+		// shared: link the meal to the entry without adding to the amount
+		const shared = input.share?.has(item.itemId) ?? false;
+		addToList(tx, actor, {
+			listId: input.listId,
+			itemId: item.itemId,
+			qty: shared ? [] : item.qty,
+			mealIds: item.mealIds
+		});
+		record(item.itemId, item.mealIds, 'buy');
+		if (!shared) added++;
 	}
 	return { added };
 }

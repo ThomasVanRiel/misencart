@@ -123,14 +123,52 @@ describe('check screen', () => {
 		expect(line('Kippendijen').decision).toBe('buy');
 	});
 
-	it('merges products already on the list without asking', () => {
+	it('shows products already on the list separately, with the amount on the list', () => {
 		run({ type: 'add', listId: weekly, item: { name: 'Uien' }, qty: [{ value: 1, unit: null }] });
-		plan(saveRecipe(db, actor, curry));
+		const meal = plan(saveRecipe(db, actor, curry));
 		const view = getCheckView(db, weekly);
 		expect(view.lines.some((l) => l.name === 'Uien')).toBe(false);
 		expect(view.onList).toEqual([
-			{ itemId: itemId('Uien'), name: 'Uien', qty: [{ value: 2, unit: null }] }
+			{
+				itemId: itemId('Uien'),
+				name: 'Uien',
+				qty: [{ value: 2, unit: null }],
+				listQty: [{ value: 1, unit: null }],
+				meals: ['Kipcurry'],
+				mealIds: [meal]
+			}
 		]);
+	});
+
+	it('shares a product already on the list: meal linked, amount unchanged', () => {
+		run({
+			type: 'add',
+			listId: weekly,
+			item: { name: 'Bloemkool' },
+			qty: [{ value: 1, unit: null }]
+		});
+		const soup = saveRecipe(db, actor, {
+			name: 'Bloemkoolsoep',
+			servings: 4,
+			instructions: null,
+			ingredients: [
+				{ item: { name: 'Bloemkool' }, qty: [{ value: 1, unit: null }], optional: false }
+			]
+		});
+		const meal = plan(soup);
+		expect(
+			run({
+				type: 'check',
+				listId: weekly,
+				mealIds: [meal],
+				decisions: [],
+				share: [itemId('Bloemkool')]
+			})
+		).toEqual({ added: 0 });
+		const entry = getListView(db).entries.find((e) => e.name === 'Bloemkool')!;
+		expect(entry.qty).toEqual([{ value: 1, unit: null }]);
+		expect(entry.meals).toEqual(['Bloemkoolsoep']);
+		expect(getCheckView(db, weekly).meals).toEqual([]);
 	});
 
 	it('applies decisions: buys go on the list with meal sources, the meal is checked', () => {

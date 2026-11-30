@@ -56,6 +56,9 @@
 {/if}
 
 <p class="device">
+	<a href={resolve('/cards')}>{nl.cards.title}</a>
+</p>
+<p class="device">
 	{nl.auth.thisDevice(data.me ?? '')} · <a href={resolve('/who')}>{nl.auth.change}</a>
 </p>
 

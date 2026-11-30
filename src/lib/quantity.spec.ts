@@ -14,6 +14,21 @@ describe('mergeQty', () => {
 		]);
 	});
 
+	it('adds related units (g/kg, ml/l), keeping the larger unit', () => {
+		expect(mergeQty([{ value: 1, unit: 'kg' }], [{ value: 500, unit: 'g' }])).toEqual([
+			{ value: 1.5, unit: 'kg' }
+		]);
+		expect(mergeQty([{ value: 600, unit: 'g' }], [{ value: 1, unit: 'kg' }])).toEqual([
+			{ value: 1.6, unit: 'kg' }
+		]);
+		expect(mergeQty([{ value: 250, unit: 'ml' }], [{ value: 0.5, unit: 'l' }])).toEqual([
+			{ value: 0.75, unit: 'l' }
+		]);
+		expect(mergeQty([{ value: 600, unit: 'g' }], [{ value: 400, unit: 'g' }])).toEqual([
+			{ value: 1000, unit: 'g' }
+		]);
+	});
+
 	it('keeps different units side by side', () => {
 		expect(mergeQty([{ value: 600, unit: 'g' }], [{ value: 1, unit: 'pak' }])).toEqual([
 			{ value: 600, unit: 'g' },

@@ -43,6 +43,13 @@
       "when": 1796034430336,
       "tag": "0005_expiries",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796043068612,
+      "tag": "0006_loyalty_cards",
+      "breakpoints": true
     }
   ]
 }

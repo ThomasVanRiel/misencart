@@ -7,10 +7,19 @@
 	import { useApp } from '#lib/client/view.ts';
 	import AddMealSheet from '#lib/components/AddMealSheet.svelte';
 	import MealSheet from '#lib/components/MealSheet.svelte';
+	import PerishableSheet from '#lib/components/PerishableSheet.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import type { MealView } from '#lib/types.ts';
-	import { dayLong, dayShort, daysBetween, weekRange, type IsoDate } from '#lib/week.ts';
+	import {
+		addDays,
+		dayLong,
+		dayMonth,
+		dayShort,
+		daysBetween,
+		weekRange,
+		type IsoDate
+	} from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -373,6 +382,41 @@
 {/if}
 <p class="hint">{nl.week.hint}</p>
 
+<section>
+	<h2>{nl.week.perishables}</h2>
+	<p class="hint sec">{nl.week.perishablesHint}</p>
+	{#if data.week.perishables.length}
+		<ul class="box perishables">
+			{#each data.week.perishables as p (p.itemId)}
+				{@const urgent = p.kind === 'use_by' && p.date <= addDays(data.week.today, 1)}
+				<li>
+					<button
+						type="button"
+						aria-label={nl.week.editPerishable(p.name)}
+						onclick={() => void pushState('', { sheet: 'perishable', itemId: p.itemId })}
+					>
+						<span class="title">{p.name}</span>
+						<span class="when" class:warn={urgent}>
+							{p.date < data.week.today
+								? nl.week.expired
+								: p.kind === 'use_by'
+									? nl.week.useByShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)
+									: nl.week.bestBeforeShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)}
+						</span>
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+	<button
+		type="button"
+		class="add-perishable"
+		onclick={() => void pushState('', { sheet: 'perishable' })}
+	>
+		{nl.week.addPerishable}
+	</button>
+</section>
+
 {#if data.week.suggestions.length}
 	<section>
 		<h2>{nl.week.suggestions}</h2>
@@ -415,6 +459,27 @@
 	onremove={() => mealInSheet && remove(mealInSheet)}
 	ondate={(itemId: number, date: string, kind: 'use_by' | 'best_before') =>
 		mealInSheet && setDate(mealInSheet, itemId, date, kind)}
+/>
+<PerishableSheet
+	open={page.state.sheet === 'perishable'}
+	current={page.state.itemId
+		? data.week.perishables.find((p) => p.itemId === page.state.itemId)
+		: undefined}
+	catalog={app.view().catalog}
+	today={data.week.today}
+	onclose={() => history.back()}
+	onsave={(
+		item: { itemId: number } | { name: string },
+		date: IsoDate,
+		kind: 'use_by' | 'best_before'
+	) => {
+		history.back();
+		void send({ id: newMutationId(), type: 'set_expiry', ...item, date, kind });
+	}}
+	onclear={(itemId: number) => {
+		history.back();
+		void send({ id: newMutationId(), type: 'set_expiry', itemId, date: null, kind: 'use_by' });
+	}}
 />
 <AddMealSheet
 	open={page.state.sheet === 'addMeal'}
@@ -702,6 +767,55 @@
 
 	.carry .hint {
 		margin: -4px 0 0;
+	}
+
+	.hint.sec {
+		margin: -4px 0 0;
+	}
+
+	.perishables li {
+		border-bottom: 1px solid var(--c-border);
+	}
+
+	.perishables li:last-child {
+		border-bottom: 0;
+	}
+
+	.perishables button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		width: 100%;
+		min-height: 48px;
+		padding: 4px 14px;
+		border: 0;
+		background: none;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.when {
+		font-size: 13px;
+		color: var(--c-muted);
+	}
+
+	.when.warn {
+		color: var(--c-warn);
+		font-weight: 600;
+	}
+
+	.add-perishable {
+		align-self: flex-start;
+		min-height: var(--touch);
+		padding: 0 14px;
+		border: 1px dashed var(--c-control);
+		border-radius: var(--radius);
+		background: none;
+		color: var(--c-primary-dark);
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
 	}
 
 	.chips {

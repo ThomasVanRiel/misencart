@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvelteMap } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { sync } from '#lib/client/sync.svelte.ts';
@@ -9,6 +9,7 @@
 	import { relativeTime } from '#lib/format.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId } from '#lib/mutations.ts';
+	import { formatQty, mergeQty } from '#lib/quantity.ts';
 	import type { PageProps } from './$types';
 
 	type Line = PageProps['data']['check']['lines'][number];
@@ -25,7 +26,11 @@
 	let saving = $state(false);
 
 	const isChecked = (l: Line) => choices.get(l.itemId) ?? l.decision === 'buy';
-	const count = $derived(check.lines.filter(isChecked).length + check.onList.length);
+	/** products already on the list the person chose to share (not add to) */
+	const shared = new SvelteSet<number>();
+	const count = $derived(
+		check.lines.filter(isChecked).length + check.onList.filter((o) => !shared.has(o.itemId)).length
+	);
 	const visibleMaybe = $derived(expanded ? maybe : maybe.slice(0, COLLAPSED));
 
 	function reason(l: Line): string {
@@ -49,7 +54,8 @@
 			decisions: check.lines.map((l) => ({
 				itemId: l.itemId,
 				decision: isChecked(l) ? ('buy' as const) : ('have' as const)
-			}))
+			})),
+			share: [...shared]
 		});
 		saving = false;
 		if (result?.ok && 'added' in result.result) {
@@ -124,6 +130,38 @@
 							checked={isChecked(line)}
 							warn
 							ontoggle={() => choices.set(line.itemId, !isChecked(line))}
+						/>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if check.onList.length}
+			<section>
+				<div class="head-col">
+					<div class="head"><h2>{nl.check.onList}</h2></div>
+					<p class="hint">{nl.check.onListHint}</p>
+				</div>
+				<ul class="box">
+					{#each check.onList as item (item.itemId)}
+						{@const add = !shared.has(item.itemId)}
+						<CheckRow
+							name={item.name}
+							sub={[
+								item.meals.join(', '),
+								add
+									? nl.check.onListAdd(
+											formatQty(item.listQty) || '–',
+											formatQty(mergeQty(item.listQty, item.qty))
+										)
+									: nl.check.onListShared(formatQty(item.listQty))
+							]
+								.filter(Boolean)
+								.join(' · ')}
+							qty={item.qty}
+							checked={add}
+							ontoggle={() =>
+								shared.has(item.itemId) ? shared.delete(item.itemId) : shared.add(item.itemId)}
 						/>
 					{/each}
 				</ul>
