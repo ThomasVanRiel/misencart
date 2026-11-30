@@ -11,8 +11,8 @@ read and change a family's list, week and recipes, through the
 
 - "Zet melk, 2 uien en koffie op de lijst."
 - "Wat staat er nog op de wekelijkse lijst?"
-- "Plan deze week vier avondmaaltijden die we al even niet gemaakt hebben en zet wat ontbreekt op
-  de lijst."
+- "Woensdag eten we lasagne." / "Plan deze week vier avondmaaltijden die we al even niet
+  gemaakt hebben." (meals only; a person checks the ingredients, see below)
 - "Importeer dit recept: <url or pasted text>."
 - "Vervalt er iets? Moet er een maaltijd verschuiven?"
 
@@ -22,11 +22,15 @@ both need a token-authenticated, non-cookie way in, which this adds.
 ## Principles
 
 - **A thin wrapper.** Every tool calls the existing server functions (`applyMutation`,
-  `getListView`, `getWeekView`, `applyCheck`, `importRecipe`, …). No new business logic in the
+  `getListView`, `getWeekView`, `addMeal`, `importRecipe`, …). No new business logic in the
   MCP layer. Anything a tool needs that isn't a function yet gets extracted from the route or
   form action first, so the UI and MCP share it.
 - **Same product rules.** Tools take names, not categories or aisles. Optional fields stay
   optional. Item names are Dutch, just as if typed in the add sheet; tool descriptions are English.
+- **A person checks meal ingredients.** Agents don't know what's in the cupboard. Adding a meal
+  through MCP never puts its ingredients on the list; the meal stays pending check, and the
+  existing pending-check dot, banner and "Start met winkelen" reminder ask someone in the house to
+  go through the check screen. There is no MCP tool that applies a check.
 - **Events, idempotency, live updates.** Writes go through the same functions, so events are
   logged in the same transaction. Every write tool calls `publish(householdId, …)` afterwards,
   like `src/routes/api/mutations/+server.ts` does, so phones update live. Mutations carry a
@@ -48,7 +52,7 @@ Table `api_tokens` in the family DB (`src/lib/server/db/schema.ts`, new migratio
 | `id` | pk |
 | `label` | free text, required in the form (it's the only thing typed) |
 | `member_id` | who the agent acts as; defaults to the member creating it; events show this member |
-| `scope` | `read` \| `add` \| `full` (default `full`; `add` = read the list + add items only, for voice and kitchen devices) |
+| `scope` | `read` \| `add` \| `full` (default `full`; `add` = read the list, add items and add meals, for voice and kitchen devices) |
 | `token_hash` | sha256 of the token, unique; the token is shown **once** at creation |
 | `created_at`, `last_used_at` | `last_used_at` touched at most daily, like sessions |
 | `revoked_at` | revoke = set this; keep the row for the audit trail |
@@ -113,7 +117,7 @@ scope allows (don't even list the others).
 |---|---|---|
 | `get_week` | r f | `getWeekView` (meals per day, made / not made, expiry warnings) |
 | `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") |
-| `add_meal` | f | `addMeal` (recipe id or free text, date) |
+| `add_meal` | a f | `addMeal` (recipe id or free text, date); the meal stays pending check, nothing is added to the list |
 | `move_meal` / `mark_meal` / `remove_meal` | f | `moveMeal` / `markMeal` / `removeMeal` |
 | `get_expiring` | r f | `activeExpiries` + `suggestMove` |
 
@@ -121,11 +125,13 @@ scope allows (don't even list the others).
 
 | tool | scope | backed by |
 |---|---|---|
-| `get_check` | r f | `getCheckView`: ingredients for pending meals, split into "op de lijst" and "Wellicht in huis" with reasons |
-| `apply_check` | f | `applyCheck`: the agent passes which "Wellicht in huis" lines to add anyway, or uses the learned default |
+| `get_check` | r f | `getCheckView`, read-only: which meals still need checking and what's likely needed, so an agent can answer "moet er nog iets nagekeken worden?" |
 
-The agent must not bypass the check screen's skip learning: adding meal ingredients goes through
-`apply_check`, not through `add_items`.
+Deliberately **no** `apply_check`. Agents can't know what's in the cupboard, so only a person
+moves meal ingredients onto the list, in the check screen. Agents also must not work around this
+by adding a recipe's ingredients with `add_items`; say so in the `add_meal` and `add_items` tool
+descriptions ("adding a meal does not add its ingredients; someone checks them in the app").
+`add_items` stays for things the person names explicitly.
 
 ### Recipes
 
@@ -186,7 +192,7 @@ Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
        integration test
 4. [ ] Remaining list tools + `search_products`, `get_regulars`
 5. [ ] Week + expiry tools; extract shared functions from week form actions where needed
-6. [ ] Check tools (`get_check`, `apply_check`)
+6. [ ] `get_check` (read-only); test that `add_meal` via MCP leaves the list unchanged and the meal pending check
 7. [ ] Recipe tools (`list`, `get`, `import`, `save`)
 8. [ ] Docs: client setup, HOSTING.md nginx note, CLAUDE.md/DESIGN.md privacy wording,
        ROADMAP ticks
