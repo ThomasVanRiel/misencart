@@ -410,6 +410,9 @@ export const nl = {
 		inviteIntro:
 			'Je bent uitgenodigd voor MiseEnCart. Kies een naam voor je gezin en een gezinscode; daarmee melden je huisgenoten zich aan.',
 		inviteInvalid: 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe link.',
+		honestTitle: 'Eerlijk is eerlijk',
+		honestText:
+			'Dit draait op de server van wie je uitnodigde. Die kan jullie lijst, recepten en klantenkaarten in principe inkijken. We gaan ervan uit dat die betere dingen te doen heeft dan bij te houden hoeveel choco jullie kopen.',
 		family: (name: string) => `Gezin: ${name}`,
 		nameRequired: 'Vul je naam in.',
 		start: 'Starten',

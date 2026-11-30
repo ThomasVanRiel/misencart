@@ -18,6 +18,12 @@
 		<p class="error" role="alert">{nl.auth.inviteInvalid}</p>
 		<a class="primary link" href={resolve('/login')}>{nl.auth.login}</a>
 	{:else}
+		{#if invite}
+			<aside class="honest">
+				<b>{nl.auth.honestTitle}</b>
+				<span>{nl.auth.honestText}</span>
+			</aside>
+		{/if}
 		<form method="POST">
 			{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 			{#if data.kind === 'first'}
@@ -63,6 +69,23 @@
 </AuthPage>
 
 <style>
+	.honest {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px 14px;
+		border-radius: var(--radius);
+		background: var(--c-surface);
+		border: 1px dashed var(--c-control);
+		font-size: 13px;
+		color: var(--c-muted);
+	}
+
+	.honest b {
+		font-size: 14px;
+		color: var(--c-ink);
+	}
+
 	.link {
 		display: flex;
 		align-items: center;

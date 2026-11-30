@@ -28,6 +28,11 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	const friend = await friendCtx.newPage();
 	await friend.goto(link);
 	await expect(friend.getByRole('heading', { name: 'Welkom!' })).toBeVisible();
+	// honest about what the server owner can see
+	await expect(friend.getByText('Eerlijk is eerlijk')).toBeVisible();
+	await expect(
+		friend.getByText(/kan jullie lijst, recepten en klantenkaarten in principe inkijken/)
+	).toBeVisible();
 	const family = unique('Familie Vriend');
 	await friend.getByLabel('Naam van je gezin').fill(FAMILY); // taken
 	await friend.getByLabel('Gezinscode (minstens 8 tekens)').fill('vriend-1234');
