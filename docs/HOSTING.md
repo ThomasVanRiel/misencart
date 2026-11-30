@@ -31,11 +31,25 @@ Settings in `.env`:
 | `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
+| `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |
 | `TRANSLATE_API_URL`, `TRANSLATE_API_KEY`, `TRANSLATE_MODEL` | Optional AI fallback for translating unknown ingredients in pasted recipes. Off when empty. Only ingredient names are sent. |
 
-All data lives in the Docker volume `misencart-data` (mounted at `/data`): one database file per family under `/data/households/`, a small `/data/system.db` that lists the families and holds the admin password, and `/data/backups/`.
+All data lives in `/data` inside the container: one database file per family under `/data/households/`, a small `/data/system.db` that lists the families and holds the admin password, and `/data/backups/`. On the server that is the Docker volume `misencart-data` (`docker volume inspect misencart_misencart-data --format '{{ .Mountpoint }}'`), or the folder in `DATA_PATH`.
+
+To move existing data from the volume to a folder:
+
+```sh
+docker compose down
+mkdir -p ~/misencart-data
+sudo cp -a "$(docker volume inspect misencart_misencart-data --format '{{ .Mountpoint }}')/." ~/misencart-data/
+sudo chown -R 1000:1000 ~/misencart-data
+echo "DATA_PATH=$HOME/misencart-data" >> .env
+docker compose up -d
+```
+
+Once the app runs fine from the folder, `docker volume rm misencart_misencart-data` removes the old copy.
 
 ## 2 · DNS
 

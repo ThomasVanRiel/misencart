@@ -23,7 +23,10 @@ services:
       # Drop "127.0.0.1:" if the proxy runs on another host.
       - '127.0.0.1:${HOST_PORT:-8091}:3000'
     volumes:
-      - misencart-data:/data
+      # Where the data lives on the server. Default: the Docker volume "misencart-data".
+      # Set DATA_PATH to a folder (e.g. /home/you/misencart-data) to keep it there instead;
+      # the folder must be owned by uid 1000 (the container's node user).
+      - ${DATA_PATH:-misencart-data}:/data
 
 volumes:
   misencart-data:
