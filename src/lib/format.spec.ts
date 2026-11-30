@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { qtyToText, relativeTime, segments } from './format';
+import { qtyToText, relativeTime, segments, shortWeekday } from './format';
 
 describe('relativeTime', () => {
 	const now = new Date(2026, 10, 30, 10, 0);
@@ -44,5 +44,12 @@ describe('segments', () => {
 			{ text: 'jes', hit: false }
 		]);
 		expect(segments('Melk', [])).toEqual([{ text: 'Melk', hit: false }]);
+	});
+});
+
+describe('shortWeekday', () => {
+	it('gives Dutch two-letter days', () => {
+		expect(shortWeekday(new Date(2026, 10, 30, 12).toISOString())).toBe('ma');
+		expect(shortWeekday(new Date(2026, 11, 6, 12).toISOString())).toBe('zo');
 	});
 });

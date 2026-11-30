@@ -130,7 +130,11 @@
 		});
 	}
 
+	/** shop mode is full screen: no tab bar, no add button */
+	const shopping = $derived(page.route.id === '/(tabs)/shop');
+
 	onMount(() => {
+		void sync.restore();
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const refresh = () => {
 			clearTimeout(timer);
@@ -162,19 +166,36 @@
 		};
 	});
 
-	provideApp({ view: () => view, openAdd, add, planRecipe, openEntry, tick });
+	async function startShopping(listId: number) {
+		const [result] = await send({ id: newMutationId(), type: 'start_trip', listId });
+		if (result?.ok) await goto(resolve('/(tabs)/shop'));
+	}
+
+	provideApp({
+		view: () => view,
+		openAdd,
+		add,
+		planRecipe,
+		openEntry,
+		tick,
+		confirmedId,
+		startShopping
+	});
 </script>
 
-{#if !sync.online}
+{#if !sync.online && !shopping}
 	<p class="offline" role="status">{nl.common.offline}</p>
 {/if}
 
-<main>
+<!-- One wrapper either way: switching branches would re-mount the page during navigation. -->
+<main class:full={shopping}>
 	{@render children()}
 </main>
 
 <Toast />
-<TabBar onadd={openAdd} listCount={weeklyCount} />
+{#if !shopping}
+	<TabBar onadd={openAdd} listCount={weeklyCount} />
+{/if}
 {#if activeList}
 	<AddSheet
 		open={page.state.sheet === 'add'}
@@ -208,6 +229,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+	}
+
+	main.full {
+		display: block;
+		max-width: none;
+		padding: 0;
 	}
 
 	.offline {

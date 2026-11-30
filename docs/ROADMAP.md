@@ -27,10 +27,10 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Regulars chips on Lijst
 
 ### M3 · Shop mode + walking order
-- [ ] Trips; full-screen shop mode; Wake Lock; tick/untick in place
-- [ ] Niet gekocht + optional reasons
-- [ ] Walking-order learning (EWMA, batch-trip discard, gaps, new-item group, cold-start category seed)
-- [ ] Offline queue for shop mode (IndexedDB, idempotent replay)
+- [x] Trips; full-screen shop mode; Wake Lock; tick/untick in place
+- [x] Niet gekocht + optional reasons
+- [x] Walking-order learning (EWMA, batch-trip discard, gaps, new-item group, cold-start category seed)
+- [x] Offline queue for shop mode (IndexedDB, idempotent replay)
 
 ### M4 · Access + home-server deploy
 - [x] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs

@@ -57,6 +57,11 @@ export const nl = {
 		pendingItems: (n: number) =>
 			n === 1 ? 'nog 1 ingrediënt na te kijken' : `nog ${n} ingrediënten na te kijken`,
 		checkLink: 'Nakijken ›',
+		groupNew: 'Nieuw · krijgt een plek bij je volgende ronde',
+		groupOrdered: 'In de volgorde van je ronde',
+		notBoughtOn: (day: string, reason: string | null) =>
+			reason ? `${day} niet gekocht: ${reason}` : `${day} niet gekocht`,
+		continueShopping: 'Verder winkelen',
 		saving: 'Wordt bewaard…'
 	},
 
@@ -100,6 +105,35 @@ export const nl = {
 		filterAll: 'Alles',
 		filterRecipes: 'Recepten',
 		filterProducts: 'Producten'
+	},
+
+	shop: {
+		title: 'In de winkel',
+		back: '‹ Lijst',
+		awake: 'Scherm blijft aan',
+		remaining: (left: number, total: number) => `nog ${left} van ${total}`,
+		progress: 'Voortgang',
+		inCart: (n: number) => `${n} in de kar`,
+		notBought: (n: number) => `${n} niet gekocht`,
+		groupNew: 'Nog geen plek · vink aan waar je ze vindt',
+		groupAll: 'Hele lijst · in de volgorde van je ronde',
+		new: 'Nieuw',
+		hint: 'Tik om af te vinken · veeg naar links voor “Niet gekocht”',
+		notBoughtRow: 'Niet gekocht · blijft op de lijst',
+		why: 'Waarom? Optioneel',
+		reasons: { sold_out: 'Uitverkocht', too_pricey: 'Te duur', not_needed: 'Niet nodig' },
+		reasonsLower: { sold_out: 'uitverkocht', too_pricey: 'te duur', not_needed: 'niet nodig' },
+		undo: 'Ongedaan',
+		markNotBought: (name: string) => `${name}: niet gekocht`,
+		tickLabel: (name: string) => `${name} afvinken`,
+		untickLabel: (name: string) => `${name} terugzetten`,
+		done: 'Klaar met winkelen',
+		doneHint: 'Wat niet afgevinkt of niet gekocht is, blijft op de lijst',
+		finished: (n: number) =>
+			n === 1 ? 'Klaar! 1 product gekocht' : `Klaar! ${n} producten gekocht`,
+		noTrip: 'Je bent niet aan het winkelen.',
+		start: 'Start met winkelen',
+		empty: 'De lijst is leeg.'
 	},
 
 	check: {

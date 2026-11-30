@@ -4,11 +4,16 @@
 	import { useApp } from '#lib/client/view.ts';
 	import EntryRow from '#lib/components/EntryRow.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
+	import { groupByOrder } from '#lib/ordering.ts';
 
 	const app = useApp();
 	const view = $derived(app.view());
 	const active = $derived(view.lists.find((l) => l.kind === ui.activeList) ?? view.lists[0]);
-	const entries = $derived(view.entries.filter((e) => e.listId === active?.id));
+	const entries = $derived(
+		view.entries.filter((e) => e.listId === active?.id && e.status !== 'bought')
+	);
+	const grouped = $derived(groupByOrder(entries));
+	const trip = $derived(view.trips.find((t) => t.listId === active?.id));
 	const regulars = $derived(active ? (view.regulars[active.id] ?? []) : []);
 	const pending = $derived(view.pendingCheck);
 </script>
@@ -83,21 +88,91 @@
 
 <div role="tabpanel" id="list-panel" aria-labelledby="list-tab-{active?.kind}">
 	{#if entries.length}
-		<ul class="box">
-			{#each entries as entry (entry.id)}
-				<EntryRow
-					{entry}
-					ontick={() => void app.tick(entry)}
-					onopen={() => void app.openEntry(entry)}
-				/>
-			{/each}
-		</ul>
+		{#if grouped.unplaced.length}
+			<h2 class="group">{nl.list.groupNew}</h2>
+			<ul class="box">
+				{#each grouped.unplaced as entry (entry.id)}
+					<EntryRow
+						{entry}
+						ontick={() => void app.tick(entry)}
+						onopen={() => void app.openEntry(entry)}
+					/>
+				{/each}
+			</ul>
+		{/if}
+		{#if grouped.placed.length}
+			{#if grouped.unplaced.length || grouped.placed.some((p) => p.entry.order.placed)}
+				<h2 class="group">{nl.list.groupOrdered}</h2>
+			{/if}
+			<ul class="box">
+				{#each grouped.placed as { entry, gapBefore } (entry.id)}
+					<EntryRow
+						{entry}
+						{gapBefore}
+						ontick={() => void app.tick(entry)}
+						onopen={() => void app.openEntry(entry)}
+					/>
+				{/each}
+			</ul>
+		{/if}
 	{:else}
 		<p class="empty">{nl.list.empty}</p>
 	{/if}
 </div>
 
+{#if entries.length || trip}
+	<div class="start">
+		<button
+			type="button"
+			class="primary"
+			onclick={() => active && void app.startShopping(active.id)}
+		>
+			{trip ? nl.list.continueShopping : nl.list.startShopping}
+		</button>
+	</div>
+{/if}
+
 <style>
+	.group {
+		margin: 4px 0 6px 2px;
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--c-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	[role='tabpanel'] {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	[role='tabpanel'] .box + .group {
+		margin-top: 10px;
+	}
+
+	.start {
+		position: sticky;
+		bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+		margin-top: auto;
+		padding-top: 12px;
+	}
+
+	.primary {
+		width: 100%;
+		height: 52px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: var(--c-primary);
+		color: #fff;
+		font-size: 16px;
+		font-weight: 600;
+		cursor: pointer;
+		box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+	}
+
 	.segmented {
 		display: flex;
 		padding: 3px;

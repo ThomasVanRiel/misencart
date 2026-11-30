@@ -72,6 +72,7 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 3. For each ticked item, the observed position is `p = rank / (n − 1)` (0 = entrance, 1 = checkout).
 4. Update with an exponentially weighted average: `order_pos = order_pos + α · (p − order_pos)`, α = 0.35 (recent trips count more, so layout changes are picked up in a few trips). Increment `order_weight`.
 5. **Gaps** (visual separators, no names): within a trip, an inter-tick gap > 2.5 × the trip's median gap marks a boundary. Keep per-item "boundary before" counts; show a separator when two neighbours were separated in most recent trips.
+   Gaps are kept as an EWMA "boundary before" score per item (same α); a separator is drawn before an item whose score is ≥ 0.5.
 6. **New items** (no `order_weight`): shown in a "Nog geen plek" group at the top. Before the first trip, estimate a position from (a) an alias/word overlap with a placed item ("rode uien" → Uien), else (b) a small built-in category seed (vegetables early, frozen late), else (c) the middle.
 
 ### "Wellicht in huis" (probably in stock)
@@ -120,4 +121,4 @@ For each planned meal, take the earliest `use_by` among its linked expiries. If 
 
 - Server is the source of truth. Mutations go through small JSON endpoints and are broadcast to all clients via Server-Sent Events.
 - Clients apply mutations optimistically. Each mutation carries a client-generated id (idempotent replays).
-- Offline: mutations queue in IndexedDB and replay on reconnect. Conflicts are rare (single household). Last write wins per field, except quantities, which are merged additively.
+- Offline: mutations queue in IndexedDB and replay on reconnect. Shop actions carry the device time (`at`), so ticks replayed later keep their real order and spacing. Conflicts are rare (single household). Last write wins per field, except quantities, which are merged additively.

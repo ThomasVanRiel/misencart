@@ -10,6 +10,10 @@ export interface AppContext {
 	planRecipe: (recipeId: number) => Promise<void>;
 	openEntry: (entry: EntryView) => Promise<void>;
 	tick: (entry: EntryView) => Promise<void>;
+	/** the server id of an entry, waiting for its add to be confirmed if it's still pending */
+	confirmedId: (entry: EntryView) => Promise<number | undefined>;
+	/** start (or join) a trip on this list and open shop mode */
+	startShopping: (listId: number) => Promise<void>;
 }
 
 const KEY = Symbol('app');

@@ -2,6 +2,7 @@
  * Client mutation queue: optimistic, ordered, retried until the server answers.
  * M3 persists this queue in IndexedDB so shop mode survives reloads without signal.
  */
+import { loadMutations, removeMutations, saveMutations } from './outbox';
 import { refreshList } from './refresh';
 import {
 	MAX_BATCH,
@@ -52,8 +53,19 @@ class SyncQueue {
 			})
 		);
 		this.items.push(...mutations.map((mutation) => ({ mutation })));
+		void saveMutations(mutations);
 		void this.#flush();
 		return done;
+	}
+
+	/** Replay mutations saved by an earlier page load that never reached the server. */
+	async restore() {
+		const saved = await loadMutations();
+		const known = new Set(this.items.map((p) => p.mutation.id));
+		const missing = saved.filter((m) => !known.has(m.id));
+		if (!missing.length) return;
+		this.items.unshift(...missing.map((mutation) => ({ mutation })));
+		void this.#flush();
 	}
 
 	/** The server's answer to an earlier mutation, if it was sent from this page. */
@@ -121,6 +133,7 @@ class SyncQueue {
 	}
 
 	#settle(mutations: Mutation[], results: BatchItemResult[], version: number | undefined) {
+		void removeMutations(mutations.map((m) => m.id));
 		mutations.forEach((m, i) => {
 			const item = this.items.find((p) => p.mutation.id === m.id);
 			const result = results[i];

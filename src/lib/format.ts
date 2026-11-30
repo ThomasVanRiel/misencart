@@ -37,3 +37,10 @@ export function segments(
 	if (at < text.length) out.push({ text: text.slice(at), hit: false });
 	return out;
 }
+
+const WEEKDAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+
+/** "ma", "di", … in local time. */
+export function shortWeekday(iso: string): string {
+	return WEEKDAYS[new Date(iso).getDay()];
+}
