@@ -58,6 +58,26 @@ export const sessions = sqliteTable(
 	(t) => [index('sessions_member').on(t.memberId)]
 );
 
+export const API_TOKEN_SCOPES = ['read', 'add', 'full'] as const;
+export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];
+
+/** Labelled tokens for agents (MCP), one per agent; created in Instellingen → Koppelingen. */
+export const apiTokens = sqliteTable('api_tokens', {
+	id: integer('id').primaryKey(),
+	label: text('label').notNull(),
+	/** who the agent acts as; events show this member */
+	memberId: integer('member_id')
+		.notNull()
+		.references(() => members.id),
+	scope: text('scope', { enum: API_TOKEN_SCOPES }).notNull().default('full'),
+	/** sha256 of the token; the token itself is shown once and never stored */
+	tokenHash: text('token_hash').notNull().unique(),
+	createdAt: text('created_at').notNull().default(nowIso),
+	lastUsedAt: text('last_used_at'),
+	/** revoked tokens are kept for the audit trail */
+	revokedAt: text('revoked_at')
+});
+
 export const settings = sqliteTable('settings', {
 	key: text('key').primaryKey(),
 	value: text('value').notNull()
@@ -361,7 +381,9 @@ export const EVENT_TYPES = [
 	'item_archived',
 	'alias_added',
 	'alias_removed',
-	'order_nudged'
+	'order_nudged',
+	'api_token_created',
+	'api_token_revoked'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -399,3 +421,4 @@ export type Member = typeof members.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type Meal = typeof meals.$inferSelect;
+export type ApiToken = typeof apiTokens.$inferSelect;

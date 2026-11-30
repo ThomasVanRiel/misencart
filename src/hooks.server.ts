@@ -13,8 +13,14 @@ import {
 import { dbFor, getSystem, prepareAll } from '#lib/server/db/index.ts';
 import { findHousehold } from '#lib/server/system/households.ts';
 import { getAdminHash, pruneAdminSessions } from '#lib/server/system/admin.ts';
+import {
+	authenticateToken,
+	bearerToken,
+	tokenLimiter,
+	touchToken
+} from '#lib/server/auth/tokens.ts';
 import { DB_FILENAME } from '#lib/server/db/client.ts';
-import { households } from '#lib/server/system/schema.ts';
+import { households, type Household } from '#lib/server/system/schema.ts';
 import { eq } from 'drizzle-orm';
 
 export const init: ServerInit = () => {
@@ -37,10 +43,53 @@ export const init: ServerInit = () => {
 /** Reachable without a session. Pages enforce login in their layouts; the API is gated here. */
 const PUBLIC_API = new Set<string>();
 
+/** The MCP endpoint: API tokens only, and only here. */
+const MCP_PATH = '/mcp';
+
+/**
+ * /mcp: authenticate with `Authorization: Bearer mc_<family>_<secret>` (never a cookie, never a
+ * query string). Wrong or revoked tokens count against a per-IP limiter.
+ */
+function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null {
+	const ip = event.getClientAddress();
+	const wait = tokenLimiter.retryAfter(ip);
+	if (wait > 0) {
+		return json(
+			{ error: 'too many attempts' },
+			{ status: 429, headers: { 'retry-after': String(Math.ceil(wait / 1000)) } }
+		);
+	}
+	const unauthorized = () =>
+		json(
+			{ error: 'unauthorized' },
+			{ status: 401, headers: { 'www-authenticate': 'Bearer realm="misencart"' } }
+		);
+
+	const token = bearerToken(event.request.headers.get('authorization'));
+	if (!token) return unauthorized(); // no token at all is not a guess
+	const auth = authenticateToken<Household>(token, (id) => findHousehold(getSystem(), id), dbFor);
+	if (!auth) {
+		tokenLimiter.fail(ip);
+		return unauthorized();
+	}
+	tokenLimiter.succeed(ip);
+	touchToken(auth.db, auth.token);
+	event.locals.household = auth.household;
+	event.locals.db = auth.db;
+	event.locals.apiToken = auth.token;
+	return null;
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.session = null;
 	event.locals.household = null;
 	event.locals.db = null;
+	event.locals.apiToken = null;
+
+	const path = event.url.pathname;
+	if (path === MCP_PATH) {
+		return authenticateMcp(event) ?? resolve(event);
+	}
 
 	const cookie = parseSessionCookie(event.cookies.get(SESSION_COOKIE));
 	if (cookie) {
@@ -64,7 +113,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const path = event.url.pathname;
 	if (path.startsWith('/api/') && !PUBLIC_API.has(path) && !event.locals.session) {
 		return json({ error: 'unauthorized' }, { status: 401 });
 	}

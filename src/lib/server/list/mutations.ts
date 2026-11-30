@@ -43,6 +43,8 @@ export class MutationError extends Error {
 
 export interface Actor {
 	memberId: number | null;
+	/** set when acting through an API token (MCP): stored in event payloads as `tokenId` */
+	tokenId?: number;
 }
 
 const now = () => new Date().toISOString();
@@ -62,8 +64,9 @@ export function logEvent(
 		payload?: Record<string, unknown>;
 	}
 ) {
+	const payload = actor.tokenId ? { ...fields.payload, tokenId: actor.tokenId } : fields.payload;
 	tx.insert(events)
-		.values({ type, memberId: actor.memberId, ...fields })
+		.values({ type, memberId: actor.memberId, ...fields, payload })
 		.run();
 }
 

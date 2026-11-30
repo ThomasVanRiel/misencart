@@ -71,6 +71,10 @@ Same app, same pages. On a wide screen *Week* shows three columns: recipes & pro
 
 Stock levels, inventory counts, prices, nutrition, accounts with passwords, open sign-up.
 
+## Assistants
+
+A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Details: [MCP.md](MCP.md).
+
 ## Several families on one server
 
 One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families except recipes a family explicitly shares. Families sign in with their family name and code. Only the admin family can create new families, by sending a one-time invite link.

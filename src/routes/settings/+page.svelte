@@ -40,6 +40,12 @@
 				<span class="t">{nl.settings.cards}<span class="s">{nl.settings.cardsHint}</span></span>
 				<span class="go">›</span>
 			</a>
+			<a class="row" href={resolve('/connections')}>
+				<span class="t">
+					{nl.settings.connections}<span class="s">{nl.settings.connectionsHint}</span>
+				</span>
+				<span class="go">›</span>
+			</a>
 		</div>
 	</section>
 

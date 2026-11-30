@@ -1,7 +1,8 @@
-# MCP server: plan
+# MCP server
 
-Status: **planned**, not started. Work on it in a worktree; tick the checklist at the bottom as
-it lands, and add the milestone to `ROADMAP.md` (M9) in the first PR.
+Status: **built** (ROADMAP M10), except the "later" items at the bottom. This started as the
+plan; the sections below describe what exists, and "Decisions while building" lists where it
+differs from the original plan.
 
 ## Why
 
@@ -158,18 +159,75 @@ mean the family's list leaves the server. So:
 - Update `CLAUDE.md` ("Security and privacy") and `DESIGN.md` to name the MCP endpoint as the
   second, member-initiated exception.
 
-## Client setup (docs)
+## Client setup
 
-Add a section to `HOSTING.md` (or `docs/MCP.md` once built) with copy-paste config:
+1. In the app: **Instellingen → Koppelingen**, give the connection a name ("Claude op de
+   laptop"), choose who it acts as and what it may do, and tap **Koppeling maken**. Copy the key
+   (`mc_…`) right away: it is shown once.
+2. Connect the client.
 
-- Claude Code: `claude mcp add --transport http misencart https://<host>/mcp --header "Authorization: Bearer <token>"`
-- Claude Desktop / other clients: the equivalent JSON config.
-- Home Assistant / Siri Shortcuts: for clients that don't speak MCP, the same token could later
-  authorize a tiny `POST /api/add` (text in, `add_items` result out). Out of scope here; note
-  it as a follow-up.
+**Claude Code** (the Koppelingen screen shows this line with your key filled in):
+
+```sh
+claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
+  --header "Authorization: Bearer mc_1_…"
+```
+
+**Other clients** that take a JSON config with remote HTTP servers (for example a project's
+`.mcp.json` for Claude Code):
+
+```json
+{
+  "mcpServers": {
+    "misencart": {
+      "type": "http",
+      "url": "https://boodschappen.example.com/mcp",
+      "headers": { "Authorization": "Bearer mc_1_…" }
+    }
+  }
+}
+```
+
+Clients that only speak stdio (such as Claude Desktop's config file) can use a bridge like
+`mcp-remote`: command `npx`, args `["mcp-remote", "https://…/mcp", "--header",
+"Authorization: Bearer mc_1_…"]`.
+
+**Try it**: "Zet melk en 2 uien op de lijst", "Wat staat er nog op de wekelijkse lijst?",
+"Woensdag eten we lasagne", "Moet er nog iets nagekeken worden?".
+
+To disconnect, tap **Intrekken** next to the connection; the next request from that agent fails.
+
+Home Assistant / Siri Shortcuts: for clients that don't speak MCP, the same token could later
+authorize a tiny `POST /api/add` (text in, `add_items` result out). Not built yet.
 
 **Not in this plan:** OAuth (needed for claude.ai web custom connectors). Bearer tokens cover
 Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
+
+## Decisions while building
+
+- **Milestone M10**, not M9 (sub-recipes took M9).
+- **Screen**: `/connections`, linked from Instellingen as *Koppelingen*. The token is shown once in
+  the form result; reloading the page hides it.
+- **No streaming**: the transport runs with JSON responses (`enableJsonResponse`), so `/mcp`
+  needs no nginx changes. `GET` and `DELETE /mcp` answer 405 (no server-initiated streams or
+  sessions in stateless mode), as the spec allows.
+- **`add_items` only auto-matches exact names and aliases.** Typo-level and plural matches
+  ("tomaat" for *Tomaten*, "peer" for *Peper*) come back as `needs_choice` with candidates
+  instead of being added. An agent's text is usually spelled right, so a near match is more
+  often a different product than a typo. `create_new: true` creates the name anyway. Without
+  an amount, the usual amount is used, as in the add sheet. Search picks are not recorded, so
+  agents don't teach aliases.
+- **Idempotency**: write tools that add (`add_items`, `add_meal`) take an optional `request_id`.
+  The mutation id is derived from the token and that id, so a retried call returns the stored
+  result instead of adding twice. Without it, every call gets a fresh id.
+- **`add_meal` with a title** that is exactly a recipe's name links the recipe, so "Woensdag
+  eten we lasagne" works with an `add` token, which can't list recipes.
+- **`save_recipe` only creates new recipes** (no editing, no sub-recipes). Ingredients are a
+  `product_id` or a name; `source` + `english` from `import_recipe` teach aliases as in the app.
+- **`tokenId`**: events written through MCP carry `payload.tokenId`, for a future "via Home
+  Assistant".
+- The server sends short **instructions** to clients: keep names Dutch, only add what the
+  user names, never a meal's ingredients.
 
 ## Tests
 
@@ -183,17 +241,16 @@ Claude Code, Desktop and scripts. Revisit if web connectors become a real need.
 - Two-family test: a token for family A can never read or write family B.
 - e2e (Playwright): create a token in Instellingen, see it once, revoke it.
 
-## Checklist (suggested PR order)
+## Checklist
 
-1. [ ] `api_tokens` table + migration, `tokens.ts` + spec, events, limiter
-2. [ ] Instellingen → Koppelingen: create (label, member, scope), show once, list, revoke; nl.ts
+1. [x] `api_tokens` table + migration, `tokens.ts` + spec, events, limiter
+2. [x] Instellingen → Koppelingen: create (label, member, scope), show once, list, revoke; nl.ts
        strings; privacy note
-3. [ ] Hook + `forMcp` + `/mcp` route with the SDK, stateless; `get_list` and `add_items` only;
-       integration test
-4. [ ] Remaining list tools + `search_products`, `get_regulars`
-5. [ ] Week + expiry tools; extract shared functions from week form actions where needed
-6. [ ] `get_check` (read-only); test that `add_meal` via MCP leaves the list unchanged and the meal pending check
-7. [ ] Recipe tools (`list`, `get`, `import`, `save`)
-8. [ ] Docs: client setup, HOSTING.md nginx note, CLAUDE.md/DESIGN.md privacy wording,
-       ROADMAP ticks
+3. [x] Hook + `forMcp` + `/mcp` route with the SDK, stateless; integration test
+4. [x] List tools + `search_products`, `get_regulars`
+5. [x] Week + expiry tools (no extraction needed: the week already used mutations)
+6. [x] `get_check` (read-only); test that `add_meal` via MCP leaves the list unchanged and the
+       meal pending check
+7. [x] Recipe tools (`list`, `get`, `import`, `save`)
+8. [x] Docs: client setup, HOSTING.md note, CLAUDE.md/DESIGN.md privacy wording, ROADMAP
 9. [ ] Later: resources/prompts, `POST /api/add` for non-MCP voice clients, OAuth

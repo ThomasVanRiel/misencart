@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+
+const ACCEPT = 'application/json, text/event-stream';
+
+test('creates an agent token, shows it once, uses it on /mcp and revokes it', async ({
+	page,
+	playwright,
+	baseURL
+}) => {
+	const label = `Claude ${Math.random().toString(36).slice(2, 6)}`;
+	await page.goto('/settings');
+	await page.getByRole('link', { name: /Koppelingen/ }).click();
+	await expect(page.getByRole('heading', { name: 'Koppelingen', exact: true })).toBeVisible();
+	await expect(page.getByText('Eerlijk is eerlijk')).toBeVisible();
+
+	await page.getByLabel('Naam', { exact: true }).fill(label);
+	await page.getByLabel(/Lezen en toevoegen/).check();
+	await page.getByRole('button', { name: 'Koppeling maken' }).click();
+	const tokenField = page.getByLabel('Sleutel');
+	await expect(tokenField).toHaveValue(/^mc_\d+_[\w-]{43}$/);
+	const token = await tokenField.inputValue();
+	await expect(page.getByText('Lezen en toevoegen ·')).toBeVisible();
+
+	// a cookie-less client with the bearer token
+	const api = await playwright.request.newContext({ baseURL });
+	const rpc = (body: object, auth = `Bearer ${token}`) =>
+		api.post('/mcp', {
+			headers: { authorization: auth, accept: ACCEPT, 'content-type': 'application/json' },
+			data: body
+		});
+	const list = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+	expect(list.status()).toBe(200);
+	const names = ((await list.json()) as { result: { tools: { name: string }[] } }).result.tools.map(
+		(t) => t.name
+	);
+	expect(names).toContain('add_items');
+	expect(names).not.toContain('remove_entry');
+
+	const product = `Mcpthee ${label.slice(-4)}`;
+	const added = await rpc({
+		jsonrpc: '2.0',
+		id: 2,
+		method: 'tools/call',
+		params: { name: 'add_items', arguments: { text: product, create_new: true } }
+	});
+	expect(added.status()).toBe(200);
+	await page.goto('/');
+	await expect(page.getByRole('button', { name: `${product} bewerken` })).toBeVisible();
+
+	// shown once: gone after reloading the page
+	await page.goto('/connections');
+	await expect(page.getByLabel('Sleutel')).toBeHidden();
+
+	page.once('dialog', (d) => void d.accept());
+	await page.getByRole('button', { name: `${label} intrekken` }).click();
+	await expect(page.getByRole('button', { name: `${label} intrekken` })).toBeHidden();
+
+	const after = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/list', params: {} });
+	expect(after.status()).toBe(401);
+	// a cookie session is not accepted on /mcp
+	const withCookie = await page.request.post('/mcp', {
+		headers: { accept: ACCEPT, 'content-type': 'application/json' },
+		data: { jsonrpc: '2.0', id: 4, method: 'tools/list', params: {} }
+	});
+	expect(withCookie.status()).toBe(401);
+	await api.dispose();
+});

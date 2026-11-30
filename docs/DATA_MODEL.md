@@ -29,6 +29,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 |---|---|---|
 | `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
 | `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after a correct household PIN. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
+| `api_tokens` | id, label, member_id, scope, token_hash, created_at, last_used_at, revoked_at | Agent (MCP) tokens, one per agent, created in Instellingen → Koppelingen. `scope` is `read`, `add` or `full`. The token (`mc_<familyId>_<secret>`) is shown once; only a SHA-256 is stored. Revoking sets `revoked_at` (the row stays). Events written with a token carry its id as `payload.tokenId`. |
 | `settings` | key, value | Household PIN hash (argon2/scrypt), week start (Monday), etc. |
 
 ### Products and recipes

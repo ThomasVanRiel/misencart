@@ -173,7 +173,55 @@ export const nl = {
 		productsHint: 'Dubbels samenvoegen, namen aanpassen',
 		families: 'Gezinnen beheren',
 		familiesHint: 'Vrienden uitnodigen, gezinnen hernoemen',
+		connections: 'Koppelingen',
+		connectionsHint: 'Claude, Home Assistant en andere assistenten',
 		logout: 'Afmelden op dit toestel'
+	},
+
+	connections: {
+		title: 'Koppelingen',
+		back: '‹ Instellingen',
+		intro:
+			'Met een koppeling kan een assistent, zoals Claude of Home Assistant, jullie lijst, weekmenu en recepten lezen en, als je dat toelaat, aanpassen. Maak er één per assistent.',
+		honestTitle: 'Eerlijk is eerlijk',
+		honestText:
+			'Wat een assistent leest, gaat naar de dienst achter die assistent: jullie lijst verlaat dan deze server. Koppel dus alleen een assistent die je vertrouwt. Een assistent zet nooit zelf de ingrediënten van een maaltijd op de lijst; dat kijkt iemand van jullie na in de app. Intrekken kan hier altijd, en werkt meteen.',
+		active: 'Actieve koppelingen',
+		empty: 'Nog geen koppelingen.',
+		lastUsed: (when: string) => `laatst gebruikt ${when}`,
+		neverUsed: 'nog niet gebruikt',
+		revoke: 'Intrekken',
+		revokeLabel: (label: string) => `${label} intrekken`,
+		confirmRevoke: (label: string) =>
+			`${label} intrekken? De assistent kan daarna niets meer lezen of wijzigen.`,
+		revoked: (label: string) => `${label} ingetrokken`,
+		new: 'Nieuwe koppeling',
+		label: 'Naam',
+		labelPlaceholder: 'bv. Claude op de laptop',
+		labelRequired: 'Geef de koppeling een naam.',
+		member: 'Handelt als',
+		memberHint: 'Op de lijst zie je deze naam bij wat de assistent toevoegt.',
+		scope: 'Mag',
+		scopes: {
+			read: 'Alleen lezen',
+			add: 'Lezen en toevoegen',
+			full: 'Alles'
+		},
+		scopeHints: {
+			read: 'Lijst, weekmenu en recepten bekijken',
+			add: 'Lijst bekijken, producten en maaltijden toevoegen. Voor spraakassistenten en een keukentablet.',
+			full: 'Ook afvinken, verwijderen, maaltijden verplaatsen en recepten bewaren'
+		},
+		create: 'Koppeling maken',
+		created: (label: string) => `Koppeling ${label} gemaakt`,
+		tokenOnce: 'Kopieer deze sleutel nu: hij wordt maar één keer getoond.',
+		tokenLabel: 'Sleutel',
+		copy: 'Kopiëren',
+		copied: 'Gekopieerd',
+		claudeCode: 'Voor Claude Code, in een terminal:',
+		otherClients: (url: string) =>
+			`Andere assistenten: MCP-server ${url}, met de sleutel als “Authorization: Bearer …”-header.`,
+		done: 'Klaar'
 	},
 
 	products: {

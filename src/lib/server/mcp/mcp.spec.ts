@@ -1,0 +1,359 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return -- tool results are untyped JSON text */
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { subscribe } from '../bus';
+import { migrateDb, openDb, type Db } from '../db/client';
+import {
+	events,
+	itemAliases,
+	items,
+	listEntries,
+	meals,
+	members,
+	type ApiTokenScope
+} from '../db/schema';
+import { seed } from '../db/seed';
+import { getListView } from '../list/queries';
+import { pendingCheckSummary } from '../recipes/check';
+import { saveRecipe } from '../recipes/recipes';
+import { ALL_TOOLS, buildMcpServer, handleMcpRequest, toolsFor } from './server';
+import { runTool, type McpContext } from './tool';
+import { stem } from './tools/list';
+
+const TODAY = '2026-12-02'; // a Wednesday
+const HOUSEHOLD = 41;
+let db: Db;
+let lies: number;
+let published: number;
+let unsubscribe: () => void;
+
+function ctx(scope: ApiTokenScope = 'full'): McpContext {
+	return {
+		db,
+		householdId: HOUSEHOLD,
+		actor: { memberId: lies, tokenId: 5 },
+		scope,
+		today: () => TODAY
+	};
+}
+
+async function call(
+	name: string,
+	args: Record<string, unknown> = {},
+	scope: ApiTokenScope = 'full'
+) {
+	const def = ALL_TOOLS.find((t) => t.name === name);
+	if (!def) throw new Error(`no tool ${name}`);
+	const result = await runTool(ctx(scope), def, args);
+	const text = result.content[0].text;
+	if (result.isError) return { error: text };
+	return JSON.parse(text);
+}
+
+const openEntries = () =>
+	getListView(db)
+		.entries.filter((e) => e.status === 'open')
+		.map((e) => [e.name, e.qty]);
+
+beforeEach(() => {
+	db = openDb(':memory:');
+	migrateDb(db);
+	seed(db);
+	lies = db.insert(members).values({ name: 'Lies' }).returning().get().id;
+	published = 0;
+	unsubscribe = subscribe(HOUSEHOLD, () => published++);
+});
+afterEach(() => unsubscribe());
+
+describe('scopes', () => {
+	it('lists only the tools a scope allows', () => {
+		const names = (s: ApiTokenScope) => toolsFor(s).map((t) => t.name);
+		expect(names('add').sort()).toEqual(
+			['add_items', 'add_meal', 'get_list', 'get_regulars', 'search_products'].sort()
+		);
+		expect(names('read')).not.toContain('add_items');
+		expect(names('read')).toContain('get_week');
+		expect(names('read').every((n) => !ALL_TOOLS.find((t) => t.name === n)!.write)).toBe(true);
+		expect(names('full')).toHaveLength(ALL_TOOLS.length);
+		// never a tool that applies the check
+		expect(ALL_TOOLS.map((t) => t.name).some((n) => n.includes('apply'))).toBe(false);
+	});
+
+	it.each([
+		['read', 'add_items', { text: 'melk' }],
+		['add', 'remove_entry', { entry_id: 1 }],
+		['add', 'get_week', {}],
+		['read', 'add_meal', { date: TODAY, title: 'Pizza' }]
+	] as const)('%s cannot call %s', async (scope, name, args) => {
+		expect(await call(name, args, scope)).toEqual({ error: `tool not available: ${name}` });
+		expect(openEntries()).toEqual([]);
+		expect(published).toBe(0);
+	});
+
+	it('hides disallowed tools from tools/list over MCP', async () => {
+		const client = await connect('read');
+		const { tools } = await client.listTools();
+		expect(tools.map((t) => t.name)).not.toContain('add_items');
+		expect(tools.find((t) => t.name === 'get_list')?.annotations?.readOnlyHint).toBe(true);
+		await client.close();
+	});
+});
+
+describe('list tools', () => {
+	it('adds named items with amounts, logs events as the member and publishes', async () => {
+		const r = await call('add_items', { text: 'rijst, 2 uien\n600 g gehakt' });
+		expect(
+			r.results.map((l: { status: string; product: string }) => [l.status, l.product])
+		).toEqual([
+			['added', 'Rijst'],
+			['added', 'Uien'],
+			['added', 'Gehakt']
+		]);
+		expect(r.results[0].new_product).toBe(false);
+		expect(r.results[1].new_product).toBe(true);
+		expect(r.results[2].amount_on_list).toBe('600 g');
+		expect(openEntries()).toEqual([
+			['Rijst', []],
+			['Uien', [{ value: 2, unit: null }]],
+			['Gehakt', [{ value: 600, unit: 'g' }]]
+		]);
+		const added = db.select().from(events).where(eq(events.type, 'entry_added')).all();
+		expect(added).toHaveLength(3);
+		expect(added.every((e) => e.memberId === lies && e.payload?.tokenId === 5)).toBe(true);
+		expect(published).toBe(1);
+	});
+
+	it('asks instead of creating a near-duplicate', async () => {
+		await call('add_items', { text: 'tomaten' });
+		const r = await call('add_items', { text: 'tomaat, peer' });
+		expect(r.results[0]).toMatchObject({ status: 'needs_choice', candidates: ['Tomaten'] });
+		expect(r.results[1]).toMatchObject({ status: 'needs_choice', candidates: ['Peper'] });
+		expect(r.note).toBeTruthy();
+		expect(openEntries().map(([n]) => n)).toEqual(['Tomaten']);
+
+		const again = await call('add_items', { text: 'peer', create_new: true });
+		expect(again.results[0]).toMatchObject({ status: 'added', product: 'Peer', new_product: true });
+	});
+
+	it('does not add twice when retried with the same request_id', async () => {
+		await call('add_items', { text: '2 uien', request_id: 'abc' });
+		await call('add_items', { text: '2 uien', request_id: 'abc' });
+		expect(openEntries()).toEqual([['Uien', [{ value: 2, unit: null }]]]);
+		await call('add_items', { text: '2 uien', request_id: 'def' });
+		expect(openEntries()).toEqual([['Uien', [{ value: 4, unit: null }]]]);
+	});
+
+	it('uses the bulk list when asked', async () => {
+		await call('add_items', { text: 'wc-papier', list: 'bulk' });
+		const r = await call('get_list', { list: 'bulk' });
+		expect(r.lists).toHaveLength(1);
+		expect(r.lists[0]).toMatchObject({ list: 'bulk', name: 'Grote inkoop' });
+		expect(r.lists[0].entries.map((e: { name: string }) => e.name)).toEqual(['Wc-papier']);
+	});
+
+	it('changes, ticks, marks not bought and removes entries', async () => {
+		await call('add_items', { text: 'melk' });
+		const id = (await call('get_list', { list: 'weekly' })).lists[0].entries[0].entry_id;
+		expect(await call('set_amount', { entry_id: id, amount: '2 l' })).toEqual({
+			entry_id: id,
+			amount: '2 l'
+		});
+		expect(await call('set_amount', { entry_id: id, amount: 'veel' })).toHaveProperty('error');
+		await call('not_bought', { entry_id: id, reason: 'sold_out' });
+		const entry = (await call('get_list')).lists[0].entries[0];
+		expect(entry).toMatchObject({ status: 'not_bought', not_bought: { reason: 'sold out' } });
+		await call('untick', { entry_id: id });
+		await call('tick', { entry_id: id });
+		expect(db.select().from(listEntries).get()?.status).toBe('bought');
+		await call('remove_entry', { entry_id: id });
+		expect(db.select().from(listEntries).all()).toEqual([]);
+		expect(await call('tick', { entry_id: 999 })).toEqual({ error: 'entry not found' });
+	});
+
+	it('searches products by name and alias', async () => {
+		const uien = db
+			.insert(items)
+			.values({ name: 'Uien', normalizedName: 'uien' })
+			.returning()
+			.get();
+		db.insert(itemAliases)
+			.values({ itemId: uien.id, alias: 'onions', normalizedAlias: 'onions', source: 'user' })
+			.run();
+		const r = await call('search_products', { query: 'onion' });
+		expect(r.products[0]).toMatchObject({ name: 'Uien', matched_alias: 'onions' });
+	});
+});
+
+describe('stem', () => {
+	it('folds Dutch plurals and doubled letters', () => {
+		expect(stem('tomaten')).toBe(stem('tomaat'));
+		expect(stem('kippen')).toBe('kip');
+		expect(stem('appels')).toBe('appel');
+		expect(stem('melk')).toBe('melk');
+	});
+});
+
+describe('week tools', () => {
+	let curry: number;
+	beforeEach(() => {
+		curry = saveRecipe(
+			db,
+			{ memberId: lies },
+			{
+				name: 'Curry',
+				servings: 4,
+				instructions: null,
+				ingredients: [
+					{ item: { name: 'Kip' }, qty: [{ value: 500, unit: 'g' }], optional: false },
+					{ item: { name: 'Rijst' }, qty: [{ value: 300, unit: 'g' }], optional: false }
+				]
+			}
+		);
+	});
+
+	it('plans a meal without touching the list; it waits for a person to check', async () => {
+		const r = await call('add_meal', { date: '2026-12-03', recipe_id: curry });
+		expect(r).toMatchObject({ date: '2026-12-03', day: 'thursday', recipe_id: curry });
+		expect(openEntries()).toEqual([]);
+		const weekly = getListView(db).lists.find((l) => l.kind === 'weekly')!.id;
+		expect(pendingCheckSummary(db, weekly)?.meals.map((m) => m.title)).toEqual(['Curry']);
+
+		const check = await call('get_check');
+		expect(check.meals.map((m: { title: string }) => m.title)).toEqual(['Curry']);
+		expect(check.to_buy.map((l: { product: string }) => l.product)).toContain('Kip');
+		// reading the check changes nothing
+		expect(openEntries()).toEqual([]);
+
+		const week = await call('get_week');
+		const thursday = week.days.find((d: { date: string }) => d.date === '2026-12-03');
+		expect(thursday.meals[0]).toMatchObject({ title: 'Curry', ingredients_to_check: 2 });
+	});
+
+	it('links a recipe by its exact name; free text otherwise', async () => {
+		const linked = await call('add_meal', { date: TODAY, title: 'curry' });
+		expect(linked.recipe_id).toBe(curry);
+		const free = await call('add_meal', { date: TODAY, title: 'Pizza-avond' });
+		expect(free.recipe_id).toBeUndefined();
+		expect(
+			db
+				.select({ t: meals.title })
+				.from(meals)
+				.all()
+				.map((m) => m.t)
+		).toEqual(['Curry', 'Pizza-avond']);
+		expect(await call('add_meal', { date: TODAY })).toEqual({ error: 'give recipe_id or title' });
+		expect(await call('add_meal', { date: '2026-13-01', title: 'x' })).toHaveProperty('error');
+	});
+
+	it('moves, marks and removes meals; suggests and reports dates', async () => {
+		const { meal_id } = await call('add_meal', { date: TODAY, recipe_id: curry });
+		await call('move_meal', { meal_id, date: '2026-12-05' });
+		await call('mark_meal', { meal_id, status: 'made' });
+		expect(db.select().from(meals).get()).toMatchObject({ date: '2026-12-05', status: 'made' });
+		await call('remove_meal', { meal_id });
+		expect(db.select().from(meals).all()).toEqual([]);
+		expect(await call('suggest_meals')).toEqual({ suggestions: [] });
+		expect(await call('get_expiring')).toMatchObject({
+			today: TODAY,
+			products: [],
+			suggested_move: null
+		});
+	});
+});
+
+describe('recipe tools', () => {
+	it('imports pasted text without saving, then saves the confirmed lines and learns names', async () => {
+		const text = 'Pancakes\n\nIngredients\n- 200 g flour\n- 2 eggs\n\nInstructions\nMix and bake.';
+		const imported = await call('import_recipe', { text });
+		expect(imported.lines.length).toBe(2);
+		expect(await call('list_recipes')).toEqual({ recipes: [] });
+
+		const saved = await call('save_recipe', {
+			name: 'Pannenkoeken',
+			original_text: text,
+			ingredients: imported.lines.map(
+				(l: {
+					product: string;
+					product_id?: number;
+					amount: string;
+					source: string;
+					english: string;
+				}) => ({
+					product_id: l.product_id,
+					product: l.product,
+					amount: l.amount ?? '',
+					source: l.source,
+					english: l.english
+				})
+			)
+		});
+		expect(saved).toMatchObject({ name: 'Pannenkoeken', ingredients: 2 });
+		const recipe = await call('get_recipe', { recipe_id: saved.recipe_id });
+		expect(recipe.ingredients.map((i: { amount: string }) => i.amount)).toEqual(['200 g', '2']);
+		expect(
+			db
+				.select({ alias: itemAliases.alias })
+				.from(itemAliases)
+				.all()
+				.map((a) => a.alias)
+		).toContain('eggs');
+		expect(published).toBe(1);
+	});
+});
+
+async function connect(scope: ApiTokenScope) {
+	const server = buildMcpServer(ctx(scope));
+	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+	await server.connect(serverSide);
+	const client = new Client({ name: 'test', version: '1.0.0' });
+	await client.connect(clientSide);
+	return client;
+}
+
+describe('MCP round trip', () => {
+	it('lists tools, adds items and reads the list through an MCP client', async () => {
+		const client = await connect('add');
+		const { tools } = await client.listTools();
+		expect(tools.map((t) => t.name)).toContain('add_items');
+		await client.callTool({ name: 'add_items', arguments: { text: 'melk, 2 uien' } });
+		const result = await client.callTool({ name: 'get_list', arguments: {} });
+		const view = JSON.parse((result.content as { text: string }[])[0].text);
+		expect(view.lists[0].entries.map((e: { name: string }) => e.name)).toEqual(['Melk', 'Uien']);
+		await client.close();
+	});
+
+	it('answers stateless Streamable HTTP requests with JSON', async () => {
+		const post = (body: unknown) =>
+			handleMcpRequest(
+				ctx('read'),
+				new Request('http://localhost/mcp', {
+					method: 'POST',
+					headers: {
+						'content-type': 'application/json',
+						accept: 'application/json, text/event-stream'
+					},
+					body: JSON.stringify(body)
+				})
+			);
+		const init = await post({
+			jsonrpc: '2.0',
+			id: 1,
+			method: 'initialize',
+			params: {
+				protocolVersion: '2025-06-18',
+				capabilities: {},
+				clientInfo: { name: 'test', version: '1' }
+			}
+		});
+		expect(init.status).toBe(200);
+		expect(init.headers.get('mcp-session-id')).toBeNull();
+		expect((await init.json()).result.serverInfo.name).toBe('misencart');
+
+		const list = await post({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+		const names = (await list.json()).result.tools.map((t: { name: string }) => t.name);
+		expect(names).toContain('get_list');
+		expect(names).not.toContain('add_items');
+	});
+});

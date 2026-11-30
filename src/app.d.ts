@@ -6,6 +6,8 @@ declare global {
 			/** the signed-in device's family, and its database */
 			household: import('#lib/server/system/schema.ts').Household | null;
 			db: import('#lib/server/db/client.ts').Db | null;
+			/** on /mcp only: the agent's API token (cookie sessions aren't accepted there) */
+			apiToken: import('#lib/server/auth/tokens.ts').TokenInfo | null;
 		}
 		interface PageState {
 			/** Open bottom sheet; set via shallow routing so the back gesture closes it. */
