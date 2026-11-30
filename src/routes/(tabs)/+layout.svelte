@@ -56,7 +56,7 @@
 		const id = r.item.id;
 		if (
 			view.entries.some(
-				(e) => e.listId === activeList!.id && e.itemId === id && e.status !== 'bought'
+				(e) => e.listId === activeList.id && e.itemId === id && e.status !== 'bought'
 			)
 		)
 			return r.line.qty;
