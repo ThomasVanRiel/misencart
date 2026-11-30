@@ -128,3 +128,30 @@ export interface WeekView {
 	/** "Tacos naar woensdag?" */
 	moveSuggestion: { mealId: number; title: string; itemName: string; date: string } | null;
 }
+
+/** One pasted ingredient line on the import confirmation screen. */
+export interface ImportLine {
+	/** the line as pasted ("1 cup basmati rice") */
+	source: string;
+	/** ingredient name as parsed ("basmati rice"); becomes an alias on save */
+	english: string;
+	qty: Qty;
+	/** converted from cups/oz: shown as "± 200 g" */
+	approximate: boolean;
+	optional: boolean;
+	/** Bekend / Nieuw / Kies */
+	status: 'known' | 'new' | 'choose';
+	/** the chosen product (an existing one, or a new name); null while status is 'choose' */
+	item: { id: number; name: string } | { name: string } | null;
+	/** for 'choose': the two options */
+	choices?: ({ id: number; name: string } | { name: string })[];
+}
+
+export interface ImportView {
+	name: string;
+	instructions: string;
+	originalText: string;
+	lines: ImportLine[];
+	/** the LLM fallback was used for some names */
+	usedLlm: boolean;
+}

@@ -14,6 +14,19 @@ export const variables = defineEnvVars({
 			return n;
 		}
 	},
+	TRANSLATE_API_URL: {
+		description:
+			'Optional OpenAI-compatible chat completions URL, used only to translate unknown ingredient names in pasted recipes.',
+		schema: (value) => value || undefined
+	},
+	TRANSLATE_API_KEY: {
+		description: 'API key for TRANSLATE_API_URL.',
+		schema: (value) => value || undefined
+	},
+	TRANSLATE_MODEL: {
+		description: 'Model name sent to TRANSLATE_API_URL.',
+		schema: (value) => value || undefined
+	},
 	SETUP_CODE: {
 		description:
 			'Optional fixed setup code for choosing the household PIN on first run. If unset, a random code is printed to the server log.',
