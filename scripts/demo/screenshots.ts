@@ -76,6 +76,36 @@ await shot('week');
 await page.goto('/check');
 await shot('check');
 
+// Large screen: three-column week, check in a side panel
+{
+	const desk = await browser.newContext({
+		baseURL: BASE,
+		viewport: { width: 1440, height: 900 },
+		deviceScaleFactor: 1,
+		locale: 'nl-BE',
+		timezoneId: 'Europe/Brussels',
+		colorScheme: 'light',
+		reducedMotion: 'reduce'
+	});
+	const wide = await desk.newPage();
+	await wide.goto('/login');
+	await wide.getByLabel('Naam van je gezin').fill(DEMO.family);
+	await wide.getByLabel('Gezinscode').fill(DEMO.code);
+	await wide.getByRole('button', { name: 'Aanmelden' }).click();
+	await wide.getByRole('button', { name: DEMO.member, exact: true }).click();
+	await wide.getByRole('heading', { name: 'Boodschappenlijst' }).waitFor();
+	await wide.goto('/week');
+	await wide.getByRole('heading', { name: 'Recepten & producten' }).waitFor();
+	await shot('desktop-week', wide);
+	await wide
+		.getByRole('link', { name: /nakijken/ })
+		.last()
+		.click();
+	await wide.getByRole('dialog', { name: 'Ingrediënten nakijken' }).waitFor();
+	await shot('desktop-check', wide);
+	await desk.close();
+}
+
 // Recepten and a recipe with sub-recipes
 await page.goto('/recipes');
 await shot('recipes');

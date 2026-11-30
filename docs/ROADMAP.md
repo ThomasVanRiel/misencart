@@ -57,10 +57,10 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Bekend / Nieuw / Kies confirmation screen; aliases from confirmations
 
 ### M7 · Large screen
-- [ ] Responsive three-column Week view with drag from the library
-- [ ] Side-panel check screen
+- [x] Responsive three-column Week view with drag from the library
+- [x] Side-panel check screen
 - [x] Producten opruimen: merge, rename, aliases, nudge order (phone too; from Instellingen)
-- [ ] Keyboard shortcuts
+- [x] Keyboard shortcuts
 
 ### M8 · Polish
 - [ ] "Te duur" → suggest bulk list

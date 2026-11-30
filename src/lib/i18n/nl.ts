@@ -688,5 +688,40 @@ export const nl = {
 		new: 'Nieuw recept',
 		count: (n: number) => (n === 1 ? '1 ingrediënt' : `${n} ingrediënten`),
 		linked: 'gedeeld'
+	},
+
+	/** large screen (M7) */
+	desk: {
+		library: 'Recepten & producten',
+		searchLabel: 'Zoek in recepten en producten',
+		searchPlaceholder: 'Zoek of typ “melk, brood, eieren”',
+		dragHint:
+			'Sleep naar een dag of naar de lijst · + plant een recept of zet een product op de lijst',
+		enterHint: 'Enter zet het bovenste product op de lijst',
+		addLines: (n: number) => `Enter zet deze ${n} producten op de lijst`,
+		addNew: (name: string) => `Enter zet “${name}” als nieuw product op de lijst`,
+		frequent: 'Vaak gekocht',
+		products: 'Producten',
+		tagRecipe: (n: number) => `Recept · ${n}`,
+		tagProduct: 'Product',
+		planRecipe: (name: string) => `${name} op de eerste vrije dag zetten`,
+		addItem: (name: string) => `${name} op de lijst zetten`,
+		dropHere: (name: string) => `Laat ${name} hier los`,
+		liveShared: (n: number) => `live gedeeld · ${n}`,
+		listEmpty: 'De lijst is leeg. Sleep een product hierheen of typ links.',
+		tidy: 'Producten opruimen',
+		close: 'Sluiten',
+		keySearch: 'zoeken',
+		keysTitle: 'Sneltoetsen',
+		keys: [
+			['/', 'Zoeken (op Week: recepten & producten)'],
+			['t', 'Toevoegen'],
+			['w', 'Week'],
+			['l', 'Lijst'],
+			['r', 'Recepten'],
+			['k', 'Ingrediënten nakijken'],
+			['Esc', 'Sluiten'],
+			['?', 'Deze sneltoetsen']
+		]
 	}
 } as const;

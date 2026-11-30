@@ -50,6 +50,10 @@ The more you use it, the better the order, the suggestions and the search get. S
 </tr>
 </table>
 
+On a laptop the week becomes a planning screen: drag recipes and products from the library onto a day or onto the live list, and check ingredients in a side panel.
+
+<img src="docs/screenshots/desktop-week.png" alt="Week on a large screen: library, week and live list side by side">
+
 Screenshots come from a demo family with eight weeks of made-up history (`npm run screenshots`).
 
 ## Running it

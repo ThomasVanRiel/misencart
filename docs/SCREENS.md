@@ -9,11 +9,11 @@ What each screen does, as built. UI copy is Dutch; screenshots are in [`screensh
 - Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
 - Icons: simple stroke SVGs. No emoji.
 - Text contrast ≥ 4.5:1.
-- Designed for 390×844. Larger screens get the same pages with more room.
+- Designed for 390×844. From 1100 px wide the app gets a top bar and a three-column week (see [Groot scherm](#groot-scherm)); other pages stay a single column with more room.
 
 ## Navigation
 
-Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a round green **+** that opens _Toevoegen_ as a bottom sheet from anywhere.
+Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three tabs (icon + label) plus a round green **+** that opens _Toevoegen_ as a bottom sheet from anywhere.
 
 - The app opens on **Lijst**.
 - A round button with the member's initial, top right, opens **Instellingen**.
@@ -148,6 +148,24 @@ Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a rou
 - Detail: ingredients (sub-recipes link to their own page) and Bereiding. Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken) and _Toevoegen aan mijn recepten_.
 
 <br clear="right">
+
+## Groot scherm
+
+<img src="screenshots/desktop-week.png" alt="Week on a large screen: library, week and list side by side">
+
+From 1100 px wide (a laptop or a tablet in landscape). The phone stays the reference: every action here also exists on the phone.
+
+- **Top bar** instead of the tab bar: _Week_ (with the orange dot), _Lijst · n_, _Recepten_, _Producten opruimen_, the shortcut hint and a green _Toevoegen_ button that opens the add sheet.
+- **Week** becomes three columns:
+  - _Recepten & producten_ (left): a search field ("Zoek of typ “melk, brood, eieren”") and the library: _Al even niet gemaakt_, recipes and _Vaak gekocht_ (or the matches while typing). Drag a recipe onto a day to plan it, or onto the list to check its ingredients right away (a one-off, like adding a recipe from _Toevoegen_); drag a product onto the list. The **+** on a row does it without dragging: a recipe goes on the first free day, a product on the list. **Enter** in the search field adds like the add sheet (the top product, a new one, or every line of a pasted list).
+  - The week itself (middle), unchanged; a day you drag over shows "Laat … hier los".
+  - The live list (right), the same as the Lijst tab, with the list tabs and _Start met winkelen_.
+  - The library and the list stay in view while the week scrolls.
+- **Nakijken** opens as a side panel on the right instead of a page (from the week, the list banner, a toast or `k`), so the week stays visible; the URL doesn't change. _Sluiten_ or Escape closes it; after _… op de lijst zetten_ it closes by itself.
+
+<img src="screenshots/desktop-check.png" alt="The check screen as a side panel next to the week">
+
+**Sneltoetsen** (any screen with a keyboard, not while typing): `/` search (the library on Week, else _Toevoegen_), `t` _Toevoegen_, `w` Week, `l` Lijst, `r` Recepten, `k` _Nakijken_, `Esc` close, `?` this list. The header's "/ zoeken · ? sneltoetsen" opens the list too.
 
 ## Instellingen
 

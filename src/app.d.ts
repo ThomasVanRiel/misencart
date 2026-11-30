@@ -11,7 +11,7 @@ declare global {
 		}
 		interface PageState {
 			/** Open bottom sheet; set via shallow routing so the back gesture closes it. */
-			sheet?: 'add' | 'entry' | 'meal' | 'addMeal' | 'perishable' | 'product';
+			sheet?: 'add' | 'entry' | 'meal' | 'addMeal' | 'perishable' | 'product' | 'check' | 'keys';
 			/** for sheet = 'perishable': the product being edited (absent = adding) */
 			itemId?: number;
 			/** for sheet = 'entry' */
@@ -20,6 +20,11 @@ declare global {
 			mealId?: number;
 			/** for sheet = 'addMeal': the day ("YYYY-MM-DD") */
 			date?: string;
+			/** for sheet = 'check' (large screen side panel): the /check page's data */
+			check?: {
+				listId: number;
+				check: import('#lib/server/recipes/check.ts').CheckView;
+			};
 		}
 	}
 }

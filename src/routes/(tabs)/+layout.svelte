@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { goto, pushState } from '$app/navigation';
+	import { goto, preloadData, pushState, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { refreshList } from '#lib/client/refresh.ts';
@@ -8,7 +8,12 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { provideApp } from '#lib/client/view.ts';
+	import { wide } from '#lib/client/wide.svelte.ts';
 	import AddSheet from '#lib/components/AddSheet.svelte';
+	import CheckPanel from '#lib/components/CheckPanel.svelte';
+	import DeskHeader from '#lib/components/DeskHeader.svelte';
+	import KeysSheet from '#lib/components/KeysSheet.svelte';
+	import SidePanel from '#lib/components/SidePanel.svelte';
 	import EntrySheet from '#lib/components/EntrySheet.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
@@ -115,7 +120,53 @@
 
 	async function planRecipe(recipeId: number) {
 		const [result] = await send({ id: newMutationId(), type: 'plan_meal', recipeId });
-		if (result?.ok) await goto(resolve('/check'), { replaceState: page.state.sheet === 'add' });
+		if (result?.ok) await openCheck();
+	}
+
+	/** The check screen: a side panel on a large screen, its own page on a phone. */
+	async function openCheck() {
+		const replace = page.state.sheet === 'add';
+		if (wide.current) {
+			const loaded = await preloadData(resolve('/check'));
+			if (loaded.type === 'loaded' && loaded.status === 200) {
+				const state = { sheet: 'check' as const, check: loaded.data as App.PageState['check'] };
+				if (replace) void replaceState('', state);
+				else void pushState('', state);
+				return;
+			}
+		}
+		await goto(resolve('/check'), { replaceState: replace });
+	}
+
+	/** For links to /check: open the side panel instead when there's room. */
+	function checkLink(event: MouseEvent) {
+		if (!wide.current || event.metaKey || event.ctrlKey || event.shiftKey) return;
+		event.preventDefault();
+		void openCheck();
+	}
+
+	function shortcuts(event: KeyboardEvent) {
+		if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+		const target = event.target as HTMLElement | null;
+		if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		if (page.state.sheet || document.querySelector('dialog[open]')) return;
+		const actions: Record<string, () => void> = {
+			'/': () => {
+				const search = document.getElementById('desk-search');
+				if (search && search.offsetParent) search.focus();
+				else openAdd();
+			},
+			t: openAdd,
+			w: () => void goto(resolve('/(tabs)/week')),
+			l: () => void goto(resolve('/(tabs)')),
+			r: () => void goto(resolve('/(tabs)/recipes')),
+			k: () => void openCheck(),
+			'?': () => void pushState('', { sheet: 'keys' })
+		};
+		const action = actions[event.key];
+		if (!action) return;
+		event.preventDefault();
+		action();
 	}
 
 	async function openEntry(entry: EntryView) {
@@ -199,16 +250,28 @@
 		tick,
 		remove,
 		confirmedId,
-		startShopping
+		startShopping,
+		openCheck,
+		checkLink
 	});
 </script>
 
+<svelte:window onkeydown={shortcuts} />
+
+{#if !shopping}
+	<DeskHeader
+		onadd={openAdd}
+		onkeys={() => void pushState('', { sheet: 'keys' })}
+		listCount={weeklyCount}
+		weekNeedsCheck={!!view.pendingCheck}
+	/>
+{/if}
 {#if !sync.online && !shopping}
 	<p class="offline" role="status">{nl.common.offline}</p>
 {/if}
 
 <!-- One wrapper either way: switching branches would re-mount the page during navigation. -->
-<main class:full={shopping}>
+<main class:full={shopping} class:desk={page.route.id === '/(tabs)/week'}>
 	{@render children()}
 </main>
 
@@ -239,6 +302,29 @@
 	}}
 	onremove={() => entryInSheet && void remove(entryInSheet)}
 />
+<KeysSheet open={page.state.sheet === 'keys'} onclose={closeSheet} />
+{#if page.state.check}
+	{@const check = page.state.check}
+	<SidePanel
+		open={page.state.sheet === 'check'}
+		onclose={closeSheet}
+		labelledby="check-panel-title"
+	>
+		<CheckPanel
+			check={check.check}
+			listId={check.listId}
+			titleId="check-panel-title"
+			ondone={closeSheet}
+		>
+			{#snippet back()}
+				<button type="button" class="panel-close" onclick={closeSheet}>{nl.desk.close}</button>
+			{/snippet}
+			{#snippet nothing()}
+				<button type="button" class="panel-done" onclick={closeSheet}>{nl.desk.close}</button>
+			{/snippet}
+		</CheckPanel>
+	</SidePanel>
+{/if}
 
 <style>
 	main {
@@ -249,6 +335,41 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+	}
+
+	@media (min-width: 1100px) {
+		main {
+			max-width: 760px;
+			padding-top: 28px;
+		}
+
+		main.desk {
+			max-width: 1520px;
+			padding: 24px 28px 40px;
+		}
+	}
+
+	.panel-close {
+		align-self: flex-start;
+		min-height: var(--touch);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--c-primary-dark);
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.panel-done {
+		height: 52px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: var(--c-primary);
+		color: #fff;
+		font-size: 16px;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	main.full {

@@ -68,6 +68,13 @@
 		background: var(--c-surface);
 	}
 
+	/* large screen: DeskHeader instead */
+	@media (min-width: 1100px) {
+		nav {
+			display: none;
+		}
+	}
+
 	a {
 		position: relative;
 		flex: 1;

@@ -104,3 +104,10 @@ select {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* Large screen (M7): no tab bar, so nothing to keep clear at the bottom. */
+@media (min-width: 1100px) {
+	:root {
+		--tabbar-h: 0px;
+	}
+}

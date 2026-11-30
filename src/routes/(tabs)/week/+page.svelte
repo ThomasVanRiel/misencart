@@ -1,12 +1,16 @@
 <script lang="ts">
-	import { goto, pushState } from '$app/navigation';
+	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { libraryDrag } from '#lib/client/drag.svelte.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
+	import { wide } from '#lib/client/wide.svelte.ts';
 	import AddMealSheet from '#lib/components/AddMealSheet.svelte';
 	import AccountButton from '#lib/components/AccountButton.svelte';
+	import Library from '#lib/components/Library.svelte';
+	import ListPanel from '#lib/components/ListPanel.svelte';
 	import MealSheet from '#lib/components/MealSheet.svelte';
 	import PerishableSheet from '#lib/components/PerishableSheet.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
@@ -93,7 +97,7 @@
 			// ingredients reach the list after checking: offer that right away
 			toasts.show(nl.week.planned(title, dayLong(date)), {
 				label: nl.week.checkNow,
-				run: () => void goto(resolve('/check'))
+				run: () => void app.openCheck()
 			});
 		} else if (!recipe) {
 			toasts.show(nl.week.plannedFree(title, dayLong(date)));
@@ -300,155 +304,191 @@
 	</div>
 {/snippet}
 
-<header>
-	<div>
-		<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
-		<h1>{nl.week.title}</h1>
-		<p class="visible">
-			<svg
-				width="14"
-				height="14"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle
-					cx="12"
-					cy="12"
-					r="3"
-				/>
-			</svg>
-			{nl.week.visibleToFamily}
-		</p>
-	</div>
-	<AccountButton name={page.data.me ?? null} />
-</header>
-
-{#if carryOver.length}
-	<section class="carry">
-		<h2>{nl.week.carryOver}</h2>
-		<p class="hint">{nl.week.carryOverHint}</p>
-		<div class="box">
-			{#each carryOver as meal (meal.id)}
-				{@render mealRow(meal, dayShort(meal.date!), false, true)}
-			{/each}
-		</div>
-	</section>
-{/if}
-
-<ul class="box days" aria-label={nl.week.days}>
-	{#each days as day (day.date)}
-		{@const isToday = day.date === data.week.today}
-		{@const past = day.date <= data.week.today}
-		<li data-day={day.date} class:over={drag && drag.over === day.date}>
-			{#each day.meals as meal, i (meal.id)}
-				{@render mealRow(
-					meal,
-					i === 0 ? dayShort(day.date) : '',
-					isToday,
-					past,
-					i === 0 ? day.date : undefined
-				)}
-			{/each}
-			{#if day.meals.length === 0}
-				<div class="row">
-					<span class="dn" class:today={isToday}>{dayShort(day.date)}</span>
-					<button
-						type="button"
-						class="add"
-						aria-label={nl.week.addMealTo(dayLong(day.date))}
-						onclick={() => void pushState('', { sheet: 'addMeal', date: day.date })}
-					>
-						{nl.week.addMeal}
-					</button>
-				</div>
-			{/if}
-		</li>
-	{/each}
-</ul>
-{#if suggestion && suggestedMeal}
-	<div class="suggest-move" role="status">
-		<span>
-			<b>{nl.week.moveTitle(suggestion.title, dayLong(suggestion.date))}</b>
-			<span>
-				{nl.week.moveText(
-					suggestion.itemName,
-					dayLong(suggestion.date).replace(/^./, (c) => c.toUpperCase())
-				)}
-			</span>
-		</span>
-		<button type="button" onclick={() => move(suggestedMeal, suggestion.date)}>
-			{nl.week.moveButton}
-		</button>
-	</div>
-{/if}
-<p class="hint">{nl.week.hint}</p>
-
-<section>
-	<h2>{nl.week.perishables}</h2>
-	<p class="hint sec">{nl.week.perishablesHint}</p>
-	{#if data.week.perishables.length}
-		<ul class="box perishables">
-			{#each data.week.perishables as p (p.itemId)}
-				{@const urgent = p.kind === 'use_by' && p.date <= addDays(data.week.today, 1)}
-				<li>
-					<button
-						type="button"
-						aria-label={nl.week.editPerishable(p.name)}
-						onclick={() => void pushState('', { sheet: 'perishable', itemId: p.itemId })}
-					>
-						<span class="title">{p.name}</span>
-						<span class="when" class:warn={urgent}>
-							{p.date < data.week.today
-								? nl.week.expired
-								: p.kind === 'use_by'
-									? nl.week.useByShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)
-									: nl.week.bestBeforeShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)}
-						</span>
-					</button>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	<button
-		type="button"
-		class="add-perishable"
-		onclick={() => void pushState('', { sheet: 'perishable' })}
-	>
-		{nl.week.addPerishable}
-	</button>
-</section>
-
-{#if data.week.suggestions.length}
-	<section>
-		<h2>{nl.week.suggestions}</h2>
-		<div class="chips">
-			{#each data.week.suggestions as s (s.recipeId)}
-				<button
-					type="button"
-					class="chip"
-					aria-label={nl.week.suggestLabel(s.name, s.weeks)}
-					onclick={() => void addMeal(firstFreeDay(), { recipeId: s.recipeId })}
+{#snippet week()}
+	<header>
+		<div>
+			<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
+			<h1>{nl.week.title}</h1>
+			<p class="visible">
+				<svg
+					width="14"
+					height="14"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
 				>
-					{s.name} <span>{nl.week.weeksAgo(s.weeks)}</span>
-				</button>
-			{/each}
+					<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle
+						cx="12"
+						cy="12"
+						r="3"
+					/>
+				</svg>
+				{nl.week.visibleToFamily}
+			</p>
 		</div>
-	</section>
-{/if}
+		<AccountButton name={page.data.me ?? null} />
+	</header>
 
-{#if pending}
-	<div class="cta">
-		<a class="primary" href={resolve('/check')}>
-			{pending.meals.length === 1
-				? nl.week.checkOne(pending.meals[0].title, pending.items)
-				: nl.week.checkMany(pending.items)}
-		</a>
+	{#if carryOver.length}
+		<section class="carry">
+			<h2>{nl.week.carryOver}</h2>
+			<p class="hint">{nl.week.carryOverHint}</p>
+			<div class="box">
+				{#each carryOver as meal (meal.id)}
+					{@render mealRow(meal, dayShort(meal.date!), false, true)}
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<ul class="box days" aria-label={nl.week.days}>
+		{#each days as day (day.date)}
+			{@const isToday = day.date === data.week.today}
+			{@const past = day.date <= data.week.today}
+			<li
+				data-day={day.date}
+				class:over={(drag && drag.over === day.date) || libraryDrag.isOver({ day: day.date })}
+				ondragover={(e) =>
+					libraryDrag.accept(e, { day: day.date }, (item) => item.kind === 'recipe')}
+				ondrop={(e) => {
+					const item = libraryDrag.take(e);
+					if (item) void addMeal(day.date, { recipeId: item.id });
+				}}
+			>
+				{#each day.meals as meal, i (meal.id)}
+					{@render mealRow(
+						meal,
+						i === 0 ? dayShort(day.date) : '',
+						isToday,
+						past,
+						i === 0 ? day.date : undefined
+					)}
+				{/each}
+				{#if day.meals.length === 0}
+					<div class="row">
+						<span class="dn" class:today={isToday}>{dayShort(day.date)}</span>
+						<button
+							type="button"
+							class="add"
+							aria-label={nl.week.addMealTo(dayLong(day.date))}
+							onclick={() => void pushState('', { sheet: 'addMeal', date: day.date })}
+						>
+							{nl.week.addMeal}
+						</button>
+					</div>
+				{/if}
+				{#if libraryDrag.item && libraryDrag.isOver({ day: day.date })}
+					<!-- an overlay, not a replacement: the element under the pointer must stay -->
+					<span class="drop-here" aria-hidden="true">
+						{nl.desk.dropHere(libraryDrag.item.name)}
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+	{#if suggestion && suggestedMeal}
+		<div class="suggest-move" role="status">
+			<span>
+				<b>{nl.week.moveTitle(suggestion.title, dayLong(suggestion.date))}</b>
+				<span>
+					{nl.week.moveText(
+						suggestion.itemName,
+						dayLong(suggestion.date).replace(/^./, (c) => c.toUpperCase())
+					)}
+				</span>
+			</span>
+			<button type="button" onclick={() => move(suggestedMeal, suggestion.date)}>
+				{nl.week.moveButton}
+			</button>
+		</div>
+	{/if}
+	<p class="hint">{nl.week.hint}</p>
+
+	<section>
+		<h2>{nl.week.perishables}</h2>
+		<p class="hint sec">{nl.week.perishablesHint}</p>
+		{#if data.week.perishables.length}
+			<ul class="box perishables">
+				{#each data.week.perishables as p (p.itemId)}
+					{@const urgent = p.kind === 'use_by' && p.date <= addDays(data.week.today, 1)}
+					<li>
+						<button
+							type="button"
+							aria-label={nl.week.editPerishable(p.name)}
+							onclick={() => void pushState('', { sheet: 'perishable', itemId: p.itemId })}
+						>
+							<span class="title">{p.name}</span>
+							<span class="when" class:warn={urgent}>
+								{p.date < data.week.today
+									? nl.week.expired
+									: p.kind === 'use_by'
+										? nl.week.useByShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)
+										: nl.week.bestBeforeShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)}
+							</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<button
+			type="button"
+			class="add-perishable"
+			onclick={() => void pushState('', { sheet: 'perishable' })}
+		>
+			{nl.week.addPerishable}
+		</button>
+	</section>
+
+	{#if data.week.suggestions.length && !wide.current}
+		<section>
+			<h2>{nl.week.suggestions}</h2>
+			<div class="chips">
+				{#each data.week.suggestions as s (s.recipeId)}
+					<button
+						type="button"
+						class="chip"
+						aria-label={nl.week.suggestLabel(s.name, s.weeks)}
+						onclick={() => void addMeal(firstFreeDay(), { recipeId: s.recipeId })}
+					>
+						{s.name} <span>{nl.week.weeksAgo(s.weeks)}</span>
+					</button>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	{#if pending}
+		<div class="cta">
+			<a class="primary" href={resolve('/check')} onclick={app.checkLink}>
+				{pending.meals.length === 1
+					? nl.week.checkOne(pending.meals[0].title, pending.items)
+					: nl.week.checkMany(pending.items)}
+			</a>
+		</div>
+	{/if}
+{/snippet}
+
+{#if wide.current}
+	<div class="desk">
+		<section class="col side" aria-label={nl.desk.library}>
+			<Library
+				suggestions={data.week.suggestions}
+				onplan={(recipeId: number) => void addMeal(firstFreeDay(), { recipeId })}
+			/>
+		</section>
+		<div class="col main">
+			{@render week()}
+		</div>
+		<section class="col side" aria-label={nl.list.title}>
+			<ListPanel desk />
+		</section>
 	</div>
+{:else}
+	{@render week()}
 {/if}
 
 <MealSheet
@@ -497,6 +537,62 @@
 />
 
 <style>
+	.desk {
+		display: grid;
+		grid-template-columns: minmax(260px, 1fr) minmax(440px, 1.6fr) minmax(300px, 1.1fr);
+		align-items: start;
+		gap: 20px;
+	}
+
+	.col {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		min-width: 0;
+		padding: 18px;
+		border: 1px solid var(--c-border);
+		border-radius: 16px;
+		background: var(--c-surface);
+	}
+
+	.col.main {
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+
+	/* the library and the list stay in view while the week scrolls */
+	.col.side {
+		position: sticky;
+		top: 88px;
+		max-height: calc(100dvh - 112px);
+		overflow-y: auto;
+	}
+
+	/* a scrolling flex column would squash its children */
+	.col.side > :global(*) {
+		flex-shrink: 0;
+	}
+
+	.drop-here {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		padding-left: 54px;
+		background: var(--c-primary-tint);
+		pointer-events: none;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--c-primary-dark);
+	}
+
+	.days li.over {
+		outline: 2px dashed var(--c-primary);
+		outline-offset: -4px;
+	}
+
 	header {
 		display: flex;
 		justify-content: space-between;

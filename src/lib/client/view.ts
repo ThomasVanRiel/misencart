@@ -16,6 +16,10 @@ export interface AppContext {
 	confirmedId: (entry: EntryView) => Promise<number | undefined>;
 	/** start (or join) a trip on this list and open shop mode */
 	startShopping: (listId: number) => Promise<void>;
+	/** the check screen: side panel on a large screen, else the /check page */
+	openCheck: () => Promise<void>;
+	/** click handler for links to /check (opens the side panel when there's room) */
+	checkLink: (event: MouseEvent) => void;
 }
 
 const KEY = Symbol('app');

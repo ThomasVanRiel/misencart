@@ -71,7 +71,7 @@ Because people only type names, duplicates happen ("Tomaat" next to "Tomaten"). 
 
 ## Phone first
 
-Everything is designed for a phone at 390×844 and works the same on a larger screen. A wide layout for planning (three columns: library, week, live list) is coming as an optional extra; the phone stays the reference, and the screenshots show the phone.
+Everything is designed for a phone at 390×844 and works the same on a larger screen. On a laptop the week gets a planning layout: three columns (library, week, live list) where recipes and products are dragged onto a day or onto the list, the check screen opens beside the week, and keyboard shortcuts get you around. It's an extra: the phone stays the reference, and anything you can do on a large screen you can also do on the phone.
 
 ## Not in scope
 
