@@ -13,6 +13,9 @@ const view: ViewState = {
 			itemId: 100,
 			name: 'Tomaten',
 			qty: [{ value: 6, unit: null }],
+			status: 'open',
+			notBought: null,
+			order: { pos: 0.1, placed: true, gapBefore: false },
 			createdAt: '2026-11-30T08:00:00.000Z',
 			addedBy: [],
 			meals: [],
@@ -66,10 +69,24 @@ describe('applyPending', () => {
 		expect(v.lists.map((l) => l.openCount)).toEqual([1, 1]);
 	});
 
-	it('hides ticked and removed entries and applies amount changes', () => {
-		expect(applyPending(view, [{ id: 'm1-xxxxxx', type: 'tick', entryId: 10 }]).entries).toEqual(
-			[]
-		);
+	it('marks ticked and not-bought entries in place, hides removed ones, applies amounts', () => {
+		const ticked = applyPending(view, [{ id: 'm1-xxxxxx', type: 'tick', entryId: 10 }]);
+		expect(ticked.entries[0].status).toBe('bought');
+		expect(ticked.lists[0].openCount).toBe(0);
+		const nb = applyPending(view, [
+			{
+				id: 'm1-xxxxxx',
+				type: 'not_bought',
+				entryId: 10,
+				reason: 'sold_out',
+				at: '2026-11-30T10:00:00.000Z'
+			}
+		]);
+		expect(nb.entries[0]).toMatchObject({
+			status: 'not_bought',
+			notBought: { at: '2026-11-30T10:00:00.000Z', reason: 'sold_out' }
+		});
+		expect(nb.lists[0].openCount).toBe(1);
 		expect(applyPending(view, [{ id: 'm1-xxxxxx', type: 'remove', entryId: 10 }]).entries).toEqual(
 			[]
 		);

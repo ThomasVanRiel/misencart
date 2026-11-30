@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+	index,
+	integer,
+	primaryKey,
+	real,
+	sqliteTable,
+	text,
+	uniqueIndex
+} from 'drizzle-orm/sqlite-core';
 import type { Qty } from '../../quantity';
 
 /** UTC ISO-8601 timestamp, e.g. 2026-11-30T09:15:00.000Z */
@@ -193,6 +201,42 @@ export const entrySources = sqliteTable(
 	(t) => [index('entry_sources_entry').on(t.entryId)]
 );
 
+/** One walk through the shop for one list. */
+export const trips = sqliteTable(
+	'trips',
+	{
+		id: integer('id').primaryKey(),
+		listId: integer('list_id')
+			.notNull()
+			.references(() => lists.id),
+		startedAt: text('started_at').notNull().default(nowIso),
+		endedAt: text('ended_at'),
+		/** last tick (or the start): the trip ends by itself after TRIP_IDLE_MS without ticks */
+		lastActivityAt: text('last_activity_at').notNull().default(nowIso),
+		/** ignored for walking order (batch-ticked, too short) */
+		discarded: integer('discarded', { mode: 'boolean' }).notNull().default(false)
+	},
+	(t) => [index('trips_list_open').on(t.listId, t.endedAt)]
+);
+
+/** Derived per (item, list); rebuild with `npm run recompute`. */
+export const itemStats = sqliteTable(
+	'item_stats',
+	{
+		itemId: integer('item_id')
+			.notNull()
+			.references(() => items.id, { onDelete: 'cascade' }),
+		listId: integer('list_id')
+			.notNull()
+			.references(() => lists.id),
+		orderPos: real('order_pos').notNull(),
+		orderWeight: integer('order_weight').notNull(),
+		gapScore: real('gap_score').notNull().default(0),
+		updatedAt: text('updated_at').notNull().default(nowIso)
+	},
+	(t) => [primaryKey({ columns: [t.itemId, t.listId] })]
+);
+
 export const EVENT_TYPES = [
 	'entry_added',
 	'entry_qty_changed',
@@ -209,7 +253,9 @@ export const EVENT_TYPES = [
 	'expiry_set',
 	'item_created',
 	'recipe_saved',
-	'recipe_archived'
+	'recipe_archived',
+	'trip_started',
+	'trip_ended'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -242,6 +288,7 @@ export type List = typeof lists.$inferSelect;
 export type ListKind = List['kind'];
 export type Item = typeof items.$inferSelect;
 export type ListEntry = typeof listEntries.$inferSelect;
+export type NotBoughtReason = (typeof NOT_BOUGHT_REASONS)[number];
 export type Member = typeof members.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;

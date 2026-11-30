@@ -44,9 +44,9 @@ describe('recompute', () => {
 
 		// Derived rows can be dropped and rebuilt identically.
 		db.delete(itemAliases).where(eq(itemAliases.source, 'search')).run();
-		expect(recompute(db)).toEqual({ searchAliases: 1 });
+		expect(recompute(db)).toMatchObject({ searchAliases: 1 });
 		expect(aliases()).toEqual(before);
-		expect(recompute(db)).toEqual({ searchAliases: 1 });
+		expect(recompute(db)).toMatchObject({ searchAliases: 1 });
 		expect(aliases()).toEqual(before);
 	});
 });

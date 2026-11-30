@@ -1,5 +1,6 @@
 /** View types shared by server loaders and client components. */
-import type { PickKind } from './mutations';
+import type { NotBoughtReason, PickKind } from './mutations';
+import type { EntryOrder } from './ordering';
 import type { ParsedLine } from './parse';
 import type { Qty } from './quantity';
 
@@ -17,6 +18,11 @@ export interface EntryView {
 	itemId: number;
 	name: string;
 	qty: Qty;
+	/** open; bought (only while its trip is in progress); not_bought (until the trip ends) */
+	status: 'open' | 'bought' | 'not_bought';
+	/** last "niet gekocht", kept after the trip for "ma niet gekocht: uitverkocht" */
+	notBought: { at: string; reason: NotBoughtReason | null } | null;
+	order: EntryOrder;
 	createdAt: string;
 	/** members who added it by hand, oldest first, deduplicated */
 	addedBy: string[];
@@ -54,6 +60,8 @@ export interface ListView {
 	/** id of the latest event included in this view; increases with every change */
 	version: number;
 	lists: ListSummary[];
+	/** shopping trips in progress */
+	trips: { id: number; listId: number; startedAt: string }[];
 	entries: EntryView[];
 	catalog: CatalogItem[];
 	recipes: RecipeSummary[];

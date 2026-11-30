@@ -11,10 +11,14 @@ import {
 	items,
 	listEntries,
 	lists,
-	type EventType
+	trips,
+	type EventType,
+	type ListEntry,
+	type NotBoughtReason
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
 import { applyCheck, planMeal } from '../recipes/check';
+import { endTrip, startTrip, touchTrip } from './trips';
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -42,6 +46,9 @@ export function logEvent(
 		itemId?: number;
 		entryId?: number;
 		mealId?: number;
+		tripId?: number | null;
+		/** when it happened (client time for queued shop actions); default now */
+		at?: string;
 		payload?: Record<string, unknown>;
 	}
 ) {
@@ -320,24 +327,61 @@ function remove(tx: Tx, actor: Actor, entryId: number) {
 	});
 }
 
-function tick(tx: Tx, actor: Actor, entryId: number) {
-	const entry = getEntry(tx, entryId);
+/**
+ * Accept a client timestamp for queued actions (ticks made without signal must keep their real
+ * time, or a replayed burst would look batch-ticked), within sane bounds.
+ */
+export function clientTime(at: string | undefined, nowMs = Date.now()): string {
+	const t = at ? Date.parse(at) : NaN;
+	if (Number.isNaN(t) || t > nowMs + 5 * 60_000 || t < nowMs - 24 * 60 * 60_000) {
+		return new Date(nowMs).toISOString();
+	}
+	return new Date(t).toISOString();
+}
+
+/** The open trip on this entry's list, if the client says it's shopping in it. */
+function activeTrip(tx: Tx, listId: number, tripId: number | undefined): number | null {
+	if (!tripId) return null;
+	const trip = tx.select().from(trips).where(eq(trips.id, tripId)).get();
+	return trip && trip.listId === listId && !trip.endedAt ? trip.id : null;
+}
+
+/** Fold `from` into the open entry `into` (same product), moving its sources. */
+export function mergeInto(tx: Tx, from: ListEntry, into: ListEntry) {
+	tx.update(listEntries)
+		.set({ qty: mergeQty(into.qty, from.qty), updatedAt: now() })
+		.where(eq(listEntries.id, into.id))
+		.run();
+	tx.update(entrySources).set({ entryId: into.id }).where(eq(entrySources.entryId, from.id)).run();
+	tx.delete(listEntries).where(eq(listEntries.id, from.id)).run();
+}
+
+function tick(tx: Tx, actor: Actor, m: { entryId: number; tripId?: number; at?: string }) {
+	const entry = getEntry(tx, m.entryId);
 	if (entry.status === 'bought') return;
+	const at = clientTime(m.at);
+	const tripId = activeTrip(tx, entry.listId, m.tripId);
 	tx.update(listEntries)
 		.set({ status: 'bought', notBoughtReason: null, notBoughtAt: null, updatedAt: now() })
-		.where(eq(listEntries.id, entryId))
+		.where(eq(listEntries.id, m.entryId))
 		.run();
+	if (tripId) touchTrip(tx, tripId, at);
 	logEvent(tx, actor, 'entry_ticked', {
 		listId: entry.listId,
 		itemId: entry.itemId,
-		entryId,
+		entryId: m.entryId,
+		tripId,
+		at,
 		payload: { qty: entry.qty }
 	});
 }
 
-function untick(tx: Tx, actor: Actor, entryId: number) {
-	const entry = getEntry(tx, entryId);
+/** Back to open: undo a tick or a "niet gekocht". */
+function untick(tx: Tx, actor: Actor, m: { entryId: number; tripId?: number; at?: string }) {
+	const entry = getEntry(tx, m.entryId);
 	if (entry.status === 'open') return;
+	const at = clientTime(m.at);
+	const tripId = activeTrip(tx, entry.listId, m.tripId);
 	const other = tx
 		.select()
 		.from(listEntries)
@@ -351,26 +395,45 @@ function untick(tx: Tx, actor: Actor, entryId: number) {
 		.get();
 	if (other) {
 		// Someone re-added it meanwhile: fold this entry back into the open one.
-		tx.update(listEntries)
-			.set({ qty: mergeQty(other.qty, entry.qty), updatedAt: now() })
-			.where(eq(listEntries.id, other.id))
-			.run();
-		tx.update(entrySources)
-			.set({ entryId: other.id })
-			.where(eq(entrySources.entryId, entry.id))
-			.run();
-		tx.delete(listEntries).where(eq(listEntries.id, entry.id)).run();
+		mergeInto(tx, entry, other);
 	} else {
 		tx.update(listEntries)
-			.set({ status: 'open', updatedAt: now() })
-			.where(eq(listEntries.id, entryId))
+			.set({ status: 'open', notBoughtReason: null, notBoughtAt: null, updatedAt: now() })
+			.where(eq(listEntries.id, m.entryId))
 			.run();
 	}
+	if (tripId) touchTrip(tx, tripId, at);
 	logEvent(tx, actor, 'entry_unticked', {
 		listId: entry.listId,
 		itemId: entry.itemId,
-		entryId: other?.id ?? entryId,
-		payload: { mergedFrom: other ? entry.id : undefined }
+		entryId: other?.id ?? m.entryId,
+		tripId,
+		at,
+		payload: { mergedFrom: other ? entry.id : undefined, from: entry.status }
+	});
+}
+
+/** "Niet gekocht": stays on the list; the reason is optional and can be changed. */
+function notBought(
+	tx: Tx,
+	actor: Actor,
+	m: { entryId: number; reason: NotBoughtReason | null; tripId?: number; at?: string }
+) {
+	const entry = getEntry(tx, m.entryId);
+	const at = clientTime(m.at);
+	const tripId = activeTrip(tx, entry.listId, m.tripId);
+	tx.update(listEntries)
+		.set({ status: 'not_bought', notBoughtReason: m.reason, notBoughtAt: at, updatedAt: now() })
+		.where(eq(listEntries.id, m.entryId))
+		.run();
+	if (tripId) touchTrip(tx, tripId, at);
+	logEvent(tx, actor, 'entry_not_bought', {
+		listId: entry.listId,
+		itemId: entry.itemId,
+		entryId: m.entryId,
+		tripId,
+		at,
+		payload: { reason: m.reason, from: entry.status }
 	});
 }
 
@@ -398,10 +461,22 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				remove(tx, actor, m.entryId);
 				break;
 			case 'tick':
-				tick(tx, actor, m.entryId);
+				tick(tx, actor, m);
 				break;
 			case 'untick':
-				untick(tx, actor, m.entryId);
+				untick(tx, actor, m);
+				break;
+			case 'not_bought':
+				notBought(tx, actor, m);
+				break;
+			case 'start_trip': {
+				const list = tx.select({ id: lists.id }).from(lists).where(eq(lists.id, m.listId)).get();
+				if (!list) throw new MutationError(404, 'list not found');
+				result = { tripId: startTrip(tx, actor, m.listId) };
+				break;
+			}
+			case 'end_trip':
+				result = endTrip(tx, actor, m.tripId);
 				break;
 			case 'plan_meal':
 				result = { mealId: planMeal(tx, actor, m.recipeId) };

@@ -49,3 +49,18 @@ export const REGULAR_WEEKS = 8;
 export const REGULAR_THRESHOLD = 0.6;
 /** Chips shown at most on Lijst. */
 export const REGULAR_MAX_CHIPS = 6;
+
+/** Walking order (DATA_MODEL.md "Walking order"). */
+export const ORDER_ALPHA = 0.35;
+/** A trip is batch-ticked (ignored for ordering) when more than this share of ticks... */
+export const BATCH_SHARE = 0.5;
+/** ...falls within one window of this length. */
+export const BATCH_WINDOW_MS = 60_000;
+/** Trips with fewer ticks teach nothing about order. */
+export const MIN_TRIP_TICKS = 3;
+/** An inter-tick gap longer than this multiple of the trip's median gap marks a boundary. */
+export const GAP_FACTOR = 2.5;
+/** Show a separator before an item when its boundary score is at least this. */
+export const GAP_THRESHOLD = 0.5;
+/** A trip ends by itself after this long without ticks. */
+export const TRIP_IDLE_MS = 60 * 60_000;

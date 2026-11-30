@@ -40,6 +40,9 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 						itemId: item?.id ?? tempId--,
 						name,
 						qty: m.qty,
+						status: 'open',
+						notBought: null,
+						order: { pos: 0.5, placed: false, gapBefore: false },
 						createdAt: new Date().toISOString(),
 						addedBy: [],
 						meals: [],
@@ -53,16 +56,34 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 				entries = entries.map((e) => (e.id === m.entryId ? { ...e, qty: m.qty } : e));
 				break;
 			case 'remove':
-			case 'tick':
 				entries = entries.filter((e) => e.id !== m.entryId);
 				break;
-			// untick and undo_add need server state; they show up after the refresh
+			case 'tick':
+				entries = entries.map((e) => (e.id === m.entryId ? { ...e, status: 'bought' } : e));
+				break;
+			case 'untick':
+				entries = entries.map((e) =>
+					e.id === m.entryId ? { ...e, status: 'open', notBought: null } : e
+				);
+				break;
+			case 'not_bought':
+				entries = entries.map((e) =>
+					e.id === m.entryId
+						? {
+								...e,
+								status: 'not_bought',
+								notBought: { at: m.at ?? new Date().toISOString(), reason: m.reason }
+							}
+						: e
+				);
+				break;
+			// undo_add, checks and trips need server state; they show up after the refresh
 		}
 	}
 
 	const lists = view.lists.map((l) => ({
 		...l,
-		openCount: entries.filter((e) => e.listId === l.id).length
+		openCount: entries.filter((e) => e.listId === l.id && e.status !== 'bought').length
 	}));
 	return { ...view, lists, entries };
 }

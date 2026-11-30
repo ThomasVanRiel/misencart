@@ -1,13 +1,20 @@
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { events, itemAliases, items } from '../db/schema';
+import { recomputeOrder } from '../list/trips';
 import { learnAliases, type SearchPick } from './aliases';
 
 /**
  * Rebuild everything derived from the event log. Safe to run at any time.
- * Currently: aliases learned from search picks. item_stats joins in M2/M3.
+ * Search aliases, and the walking order (item_stats) replayed from all finished trips.
  */
-export function recompute(db: Db): { searchAliases: number } {
+export function recompute(db: Db): { searchAliases: number; trips: number; tripsUsed: number } {
+	const order = recomputeOrder(db);
+	const aliases = recomputeAliases(db);
+	return { searchAliases: aliases, trips: order.trips, tripsUsed: order.used };
+}
+
+function recomputeAliases(db: Db): number {
 	return db.transaction((tx) => {
 		tx.delete(itemAliases).where(eq(itemAliases.source, 'search')).run();
 
@@ -41,6 +48,6 @@ export function recompute(db: Db): { searchAliases: number } {
 				.onConflictDoNothing()
 				.run();
 		}
-		return { searchAliases: learned.length };
+		return learned.length;
 	});
 }

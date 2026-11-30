@@ -30,8 +30,19 @@ export type Mutation =
 	| { id: string; type: 'undo_add'; target: string }
 	| { id: string; type: 'set_qty'; entryId: number; qty: Qty }
 	| { id: string; type: 'remove'; entryId: number }
-	| { id: string; type: 'tick'; entryId: number }
-	| { id: string; type: 'untick'; entryId: number }
+	/** `tripId` when ticking in shop mode; `at` = when it happened on the device */
+	| { id: string; type: 'tick'; entryId: number; tripId?: number; at?: string }
+	| { id: string; type: 'untick'; entryId: number; tripId?: number; at?: string }
+	| {
+			id: string;
+			type: 'not_bought';
+			entryId: number;
+			reason: NotBoughtReason | null;
+			tripId?: number;
+			at?: string;
+	  }
+	| { id: string; type: 'start_trip'; listId: number }
+	| { id: string; type: 'end_trip'; tripId: number }
 	/** plan a recipe as a one-off meal (date null) to check right away */
 	| { id: string; type: 'plan_meal'; recipeId: number }
 	/** check-screen result: decisions per product for these meals */
@@ -44,7 +55,16 @@ export type Mutation =
 	  };
 
 export type AddResult = { entryId: number; itemId: number; created: boolean; itemCreated: boolean };
-export type MutationResult = AddResult | { mealId: number } | { added: number } | { ok: true };
+export type MutationResult =
+	| AddResult
+	| { mealId: number }
+	| { added: number }
+	| { tripId: number }
+	| { learned: boolean }
+	| { ok: true };
+
+export const NOT_BOUGHT_REASONS = ['sold_out', 'too_pricey', 'not_needed'] as const;
+export type NotBoughtReason = (typeof NOT_BOUGHT_REASONS)[number];
 
 export type BatchItemResult =
 	{ ok: true; result: MutationResult } | { ok: false; status: number; error: string };
@@ -108,10 +128,30 @@ export function parseMutation(raw: unknown): Mutation | string {
 			if (!isQty(raw.qty)) return 'invalid qty';
 			return { id, type: 'set_qty', entryId: raw.entryId, qty: raw.qty };
 		case 'remove':
-		case 'tick':
-		case 'untick':
 			if (!isId(raw.entryId)) return 'invalid entryId';
 			return { id, type: raw.type, entryId: raw.entryId };
+		case 'tick':
+		case 'untick':
+		case 'not_bought': {
+			if (!isId(raw.entryId)) return 'invalid entryId';
+			if (raw.tripId !== undefined && !isId(raw.tripId)) return 'invalid tripId';
+			if (raw.at !== undefined && (typeof raw.at !== 'string' || raw.at.length > 40))
+				return 'invalid at';
+			const base = {
+				id,
+				entryId: raw.entryId,
+				tripId: raw.tripId,
+				at: raw.at
+			};
+			if (raw.type !== 'not_bought') return { ...base, type: raw.type };
+			if (raw.reason !== null && !(NOT_BOUGHT_REASONS as readonly unknown[]).includes(raw.reason))
+				return 'invalid reason';
+			return { ...base, type: 'not_bought', reason: raw.reason as NotBoughtReason | null };
+		}
+		case 'start_trip':
+			return isId(raw.listId) ? { id, type: 'start_trip', listId: raw.listId } : 'invalid listId';
+		case 'end_trip':
+			return isId(raw.tripId) ? { id, type: 'end_trip', tripId: raw.tripId } : 'invalid tripId';
 		case 'plan_meal':
 			return isId(raw.recipeId)
 				? { id, type: 'plan_meal', recipeId: raw.recipeId }

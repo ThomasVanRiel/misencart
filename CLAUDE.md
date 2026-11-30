@@ -51,6 +51,7 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 - `npm run dev`: dev server (migrations + seed run on start; DB at `$DATA_DIR/misencart.db`, default `./data`)
 - `npm run lint` / `npm run format`: Prettier + ESLint
 - `npm run check`: svelte-check (typecheck)
+- `npm run verify`: lint + typecheck + unit tests; run before every commit
 - `npm test`: Vitest unit tests (`npm run test:unit` for watch mode)
 - `npm run test:e2e`: Playwright at 390×844 against a production build (first time: `npx playwright install chromium`)
 - `npm run db:generate`: create a migration in `drizzle/` after editing `src/lib/server/db/schema.ts`

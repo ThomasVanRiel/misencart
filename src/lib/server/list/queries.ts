@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { CatalogItem, EntryView, ListSummary, ListView } from '../../types';
 import type { Db } from '../db/client';
 import {
@@ -8,11 +8,21 @@ import {
 	items,
 	listEntries,
 	lists,
+	itemStats,
 	meals,
-	members
+	members,
+	trips
 } from '../db/schema';
-import { REGULAR_MAX_CHIPS, REGULAR_THRESHOLD, REGULAR_WEEKS } from '../learning/config';
+import {
+	GAP_THRESHOLD,
+	REGULAR_MAX_CHIPS,
+	REGULAR_THRESHOLD,
+	REGULAR_WEEKS
+} from '../learning/config';
 import { regularScore } from '../learning/regulars';
+import { estimatePosition } from '../learning/order';
+import { closeStaleTrips } from './trips';
+import type { EntryOrder } from '../../ordering';
 import { countTitles, pendingCheckSummary } from '../recipes/check';
 import { listRecipes } from '../recipes/recipes';
 
@@ -20,12 +30,20 @@ import { listRecipes } from '../recipes/recipes';
 export const FREQ_WINDOW_DAYS = 56;
 
 export function getListView(db: Db, now = new Date()): ListView {
+	// Trips nobody ticked in for an hour end by themselves (lazily, on read).
+	db.transaction((tx) => closeStaleTrips(tx, { memberId: null }, now));
+	const openTrips = db
+		.select({ id: trips.id, listId: trips.listId, startedAt: trips.startedAt })
+		.from(trips)
+		.where(isNull(trips.endedAt))
+		.all();
+
 	const listRows = db
 		.select({
 			id: lists.id,
 			kind: lists.kind,
 			// Qualified explicitly: drizzle omits table names in single-table selects.
-			openCount: sql<number>`(select count(*) from list_entries e where e.list_id = "lists"."id" and e.status = 'open')`
+			openCount: sql<number>`(select count(*) from list_entries e where e.list_id = "lists"."id" and e.status in ('open', 'not_bought'))`
 		})
 		.from(lists)
 		.orderBy(asc(lists.id))
@@ -38,11 +56,28 @@ export function getListView(db: Db, now = new Date()): ListView {
 			itemId: listEntries.itemId,
 			name: items.name,
 			qty: listEntries.qty,
+			status: listEntries.status,
+			notBoughtReason: listEntries.notBoughtReason,
+			notBoughtAt: listEntries.notBoughtAt,
 			createdAt: listEntries.createdAt
 		})
 		.from(listEntries)
 		.innerJoin(items, eq(items.id, listEntries.itemId))
-		.where(eq(listEntries.status, 'open'))
+		.where(
+			or(
+				inArray(listEntries.status, ['open', 'not_bought']),
+				// ticked during a trip still in progress: shop mode keeps them in place
+				openTrips.length
+					? and(
+							eq(listEntries.status, 'bought'),
+							sql`exists (select 1 from events ev where ev.entry_id = ${listEntries.id} and ev.type = 'entry_ticked' and ev.trip_id in (${sql.join(
+								openTrips.map((t) => sql`${t.id}`),
+								sql`, `
+							)}))`
+						)
+					: undefined
+			)
+		)
 		.orderBy(asc(listEntries.createdAt), asc(listEntries.id))
 		.all();
 
@@ -67,8 +102,11 @@ export function getListView(db: Db, now = new Date()): ListView {
 				.all()
 		: [];
 
-	const entries: EntryView[] = entryRows.map((e) => ({
+	const orders = entryOrders(db, entryRows);
+	const entries: EntryView[] = entryRows.map(({ notBoughtReason, notBoughtAt, ...e }) => ({
 		...e,
+		notBought: notBoughtAt ? { at: notBoughtAt, reason: notBoughtReason } : null,
+		order: orders.get(e.id)!,
 		addedBy: [],
 		meals: [],
 		mealIds: []
@@ -92,6 +130,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 	return {
 		version: currentVersion(db),
 		lists: listRows,
+		trips: openTrips,
 		entries,
 		catalog: getCatalog(db, now),
 		recipes: listRecipes(db, now),
@@ -180,6 +219,47 @@ export function getRegulars(
 			.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'nl'))
 			.slice(0, REGULAR_MAX_CHIPS)
 			.map(({ id, name }) => ({ id, name }));
+	}
+	return result;
+}
+
+/** Learned walking-order position per entry, or an estimate for items never ticked on a trip. */
+function entryOrders(
+	db: Db,
+	entries: { id: number; listId: number; itemId: number; name: string }[]
+): Map<number, EntryOrder> {
+	const stats = db
+		.select({
+			itemId: itemStats.itemId,
+			listId: itemStats.listId,
+			pos: itemStats.orderPos,
+			weight: itemStats.orderWeight,
+			gap: itemStats.gapScore,
+			name: items.name
+		})
+		.from(itemStats)
+		.innerJoin(items, eq(items.id, itemStats.itemId))
+		.all();
+	const key = (listId: number, itemId: number) => `${listId}:${itemId}`;
+	const byKey = new Map(stats.map((s) => [key(s.listId, s.itemId), s]));
+	const placedByList = new Map<number, { name: string; pos: number }[]>();
+	for (const s of stats) {
+		if (s.weight > 0) placedByList.set(s.listId, [...(placedByList.get(s.listId) ?? []), s]);
+	}
+
+	const result = new Map<number, EntryOrder>();
+	for (const e of entries) {
+		const s = byKey.get(key(e.listId, e.itemId));
+		result.set(
+			e.id,
+			s && s.weight > 0
+				? { pos: s.pos, placed: true, gapBefore: s.gap >= GAP_THRESHOLD }
+				: {
+						pos: estimatePosition(e.name, placedByList.get(e.listId) ?? []),
+						placed: false,
+						gapBefore: false
+					}
+		);
 	}
 	return result;
 }
