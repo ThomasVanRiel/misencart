@@ -45,7 +45,12 @@
 	/** keyboard target while the wheel is still scrolling towards it */
 	let keyTarget: number | null = null;
 
+	/** only scrolling caused by the person counts (not positioning on open) */
+	let touched = false;
+	const touch = () => (touched = true);
+
 	function settle() {
+		if (!touched) return;
 		clearTimeout(settleTimer);
 		settleTimer = setTimeout(() => {
 			const date = days[centre];
@@ -97,7 +102,13 @@
 			aria-label={label}
 			aria-activedescendant="day-{days[centre]}"
 			{onscroll}
-			{onkeydown}
+			onkeydown={(e) => {
+				touch();
+				onkeydown(e);
+			}}
+			onpointerdown={touch}
+			ontouchstart={touch}
+			onwheel={touch}
 		>
 			{#each days as date, i (date)}
 				<!-- svelte-ignore a11y_click_events_have_key_events (keyboard handled on the listbox) -->
@@ -108,7 +119,7 @@
 					tabindex="-1"
 					aria-selected={i === centre}
 					class:centre={i === centre}
-					onclick={() => scrollTo(i)}
+					onclick={() => (i === centre ? onchange(date) : scrollTo(i))}
 				>
 					{display(date)}
 				</div>

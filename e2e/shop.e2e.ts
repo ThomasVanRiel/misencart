@@ -140,29 +140,26 @@ test('dates: long-press to add one; next time ticking offers the chips', async (
 	await page.waitForTimeout(700);
 	await row.dispatchEvent('pointerup', pointer);
 	await expect(page.getByText('Houdbaar tot? Optioneel', { exact: true })).toBeVisible();
-	const chip = page.getByRole('button', { name: /^(ma|di|wo|do|vr|za|zo) \d+\/\d+$/ }).first();
-	await chip.click();
-	await expect(chip).toHaveAttribute('aria-pressed', 'true');
-	await page.getByRole('button', { name: 'Ten minste houdbaar' }).click();
+	// just opening it sets nothing
+	await page.waitForTimeout(500);
+	await expect(page.getByRole('button', { name: 'Geen datum' })).toBeHidden();
 
-	// further out: the day wheel (keyboard: arrow keys on the listbox)
-	await page.getByRole('button', { name: 'Datum…' }).click();
+	// pick a day on the wheel (keyboard: arrow keys on the listbox)
 	const wheel = page.getByRole('listbox', { name: `Datum voor ${name}` });
-	await expect(wheel).toBeVisible();
 	await wheel.focus();
-	for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
-	await expect(wheel.getByRole('option', { selected: true })).toHaveText(/^\w\w \d+\/\d+$/);
+	for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
 	const picked = (await wheel.getByRole('option', { selected: true }).textContent())!.trim();
+	expect(picked).toMatch(/^\w\w \d+\/\d+$/);
 	await page.waitForTimeout(600); // commits when scrolling settles
+	await expect(page.getByRole('button', { name: 'Geen datum' })).toBeVisible();
+	await page.getByRole('button', { name: 'Ten minste houdbaar' }).click();
 	await page.getByRole('button', { name: 'Klaar', exact: true }).click();
-	// reopen with a long press: the picked date is the current one
+
+	// reopen with a long press: the wheel shows the picked day
 	await row.dispatchEvent('pointerdown', pointer);
 	await page.waitForTimeout(700);
 	await row.dispatchEvent('pointerup', pointer);
-	await expect(page.getByRole('button', { name: picked, exact: true })).toHaveAttribute(
-		'aria-pressed',
-		'true'
-	);
+	await expect(wheel.getByRole('option', { selected: true })).toHaveText(picked);
 	await page.getByRole('button', { name: 'Klaar', exact: true }).click();
 	await page.getByRole('button', { name: `${name} afvinken` }).click();
 	await page.getByRole('button', { name: 'Klaar met winkelen' }).click();

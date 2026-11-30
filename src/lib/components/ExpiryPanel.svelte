@@ -3,7 +3,7 @@
 	import { nl } from '#lib/i18n/nl.ts';
 	import type { EntryView } from '#lib/types.ts';
 	import DayWheel from './DayWheel.svelte';
-	import { addDays, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
+	import type { IsoDate } from '#lib/week.ts';
 
 	interface Props {
 		entry: EntryView;
@@ -20,13 +20,7 @@
 	let kind = $derived<'use_by' | 'best_before'>(
 		entry.expiry?.kind ?? entry.datedBefore ?? 'use_by'
 	);
-	let other = $state(false);
-	const quick = $derived([addDays(today, 1), addDays(today, 2)]);
 	const current = $derived(entry.expiry?.date ?? null);
-
-	function pick(date: IsoDate) {
-		onset(current === date ? null : date, kind);
-	}
 
 	function setKind(value: 'use_by' | 'best_before') {
 		kind = value;
@@ -36,31 +30,12 @@
 
 <div class="panel">
 	<span class="ask">{asked ? nl.shop.expiryAskWhy : nl.shop.expiryAsk}</span>
-	<div class="chips">
-		{#each quick as date (date)}
-			<button type="button" aria-pressed={current === date} onclick={() => pick(date)}>
-				{dayShort(date)}
-				{dayMonth(date)}
-			</button>
-		{/each}
-		{#if current && !quick.includes(current) && !other}
-			<button type="button" aria-pressed="true" onclick={() => onset(null, kind)}>
-				{dayShort(current)}
-				{dayMonth(current)}
-			</button>
-		{/if}
-		{#if !other}
-			<button type="button" onclick={() => (other = true)}>{nl.shop.expiryOther}</button>
-		{/if}
-	</div>
-	{#if other}
-		<DayWheel
-			from={today}
-			value={current}
-			label={nl.shop.expiryDateLabel(entry.name)}
-			onchange={(date: IsoDate) => onset(date, kind)}
-		/>
-	{/if}
+	<DayWheel
+		from={today}
+		value={current}
+		label={nl.shop.expiryDateLabel(entry.name)}
+		onchange={(date: IsoDate) => onset(date, kind)}
+	/>
 	<div class="chips">
 		<button
 			type="button"
@@ -78,6 +53,11 @@
 		>
 			{nl.shop.bestBefore}
 		</button>
+		{#if current}
+			<button type="button" class="small clear" onclick={() => onset(null, kind)}>
+				{nl.shop.expiryClear}
+			</button>
+		{/if}
 		<button type="button" class="small close" onclick={onclose}>{nl.shop.expiryClose}</button>
 	</div>
 </div>
@@ -124,6 +104,12 @@
 	.small {
 		height: 36px;
 		font-size: 12px;
+	}
+
+	.clear {
+		border: 0;
+		background: none;
+		color: var(--c-warn);
 	}
 
 	.close {
