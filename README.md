@@ -2,59 +2,82 @@
 
 _Mise en place, but for your cart: everything ready before you shop._
 
-A self-hosted shopping list for one household, mobile first, with just enough intelligence:
-
-- recipes as presets: pick this week's meals, tick what's actually missing;
-- learns what's usually in stock, your regulars, and **the order you walk through your shop**;
-- one shared, live list the whole family can add to, with forgiving fuzzy search;
-- host your friends' families too: separate lists per family, invite-only;
-- optional extras: expiry dates that show up in the week menu, "didn't buy" reasons, English recipe import.
-
-It's deliberately **not** a pantry or stock-management system.
-
-UI language: Dutch. Status: v1 (shared list, recipes, check screen, shop mode with walking order, PIN access, installable PWA). See the [roadmap](docs/ROADMAP.md).
-
-## Screens
-
-Design mockups (Dutch UI). Names, meals and dates are placeholders.
+A self-hosted shopping list for a household, mobile first. Recipes act as presets, the whole family shares one live list, and the app quietly learns how you shop. It is deliberately **not** a pantry or stock-management app: you only ever type names.
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="docs/screenshots/main.png" alt="Deze week: weekly menu with made/skipped marks, drag handles and an expiry warning" width="200"><br><sub><b>Deze week</b><br>menu, ✓/✕, verslepen</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/review.png" alt="Ingrediënten nakijken: merged ingredients split into to buy and probably in stock" width="200"><br><sub><b>Nakijken</b><br>te kopen / wellicht in huis</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/list.png" alt="Shared shopping list in learned walking order" width="200"><br><sub><b>Lijst</b><br>gedeeld, in looprichting</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/add.png" alt="Quick add sheet with fuzzy search" width="200"><br><sub><b>Snel toevoegen</b><br>fuzzy zoeken</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/screenshots/shop.png" alt="In-shop mode: whole list, ticked items stay in place, not-bought reasons and optional expiry date" width="200"><br><sub><b>In de winkel</b><br>hele lijst, niet gekocht, houdbaarheid</sub></td>
-<td align="center"><img src="docs/screenshots/import.png" alt="Pasting an English recipe mapped to Dutch products" width="200"><br><sub><b>Recept plakken</b><br>Engels → jouw producten</sub></td>
-<td align="center"><img src="docs/screenshots/recipe.png" alt="Recipe editor with optional ingredient switches" width="200"><br><sub><b>Recept bewerken</b><br>optionele ingrediënten</sub></td>
-<td></td>
+<td align="center" width="25%"><img src="docs/screenshots/list.png" alt="The shared list in walking order, with regulars as chips and a banner for a meal still to check" width="190"><br><sub><b>Lijst</b> · in the order you walk</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/week.png" alt="The week menu with a carried-over meal, an expiry warning and a suggestion to move a meal" width="190"><br><sub><b>Week</b> · menu and expiry nudges</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/check.png" alt="Checking ingredients: to buy, and probably in stock with the reason" width="190"><br><sub><b>Nakijken</b> · only what's missing</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/shop.png" alt="Shop mode: new products first, then the whole list in walking order with ticked items struck through" width="190"><br><sub><b>In de winkel</b> · tick as you go</sub></td>
 </tr>
 </table>
 
-<img src="docs/screenshots/desktop.png" alt="Large-screen week planning: library, week and live list in three columns" width="100%">
-<p align="center"><sub><b>Groot scherm</b>: recepten slepen naar de week, live lijst ernaast</sub></p>
+## Highlights
 
-## Docs
+- **It learns how you shop.** The order you walk through your shop (a separate order for the bulk store), what's usually still in the cupboard, your regulars and usual amounts, and your typos, nicknames and English names for products. Nothing to set up: there are no categories, aisles or units to maintain.
+- **Plan the week, buy only what's missing.** Put recipes on days; the check screen merges every meal's ingredients and already unticks what you usually have, with the reason. Recipes can contain recipes (lasagne = bolognese + bechamel), English recipes can be pasted and are mapped to your own products, and an optional use-by date nudges you to move a meal ("Tacos naar maandag?").
+- **One live list, built for the shop floor.** Every phone updates instantly. Adding forgives typos and shortcuts ("kpdj" finds Kippendijen), takes amounts and whole pasted lists. Shop mode keeps the screen on, keeps working without signal and shows your loyalty card at the till.
+- **Talk to it.** A built-in [MCP](https://modelcontextprotocol.io) server lets Claude (claude.ai, the apps, Claude Code) or any other assistant read the list, add things and plan meals, and a small endpoint takes "zet melk op de lijst" from Home Assistant or Siri. A person always decides what's in the cupboard: assistants never put a meal's ingredients on the list.
+- **AI optional, data at home.** Everything works without any AI. The only optional call translates unknown ingredient names in a pasted recipe. One container with SQLite, nightly backups built in, and every learned value can be rebuilt from an event log. Nothing leaves your server unless you connect an assistant yourself.
+- **Room for friends.** Host other families on the same server: invite-only, each with its own database. Families can share recipes with each other and on a public recipe page.
 
-- [Design](docs/DESIGN.md): what and why, in two pages
-- [Screens](docs/SCREENS.md): behaviour per screen, visual style
-- [Data model](docs/DATA_MODEL.md): tables, event log, learning logic, sync
-- [Hosting](docs/HOSTING.md): nginx + certbot, updates, backups
-- [Roadmap](docs/ROADMAP.md)
-- [Mockups](docs/mockups/) and [screenshots](docs/screenshots/)
+UI language: Dutch (Flemish). Code and docs: English. Translations may follow.
+
+## A week with MiseEnCart
+
+1. **Plan.** On _Week_, put recipes (or "Pizza-avond") on days. Anyone in the family can, and the app suggests what you haven't made in a while.
+2. **Check.** _Nakijken_ merges all new meals into one list of products: **Te kopen** is ticked, **Wellicht in huis** is not ("8 van de laatste 9 keer overgeslagen"). Tick only what has run out.
+3. **Collect.** During the week everyone adds what they notice, from the round **+** anywhere in the app. Adding something that's already there raises the amount instead of duplicating it.
+4. **Shop.** _Start met winkelen_ shows the whole list in the order you walk, with new products first ("Nog geen plek"). Tick as you go, swipe left for _Niet gekocht_ (with an optional reason). Whatever isn't bought stays on the list for next time.
+
+The more you use it, the better the order, the suggestions and the search get. See [DESIGN.md](docs/DESIGN.md) for what it learns and how.
+
+## More screens
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/add.png" alt="Quick add: 'kpdj' finds Kippendijen, already on the list" width="190"><br><sub><b>Toevoegen</b> · typos and shortcuts</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/recipe.png" alt="Recipe editor: a lasagne made of two sub-recipes, an optional ingredient and sharing switched on" width="190"><br><sub><b>Recept</b> · sub-recipes, optional lines</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/import.png" alt="A pasted English recipe mapped to Dutch products, with two lines to choose" width="190"><br><sub><b>Recept plakken</b> · English → your products</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/shop-expiry.png" alt="Ticking a product in the shop offers an optional use-by date" width="190"><br><sub><b>Houdbaar tot?</b> · optional, one tap</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/card.png" alt="After shopping: the loyalty card as a barcode" width="190"><br><sub><b>Klaar met winkelen</b> · your card at the till</sub></td>
+<td align="center"><img src="docs/screenshots/public.png" alt="Shared recipes from families on the server, filterable" width="190"><br><sub><b>Gedeelde recepten</b> · public page</sub></td>
+<td align="center"><img src="docs/screenshots/connections.png" alt="Connections for assistants: one key per assistant, revocable" width="190"><br><sub><b>Koppelingen</b> · assistants, per key</sub></td>
+<td align="center"><img src="docs/screenshots/products.png" alt="Tidying products: a likely duplicate to merge, and every product with how it's used" width="190"><br><sub><b>Producten opruimen</b> · merge, rename</sub></td>
+</tr>
+</table>
+
+Screenshots come from a demo family with eight weeks of made-up history (`npm run screenshots`).
 
 ## Running it
 
 On a home server behind a reverse proxy that terminates HTTPS:
 
 ```sh
+git clone https://github.com/ThomasVanRiel/misencart.git && cd misencart
 cp .env.example .env   # set ORIGIN to your public URL
 docker compose up -d --build
+docker compose logs misencart | grep "setup code"
 ```
 
-The app listens on `127.0.0.1:8091` (`HOST_PORT` in `.env`); data lives in the `misencart-data` volume, or in the folder set as `DATA_PATH`. On the first start, use the setup code from `docker compose logs misencart | grep "setup code"` to create your family at `/setup` and your admin password at `/admin` (for inviting friends' families). The full guide, with nginx + certbot, inviting friends, updating, backups and troubleshooting, is in [docs/HOSTING.md](docs/HOSTING.md). On a phone, open the site and choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
+Open `/setup` with that code to create your family (a family name, a family code everyone in the house uses to sign in, and your name), and `/admin` to set the admin password you need to invite other families. On a phone, choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
+
+[docs/HOSTING.md](docs/HOSTING.md) walks through nginx + certbot, inviting friends, updating, backups and troubleshooting. [docs/ASSISTANTS.md](docs/ASSISTANTS.md) shows how to connect Claude, Home Assistant or Siri.
+
+## Docs
+
+|                                  |                                                                   |
+| -------------------------------- | ----------------------------------------------------------------- |
+| [Design](docs/DESIGN.md)         | What and why: the weekly routine, what the app learns, principles |
+| [Screens](docs/SCREENS.md)       | Every screen: behaviour and visual style                          |
+| [Assistants](docs/ASSISTANTS.md) | Connect Claude, Home Assistant, Siri or a script                  |
+| [Hosting](docs/HOSTING.md)       | Docker, nginx + certbot, friends, updates, backups                |
+| [Data model](docs/DATA_MODEL.md) | Tables, event log, learning algorithms, sync                      |
+| [MCP server](docs/MCP.md)        | How the assistant integration is built: tools, scopes, OAuth      |
+| [Roadmap](docs/ROADMAP.md)       | What's done and what's next                                       |
 
 ## Development
 
@@ -62,12 +85,14 @@ Needs Node 26 (see `.nvmrc`).
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests
-npm run test:e2e   # Playwright, phone viewport
+npm run dev          # http://localhost:5173
+npm run verify       # lint + typecheck + unit tests
+npm run test:e2e     # Playwright at 390×844 (first time: npx playwright install chromium)
+npm run demo         # demo families with history; then DATA_DIR=test-results/demo-data npm run dev
+npm run screenshots  # rebuild docs/screenshots from the demo data
 ```
 
-Built in the open with [Claude Code](https://claude.com/claude-code); see [CLAUDE.md](CLAUDE.md) for project conventions and all commands.
+SvelteKit + TypeScript, SQLite (better-sqlite3 + Drizzle), Server-Sent Events, an IndexedDB outbox for offline use. Built in the open with [Claude Code](https://claude.com/claude-code); [CLAUDE.md](CLAUDE.md) has the project conventions and all commands.
 
 ## License
 

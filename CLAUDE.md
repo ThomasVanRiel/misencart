@@ -10,7 +10,10 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 2. `docs/SCREENS.md`: screen-by-screen behaviour and visual style
 3. `docs/DATA_MODEL.md`: tables, event log, learning algorithms, sync
 4. `docs/ROADMAP.md`: milestones; work through them in order
-5. `docs/mockups/*.dc.html`: reference markup for each screen (look, copy, spacing). Not runnable on their own; don't import them, rebuild the screens as Svelte components.
+5. `docs/MCP.md` (how the assistant integration is built) and `docs/ASSISTANTS.md` (user guide); `docs/HOSTING.md`
+6. `docs/mockups/*.dc.html`: the original design markup, kept as history; the app and SCREENS.md are the reference now. Not runnable; don't import them.
+
+When a screen changes visibly, run `npm run screenshots` (demo data from `scripts/demo/seed.ts`) and update SCREENS.md and the README.
 
 ## Product rules (don't break these)
 
@@ -64,7 +67,8 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 - `npm run test:e2e`: Playwright at 390×844 against a production build (first time: `npx playwright install chromium`)
 - `npm run db:generate`: create migrations after editing `src/lib/server/db/schema.ts` (family data, `drizzle/`) or `src/lib/server/system/schema.ts` (families and invites, `drizzle-system/`)
 - `npm run db:migrate`: apply migrations to the system database and every family (the server also does this on start)
-- `npm run recompute`: rebuild derived data (search aliases; later `item_stats`) from the event log
+- `npm run demo` / `npm run screenshots`: demo families with history in `test-results/demo-data`; regenerate `docs/screenshots/`
+- `npm run recompute`: rebuild derived data (walking order, `recipe_flat`, search aliases) from the event log
 - `invalidate()` resets `page.state` in SvelteKit 3: refresh data with `refreshList()` (`src/lib/client/refresh.ts`) so open sheets stay open
 - `docker compose up -d --build`: run the image; needs `ORIGIN` in `.env`
 

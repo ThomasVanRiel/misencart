@@ -33,7 +33,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Offline queue for shop mode (IndexedDB, idempotent replay)
 
 ### M4 · Access + home-server deploy
-- [x] Household PIN → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong PINs
+- [x] Family code (was: household PIN) → session cookie (httpOnly, Secure, SameSite=Lax, ~1 year); rate limit + lockout on wrong codes
 - [x] "Wie ben je?" member picker per device
 - [x] PWA manifest, icons, service worker (app shell cached)
 - [x] HOSTING.md: nginx + certbot example, backups (nightly SQLite `.backup`, built-in), updating
@@ -67,6 +67,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Usual amounts as defaults
 - [ ] Data export (JSON) and import
 - [ ] Accessibility pass (screen reader labels, focus order, reduced motion)
+- [x] Documentation overhaul; screenshots from a seeded demo family (`npm run screenshots`)
 
 ### M9 · Sub-recipes and shared recipes
 - [x] Sub-recipes with a factor (lasagne = bolognese ×1 + bechamel ×1 + …), expanded on the check screen; loops refused
@@ -78,7 +79,7 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [x] Admin: remove a shared recipe from `/admin`
 
 ### M10 · Assistants (MCP)
-Plan and tool list: [MCP.md](MCP.md).
+Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Per-agent API tokens (label, member, scope `read`/`add`/`full`), shown once, hashed, revocable; bad tokens rate-limited per IP
 - [x] Instellingen → Koppelingen: create, show once, list, revoke; privacy note
 - [x] `POST /mcp` (Streamable HTTP, stateless, JSON responses), token header (`api-key` or `Authorization: Bearer`) only
@@ -92,4 +93,4 @@ Plan and tool list: [MCP.md](MCP.md).
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.
-- **Voice assistants**: the endpoint exists (`POST /api/add`, M10, see MCP.md). What's left is ready-made setups: a Home Assistant intent ("zet melk op de lijst"), a shareable Siri Shortcut.
+- **Voice assistants**: the endpoint exists (`POST /api/add`, M10; setup examples in ASSISTANTS.md). What's left is ready-made setups: a Home Assistant intent ("zet melk op de lijst"), a shareable Siri Shortcut.

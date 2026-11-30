@@ -1,0 +1,123 @@
+# Assistants
+
+Connect an assistant to your family's list, week menu and recipes: Claude (claude.ai, the desktop and mobile apps, Claude Code), Home Assistant, a Siri Shortcut or your own script. Assistants that speak [MCP](https://modelcontextprotocol.io) use `/mcp`; everything else can add to the list with one HTTP request to `/api/add`.
+
+Things to try:
+
+- "Zet melk, 2 uien en koffie op de lijst."
+- "Wat staat er nog op de wekelijkse lijst?"
+- "Woensdag eten we lasagne." / "Plan vier avondmaaltijden die we al even niet gemaakt hebben."
+- "Importeer dit recept: …" (pasted text)
+- "Vervalt er iets? Moet er een maaltijd verschuiven?"
+
+How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
+
+## What an assistant can and can't do
+
+- It acts as **one family member**, chosen when you connect it; what it adds shows "Door Lies" like anything else, live on every phone.
+- It only puts on the list **what you name**. Planning a meal never adds the meal's ingredients: the meal waits on _Week_ with "nakijken", like a meal someone planned in the app, until someone in the house goes through the check screen. Only you know what's in the cupboard.
+- When a name is close to an existing product, it asks ("Tomaat of Tomaten?") instead of creating a near-duplicate.
+- It can't sign in to the app, see other families, or reach anything except `/mcp` and `/api/add`.
+
+## Privacy
+
+Nothing is connected until a family member creates a connection. The server never sends anything by itself; the assistant fetches what it needs. But what a hosted assistant reads (your list, week, recipes) then goes to the company running that assistant. Connect only assistants you trust. Revoking works immediately.
+
+## What a connection may do
+
+| Choice in the app | Scope | Can |
+|---|---|---|
+| Alleen lezen | `read` | Read the list, regulars, week, expiry dates, recipes, what still needs checking |
+| Lezen en toevoegen | `add` | Read the list, add products, plan meals. Good for voice assistants and a kitchen tablet |
+| Alles | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, importing and saving recipes |
+
+## Connect
+
+### claude.ai (web, desktop and mobile apps)
+
+1. In claude.ai: **Settings → Connectors → Add custom connector**. URL: `https://boodschappen.example.com/mcp`. Nothing else.
+2. claude.ai opens MiseEnCart's approval page (sign in first if this browser isn't signed in). Choose a name, who it acts as and what it may do, then **Toestaan**.
+3. The connection appears under **Instellingen → Koppelingen**, where you can revoke it.
+
+### Claude Code and other clients with a key
+
+1. In the app: **Instellingen → Koppelingen**. Give it a name ("Claude op de laptop"), choose who it acts as and what it may do, and tap **Koppeling maken**. Copy the key (`mc_…`) right away: it is shown once.
+2. Add it to the client. For Claude Code the screen shows this line with your key filled in:
+
+   ```sh
+   claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
+     --header "api-key: mc_1_…"
+   ```
+
+   Clients with a JSON config for remote servers (such as a project's `.mcp.json`):
+
+   ```json
+   {
+   	"mcpServers": {
+   		"misencart": {
+   			"type": "http",
+   			"url": "https://boodschappen.example.com/mcp",
+   			"headers": { "api-key": "mc_1_…" }
+   		}
+   	}
+   }
+   ```
+
+   Clients that only offer a bearer-token field can use `Authorization: Bearer mc_1_…`. Clients that only speak stdio can use a bridge such as `mcp-remote`: command `npx`, args `["mcp-remote", "https://boodschappen.example.com/mcp", "--header", "api-key: mc_1_…"]`.
+
+The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
+
+## Voice and shortcuts: `POST /api/add`
+
+For things that don't speak MCP: Home Assistant, Siri Shortcuts, a webhook, a script. Use a key with **Lezen en toevoegen** or **Alles**, in the same `api-key` (or `Authorization: Bearer`) header.
+
+Request (JSON; a form with the same fields or plain text also works):
+
+```json
+{ "text": "melk, 2 uien", "list": "weekly", "request_id": "optional-unique-id" }
+```
+
+`list` is `weekly` (default) or `bulk`. With a `request_id`, a retried request doesn't add twice.
+
+Answer:
+
+```json
+{
+	"list": "weekly",
+	"added": [
+		{ "input": "melk", "product": "Melk", "new_product": false, "amount_on_list": null },
+		{ "input": "2 uien", "product": "Uien", "new_product": false, "amount_on_list": "2" }
+	],
+	"failed": [],
+	"speech": "Melk en Uien op de lijst gezet."
+}
+```
+
+`amount_on_list` is the amount now on the list (`null` when none was given). `speech` is one Dutch sentence to read out. A voice assistant can't answer "Bedoel je …?", so this endpoint never asks back: a word that is the same product give or take a plural ("tomaat" → _Tomaten_) goes to that product, anything else unknown becomes a new product. Duplicates are easy to merge in _Producten opruimen_.
+
+Errors: 400 no text or an unknown list, 401 a bad or revoked key, 403 a read-only key.
+
+### Home Assistant
+
+`configuration.yaml` (the key in `secrets.yaml`):
+
+```yaml
+rest_command:
+  boodschappen:
+    url: https://boodschappen.example.com/api/add
+    method: POST
+    headers:
+      api-key: !secret misencart_key
+    content_type: application/json
+    payload: '{"text": "{{ items }}"}'
+```
+
+Call `rest_command.boodschappen` with `items: "melk, brood"` from an automation, script or a custom sentence ("zet {items} op de lijst").
+
+### Siri Shortcuts
+
+_Dicteer tekst_ → _Haal inhoud op van URL_ (method POST, header `api-key` with your key, JSON body with `text` = the dictated text) → _Lees voor_ the `speech` field of the result.
+
+## Disconnect
+
+**Instellingen → Koppelingen → Intrekken.** The next request from that assistant fails. Disabling a family in `/admin` also stops all its connections.

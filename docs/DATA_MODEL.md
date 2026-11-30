@@ -29,9 +29,9 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | Table | Columns | Notes |
 |---|---|---|
 | `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
-| `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after a correct household PIN. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
+| `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after signing in with the family name and family code. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
 | `api_tokens` | id, label, member_id, scope, token_hash, created_at, last_used_at, revoked_at | Agent (MCP) tokens, one per agent, created in Instellingen → Koppelingen. `scope` is `read`, `add` or `full`. The token (`mc_<familyId>_<secret>`) is shown once; only a SHA-256 is stored. Revoking sets `revoked_at` (the row stays). Events written with a token carry its id as `payload.tokenId`. |
-| `settings` | key, value | Household PIN hash (argon2/scrypt), week start (Monday), etc. |
+| `settings` | key, value | Family code hash (scrypt; called `pin` in code). |
 
 ### Products and recipes
 
@@ -43,7 +43,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
 | `recipe_components` | id, recipe_id, component_id, multiplier, optional, position | Sub-recipes. `position` shares the numbering with `recipe_ingredients`. No loops, at most 5 levels deep. |
 
-Units (`qty_unit`): `st` (pieces), `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `blik`, `pot`, `pak`, `zak`, or null. Imperial units are converted at import (cup → g/ml using a small table per ingredient type).
+Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `blik`, `pot`, `pak`, `zak`, or `null` for a count of pieces (`src/lib/quantity.ts`). Imperial units are converted at import (cup → g/ml using a small table per ingredient type).
 
 ### Lists
 
@@ -83,11 +83,11 @@ Merging products ("Producten opruimen") is the one place history is rewritten: t
 
 ### Derived (cache)
 
-`item_stats`: item_id, list_id, order_pos (0..1), order_weight, skip_rate, skip_n, usual_qty_value, usual_qty_unit, regular_score, preferred_list, updated_at.
+`item_stats`: item_id, list_id, order_pos (0..1), order_weight, gap_score, updated_at. The walking order per list: updated when a trip ends, rebuilt from all trips and nudges by `recompute`.
 
 `recipe_flat`: recipe_id, item_id, qty, optional, position. Every product a recipe needs with sub-recipes expanded: amounts scaled by the multipliers and merged per product; a product is optional only if every use is optional. Rebuilt for a recipe and everything that uses it whenever one is saved, linked or merged, and fully by `recompute`. The check screen, the week view and expiry dates read this table.
 
-Recomputed incrementally after each relevant event, and fully by a `recompute` script. Until walking order (M3) needs it, skip rates and regular scores are computed from the event log on the fly (the data is small), so there is nothing to cache yet.
+Skip rates, regulars, usual amounts and preferred lists are computed from the event log when needed (a family's data is small), so they need no cache. `npm run recompute` rebuilds every derived table (walking order, `recipe_flat`, learned search aliases) from the event log.
 
 ## Learning logic
 
@@ -117,9 +117,11 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 
 `regular_score` = share of the last 8 weeks in which the item was bought on that list. ≥ 0.6 and not currently on the list → suggested as a "Vaste producten" chip.
 
-### Usual amount, preferred list
+### Usual amount
 
-Most frequent quantity in the last 10 purchases; most frequent list in the last 10 additions. "Te duur" twice within 2 months → suggest the bulk list once (dismissable).
+Most frequent quantity in the last 10 purchases; used when something is added without an amount.
+
+Planned (M8): the most frequent list in the last 10 additions as the default list, and "Te duur" twice within 2 months → suggest the bulk list once (dismissable).
 
 ### Search and aliases
 
@@ -130,7 +132,7 @@ Most frequent quantity in the last 10 purchases; most frequent list in the last 
 - Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once when confirmed via "Bedoel je …?"), the query becomes an alias. Queries under 3 characters and prefixes of the product's name are never learned (prefix search finds them anyway).
 - "Create new" is always last. If a close match exists (similarity above threshold), it shows "Bedoel je …?".
 
-### Recipe import (later milestone)
+### Recipe import
 
 1. Split pasted text into ingredient lines and the rest (instructions). If the text includes schema.org Recipe JSON-LD, use that.
 2. Per line: parse amount/unit, strip preparation notes ("finely chopped"), keep `qty_text`.

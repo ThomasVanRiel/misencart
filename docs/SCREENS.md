@@ -1,105 +1,191 @@
 # Screens
 
-The reference mockups are in [`mockups/`](mockups/) (one HTML file per screen, inline styles; they need the design tool's runtime to render, but the markup is readable). This file describes behaviour; the mockups show the look. UI copy is Dutch.
+What each screen does, as built. UI copy is Dutch; screenshots are in [`screenshots/`](screenshots/) (made with `npm run screenshots` from a demo family). The original design mockups in [`mockups/`](mockups/) are kept as design history; where they differ, the app and this file are the reference.
 
 ## Visual style
 
 - Fonts: **Bricolage Grotesque** 700 for headings, **Inter** 400/500/600 for everything else.
 - Colours: ground `#F6F7F5`, surface `#FFFFFF`, ink `#1B1F1D`, muted text `#5E6662`, borders `#E6E9E6` / `#D5DAD6`, primary green `#2F7D4F` (dark `#21603B`, tint `#EEF5F0`), warning orange `#9A4414` (tint `#FBEFE6`, border `#EBCDB8`).
-- Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop mode ≥ 58 px rows).
+- Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
 - Icons: simple stroke SVGs. No emoji.
 - Text contrast ≥ 4.5:1.
+- Designed for 390×844. Larger screens get the same pages with more room.
 
-## Navigation (phone)
+## Navigation
 
-Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a round green **+** button at the right that opens *Snel toevoegen* as a bottom sheet from anywhere.
+Bottom tab bar on Week, Lijst and Recepten: three tabs (icon + label) plus a round green **+** that opens _Toevoegen_ as a bottom sheet from anywhere.
 
 - The app opens on **Lijst**.
-- A round button with the member's initial, top right on Week, Lijst and Recepten, opens **Instellingen**: who this phone is (switch), the family, Klantenkaarten, Gezinnen beheren (admin family only), sign out.
+- A round button with the member's initial, top right, opens **Instellingen**.
 - The Week tab shows an orange dot when meals are waiting to be checked.
-- *Nakijken* opens as a sheet over Week, or from the banner on Lijst.
-- *In de winkel* is full screen without tabs; *Klaar met winkelen* returns to Lijst.
-- *Recept bewerken* and *Recept plakken* are pushed pages with a back link.
-- The back gesture always closes the top sheet first.
+- _In de winkel_ is full screen without tabs.
+- Pushed pages (recipe, paste, check, settings pages) have a back link; the back gesture closes the top sheet first.
 
-## 1 · Deze week (`Main.dc.html`)
+## Lijst
 
-- Header: "Week 49 · 30 nov – 6 dec", title, "Zichtbaar voor het gezin".
-- Seven day rows (Ma–Zo). Each row shows: meal title, an optional second line (most urgent expiry, or a warning), who added it (if not you), and a drag handle. Empty days show "+ Maaltijd toevoegen".
-- Today's and past rows show **✓ Gemaakt / ✕ Niet gemaakt** buttons instead of the drag handle. Nothing moves automatically during the week.
-- Drag a meal (long-press on phone) to another day; dropping on an occupied day stacks them (`position`).
-- Expiry warning (orange) when a `use_by` date falls before the meal's day, with a suggestion card: "Tacos naar woensdag? … Verplaatsen".
-- "Al even niet gemaakt": chips of recipes with weeks since last made; tap to add to the first free day.
-- Primary button when something needs checking: "Pizza-avond: 3 nakijken" (or "26 ingrediënten nakijken" after Monday planning).
-- "Nog te maken" group at the top when meals carried over from last week.
+<img src="screenshots/list.png" alt="Lijst" width="240" align="right">
 
-## 2 · Ingrediënten nakijken (`Review.dc.html`)
-
-- Subtitle: "4 maaltijden · samengevoegd tot 22 producten · 3 al op de lijst".
-- **Te kopen**: ticked rows: product, merged quantity, which meals ("Curry, Tacos ×2"), with notes like "één bosje volstaat".
-- **Wellicht in huis**: unticked rows with the reason ("9 van de laatste 10 keer overgeslagen"). Collapsed after 4 with "+ 8 meer".
-- Optional recipe ingredients start unticked.
-- Products already on the list are merged and not shown again.
-- Button: "15 producten op de lijst zetten". Every decision is logged (`check_decision`).
-
-## 3 · Lijst (`List.dc.html`)
-
-- Tabs: "Wekelijks · 14" / "Grote inkoop · 3".
-- Banner when meals wait for checking: "Tom voegde Pizza-avond toe · nog 3 ingrediënten na te kijken · Nakijken ›".
+- Tabs: "Wekelijks · 22" / "Grote inkoop · 3". Each list has its own walking order.
+- Banner when meals wait for checking: "Tom voegde Lasagne toe · nog 14 ingrediënten na te kijken · Nakijken ›".
 - Add bar ("Product of recept toevoegen…") opens the add sheet.
-- "Vaste producten die nog niet op de lijst staan": dashed chips (+ Brood, + Yoghurt, + Eieren).
-- "Nieuw · krijgt een plek bij je volgende ronde": items without a learned position.
-- "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source line ("Curry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht").
-- Tap the circle to tick, the name to edit (amount, remove). Remove straight from the row with the ✕ or by swiping left ("Weg"); undo toast.
-- Button: "Start met winkelen".
+- "Vaste producten die nog niet op de lijst staan": dashed chips (+ Bananen). One tap adds it with its usual amount.
+- "Nieuw · krijgt een plek bij je volgende ronde": products without a learned position.
+- "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source ("Kipcurry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht").
+- Tap the circle to tick, the name to edit (amount, remove). Remove with the ✕ or by swiping left; undo toast.
+- "Start met winkelen". If meals still need checking, it first asks: _Nakijken_ or _Toch winkelen_.
 
-## 4 · In de winkel (`Shop.dc.html`)
+<br clear="right">
 
-- Sticky header: back, "Scherm blijft aan" (Wake Lock API), progress "nog 7 van 15", bar, "7 in de kar · 1 niet gekocht".
-- "Nog geen plek · vink aan waar je ze vindt" group first; then the **whole list** in walking order, with gap separators.
-- Tap a row to tick: it stays in place, greyed and struck through. Tap again to untick.
-- Swipe left → **Niet gekocht** (stays on the list), optional reason chips: Uitverkocht / Te duur / Niet nodig, plus Ongedaan.
-- After ticking a product you've dated before: optional inline date chips (e.g. di 1/12, wo 2/12, Datum…) and a toggle *Te gebruiken tot* / *Ten minste houdbaar*. Ignoring it is fine. Long-press any row to add a date manually.
-- "Klaar met winkelen": ends the trip. Unticked and not-bought items stay on the list. The trip also ends after ~60 min without ticks.
-- Must keep working offline (queue ticks).
+## Toevoegen (bottom sheet)
 
-## 5 · Snel toevoegen (`Add.dc.html`, bottom sheet)
+<img src="screenshots/add.png" alt="Toevoegen" width="240" align="right">
 
 - Search field focused on open. Results update per keystroke; products and recipes are mixed and labelled PRODUCT / RECEPT.
-- The top result is highlighted; **Enter adds it** and clears the field for the next entry; undo toast.
-- Shows state: "Staat al op de lijst ×6 → wordt ×8".
-- Last option: "+ "tomaaten" als nieuw product aanmaken", with "Bedoel je Tomaten?" when close to an existing product.
-- Hint: "Tikfouten mogen · "melk, brood, eieren" voegt er drie toe · plak een hele lijst".
-- Below: library grid with filters Alles / Recepten / Producten / Grote inkoop. Buttons: "Nieuw recept", "Recept plakken".
-- Adding a recipe from this sheet sends its ingredients straight to the check screen (a one-off, not a planned meal). To plan it, add it from Week instead, where recipes become meals.
+- Forgiving: typos ("tomaaten"), subsequences ("kpdj" → Kippendijen), learned other names ("onions").
+- The top result is highlighted; **Enter adds it** and clears the field for the next one; undo toast.
+- Shows state: "Staat al op de lijst 1.100 g".
+- Last option: '+ "tomaaten" als nieuw product aanmaken', with "Bedoel je Tomaten?" when close to an existing product.
+- "melk, brood, eieren" adds three; a whole pasted list works too. Amounts: "2 tomaten", "600 g kip", "tomaten x2".
+- Adding a recipe here sends its ingredients straight to the check screen (a one-off, not a planned meal). To plan it, add it from Week.
+- Buttons: "Nieuw recept", "Recept plakken".
 
-## 6 · Recept plakken (`Import.dc.html`)
+<br clear="right">
 
-- Name field (pre-filled, translated). One row per source line: the original line in grey italics above the matched product, amount and status: **Bekend** / **Nieuw** / **Kies** (two choice chips).
-- Note: "“onions”, “coriander” … worden onthouden."
-- Button: "Recept bewaren · 6 ingrediënten". The original English text is kept.
+## Deze week
 
-## 7 · Weekplanning op groot scherm (`Desktop.dc.html`)
+<img src="screenshots/week.png" alt="Deze week" width="240" align="right">
 
-- Top bar: app name, tabs (Week, Lijst · 14, Recepten & producten, Producten opruimen), keyboard hints (`/` zoeken, `Enter` toevoegen).
-- Three columns that wrap on narrow widths: library (search + draggable recipes/products with +), week (day rows, drop target highlighted, check banner opening a side panel), live list.
-- "Producten opruimen" (not drawn): table of products with aliases and learned values; merge, rename, adjust order.
+- Header: "Week 49 · 30 nov – 6 dec", "Zichtbaar voor het gezin".
+- Seven day rows. Each meal shows its title, an optional second line (the most urgent expiry, or a warning), who added it (if not you), "9 ingr." or "nakijken", and a drag handle. Empty days: "+ Maaltijd toevoegen" (a recipe or free text such as "Pizza-avond").
+- Today's and past meals show **✓ / ✕** (made / not made). Nothing moves automatically during the week.
+- Drag a meal (long-press on a phone) to another day; meals on the same day stack.
+- "Nog te maken": meals from last week that weren't marked.
+- Expiry warning (orange) when a use-by date falls before the meal's day, with a suggestion card: "Tacos naar maandag? Dan is kippendijen nog goed. · Verplaatsen".
+- "Al even niet gemaakt": chips of recipes with weeks since last made; tap to plan on the first free day.
+- "Houdbaar": products with a date that aren't tied to a meal.
+- Primary button when something needs checking: "Lasagne: 14 nakijken".
 
-## 8 · Recept bewerken (`Recipe.dc.html`)
+<br clear="right">
 
-- Name; servings stepper and optional time (min) below it. Ingredient rows: amount, product, **optioneel** switch, drag handle. "+ Ingrediënt toevoegen · typ "2 uien"" uses the same fuzzy add; recipes show up too (tagged *recept*) and become sub-recipe rows with a factor (×1, ×½) instead of an amount. "2 bolognese" adds it ×2.
-- "Bereiding & originele tekst ›" opens the stored text. "Recept verwijderen" at the bottom (archives; history is kept).
-- **Delen met iedereen** switch with an explanation, an optional "Naam bij het recept" (pre-filled with the member's name) and, once shared, "Bekijk op de receptenpagina ›".
-- "Gebruikt in: Lasagne" when other recipes use this one.
-- A linked (shared by another family) recipe opens read-only: "Gedeeld door Lies · Volgt het origineel", ingredients (sub-recipes link through), Bereiding, *Op de lijst zetten*, *Eigen kopie maken*, *Uit mijn recepten halen*.
+## Ingrediënten nakijken
 
-## 9 · Gedeelde recepten (`/public`, not drawn)
+<img src="screenshots/check.png" alt="Ingrediënten nakijken" width="240" align="right">
 
-- Works without signing in (shareable link); "‹ Recepten" only when signed in. Linked from the Recepten tab ("Gedeelde recepten ›").
-- Filter card (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (Hoogstens 15/30/45/60/90 min); "Wis filters".
-- Cards: name, "door Lies · 25 min · 4 porties", "Met Bolognese, Bechamel".
-- Detail: name, the same meta line, ingredients (sub-recipes link to their own page), Bereiding. Signed in: *Op de lijst zetten* (links it, plans it, opens Nakijken) and *Toevoegen aan mijn recepten* (or *Openen bij mijn recepten* if already there). Signed out: a note with a link to sign in.
+- Subtitle: "1 maaltijd · samengevoegd tot 14 producten · 3 al op de lijst". Sub-recipes are expanded and scaled.
+- **Te kopen**: ticked rows with product, merged amount and which meals ("Kipcurry, Tacos ×2").
+- **Wellicht in huis**: unticked rows with the reason ("8 van de laatste 9 keer overgeslagen · 2 dagen geleden gekocht"). Collapsed after 4.
+- Optional recipe ingredients start unticked.
+- **Al op de lijst**: ticked adds the recipe's amount; unticked shares what's already there.
+- Button: "7 producten op de lijst zetten". Every decision is logged and feeds "Wellicht in huis".
 
-## Recepten tab (not drawn)
+<br clear="right">
 
-Same library grid as in the add sheet, full screen, with search and filters. Tiles show "5 ingrediënten · 25 min · gedeeld". Tapping a recipe opens *Recept bewerken*; tapping a product opens a small product sheet (rename, aliases, preferred list). "Gedeelde recepten ›" opens the shared recipes.
+## In de winkel
+
+<img src="screenshots/shop.png" alt="In de winkel" width="240" align="right">
+
+- Header: back to Lijst, _Kaarten_, **+** (add without leaving), "nog 21 van 24", progress bar, "3 in de kar · 1 niet gekocht". The screen stays on (Wake Lock).
+- "Nog geen plek · vink aan waar je ze vindt" first; then the **whole list** in walking order, with gaps.
+- Tap a row to tick: it stays in place, struck through. Tap again to untick.
+- Swipe left → **Niet gekocht** (stays on the list), optional reason chips: Uitverkocht / Te duur / Niet nodig, plus Ongedaan.
+- Ticking a product you dated before offers a date wheel and _Te gebruiken tot_ / _Ten minste houdbaar_, with _Geen datum_ and _Klaar_. Ignoring it is fine. Long-press any row to add a date anyway.
+- Works offline: ticks queue on the phone with their real time and are sent when the signal is back.
+- "Klaar met winkelen" ends the trip (it also ends after ~60 min without ticks). Unticked and not-bought items stay on the list.
+
+<br clear="right">
+
+<img src="screenshots/shop-expiry.png" alt="Optional date after ticking" width="240">
+
+## Klaar met winkelen / Klantenkaarten
+
+<img src="screenshots/card.png" alt="Klaar met winkelen" width="240" align="right">
+
+- After a trip: "4 producten gekocht. Toon je kaart aan de kassa." and the family's loyalty cards as barcodes.
+- _Bewerken_ / "+ Kaart toevoegen": name, number and format (EAN-13, Code 128 or QR). Also under Instellingen → Klantenkaarten and the _Kaarten_ link in shop mode.
+
+<br clear="right">
+
+## Recepten
+
+<img src="screenshots/recipes.png" alt="Recepten" width="240" align="right">
+
+- "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", search.
+- Tiles: "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
+
+<br clear="right">
+
+## Recept bewerken
+
+<img src="screenshots/recipe.png" alt="Recept bewerken" width="240" align="right">
+
+- Name; servings stepper and optional time in minutes.
+- Ingredient rows: amount, product, **optioneel** switch, remove. "+ Ingrediënt toevoegen · typ "2 uien"" uses the same fuzzy add; recipes show up too and become sub-recipe rows with a factor (×1, ×½) instead of an amount. Loops are refused.
+- "Bereiding & originele tekst" opens the instructions and the pasted original.
+- **Delen met iedereen** with an explanation, an optional "Naam bij het recept" (pre-filled with the member's name) and, once shared, "Bekijk op de receptenpagina ›".
+- "Gebruikt in: Lasagne" when other recipes use this one. "Recept verwijderen" archives it (history is kept).
+- A linked recipe (shared by another family) opens read-only: "Gedeeld door Lies · Volgt het origineel", _Op de lijst zetten_, _Eigen kopie maken_, _Uit mijn recepten halen_.
+
+<br clear="right">
+
+## Recept plakken
+
+<img src="screenshots/import.png" alt="Recept plakken" width="240" align="right">
+
+- Paste a recipe (usually English) and tap _Omzetten_. Schema.org JSON-LD is used when present.
+- One row per ingredient: the original line in grey italics, the matched product and amount, and a status: **Bekend** / **Nieuw** / **Kies** (choice chips, e.g. Uien or "Rode uien (nieuw)"). Tap a row to change it.
+- Translation uses a built-in English→Dutch dictionary; only when an AI endpoint is configured are unknown names sent there.
+- "Recept bewaren · 8 ingrediënten". Confirmed English names become other names of your products; the original text is kept.
+
+<br clear="right">
+
+## Gedeelde recepten (`/public`)
+
+<img src="screenshots/public.png" alt="Gedeelde recepten" width="240" align="right">
+
+- Works without signing in, so the link can be shared. "‹ Recepten" only when signed in.
+- Filters (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (at most 15–90 min).
+- Cards: name, "door Lies · 1 u 30 · 6 porties", "Met Bolognese, Bechamel". Never the family's name.
+- Detail: ingredients (sub-recipes link to their own page) and Bereiding. Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken) and _Toevoegen aan mijn recepten_.
+
+<br clear="right">
+
+## Instellingen
+
+- "Dit toestel · Je bent Lies · Wijzigen", the family's name.
+- Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
+- "Afmelden op dit toestel".
+
+## Producten opruimen
+
+<img src="screenshots/products.png" alt="Producten opruimen" width="240" align="right">
+
+- "Mogelijk dubbel": likely duplicates with _Samenvoegen_ / _Niet dubbel_. Merging keeps the most used name, the other stays findable as an other name, and the history of both counts on.
+- Search and every product with how it's used ("5× toegevoegd · in 1 recept · op de lijst").
+- A product opens a sheet: name, _Andere namen_ (add/remove), _Is hetzelfde als…_ (merge), _Plek in de winkel_ per list with _Eerder_ / _Later_, _Product verwijderen_ (not while it's on the list or in a recipe).
+
+<br clear="right">
+
+## Koppelingen
+
+<img src="screenshots/connections.png" alt="Koppelingen" width="240" align="right">
+
+- What a connection does, and "Eerlijk is eerlijk": what an assistant reads goes to whoever runs it; assistants never put a meal's ingredients on the list.
+- Active connections: name, who it acts as, what it may do, last used, _Intrekken_.
+- New: _Naam_, _Handelt als_ (a member), _Mag_ (Alleen lezen / Lezen en toevoegen / Alles), _Koppeling maken_. The key is shown once, with a ready-made Claude Code command.
+- `/oauth/authorize` (claude.ai and other browser sign-ins) shows the same choices and _Toestaan_ / _Weigeren_. See [ASSISTANTS.md](ASSISTANTS.md).
+
+<br clear="right">
+
+## Signing in
+
+- `/login`: "Naam van je gezin" and "Gezinscode". Wrong codes are rate-limited per IP.
+- `/who` ("Wie ben je?"): pick a name or add yourself. Once per phone.
+- `/setup`: the first family on a fresh server (with the setup code from the server log), or a family invited with a one-time link: family name, family code (twice), your name.
+
+## Beheer (`/admin`)
+
+Only for whoever runs the server; its own password, not linked from the family app.
+
+- Families with members and since when: rename, _Nieuwe gezinscode_ (signs out their phones), disable / enable.
+- _Uitnodiging maken_: a one-time link, valid 14 days; open invites can be revoked.
+- Shared recipes on the server, with a way to remove one.

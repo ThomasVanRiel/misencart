@@ -1,6 +1,6 @@
 # Mockups
 
-Reference markup exported from the design canvas, one file per screen. They're written in a design-tool component format (`<x-dc>`, `{{ }}` holes, `./support.js` runtime) and **won't render on their own**. Use them for layout, spacing, colours and Dutch copy, then rebuild the screens as Svelte components.
+The original design markup the app was built from, exported from the design canvas, one file per screen. Kept as design history: the app has moved on, so [SCREENS.md](../SCREENS.md) and the [screenshots](../screenshots/) are the reference now. They're written in a design-tool component format (`<x-dc>`, `{{ }}` holes, `./support.js` runtime) and **won't render on their own**.
 
 | File | Screen |
 |---|---|

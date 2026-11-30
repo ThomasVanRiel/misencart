@@ -1,6 +1,8 @@
-# MiseEnCart — design document
+# MiseEnCart: design
 
-*Mise en place, but for your cart. A shared shopping list for one household, with just enough intelligence to save time every week.*
+*Mise en place, but for your cart. A shared shopping list for a household, with just enough intelligence to save time every week.*
+
+This is the product in two pages: why it exists, how a week works, and what it learns. Screen by screen: [SCREENS.md](SCREENS.md). Under the hood: [DATA_MODEL.md](DATA_MODEL.md).
 
 ## The problem
 
@@ -19,6 +21,7 @@ Grocery and pantry apps that do inventory, expiry tracking and stock levels exis
 3. **Everything extra is optional.** Expiry dates, reasons for not buying something, recipe details: you *may* add them, you never *must*.
 4. **One shared, live list.** Anyone in the family can add at any time. Changes appear on every phone instantly.
 5. **Dutch UI, English input welcome.** The app speaks Dutch (Flemish usage). English recipes can be pasted and are mapped to your own products.
+6. **AI optional, data at home.** Every feature works without an AI service. The learning is plain statistics over your own history, on your own server. The one optional AI call translates unknown ingredient names when pasting a recipe; assistants are something a family connects on purpose.
 
 ## How it works
 
@@ -27,7 +30,7 @@ Grocery and pantry apps that do inventory, expiry tracking and stock levels exis
 1. **Plan** (tab *Week*). Drop recipes onto days. The app suggests meals you haven't made in a while. The menu is visible to the whole family and anyone can edit it; each meal shows who added it.
 2. **Check ingredients** (*Nakijken*). The ingredients of all new meals are merged into one list (2 onions + 2 onions = 4 onions). They're split into **"Te kopen"** (ticked) and **"Wellicht in huis"** (unticked): things you usually skip, like rice or spices. Tick only what has run out. Optional ingredients start unticked.
 3. **The list** (*Lijst*) is always open. Recipe ingredients land there, next to whatever the family added during the week. Every line shows who added it and which meal it's for.
-4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list.
+4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list. *Klaar met winkelen* shows your loyalty cards as barcodes for the till.
 
 There are two lists: **Wekelijks** (the usual shop) and **Grote inkoop** (occasional bulk trips). Each one learns its own walking order: the bulk store is usually a different shop, so a bulk trip never changes the weekly order.
 
@@ -49,7 +52,6 @@ Everything below is derived from a log of what people do. Nothing needs to be en
 | "Wellicht in huis" | How often an ingredient is unticked on the check screen |
 | Regulars (milk, bread…) | Items bought in most recent weeks |
 | Usual amount | The amount you usually buy |
-| Weekly vs bulk | Which list an item is usually added to |
 | Synonyms (EN/NL, nicknames, typos) | Which product you pick after typing something |
 | Suggestions | Recipes not made in a while |
 
@@ -63,29 +65,26 @@ Recipes are presets: a name, a serving count, an optional time and ingredient li
 
 **Shared recipes.** A family can switch on *Delen met iedereen* for a recipe. Every family on the server can then add it to their recipes and put it on their list, and it appears on a **public page** (`/public`, no sign-in needed) that can be filtered on name, author, ingredient and time. The author is a free-text name (pre-filled with the member's name); the family name is never shown. A family that adds a shared recipe gets a read-only copy matched to its own products, which follows the author's changes. If the author stops sharing, it quietly becomes the family's own recipe; *Eigen kopie maken* does that on purpose, to edit it.
 
-## Large screen
+## Tidying up
 
-Same app, same pages. On a wide screen *Week* shows three columns: recipes & products, the week, and the live list. You drag recipes onto days. There's also a page for tidying products: merge duplicates, rename, fix aliases. Shop mode is phone-only.
+Because people only type names, duplicates happen ("Tomaat" next to "Tomaten"). *Producten opruimen* (from Instellingen) lists likely duplicates to merge, and lets you rename a product, edit its other names, merge it into another one, nudge its place in the walking order or remove it. Merging keeps the history of both, so nothing learned is lost.
+
+## Phone first
+
+Everything is designed for a phone at 390×844 and works the same on a larger screen. A dedicated wide layout (three columns for planning) is on the roadmap as an enhancement, not a need.
 
 ## Not in scope
 
-Stock levels, inventory counts, prices, nutrition, accounts with passwords, open sign-up.
+Stock levels, inventory counts, prices, nutrition, personal accounts with passwords (a family shares one code; each phone just picks a name), open sign-up.
 
 ## Assistants
 
-A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Assistants that sign in through the browser (claude.ai) ask for the same thing on an approval screen; what they get shows up as a key under Koppelingen. Details: [MCP.md](MCP.md).
+A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Assistants that sign in through the browser (claude.ai) ask for the same thing on an approval screen; what they get shows up as a key under Koppelingen. Voice assistants that don't speak MCP (Home Assistant, Siri) can add to the list with one HTTP request. Setup: [ASSISTANTS.md](ASSISTANTS.md); how it's built: [MCP.md](MCP.md).
 
 ## Several families on one server
 
-One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families except recipes a family explicitly shares. Families sign in with their family name and code. Only the admin family can create new families, by sending a one-time invite link.
+One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families except recipes a family explicitly shares. Families sign in with their family name and code. Whoever runs the server invites new families from `/admin` (its own password, separate from any family) with a one-time link. Recipes a family shares appear for every family, and on a public page without the family's name.
 
 ## Technology (summary)
 
-Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a family name and family code, which set a long-lived cookie per device. Each device picks a family member's name once. Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md), [SCREENS.md](SCREENS.md).
-
-## Plan
-
-- **v1 (replaces the Google Doc):** shared list with fuzzy add, recipes as presets, the check screen with "probably in stock" learning, shop mode with walking-order learning, PIN access, deployable with Docker.
-- **Later:** week menu with made/not-made marks, drag and expiry dates; English recipe import with translation; large-screen layout; product tidy-up page.
-
-Mockups: the design canvas (8 phone screens + 1 desktop view) lives in Claude. Screenshots are in [`docs/screenshots/`](screenshots/); the screen markup is in [`docs/mockups/`](mockups/).
+Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a family name and family code, which set a long-lived cookie per device. Each device picks a family member's name once. Hosting: [HOSTING.md](HOSTING.md). Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md).
