@@ -35,7 +35,8 @@ export const nl = {
 
 	wheel: {
 		today: 'vandaag',
-		hint: 'Scrol om een dag te kiezen, tik voor de kalender.'
+		hint: 'Scrol om een dag te kiezen, tik voor de kalender.',
+		placeholder: 'Scrol of tik om te kiezen'
 	},
 
 	list: {

@@ -83,7 +83,8 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 	await sheet.getByRole('button', { name: `Houdbaar tot, ${Ingredient}` }).click();
 	const wheel = sheet.getByRole('listbox', { name: `Houdbaar tot, ${Ingredient}` });
 	await wheel.focus();
-	await page.keyboard.press('ArrowDown');
+	// placeholder → today → tomorrow → the day after: on or after the meal's day, so not late
+	for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
 	await page.waitForTimeout(600);
 	await expect(sheet.getByRole('button', { name: `Houdbaar tot, ${Ingredient}` })).toHaveText(
 		/\w\w \d+\/\d+/
@@ -130,8 +131,13 @@ test('lists perishables by date, also products outside any recipe', async ({ pag
 	await sheet.getByRole('textbox').fill(name);
 	await sheet.getByRole('button', { name: `+ ${name}` }).click();
 	const wheel = sheet.getByRole('listbox');
+	// starts on a placeholder; one step down is today
+	await expect(wheel.getByRole('option', { selected: true })).toHaveText(
+		'Scrol of tik om te kiezen'
+	);
 	await wheel.focus();
 	await page.keyboard.press('ArrowDown');
+	await expect(wheel.getByRole('option', { selected: true })).toHaveText(/^vandaag /);
 	await page.waitForTimeout(600);
 	await sheet.getByRole('button', { name: 'Bewaren' }).click();
 
