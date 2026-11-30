@@ -47,6 +47,22 @@
 		return results;
 	}
 
+	/**
+	 * No amount typed and the product isn't on this list yet: use the amount usually bought.
+	 * (Already on the list: no amount keeps the amount there.)
+	 */
+	function withUsual(r: AddRequest) {
+		if (r.line.qty.length || !('id' in r.item) || !activeList) return r.line.qty;
+		const id = r.item.id;
+		if (
+			view.entries.some(
+				(e) => e.listId === activeList!.id && e.itemId === id && e.status !== 'bought'
+			)
+		)
+			return r.line.qty;
+		return view.catalog.find((c) => c.id === id)?.usualQty ?? r.line.qty;
+	}
+
 	function add(requests: AddRequest[]) {
 		if (!activeList) return;
 		const mutations: Mutation[] = requests.map((r) => ({
@@ -54,7 +70,7 @@
 			type: 'add',
 			listId: activeList.id,
 			item: 'id' in r.item ? { id: r.item.id } : { name: r.item.name },
-			qty: r.line.qty,
+			qty: withUsual(r),
 			search: r.search
 		}));
 		void send(...mutations);

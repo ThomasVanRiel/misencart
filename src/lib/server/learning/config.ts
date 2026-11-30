@@ -69,3 +69,8 @@ export const TRIP_IDLE_MS = 60 * 60_000;
 export const SUGGEST_AFTER_WEEKS = 3;
 /** ...showing at most this many chips. */
 export const SUGGEST_MAX = 5;
+
+/** Usual amount: most frequent amount in the last USUAL_WINDOW purchases... */
+export const USUAL_WINDOW = 10;
+/** ...bought with that amount at least this often. */
+export const USUAL_MIN_COUNT = 2;

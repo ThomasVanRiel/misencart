@@ -25,8 +25,8 @@ const view: ViewState = {
 		}
 	],
 	catalog: [
-		{ id: 100, name: 'Tomaten', aliases: [], freq: 1, lastAddedAt: null },
-		{ id: 101, name: 'Uien', aliases: ['onions'], freq: 0, lastAddedAt: null }
+		{ id: 100, name: 'Tomaten', aliases: [], freq: 1, lastAddedAt: null, usualQty: null },
+		{ id: 101, name: 'Uien', aliases: ['onions'], freq: 0, lastAddedAt: null, usualQty: null }
 	]
 };
 

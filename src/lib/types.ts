@@ -45,6 +45,8 @@ export interface CatalogItem {
 	aliases: string[];
 	freq: number;
 	lastAddedAt: string | null;
+	/** amount usually bought, used when adding without an amount */
+	usualQty: Qty | null;
 }
 
 export interface RecipeSummary {

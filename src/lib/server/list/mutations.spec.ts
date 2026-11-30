@@ -336,3 +336,16 @@ describe('regulars', () => {
 		expect(regulars()[weekly]).toEqual([]);
 	});
 });
+
+describe('usual amount in the catalog', () => {
+	it('is learned from purchases', () => {
+		for (const value of [2, 2, 1]) {
+			const { entryId } = addName('Melk', [{ value, unit: null }]);
+			run({ type: 'tick', entryId });
+		}
+		expect(getListView(db).catalog.find((c) => c.name === 'Melk')?.usualQty).toEqual([
+			{ value: 2, unit: null }
+		]);
+		expect(getListView(db).catalog.find((c) => c.name === 'Zout')?.usualQty).toBeNull();
+	});
+});

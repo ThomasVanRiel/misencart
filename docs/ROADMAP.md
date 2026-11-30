@@ -63,7 +63,8 @@ Each milestone should end in a working, deployable app. Milestones map to GitHub
 - [ ] Keyboard shortcuts
 
 ### M8 · Polish
-- [ ] "Te duur" → suggest bulk list; usual amounts as defaults
+- [ ] "Te duur" → suggest bulk list
+- [x] Usual amounts as defaults
 - [ ] Data export (JSON) and import
 - [ ] Accessibility pass (screen reader labels, focus order, reduced motion)
 

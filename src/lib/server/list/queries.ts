@@ -20,6 +20,8 @@ import {
 	REGULAR_WEEKS
 } from '../learning/config';
 import { regularScore } from '../learning/regulars';
+import { usualQty } from '../learning/usual';
+import { isQty, type Qty } from '../../quantity';
 import { estimatePosition } from '../learning/order';
 import { closeStaleTrips } from './trips';
 import { activeExpiries, datedBefore } from '../week/expiry';
@@ -176,7 +178,8 @@ export function getCatalog(db: Db, now = new Date()): CatalogItem[] {
 		...r,
 		aliases: [],
 		freq: 0,
-		lastAddedAt: null
+		lastAddedAt: null,
+		usualQty: null
 	}));
 	const byId = new Map(catalog.map((c) => [c.id, c]));
 	for (const a of aliasRows) byId.get(a.itemId)?.aliases.push(a.alias);
@@ -186,6 +189,32 @@ export function getCatalog(db: Db, now = new Date()): CatalogItem[] {
 			c.freq = s.freq;
 			c.lastAddedAt = s.lastAddedAt;
 		}
+	}
+
+	// usual amount from purchases (ticks), oldest first
+	const purchases = new Map<number, Qty[]>();
+	for (const t of db
+		.select({
+			itemId: events.itemId,
+			qty: sql<string | null>`json_extract(${events.payload}, '$.qty')`
+		})
+		.from(events)
+		.where(eq(events.type, 'entry_ticked'))
+		.orderBy(events.id)
+		.all()) {
+		if (!t.itemId || !t.qty) continue;
+		let qty: unknown;
+		try {
+			qty = JSON.parse(t.qty);
+		} catch {
+			continue;
+		}
+		if (!isQty(qty)) continue;
+		purchases.set(t.itemId, [...(purchases.get(t.itemId) ?? []), qty]);
+	}
+	for (const [itemId, list] of purchases) {
+		const c = byId.get(itemId);
+		if (c) c.usualQty = usualQty(list);
 	}
 	return catalog;
 }

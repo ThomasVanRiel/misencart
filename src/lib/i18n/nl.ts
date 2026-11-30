@@ -101,6 +101,7 @@ export const nl = {
 		onListWillBe: (from: string, to: string) => `Staat al op de lijst ${from} → wordt ${to}`,
 		onList: 'Staat al op de lijst',
 		lastAdded: (when: string) => `${when} toegevoegd`,
+		usual: (qty: string) => `Meestal ${qty}`,
 		createNew: (query: string) => `+ “${query}” als nieuw product aanmaken`,
 		didYouMean: (name: string) => `Bedoel je ${name}?`,
 		alreadyExists: 'Dat product bestaat al.',

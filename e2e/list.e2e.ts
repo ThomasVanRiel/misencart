@@ -164,3 +164,24 @@ test('shows changes from another phone live', async ({ page, browser }) => {
 	await expect(row(other, name)).toBeVisible({ timeout: 5_000 });
 	await other.close();
 });
+
+test('uses the usual amount when adding without one', async ({ page }) => {
+	const name = unique('Yoghurt');
+	for (let i = 0; i < 2; i++) {
+		const sheet = await openAdd(page);
+		await sheet.getByRole('textbox').fill(`2 ${name}`);
+		await sheet.getByRole('textbox').press('Enter');
+		await page.goBack();
+		await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+		await list(page)
+			.getByRole('button', { name: `${name} afvinken` })
+			.click();
+		await expect(row(page, name)).toBeHidden();
+	}
+	const sheet = await openAdd(page);
+	await sheet.getByRole('textbox').fill(name.toLowerCase());
+	await expect(sheet.getByRole('listitem').first()).toContainText('Meestal ×2');
+	await sheet.getByRole('textbox').press('Enter');
+	await page.goBack();
+	await expect(row(page, name)).toContainText('×2');
+});

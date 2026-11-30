@@ -100,7 +100,11 @@
 				? nl.add.onListWillBe(from, to)
 				: nl.add.onList + (from ? ` ${from}` : '');
 		}
-		return item.lastAddedAt ? nl.add.lastAdded(relativeTime(item.lastAddedAt)) : '';
+		const parts = [
+			!line?.qty.length && item.usualQty ? nl.add.usual(formatQty(item.usualQty)) : '',
+			item.lastAddedAt ? nl.add.lastAdded(relativeTime(item.lastAddedAt)) : ''
+		];
+		return parts.filter(Boolean).join(' · ');
 	}
 
 	function done(requests: AddRequest[]) {
