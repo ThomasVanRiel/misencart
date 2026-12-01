@@ -415,6 +415,8 @@ export function getPublicCook(system: SystemDb, id: number): CookRecipe | null {
 			instructions: row.instructions,
 			originalText: null,
 			linked: false,
+			structure: null,
+			structureStale: false,
 			lines: lines.map((l): CookLine => {
 				if (!l.componentId)
 					return {

@@ -303,6 +303,22 @@ export const nl = {
 			title: 'Vervalt er iets?',
 			description: 'Wat deze week vervalt en of een maaltijd beter verschuift.',
 			text: 'Vervalt er deze week iets? Gebruik get_expiring en get_week. Als een maaltijd beter vroeger komt zodat niets weggegooid wordt, stel dat voor; verschuif pas na mijn akkoord.'
+		},
+		structure: {
+			title: 'Recept structureren',
+			description:
+				'Zet de bereiding van een recept (of van alle recepten) om in onderdelen en stappen voor de app.',
+			recipeArg: 'Welk recept, of "alle"',
+			redoArg: '"ja" om recepten met een actuele structuur ook opnieuw te doen',
+			text: (recipe: string, redo: boolean) =>
+				[
+					/^(alle|all|toutes)$/i.test(recipe.trim())
+						? `Structureer onze recepten voor de app (Bereiding → Gestructureerd). Neem uit list_recipes de recepten met structure "none" of "stale"${redo ? ', en ook die met "current"' : ''}, en doe ze één voor één.`
+						: `Structureer het recept "${recipe}" voor de app (Bereiding → Gestructureerd). Zoek het met list_recipes.`,
+					'Lees elk recept met get_recipe. Verdeel de bereiding in een paar onderdelen (bv. "Saus", "Deeg", "Afwerken"). Een deelrecept wordt een eigen onderdeel met recipe = zijn ref en zonder stappen; structureer het deelrecept zelf apart als het nog geen actuele structuur heeft.',
+					'Geef bij elke stap de refs van wat hij gebruikt, met een korte bereidingswijze ("fijn gesneden") als die in de tekst staat. Zet minutes als de tekst een tijd noemt of je die goed kunt inschatten, hands_off bij wachten (sudderen, oven, rusten, marineren), en after als een stap op iets anders wacht dan de vorige stap, zodat onderdelen naast elkaar kunnen lopen (oven voorverwarmen: after = []).',
+					'Behoud de taal en de woorden van het recept; splits lange stappen, maar verzin geen ingrediënten of stappen. Sla op met set_recipe_structure en zeg kort wat je gedaan hebt.'
+				].join(' ')
 		}
 	},
 

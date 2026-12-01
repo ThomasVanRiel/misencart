@@ -316,6 +316,22 @@ export const fr: Messages = {
 			title: 'Quelque chose périme ?',
 			description: 'Ce qui périme cette semaine et s’il vaut mieux déplacer un repas.',
 			text: 'Quelque chose périme cette semaine ? Utilise get_expiring et get_week. Si un repas devrait venir plus tôt pour que rien ne soit jeté, propose-le ; ne le déplace qu’après mon accord.'
+		},
+		structure: {
+			title: 'Structurer une recette',
+			description:
+				'Transforme la préparation d’une recette (ou de toutes) en parties et étapes pour l’app.',
+			recipeArg: 'Quelle recette, ou « toutes »',
+			redoArg: '« oui » pour refaire aussi les recettes déjà structurées',
+			text: (recipe: string, redo: boolean) =>
+				[
+					/^(alle|all|toutes)$/i.test(recipe.trim())
+						? `Structure nos recettes pour l’app (Bereiding → Gestructureerd). Prends dans list_recipes les recettes avec structure « none » ou « stale »${redo ? ', et aussi « current »' : ''}, une par une.`
+						: `Structure la recette « ${recipe} » pour l’app (Bereiding → Gestructureerd). Trouve-la avec list_recipes.`,
+					'Lis chaque recette avec get_recipe. Divise la préparation en quelques parties (p. ex. « Sauce », « Pâte », « Finition »). Une sous-recette devient une partie avec recipe = sa ref et sans étapes ; structure cette sous-recette à part si elle n’a pas de structure à jour.',
+					'Pour chaque étape, donne les refs de ce qu’elle utilise, avec une courte préparation (« finement haché ») si le texte le dit. Mets minutes quand le texte donne un temps ou que tu peux bien l’estimer, hands_off pour l’attente (mijoter, four, repos, marinade), et after quand une étape attend autre chose que l’étape précédente, pour que des parties avancent en parallèle (préchauffer le four : after = []).',
+					'Garde la langue et les mots de la recette ; découpe les longues étapes, mais n’invente ni ingrédients ni étapes. Enregistre avec set_recipe_structure et dis brièvement ce que tu as fait.'
+				].join(' ')
 		}
 	},
 

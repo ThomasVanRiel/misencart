@@ -39,7 +39,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 |---|---|---|
 | `items` | id, name, normalized_name, created_at, archived_at | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. |
 | `item_aliases` | id, item_id, alias, normalized_alias, source (`user`\|`import`\|`search`), created_at | "onions", "ui", "koriander" typo variants. Learned from search picks and import confirmations. |
-| `recipes` | id, name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, note, note_by, note_at, created_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Volgende keer* note (with who wrote it and when); also settable on a linked recipe, never shared. `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
+| `recipes` | id, name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, note, note_by, note_at, created_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Volgende keer* note (with who wrote it and when); also settable on a linked recipe, never shared. `structure` (JSON, M14) is the method as parts and steps, written by an assistant; see "Recipe structure". `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
 | `recipe_components` | id, recipe_id, component_id, multiplier, optional, position | Sub-recipes. `position` shares the numbering with `recipe_ingredients`. No loops, at most 5 levels deep. |
 
@@ -77,7 +77,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_recipe_linked` (a free-text meal got a recipe), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_recipe_linked` (a free-text meal got a recipe), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
@@ -156,6 +156,15 @@ Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At 
 ### Leftover hint
 
 `leftoverHint` (`learning/overlap.ts`): one card on the week, under the expiry suggestion and only when there's no expiry suggestion. Input: products checked "buy" for meals planned from today on, so nothing shows before *Nakijken*. A product counts when it's fresh: in the fruit/vegetables/herbs or fresh dairy group of `CATEGORY_SEED` (minus produce that keeps, like onions, garlic, potatoes and hard cheese) or it has a date. A product bought for two planned meals is already used twice and doesn't count. The hint names the recipe sharing the most of those products with one meal; never a planned recipe or one made in the last 7 days; ties go to the recipe made most often. *Niet nu* hides it on that device (local storage); planning the recipe or the meal being made also removes it.
+
+### Recipe structure (M14)
+
+Not learned and not derived: an assistant writes it through MCP `set_recipe_structure`, and `validateStructure` (`src/lib/structure.ts`) checks it against the recipe's own lines before it's stored.
+
+- **Parts** (at most 12), each with an id and a name. A part is either a sub-recipe (`recipe` = that line's ref, no steps: its own structure or written method fills it) or a list of steps.
+- **Steps** (at most 80): text in the recipe's language, `uses` (line refs "L1"… with an optional prep such as "fijn gesneden"), `minutes`, `handsOff` (waiting), `after` (step or part ids; null = after the previous step of its part, [] = can start right away). Ids are unique; `after` may not form a loop.
+- **Stale**: `source` is a fingerprint of which product or sub-recipe each line is, plus the method (not amounts or servings). When the recipe changes, the structure is kept but reported stale (`get_recipe` `structure_status`, `CookRecipe.structureStale`).
+- It never changes the ingredients: the list, the check screen and `recipe_flat` ignore it.
 
 ### Recipe history
 

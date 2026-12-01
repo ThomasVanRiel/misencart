@@ -17,7 +17,8 @@ import {
 import { seed } from '../db/seed';
 import { getListView } from '../list/queries';
 import { pendingCheckSummary } from '../recipes/check';
-import { saveRecipe } from '../recipes/recipes';
+import { getRecipe, saveRecipe } from '../recipes/recipes';
+import { getCookRecipe } from '../recipes/cook';
 import { ALL_TOOLS, buildMcpServer, handleMcpRequest, toolsFor } from './server';
 import { runTool, type McpContext } from './tool';
 import { promptsFor } from './prompts';
@@ -350,12 +351,13 @@ describe('recipe tools', () => {
 		expect(recipe).toMatchObject({ servings: 4, scaled_to_servings: 6 });
 		expect(recipe.ingredients).toEqual([
 			{
+				ref: 'L1',
 				sub_recipe: 'Saus',
 				sub_recipe_id: sauce,
 				multiplier: 1,
 				ingredients: [{ product: 'Melk', amount: '750 ml' }]
 			},
-			{ product: 'Kaas', amount: '300 g', optional: true }
+			{ ref: 'L2', product: 'Kaas', amount: '300 g', optional: true }
 		]);
 		expect(recipe.steps).toEqual([
 			{ recipe: 'Saus', steps: ['Laat 5 min indikken.'] },
@@ -473,6 +475,7 @@ describe('resources and prompts', () => {
 			'what_to_buy',
 			'add_to_list',
 			'plan_week',
+			'structure_recipe',
 			'check_expiring'
 		]);
 	});
@@ -580,5 +583,120 @@ describe('voice add (POST /api/add)', () => {
 		expect(joinNames(['a'])).toBe('a');
 		expect(joinNames(['a', 'b'])).toBe('a en b');
 		expect(joinNames(['a', 'b', 'c'])).toBe('a, b en c');
+	});
+});
+
+describe('recipe structure (M14)', () => {
+	const lasagneLike = () => {
+		const bolo = saveRecipe(
+			db,
+			{ memberId: null },
+			{
+				name: 'Bolognese',
+				servings: 4,
+				instructions: 'Stoof de ui. Laat een uur pruttelen.',
+				ingredients: [{ item: { name: 'Uien' }, qty: [{ value: 2, unit: null }], optional: false }]
+			}
+		);
+		const id = saveRecipe(
+			db,
+			{ memberId: null },
+			{
+				name: 'Lasagne',
+				servings: 6,
+				instructions: 'Verwarm de oven. Leg laagjes. Bak 40 minuten.',
+				ingredients: [
+					{ recipe: { id: bolo }, multiplier: 1, optional: false },
+					{ item: { name: 'Lasagnevellen' }, qty: [{ value: 1, unit: 'pak' }], optional: false }
+				]
+			}
+		);
+		return { bolo, id };
+	};
+	const structure = {
+		parts: [
+			{ id: 'bolognese', name: 'Bolognese', recipe: 'L1' },
+			{
+				id: 'afwerken',
+				name: 'Afwerken',
+				steps: [
+					{ id: 'oven', text: 'Verwarm de oven.', minutes: 15, hands_off: true, after: [] },
+					{
+						id: 'lagen',
+						text: 'Leg laagjes.',
+						uses: [{ ref: 'L1' }, { ref: 'L2' }],
+						after: ['bolognese']
+					},
+					{
+						id: 'bak',
+						text: 'Bak 40 minuten.',
+						minutes: 40,
+						hands_off: true,
+						after: ['lagen', 'oven']
+					}
+				]
+			}
+		]
+	};
+
+	it('gives refs, stores a structure, and reports it as current, then stale after an edit', async () => {
+		const { id } = lasagneLike();
+		const before = await call('get_recipe', { recipe_id: id });
+		expect(before.ingredients.map((l: { ref: string }) => l.ref)).toEqual(['L1', 'L2']);
+		expect(before.ingredients[0].ingredients[0].ref).toBeUndefined();
+		expect(before.structure_status).toBe('none');
+
+		published = 0;
+		const saved = await call('set_recipe_structure', { recipe_id: id, structure });
+		expect(saved).toMatchObject({ structure_status: 'current', parts: 2, steps: 3 });
+		expect(published).toBe(1);
+		const after = await call('get_recipe', { recipe_id: id, include_structure: true });
+		expect(after.structure_status).toBe('current');
+		expect(after.structure[1].steps[2]).toMatchObject({ handsOff: true, after: ['lagen', 'oven'] });
+		const listed = await call('list_recipes');
+		expect(listed.recipes.find((r: { recipe_id: number }) => r.recipe_id === id).structure).toBe(
+			'current'
+		);
+
+		// editing the method makes it stale, but keeps it
+		const r = getRecipe(db, id)!;
+		saveRecipe(
+			db,
+			{ memberId: null },
+			{
+				id,
+				name: r.name,
+				servings: r.servings,
+				instructions: 'Verwarm de oven. Leg laagjes. Bak 45 minuten.',
+				ingredients: [
+					{ recipe: { id: r.components[0].recipeId }, multiplier: 1, optional: false },
+					{ item: { id: r.ingredients[0].itemId }, qty: r.ingredients[0].qty, optional: false }
+				]
+			}
+		);
+		expect((await call('get_recipe', { recipe_id: id })).structure_status).toBe('stale');
+		expect(getCookRecipe(db, id)?.structureStale).toBe(true);
+
+		const removed = await call('set_recipe_structure', { recipe_id: id, structure: null });
+		expect(removed.structure_status).toBe('none');
+		const logged = db.select().from(events).where(eq(events.type, 'recipe_structured')).all();
+		expect(logged.map((e) => (e.payload as { steps: number }).steps)).toEqual([3, 0]);
+	});
+
+	it('refuses a structure that does not fit the recipe, and a read-only token', async () => {
+		const { id } = lasagneLike();
+		const bad = await call('set_recipe_structure', {
+			recipe_id: id,
+			structure: {
+				parts: [{ id: 'x', name: 'X', steps: [{ id: 's', text: 'x', uses: [{ ref: 'L7' }] }] }]
+			}
+		});
+		expect(bad.error).toMatch(/unknown ref/);
+		expect(
+			(await call('set_recipe_structure', { recipe_id: id, structure }, 'read')).error
+		).toMatch(/not available/);
+		expect((await call('set_recipe_structure', { recipe_id: 999, structure })).error).toMatch(
+			/not found/
+		);
 	});
 });

@@ -3,6 +3,7 @@ import { displayName, normalizeName } from '../../normalize';
 import { isRecipeLine, type RecipeInput } from '../../recipes';
 import type { Qty } from '../../quantity';
 import type { RecipeIcon } from '../../recipe-icons';
+import { readStructure, type RecipeStructure } from '../../structure';
 import type { Db } from '../db/client';
 import {
 	itemAliases,
@@ -30,6 +31,8 @@ export interface RecipeDetail {
 	linkedIcon: string | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
+	/** M14, as stored (possibly stale) */
+	structure: RecipeStructure | null;
 	ingredients: { itemId: number; name: string; qty: Qty; optional: boolean; position: number }[];
 	/** sub-recipes, numbered in the same sequence as `ingredients` */
 	components: {
@@ -334,6 +337,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		icon: recipe.icon,
 		linkedIcon: recipe.linkedIcon,
 		linkedPublicId: recipe.linkedPublicId,
+		structure: readStructure(recipe.structure),
 		ingredients,
 		components
 	};

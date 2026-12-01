@@ -48,6 +48,16 @@ export const PROMPTS: PromptDef[] = [
 		text: (a) => t.planWeek.text(a.meals, a.notes)
 	},
 	{
+		name: 'structure_recipe',
+		...t.structure,
+		tools: ['list_recipes', 'get_recipe', 'set_recipe_structure'],
+		args: {
+			recipe: z.string().min(1).max(100).describe(t.structure.recipeArg),
+			redo: z.string().max(10).optional().describe(t.structure.redoArg)
+		},
+		text: (a) => t.structure.text(a.recipe ?? 'alle', /^(ja|yes|oui)$/i.test(a.redo?.trim() ?? ''))
+	},
+	{
 		name: 'check_expiring',
 		...t.expiring,
 		tools: ['get_expiring', 'get_week'],

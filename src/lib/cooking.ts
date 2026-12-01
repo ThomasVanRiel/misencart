@@ -5,6 +5,7 @@
  */
 import { ALL_WORDS, alternation, NOT_LETTER_AFTER, type Words } from './i18n/words/index.ts';
 import { scaleQty, type Qty } from './quantity';
+import type { RecipeStructure } from './structure';
 
 /** A recipe as the viewer shows it: sub-recipes carry their own lines, recursively. */
 export interface CookRecipe {
@@ -17,6 +18,10 @@ export interface CookRecipe {
 	/** linked to a recipe another family shares (read-only here) */
 	linked: boolean;
 	lines: CookLine[];
+	/** M14: parts and steps from an assistant, if any */
+	structure: RecipeStructure | null;
+	/** the recipe changed since the structure was made */
+	structureStale: boolean;
 }
 
 export type CookLine =

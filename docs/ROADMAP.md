@@ -121,14 +121,12 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Swipe left/right between Week, Lijst and Recepten; swipe up from the tab bar opens _Toevoegen_ (`src/lib/gestures.ts`); rows that swipe, drag handles, sideways scrolling, fields, sheets and the screen edges keep their own gestures
 
 ### M14 · Recipe structure
-Everything here is derived on screen from what's already stored (lines, sub-recipes, method), like the rest of `src/lib/cooking.ts`: pure functions, no schema change, nothing logged, nothing extra to type.
-- [ ] Ingredients per step: find each line's product name and aliases (all languages) in the step text; show matched lines as chips with the scaled amount, in the viewer and cooking mode. No match = no chip, never a wrong blocker
-- [ ] Sub-recipe references in steps ("de saus", "the bechamel") linked to the sub-recipe where the name matches
-- [ ] _Mise en place_: before the steps, ingredients grouped by the first step that uses them, with prep words pulled out (snipperen, in blokjes, raspen; nl/en/fr in `words/`); unmatched lines in a last group
-- [ ] Waiting steps: durations with a passive verb (sudderen, in de oven, laten rusten, marineren; nl/en/fr) marked as hands-off time
-- [ ] Timeline: one vertical lane per sub-recipe joining the main recipe where it's first used; waiting steps dashed; one-lane recipes show only the waits. Horizontal on large screens
-- [ ] Estimated total time from the critical path; offered as the recipe's `minutes` when empty (never overwrites what someone typed)
-- [ ] Unit tests for matching (plural/diminutive, compounds, aliases, no false hits on short names), sub-recipe joins and the critical path; screenshots + SCREENS.md
+Optional, and written by a strong model, not derived by rules: a family member asks their assistant to structure a recipe (MCP), the server checks and stores it, the app renders it as a second variant of the method. Recipes without a structure look exactly as before; the ingredients, amounts and what goes on the list never depend on it.
+- [x] Data: the format and checker (`src/lib/structure.ts`: parts, steps, ingredient refs, prep, minutes, hands-off, `after` graph, no loops, limits), `recipes.structure` + `recipe_structured` event, stale detection (fingerprint of lines + method); MCP `set_recipe_structure`, `ref`s and `structure_status` in `get_recipe`, `structure` in `list_recipes`, prompt _Recept structureren_ (one recipe or all; current ones skipped unless asked)
+- [ ] Viewer: _Zoals geschreven / Gestructureerd_ switch next to _Bereiding_ (one switch for the whole page; stale structure opens as written, with a note in the structured variant); setting _Bereiding gestructureerd tonen_ per device; steps by part with ingredient chips (amount on first mention) and waits; ingredients _Per onderdeel_ with prep labels; sub-recipe parts from their own structure or written method
+- [ ] Graph: _Intussen_ hints in cooking mode, estimated time (one cook: waits overlap, active work doesn't), timeline of parts (folded until tapped)
+- [ ] Sharing: structure carried by shared recipes, re-mapped on link and sync; kept by _Eigen kopie maken_
+- [ ] Docs, screenshots (the demo lasagne gets a structure)
 
 ### M15 · Recipe memory and inspiration
 Quiet hints from the family's own history, never a feed or a score; every hint dismissable, none required. At most one hint card on the week at a time.

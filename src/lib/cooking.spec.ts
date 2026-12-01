@@ -195,7 +195,9 @@ describe('stepSections', () => {
 		instructions,
 		originalText: null,
 		linked: false,
-		lines
+		lines,
+		structure: null,
+		structureStale: false
 	});
 	const sub = (r: CookRecipe | null, id = r?.id ?? 0) =>
 		({ kind: 'recipe', id, name: `R${id}`, multiplier: 1, optional: false, recipe: r }) as const;

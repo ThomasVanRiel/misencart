@@ -123,6 +123,8 @@ export const recipes = sqliteTable('recipes', {
 	note: text('note'),
 	noteBy: integer('note_by').references(() => members.id),
 	noteAt: text('note_at'),
+	/** M14: parts and steps written by an assistant (`src/lib/structure.ts`); null = none */
+	structure: text('structure', { mode: 'json' }),
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')
@@ -383,6 +385,7 @@ export const EVENT_TYPES = [
 	'recipe_synced',
 	'recipe_icon_set',
 	'recipe_note_set',
+	'recipe_structured',
 	'trip_started',
 	'trip_ended',
 	'card_saved',

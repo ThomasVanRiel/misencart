@@ -1,4 +1,5 @@
 import type { CookLine, CookRecipe } from '../../cooking';
+import { structureSource } from '../../structure';
 import type { Db } from '../db/client';
 import type { Tx } from '../list/mutations';
 import { getRecipe } from './recipes';
@@ -41,6 +42,7 @@ export function getCookRecipe(db: Db | Tx, id: number): CookRecipe | null {
 			}))
 		];
 		lines.sort((a, b) => a.position - b.position);
+		const own = lines.map((l) => l.line);
 		return {
 			id: r.id,
 			name: r.name,
@@ -49,7 +51,9 @@ export function getCookRecipe(db: Db | Tx, id: number): CookRecipe | null {
 			instructions: r.instructions,
 			originalText: r.originalText,
 			linked: r.linkedPublicId !== null,
-			lines: lines.map((l) => l.line)
+			lines: own,
+			structure: r.structure,
+			structureStale: !!r.structure && r.structure.source !== structureSource(own, r.instructions)
 		};
 	};
 	return build(id, [id], false);

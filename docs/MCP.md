@@ -85,6 +85,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `get_recipe` | r f | `getCookRecipe` (sub-recipes expanded with their ingredients) + `stepSections` (the method as steps, as the viewer shows it); optional `servings` scales every amount, the recipe is not changed; `history` (times made, last made, usual weekday, next planned) and the family's `note_next_time` |
 | `import_recipe` | f | `importRecipe` (pasted text) → the Bekend / Nieuw / Kies view; **does not save** |
 | `save_recipe` | f | `saveRecipe`: new recipes only (no editing, no sub-recipes); lines are a `product_id` or a name, and `source` + `english` from `import_recipe` teach aliases as in the app |
+| `set_recipe_structure` | f | `setRecipeStructure` (M14): parts and steps referring to the recipe's lines by `ref` ("L1" from `get_recipe`), checked by `validateStructure` (`src/lib/structure.ts`); `null` removes it; refused on linked recipes. Never touches ingredients or the list |
 
 ### Idempotency
 
@@ -111,6 +112,7 @@ Ready-made requests in Dutch (strings in `nl.ts`, `mcpPrompts`), offered only wh
 | `add_to_list` | Op de lijst zetten | `items` | `add_items` | a f |
 | `plan_week` | Plan mijn week | `meals`, `notes` (optional) | `get_week`, `suggest_meals`, `get_expiring`, `add_meal` | f |
 | `check_expiring` | Vervalt er iets? | | `get_expiring`, `get_week` | r f |
+| `structure_recipe` | Recept structureren | `recipe` (a name or "alle"), `redo` (optional) | `list_recipes`, `get_recipe`, `set_recipe_structure` | f |
 
 `plan_week` asks the assistant to propose first and plan only after the person agrees.
 
