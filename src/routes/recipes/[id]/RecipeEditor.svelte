@@ -446,7 +446,7 @@
 			{#if rows.some((r) => r.recipe)}<p class="hint">{t.recipe.shareSubs}</p>{/if}
 		{/if}
 		{#if initialShare}
-			<a href={resolve('/public/[id]', { id: String(initialShare.publicId) })}>
+			<a href={resolve('/public/[slug]', { slug: initialShare.slug })}>
 				{t.recipe.shareView}
 			</a>
 		{/if}

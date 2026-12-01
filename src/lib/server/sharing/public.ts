@@ -19,6 +19,7 @@ import type { SystemDb } from '../system/households';
 import { households, publicRecipeLines, publicRecipes, type PublicRecipe } from '../system/schema';
 import { adoptStructure, structureStatus } from '../recipes/structure';
 import { readStructure } from '../../structure';
+import { assignSlug } from './slugs';
 
 export interface PublicLine {
 	kind: 'item' | 'recipe';
@@ -32,6 +33,8 @@ export interface PublicLine {
 
 export interface PublicSummary {
 	id: number;
+	/** the URL: /public/<slug> */
+	slug: string;
 	name: string;
 	author: string | null;
 	servings: number | null;
@@ -67,9 +70,9 @@ export function shareState(
 	system: SystemDb,
 	householdId: number,
 	recipeId: number
-): { publicId: number; author: string | null } | null {
+): { publicId: number; slug: string; author: string | null } | null {
 	const row = system
-		.select({ id: publicRecipes.id, author: publicRecipes.author })
+		.select({ id: publicRecipes.id, slug: publicRecipes.slug, author: publicRecipes.author })
 		.from(publicRecipes)
 		.where(
 			and(
@@ -79,7 +82,7 @@ export function shareState(
 			)
 		)
 		.get();
-	return row ? { publicId: row.id, author: row.author } : null;
+	return row ? { publicId: row.id, slug: row.slug ?? String(row.id), author: row.author } : null;
 }
 
 /**
@@ -143,6 +146,7 @@ export function publishRecipe(
 					.values({ ...fields, householdId, sourceRecipeId: recipeId, createdAt: at })
 					.returning({ id: publicRecipes.id })
 					.get().id;
+		assignSlug(tx, id, recipe.name, authorName);
 		tx.delete(publicRecipeLines).where(eq(publicRecipeLines.publicRecipeId, id)).run();
 		for (const ing of recipe.ingredients) {
 			tx.insert(publicRecipeLines)
@@ -325,6 +329,7 @@ export function listPublic(system: SystemDb): PublicSummary[] {
 	};
 	return rows.map((r) => ({
 		id: r.id,
+		slug: r.slug ?? String(r.id),
 		name: r.name,
 		author: r.author,
 		servings: r.servings,

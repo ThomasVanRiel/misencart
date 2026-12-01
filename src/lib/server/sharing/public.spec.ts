@@ -215,7 +215,7 @@ describe('filters', () => {
 			components: []
 		},
 		{ name: 'Soep', author: null, minutes: null, ingredients: ['Wortelen', 'Uien'], components: [] }
-	].map((r, i) => ({ ...r, id: i + 1, servings: 4, icon: null, updatedAt: '' }));
+	].map((r, i) => ({ ...r, id: i + 1, slug: '', servings: 4, icon: null, updatedAt: '' }));
 	const names = (f: Parameters<typeof filterPublic>[1]) => filterPublic(list, f).map((r) => r.name);
 
 	it('filters on name (also sub-recipe names), author, product and time', () => {

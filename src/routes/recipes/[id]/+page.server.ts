@@ -54,7 +54,11 @@ export const load: PageServerLoad = ({ params, locals, url }) => {
 		recipes: recipes.filter((r) => r.id !== recipe.id),
 		share: shareState(system, household.id, recipe.id),
 		linked: recipe.linkedPublicId
-			? { publicId: recipe.linkedPublicId, author: original?.author ?? null }
+			? {
+					publicId: recipe.linkedPublicId,
+					slug: original?.slug ?? String(recipe.linkedPublicId),
+					author: original?.author ?? null
+				}
 			: null,
 		usedIn: usedIn(db, recipe.id),
 		history: recipeHistory(db, recipe.id, toIsoDate(new Date())),

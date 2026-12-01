@@ -739,6 +739,8 @@ export const fr: Messages = {
 		open: 'Ouvrir dans mes recettes',
 		login: 'Connectez-vous pour ajouter cette recette à votre liste.',
 		loginLink: 'Se connecter',
+		shareLink: 'Partager le lien',
+		linkCopied: 'Lien copié',
 		browse: 'Recettes partagées ›'
 	},
 

@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
+	import { sharePublicLink } from '#lib/client/share.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import IconPicker from '#lib/components/IconPicker.svelte';
@@ -25,6 +26,8 @@
 	// The page only shows this when the recipe exists.
 	const recipe = $derived(data.cook as CookRecipe);
 	const id = $derived(recipe.id);
+	/** shared by this family or linked from another: the public page's slug */
+	const publicSlug = $derived(data.share?.slug ?? data.linked?.slug ?? null);
 
 	/** "7× gemaakt · laatst 3 weken geleden · meestal op vrijdag · op het menu: do 3/12" */
 	const pastMeals = $derived.by(() => {
@@ -103,7 +106,7 @@
 	storageKey="misencart:cook:{id}"
 	back={{
 		href: resolve('/(tabs)/recipes'),
-		parents: ['(tabs)', '/recipes/[id]', '/public/[id]'],
+		parents: ['(tabs)', '/recipes/[id]', '/public/[slug]'],
 		label: t.cook.back
 	}}
 	subHref={(sub) => resolve('/recipes/[id]', { id: String(sub) })}
@@ -115,7 +118,7 @@
 				title: t.recipe.linkedBy(data.linked.author),
 				text: t.recipe.linkedHint,
 				link: {
-					href: resolve('/public/[id]', { id: String(data.linked.publicId) }),
+					href: resolve('/public/[slug]', { slug: data.linked.slug }),
 					label: t.recipe.shareView
 				}
 			}
@@ -124,7 +127,17 @@
 		{ label: t.recipe.addToList, onclick: () => void planAndCheck(id) },
 		{ label: t.cook.toMenu, wide: true, onclick: () => pushState('', { sheet: 'planDay' }) }
 	]}
-	below={data.linked ? [{ label: t.recipe.copy, onclick: makeCopy }] : []}
+	below={[
+		...(data.linked ? [{ label: t.recipe.copy, onclick: makeCopy }] : []),
+		...(publicSlug
+			? [
+					{
+						label: t.shared.shareLink,
+						onclick: () => void sharePublicLink(publicSlug, recipe.name)
+					}
+				]
+			: [])
+	]}
 	belowHint={data.linked ? t.recipe.copyHint : undefined}
 	danger={data.linked ? { label: t.recipe.removeLinked, onclick: removeLinked } : null}
 	usedIn={data.usedIn.map((u) => ({

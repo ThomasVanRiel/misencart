@@ -69,6 +69,8 @@ export const publicRecipes = sqliteTable(
 		icon: text('icon'),
 		/** M14: the author's structure (refs "L1"… follow the lines' order); null = none or stale */
 		structure: text('structure', { mode: 'json' }),
+		/** the URL: /public/<slug>, from the name (`public_recipe_slugs` keeps earlier ones) */
+		slug: text('slug'),
 		createdAt: text('created_at').notNull().default(nowIso),
 		/** changes on every republish; linked copies compare it to resync */
 		updatedAt: text('updated_at').notNull().default(nowIso),
@@ -76,6 +78,19 @@ export const publicRecipes = sqliteTable(
 	},
 	(t) => [uniqueIndex('public_recipes_source').on(t.householdId, t.sourceRecipeId)]
 );
+
+/**
+ * Every slug a shared recipe has had. A slug is never handed to another recipe, so an old link
+ * redirects to the renamed recipe (or 404s once it is no longer shared) instead of showing a
+ * different one.
+ */
+export const publicRecipeSlugs = sqliteTable('public_recipe_slugs', {
+	slug: text('slug').primaryKey(),
+	publicRecipeId: integer('public_recipe_id')
+		.notNull()
+		.references(() => publicRecipes.id, { onDelete: 'cascade' }),
+	createdAt: text('created_at').notNull().default(nowIso)
+});
 
 /** A product line (`name`) or a sub-recipe (`component_id`) of a shared recipe. */
 export const publicRecipeLines = sqliteTable(

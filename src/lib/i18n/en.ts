@@ -718,6 +718,8 @@ export const en: Messages = {
 		open: 'Open in my recipes',
 		login: 'Sign in to add this recipe to your list.',
 		loginLink: 'Sign in',
+		shareLink: 'Share link',
+		linkCopied: 'Link copied',
 		browse: 'Shared recipes ›'
 	},
 

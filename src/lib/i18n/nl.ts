@@ -725,6 +725,8 @@ export const nl = {
 		open: 'Openen bij mijn recepten',
 		login: 'Meld je aan om dit recept aan je lijst toe te voegen.',
 		loginLink: 'Aanmelden',
+		shareLink: 'Link delen',
+		linkCopied: 'Link gekopieerd',
 		browse: 'Gedeelde recepten ›'
 	},
 

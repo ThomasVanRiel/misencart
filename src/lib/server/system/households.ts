@@ -9,7 +9,8 @@ import { dirname, join, resolve } from 'node:path';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { and, asc, eq, gt, isNull } from 'drizzle-orm';
-import { displayName, normalizeName } from '../../normalize';
+import { displayName, normalizeName, slugify } from '../../normalize';
+import { backfillSlugs } from '../sharing/slugs';
 import { DB_FILENAME, migrateDb, openDb, type Db } from '../db/client';
 import { seed } from '../db/seed';
 import * as schema from './schema';
@@ -21,6 +22,7 @@ export const SYSTEM_MIGRATIONS = resolve('drizzle-system');
 export const INVITE_DAYS = 14;
 
 export type SystemDb = ReturnType<typeof openSystemDb>;
+export { slugify };
 
 export function openSystemDb(file: string, migrationsFolder = SYSTEM_MIGRATIONS) {
 	if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
@@ -30,6 +32,7 @@ export function openSystemDb(file: string, migrationsFolder = SYSTEM_MIGRATIONS)
 	sqlite.pragma('busy_timeout = 5000');
 	const db = drizzle(sqlite, { schema });
 	migrate(db, { migrationsFolder });
+	backfillSlugs(db);
 	return db;
 }
 
@@ -71,15 +74,6 @@ export function findHousehold(system: SystemDb, id: number): Household | undefin
 		.from(households)
 		.where(and(eq(households.id, id), isNull(households.disabledAt)))
 		.get();
-}
-
-export function slugify(name: string): string {
-	return (
-		normalizeName(name)
-			.replace(/[^a-z0-9]+/g, '-')
-			.replace(/^-+|-+$/g, '')
-			.slice(0, 40) || 'gezin'
-	);
 }
 
 export class HouseholdError extends Error {}

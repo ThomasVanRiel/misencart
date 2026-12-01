@@ -40,7 +40,7 @@
 		{#snippet back()}
 			<BackLink
 				href={resolve('/(tabs)')}
-				parents={['(tabs)', '/recipes/[id]', '/public/[id]']}
+				parents={['(tabs)', '/recipes/[id]', '/public/[slug]']}
 				label={t.check.back}
 			/>
 		{/snippet}

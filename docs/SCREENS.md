@@ -189,7 +189,8 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 - Works without signing in, so the link can be shared. Gingham band on top like the tabs; "‹ Recepten" and the account button only when signed in.
 - The same search box and _Filters_ button as Recepten (a plain GET form). The folded card holds Met ingrediënt, Door (authors), Tijd and the buttons _Wis filters_ (when filtered) and _Filteren_; a link with filters on opens with the card shown.
 - The same tiles as Recepten, with the author's icon and colour: "7 ingrediënten · 1 u · door Lies" and the name. Never the family's name.
-- Detail: the same viewer as the family's recipes (Recept, above): the author's icon, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in.
+- Detail: the same viewer as the family's recipes (Recept, above): the author's icon, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in. For everyone: _Link delen_ (the phone's share sheet, else copied, since the installed app shows no address bar).
+- URL: `/public/<name-in-kebab-case>` (`/public/pasta-pesto`; a clash gets the author's name, then a number). Old links (a slug from before a rename, or `/public/<id>`) redirect.
 
 <br clear="right">
 

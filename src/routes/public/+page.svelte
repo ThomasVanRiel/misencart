@@ -14,7 +14,7 @@
 	const tiles = $derived(
 		data.recipes.map((recipe) => ({
 			key: recipe.id,
-			href: resolve('/public/[id]', { id: String(recipe.id) }),
+			href: resolve('/public/[slug]', { slug: recipe.slug }),
 			icon: recipeIcon(recipe),
 			name: recipe.name,
 			tag: [

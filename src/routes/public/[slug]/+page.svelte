@@ -8,6 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
+	import { sharePublicLink } from '#lib/client/share.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
@@ -66,8 +67,16 @@
 				]
 			: []
 	);
-	const below = $derived<ViewerAction[]>(
-		!data.signedIn
+	const share: ViewerAction = {
+		label: t.shared.shareLink,
+		onclick: () => void sharePublicLink(r.slug, r.name)
+	};
+	/** a sub-recipe's link; an id it doesn't know redirects to its slug */
+	function subSlug(id: number): string {
+		return data.slugs.get(id) ?? String(id);
+	}
+	const below = $derived<ViewerAction[]>([
+		...(!data.signedIn
 			? []
 			: data.mine
 				? [
@@ -76,8 +85,9 @@
 							onclick: () => void goto(resolve('/recipes/[id]', { id: String(data.mine) }))
 						}
 					]
-				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }]
-	);
+				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }]),
+		share
+	]);
 </script>
 
 <svelte:head>
@@ -98,7 +108,7 @@
 		recipe={data.cook}
 		storageKey="misencart:cook:public:{data.cook.id}"
 		back={{ href: resolve('/public'), parents: ['/public'], label: `‹ ${t.shared.title}` }}
-		subHref={(sub) => resolve('/public/[id]', { id: String(sub) })}
+		subHref={(sub: number) => resolve('/public/[slug]', { slug: subSlug(sub) })}
 		{icon}
 		meta={r.author ? [t.shared.by(r.author)] : []}
 		{actions}
