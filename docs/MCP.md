@@ -68,7 +68,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | tool | scope | backed by |
 |---|---|---|
 | `get_week` | r f | `getWeekView` (meals per day, made / not made, expiry warnings) |
-| `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") |
+| `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") with `reason` (season / rhythm / weeks) and `usual_weekday`, plus the `leftover` hint |
 | `add_meal` | a f | `addMeal` (recipe or free text, date); stays pending check, adds nothing to the list |
 | `move_meal`, `mark_meal`, `remove_meal` | f | `moveMeal`, `markMeal`, `removeMeal` |
 | `link_meal_recipe` | f | `linkMealRecipe`: a recipe (id, or name with candidates as in `add_meal`) for a free-text meal; it then waits for checking |

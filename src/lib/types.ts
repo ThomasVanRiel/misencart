@@ -142,7 +142,21 @@ export interface WeekView {
 	/** planned meals from earlier weeks that were never marked ("Nog te maken") */
 	carryOver: MealView[];
 	/** "Al even niet gemaakt" */
-	suggestions: { recipeId: number; name: string; weeks: number }[];
+	/** "Al even niet gemaakt", best first, each with its reason */
+	suggestions: {
+		recipeId: number;
+		name: string;
+		weeks: number;
+		reason: { kind: 'season' } | { kind: 'rhythm'; every: number } | { kind: 'weeks' };
+		/** usual weekday (0 = Sunday): planned there when free */
+		usualDay: number | null;
+	}[];
+	/** "Nog selder over na de soep? Bolognese gebruikt dat ook." */
+	leftover: {
+		meal: { id: number; title: string; date: string | null };
+		items: string[];
+		recipe: { id: number; name: string };
+	} | null;
 	/** "Tacos naar woensdag?" */
 	moveSuggestion: { mealId: number; title: string; itemName: string; date: string } | null;
 	/** every dated product, soonest first (not only recipe ingredients) */

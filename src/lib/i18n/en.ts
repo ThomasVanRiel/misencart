@@ -755,7 +755,20 @@ export const en: Messages = {
 		hint: "Drag to rearrange. Tick off a day once it's made; anything not ticked off moves on to next week.",
 		suggestions: 'Not made in a while',
 		weeksAgo: (n: number) => `${n} wk`,
-		suggestLabel: (name: string, n: number) => `${name}, not made for ${n} weeks: add`,
+		suggestLabel: (name: string, why: string) => `${name}, ${why}: add`,
+		/** the reason on a suggestion chip */
+		suggestSeason: 'this time of year',
+		suggestRhythm: (weeks: string, every: number) =>
+			`${weeks} · usually ${every === 1 ? 'weekly' : `every ${every} wk`}`,
+		/** leftover hint: "Nog selder en prei over na Tomatensoep?" */
+		leftoverTitle: (items: string[], meal: string) =>
+			`${items
+				.map((i) => i.toLowerCase())
+				.join(' and ')
+				.replace(/^./, (c) => c.toUpperCase())} left over after ${meal}?`,
+		leftoverText: (recipe: string) => `${recipe} uses that too.`,
+		leftoverButton: 'Plan it',
+		leftoverDismiss: 'Not now',
 		checkOne: (title: string, n: number) => `${title}: check ${n}`,
 		checkMany: (n: number) => `Check ${n} ingredients`,
 		planned: (title: string, day: string) => `${title} planned on ${day}`,

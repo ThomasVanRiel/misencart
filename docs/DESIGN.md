@@ -53,7 +53,8 @@ Everything below is derived from a log of what people do. Nothing needs to be en
 | Regulars (milk, bread…) | Items bought in most recent weeks |
 | Usual amount | The amount you usually buy |
 | Synonyms (EN/NL, nicknames, typos) | Which product you pick after typing something |
-| Suggestions | Recipes not made in a while |
+| Suggestions | Recipes late against how often you usually make them, or made around this time last year; planned on their usual weekday when it's free |
+| Leftover hint | A fresh product bought for one meal that another recipe also uses ("Nog selder over na de soep?") |
 
 New items appear at the top of the shop list ("Nog geen plek") until they've been ticked once.
 

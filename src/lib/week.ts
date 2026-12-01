@@ -70,3 +70,20 @@ export function weekRange(monday: IsoDate): string {
 	const months = t.dates.months;
 	return `${a.getDate()} ${months[a.getMonth()]} – ${b.getDate()} ${months[b.getMonth()]}`;
 }
+
+/**
+ * The day to plan a suggestion on: its usual weekday when that's still ahead this week and free,
+ * else `fallback` (the first free day).
+ */
+export function planDay(
+	usualDay: number | null,
+	days: { date: IsoDate; free: boolean }[],
+	today: IsoDate,
+	fallback: IsoDate
+): IsoDate {
+	if (usualDay === null) return fallback;
+	const match = days.find(
+		(d) => d.date >= today && d.free && fromIsoDate(d.date).getDay() === usualDay
+	);
+	return match?.date ?? fallback;
+}

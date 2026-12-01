@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -25,6 +26,7 @@
 		dayMonth,
 		dayShort,
 		daysBetween,
+		planDay,
 		weekRange,
 		type IsoDate
 	} from '#lib/week.ts';
@@ -133,10 +135,57 @@
 	}
 
 	/** First day from today on without a meal (this week), else today. */
-	function firstFreeDay(): IsoDate {
+	function firstFreeDay(after?: string | null): IsoDate {
+		const from = after && after > data.week.today ? after : data.week.today;
 		return (
-			days.find((d) => d.date >= data.week.today && d.meals.length === 0)?.date ?? data.week.today
+			days.find((d) => d.date >= from && d.meals.length === 0)?.date ??
+			days.find((d) => d.date >= data.week.today && d.meals.length === 0)?.date ??
+			data.week.today
 		);
+	}
+
+	type Suggestion = (typeof data.week.suggestions)[number];
+
+	/** a suggestion goes on its usual weekday when that's free, else the first free day */
+	function suggestionDay(recipeId: number): IsoDate {
+		const usual = data.week.suggestions.find((s) => s.recipeId === recipeId)?.usualDay ?? null;
+		const free = days.map((d) => ({ date: d.date, free: d.meals.length === 0 }));
+		return planDay(usual, free, data.week.today, firstFreeDay());
+	}
+
+	function suggestionWhy(s: Suggestion): string {
+		if (s.reason.kind === 'season') return t.week.suggestSeason;
+		const weeks = t.week.weeksAgo(s.weeks);
+		return s.reason.kind === 'rhythm' ? t.week.suggestRhythm(weeks, s.reason.every) : weeks;
+	}
+
+	// "Niet nu" on a leftover hint: per device, like a folded section
+	const DISMISSED_KEY = 'misencart:leftover-dismissed';
+	let dismissed = $state<string[]>([]);
+	onMount(() => {
+		try {
+			const saved: unknown = JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? '[]');
+			if (Array.isArray(saved)) dismissed = saved.filter((k) => typeof k === 'string');
+		} catch {
+			// storage unavailable: hints just come back
+		}
+	});
+	const leftover = $derived.by(() => {
+		const l = data.week.leftover;
+		if (!l || dismissed.includes(`${l.meal.id}:${l.recipe.id}`)) return null;
+		// gone once the recipe is planned or the meal is no longer planned
+		if (allMeals.some((m) => m.recipeId === l.recipe.id && m.status === 'planned')) return null;
+		if (!allMeals.some((m) => m.id === l.meal.id && m.status === 'planned')) return null;
+		return l;
+	});
+
+	function dismissLeftover(key: string) {
+		dismissed = [...dismissed, key].slice(-20);
+		try {
+			localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
+		} catch {
+			// not remembered on this device
+		}
 	}
 
 	// Drag a meal by its handle to another day.
@@ -410,6 +459,29 @@
 				{t.week.moveButton}
 			</button>
 		</div>
+	{:else if leftover}
+		{@const l = leftover}
+		<div class="suggest-move leftover" role="status">
+			<span>
+				<b>{t.week.leftoverTitle(l.items, l.meal.title)}</b>
+				<span>{t.week.leftoverText(l.recipe.name)}</span>
+			</span>
+			<div class="leftover-buttons">
+				<button
+					type="button"
+					class="quiet"
+					onclick={() => dismissLeftover(`${l.meal.id}:${l.recipe.id}`)}
+				>
+					{t.week.leftoverDismiss}
+				</button>
+				<button
+					type="button"
+					onclick={() => void addMeal(firstFreeDay(l.meal.date), { recipeId: l.recipe.id })}
+				>
+					{t.week.leftoverButton}
+				</button>
+			</div>
+		</div>
 	{/if}
 	<p class="hint">{t.week.hint}</p>
 
@@ -456,10 +528,10 @@
 					<button
 						type="button"
 						class="chip"
-						aria-label={t.week.suggestLabel(s.name, s.weeks)}
-						onclick={() => void addMeal(firstFreeDay(), { recipeId: s.recipeId })}
+						aria-label={t.week.suggestLabel(s.name, suggestionWhy(s))}
+						onclick={() => void addMeal(suggestionDay(s.recipeId), { recipeId: s.recipeId })}
 					>
-						{s.name} <span>{t.week.weeksAgo(s.weeks)}</span>
+						{s.name} <span>{suggestionWhy(s)}</span>
 					</button>
 				{/each}
 			</div>
@@ -482,7 +554,7 @@
 		<section class="col side" aria-label={t.desk.library}>
 			<Library
 				suggestions={data.week.suggestions}
-				onplan={(recipeId: number) => void addMeal(firstFreeDay(), { recipeId })}
+				onplan={(recipeId: number) => void addMeal(suggestionDay(recipeId), { recipeId })}
 			/>
 		</section>
 		<div class="col main">
@@ -768,6 +840,30 @@
 		font-size: 14px;
 		font-weight: 600;
 		cursor: pointer;
+	}
+
+	.leftover {
+		background: var(--c-primary-tint);
+		border-color: var(--c-primary-border);
+	}
+
+	.leftover > span {
+		color: var(--c-muted-strong);
+	}
+
+	.leftover button {
+		background: var(--c-primary-fill);
+	}
+
+	.leftover-buttons {
+		display: flex;
+		gap: 4px;
+		margin-left: auto;
+	}
+
+	.leftover button.quiet {
+		background: none;
+		color: var(--c-primary-dark);
 	}
 
 	.sub b {

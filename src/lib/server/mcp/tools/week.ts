@@ -68,17 +68,32 @@ const suggestMeals = tool({
 	name: 'suggest_meals',
 	scopes: RF,
 	title: 'Not made for a while',
-	description:
-		'Recipes the family has made before but not for a few weeks ("Al even niet gemaakt"), longest ago first, excluding recipes already planned. Good candidates for "plan meals we haven\'t had in a while".',
+	description: [
+		'Recipes the family has made before but not for a while ("Al even niet gemaakt"), best first, excluding recipes already planned. Good candidates for "plan meals we haven\'t had in a while".',
+		'`reason`: "season" (made around this time of year before), "rhythm" (late against how often it is usually made, `every_weeks`) or "weeks" (just a while ago). `usual_weekday` (0 = Sunday) is the day it is usually made, if clear: prefer it when planning. `leftover` is at most one recipe using a fresh product already bought for a planned meal ("Nog selder over na de soep?").'
+	].join('\n\n'),
 	input: {},
 	write: false,
 	run(ctx) {
+		const view = getWeekView(ctx.db, ctx.today());
 		return {
-			suggestions: getWeekView(ctx.db, ctx.today()).suggestions.map((s) => ({
+			suggestions: view.suggestions.map((s) => ({
 				recipe_id: s.recipeId,
 				name: s.name,
-				weeks_ago: s.weeks
-			}))
+				weeks_ago: s.weeks,
+				reason: s.reason.kind,
+				every_weeks: s.reason.kind === 'rhythm' ? s.reason.every : undefined,
+				usual_weekday: s.usualDay ?? undefined
+			})),
+			leftover: view.leftover
+				? {
+						recipe_id: view.leftover.recipe.id,
+						name: view.leftover.recipe.name,
+						products: view.leftover.items,
+						bought_for_meal: view.leftover.meal.title,
+						meal_date: view.leftover.meal.date
+					}
+				: undefined
 		};
 	}
 });

@@ -65,10 +65,29 @@ export const GAP_THRESHOLD = 0.5;
 /** A trip ends by itself after this long without ticks. */
 export const TRIP_IDLE_MS = 60 * 60_000;
 
-/** "Al even niet gemaakt": recipes last made at least this many weeks ago... */
+/**
+ * "Al even niet gemaakt" (DATA_MODEL.md "Meal suggestions"). Never anything made in the last
+ * SUGGEST_MIN_DAYS...
+ */
+export const SUGGEST_MIN_DAYS = 14;
+/** ...without a rhythm of its own, suggested once last made at least this many weeks ago... */
 export const SUGGEST_AFTER_WEEKS = 3;
+/** ...with one (median gap over at least SUGGEST_RHYTHM_MADE dates), once this many gaps late... */
+export const SUGGEST_OVERDUE = 1.5;
+export const SUGGEST_RHYTHM_MADE = 3;
+/** ...and, either way, when made within this many days of today's date in an earlier year. */
+export const SEASON_WINDOW_DAYS = 21;
+/** "This time last year" means at least this long ago. */
+export const SEASON_MIN_AGE_DAYS = 300;
+/** Ranking: how late against its rhythm (capped), weeks/SUGGEST_AFTER_WEEKS without one (capped lower), plus a season bonus. */
+export const SUGGEST_LATE_CAP = 4;
+export const SUGGEST_PLAIN_CAP = 1.5;
+export const SUGGEST_SEASON_BONUS = 2;
 /** ...showing at most this many chips. */
 export const SUGGEST_MAX = 5;
+
+/** Leftover hint: other recipes using a fresh product bought for a meal; not one made in the last this many days. */
+export const OVERLAP_MIN_DAYS = 7;
 
 /** Usual amount: most frequent amount in the last USUAL_WINDOW purchases... */
 export const USUAL_WINDOW = 10;

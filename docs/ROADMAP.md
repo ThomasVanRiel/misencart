@@ -129,13 +129,13 @@ Everything here is derived on screen from what's already stored (lines, sub-reci
 - [ ] Estimated total time from the critical path; offered as the recipe's `minutes` when empty (never overwrites what someone typed)
 - [ ] Unit tests for matching (plural/diminutive, compounds, aliases, no false hits on short names), sub-recipe joins and the critical path; screenshots + SCREENS.md
 
-### M15 · Recipe memory and inspiration (needs design first)
-Quiet hints from the family's own history, never a feed or a score; every hint dismissable, none required. Open questions in the design notes before building.
+### M15 · Recipe memory and inspiration
+Quiet hints from the family's own history, never a feed or a score; every hint dismissable, none required. At most one hint card on the week at a time.
 - [x] Recipe history on the recipe page: made ×N, last made, usual weekday (`learning/habit.ts`), next planned day; also in MCP `get_recipe`
 - [x] _Volgende keer_: an optional family note (`set_recipe_note` mutation + event), shown at the top of the recipe; offered under the method and when the last step is ticked off in cooking mode; also on linked recipes, never shared
 - [x] Recepten tab: sort on often picked / name / time / last made (per device; not a filter); `last_made` in MCP `list_recipes`
-- [ ] Ingredient overlap in the week: a perishable product bought for one meal that another recipe also uses
-- [ ] Better "Al even niet gemaakt": seasonal and rhythm-aware (what this family makes in this month, on this weekday)
+- [x] Leftover hint on the week (`learning/overlap.ts`): a fresh product bought for one planned meal that another recipe also uses; _Inplannen_ / _Niet nu_ (per device); shown only when there's no expiry suggestion
+- [x] Better "Al even niet gemaakt" (`learning/suggest.ts`): late against the recipe's own rhythm, or made around this time of year; the reason on the chip; planned on the usual weekday when free; reasons and `usual_weekday` in MCP `suggest_meals`
 
 ## Ideas (not planned yet)
 

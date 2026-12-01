@@ -2,7 +2,7 @@
  * Walking-order learning (DATA_MODEL.md "Walking order"). Pure functions over trip ticks.
  */
 import { normalizeName } from '../../normalize';
-import { CATEGORY_SEED } from './categories';
+import { seedPosition } from './categories';
 import { BATCH_SHARE, BATCH_WINDOW_MS, GAP_FACTOR, MIN_TRIP_TICKS, ORDER_ALPHA } from './config';
 
 export interface Tick {
@@ -113,15 +113,5 @@ export function estimatePosition(name: string, placed: { name: string; pos: numb
 		)
 			return p.pos;
 	}
-	const n = normalizeName(name);
-	let best: { pos: number; len: number } | null = null;
-	for (const cat of CATEGORY_SEED) {
-		for (const stem of cat.stems) {
-			const hit =
-				own.some((w) => w === stem || (stem.length >= 3 && w.startsWith(stem))) ||
-				(stem.includes(' ') || stem.includes('-') ? n.includes(stem) : false);
-			if (hit && (!best || stem.length > best.len)) best = { pos: cat.pos, len: stem.length };
-		}
-	}
-	return best?.pos ?? 0.5;
+	return seedPosition(name) ?? 0.5;
 }

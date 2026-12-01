@@ -144,6 +144,19 @@ Planned (M8): the most frequent list in the last 10 additions as the default lis
 
 Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At rollover, `planned` meals from past days move to a "Nog te maken" group in the new week (their ingredient decisions and expiries are kept). Expiries linked to made/skipped meals are deleted.
 
+### Meal suggestions ("Al even niet gemaakt")
+
+`suggestMeals` (`learning/suggest.ts`, constants in `config.ts`) over each recipe's `made` dates. Never a recipe made in the last 14 days or already planned this week.
+
+- **Rhythm**: the median gap between made dates, from 3 dates on. Suggested once 1.5 gaps late; score = days since / gap (max 4). Chip: "9 wk · meestal om de 3 wk".
+- **No rhythm** (made once or twice): suggested after 3 weeks; score = weeks / 3 (max 1.5, so a known rhythm wins).
+- **Season**: made within 21 days of today's date in an earlier year (at least 300 days ago). Suggested even when not late; +2 to the score. Chip: "rond deze tijd".
+- Best 5 by score, then longest ago. Tapping a chip plans the recipe on its usual weekday (`usualWeekday`) when that day is still ahead this week and free, else the first free day.
+
+### Leftover hint
+
+`leftoverHint` (`learning/overlap.ts`): one card on the week, under the expiry suggestion and only when there's no expiry suggestion. Input: products checked "buy" for meals planned from today on, so nothing shows before *Nakijken*. A product counts when it's fresh: in the fruit/vegetables/herbs or fresh dairy group of `CATEGORY_SEED` (minus produce that keeps, like onions, garlic, potatoes and hard cheese) or it has a date. A product bought for two planned meals is already used twice and doesn't count. The hint names the recipe sharing the most of those products with one meal; never a planned recipe or one made in the last 7 days; ties go to the recipe made most often. *Niet nu* hides it on that device (local storage); planning the recipe or the meal being made also removes it.
+
 ### Recipe history
 
 Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/history.ts`), from `meals`: times made (status `made`), the last day made, the next day it's planned (today or later). *Meestal op vrijdag* (`usualWeekday`, `learning/habit.ts`): of the days it was made in the last 365 days, at least 3, one weekday holding ≥ 50 % and no tie at the top; otherwise nothing is shown. The Recepten tab sorts on the last day made.

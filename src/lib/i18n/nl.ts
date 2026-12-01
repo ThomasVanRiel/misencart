@@ -763,7 +763,17 @@ export const nl = {
 		hint: 'Sleep om te herschikken. Vink een dag af als hij gemaakt is; niet afgevinkt schuift mee naar volgende week.',
 		suggestions: 'Al even niet gemaakt',
 		weeksAgo: (n: number) => `${n} wk`,
-		suggestLabel: (name: string, n: number) => `${name}, ${n} weken niet gemaakt: toevoegen`,
+		suggestLabel: (name: string, why: string) => `${name}, ${why}: toevoegen`,
+		/** the reason on a suggestion chip */
+		suggestSeason: 'rond deze tijd',
+		suggestRhythm: (weeks: string, every: number) =>
+			`${weeks} · meestal ${every === 1 ? 'elke week' : `om de ${every} wk`}`,
+		/** leftover hint: "Nog selder en prei over na Tomatensoep?" */
+		leftoverTitle: (items: string[], meal: string) =>
+			`Nog ${items.map((i) => i.toLowerCase()).join(' en ')} over na ${meal}?`,
+		leftoverText: (recipe: string) => `${recipe} gebruikt dat ook.`,
+		leftoverButton: 'Inplannen',
+		leftoverDismiss: 'Niet nu',
 		checkOne: (title: string, n: number) => `${title}: ${n} nakijken`,
 		checkMany: (n: number) => `${n} ingrediënten nakijken`,
 		planned: (title: string, day: string) => `${title} op ${day} gezet`,

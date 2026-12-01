@@ -1,10 +1,12 @@
-import { and, asc, eq, gte, inArray, isNull, lt, lte, max, sql } from 'drizzle-orm';
-import { addDays, daysBetween, isoWeek, mondayOf, type IsoDate } from '../../week';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
+import { addDays, isoWeek, mondayOf, type IsoDate } from '../../week';
 import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
 import { expiries, items, mealChecks, meals, members, recipeFlat, recipes } from '../db/schema';
 import { activeExpiries, clearExpiriesForMeal, mealExpiry, suggestMove } from './expiry';
-import { SUGGEST_AFTER_WEEKS, SUGGEST_MAX } from '../learning/config';
+import { isFresh } from '../learning/categories';
+import { leftoverHint, type Bought, type Candidate } from '../learning/overlap';
+import { suggestMeals, type MadeHistory, type Suggestion } from '../learning/suggest';
 import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
 
 type Reader = Db | Tx;
@@ -113,6 +115,7 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 		days,
 		carryOver,
 		suggestions: suggestions(db, today, plannedRecipes),
+		leftover: leftover(db, today, [...inWeek, ...carryOver], plannedRecipes),
 		moveSuggestion: moveSuggestion(days, today),
 		perishables: [...activeExpiries(db)]
 			.map(([itemId, e]) => ({ itemId, name: e.name, date: e.date, kind: e.kind }))
@@ -134,25 +137,92 @@ function moveSuggestion(days: WeekView['days'], today: IsoDate): WeekView['moveS
 	return null;
 }
 
-/** Recipes made before, but not for SUGGEST_AFTER_WEEKS weeks, longest ago first. */
-export function suggestions(db: Reader, today: IsoDate, exclude: Set<number>) {
+/** "Al even niet gemaakt": every recipe's made dates through `suggestMeals`. */
+export function suggestions(db: Reader, today: IsoDate, exclude: Set<number>): Suggestion[] {
+	return suggestMeals(madeHistory(db), today, exclude);
+}
+
+function madeHistory(db: Reader): MadeHistory[] {
 	const rows = db
-		.select({ recipeId: recipes.id, name: recipes.name, lastMade: max(meals.date) })
+		.select({ recipeId: recipes.id, name: recipes.name, date: meals.date })
 		.from(recipes)
 		.innerJoin(meals, and(eq(meals.recipeId, recipes.id), eq(meals.status, 'made')))
-		.where(isNull(recipes.archivedAt))
-		.groupBy(recipes.id)
+		.where(and(isNull(recipes.archivedAt), isNotNull(meals.date)))
 		.all();
-	return rows
-		.filter((r) => r.lastMade && !exclude.has(r.recipeId))
-		.map((r) => ({
-			recipeId: r.recipeId,
-			name: r.name,
-			weeks: Math.floor(daysBetween(r.lastMade!, today) / 7)
-		}))
-		.filter((r) => r.weeks >= SUGGEST_AFTER_WEEKS)
-		.sort((a, b) => b.weeks - a.weeks || a.name.localeCompare(b.name, 'nl'))
-		.slice(0, SUGGEST_MAX);
+	const byRecipe = new Map<number, MadeHistory>();
+	for (const r of rows) {
+		const h = byRecipe.get(r.recipeId) ?? { recipeId: r.recipeId, name: r.name, made: [] };
+		h.made.push(r.date as IsoDate);
+		byRecipe.set(r.recipeId, h);
+	}
+	return [...byRecipe.values()];
+}
+
+/**
+ * "Nog selder over na de soep?": fresh products bought (checked "buy") for a planned meal from
+ * today on, against every other recipe (`leftoverHint`).
+ */
+function leftover(db: Reader, today: IsoDate, planned: MealView[], exclude: Set<number>) {
+	const upcoming = planned.filter(
+		(m) => m.status === 'planned' && (m.date === null || m.date >= today)
+	);
+	if (!upcoming.length) return null;
+	const dated = activeExpiries(db);
+	const bought: Bought[] = db
+		.select({ mealId: mealChecks.mealId, itemId: mealChecks.itemId, itemName: items.name })
+		.from(mealChecks)
+		.innerJoin(items, eq(items.id, mealChecks.itemId))
+		.where(
+			and(
+				inArray(
+					mealChecks.mealId,
+					upcoming.map((m) => m.id)
+				),
+				eq(mealChecks.decision, 'buy')
+			)
+		)
+		.all()
+		.map((b) => {
+			const meal = upcoming.find((m) => m.id === b.mealId)!;
+			return {
+				...b,
+				title: meal.title,
+				date: meal.date,
+				fresh: dated.has(b.itemId) || isFresh(b.itemName)
+			};
+		});
+	if (!bought.some((b) => b.fresh)) return null;
+	const uses = db
+		.select({ recipeId: recipeFlat.recipeId, itemId: recipeFlat.itemId })
+		.from(recipeFlat)
+		.where(
+			and(
+				eq(recipeFlat.optional, false),
+				inArray(recipeFlat.itemId, [...new Set(bought.filter((b) => b.fresh).map((b) => b.itemId))])
+			)
+		)
+		.all();
+	const made = new Map(madeHistory(db).map((h) => [h.recipeId, h.made]));
+	const candidates: Candidate[] = db
+		.select({ recipeId: recipes.id, name: recipes.name })
+		.from(recipes)
+		.where(
+			and(
+				isNull(recipes.archivedAt),
+				inArray(recipes.id, [...new Set(uses.map((u) => u.recipeId))])
+			)
+		)
+		.all()
+		.map((r) => {
+			const dates = made.get(r.recipeId) ?? [];
+			return {
+				...r,
+				itemIds: uses.filter((u) => u.recipeId === r.recipeId).map((u) => u.itemId),
+				made: dates.length,
+				lastMade: dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : null
+			};
+		});
+	return leftoverHint(bought, candidates, today, exclude);
 }
 
 function nextPosition(tx: Tx, date: IsoDate, except?: number): number {

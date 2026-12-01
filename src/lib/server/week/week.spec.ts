@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Mutation } from '../../mutations';
 import { parseMutation } from '../../mutations';
 import { migrateDb, openDb, type Db } from '../db/client';
-import { events, lists, meals, members, recipes } from '../db/schema';
+import { events, items, lists, meals, members, recipes } from '../db/schema';
 import { seed } from '../db/seed';
 import { applyMutation } from '../list/mutations';
 import { getCheckView, pendingCheckSummary } from '../recipes/check';
@@ -136,8 +136,8 @@ describe('week view', () => {
 		made(pasta, '2026-11-11'); // 3 weeks
 		made(soep, '2026-11-25'); // 1 week: too recent
 		expect(getWeekView(db, TODAY).suggestions).toEqual([
-			{ recipeId: curry, name: 'Kipcurry', weeks: 5 },
-			{ recipeId: pasta, name: 'Pasta', weeks: 3 }
+			{ recipeId: curry, name: 'Kipcurry', weeks: 5, reason: { kind: 'weeks' }, usualDay: null },
+			{ recipeId: pasta, name: 'Pasta', weeks: 3, reason: { kind: 'weeks' }, usualDay: null }
 		]);
 		plan({ recipeId: curry, date: '2026-12-05' });
 		expect(getWeekView(db, TODAY).suggestions.map((s) => s.name)).toEqual(['Pasta']);
@@ -216,5 +216,52 @@ describe('meal mutation validation', () => {
 		expect(parseMutation({ id: 'abcdefgh', type: 'mark_meal', mealId: 1, status: 'eaten' })).toBe(
 			'invalid status'
 		);
+	});
+});
+
+describe('leftover hint', () => {
+	const recipe = (name: string, products: string[]) =>
+		saveRecipe(
+			db,
+			{ memberId: null },
+			{
+				name,
+				servings: 4,
+				instructions: null,
+				ingredients: products.map((p) => ({
+					item: { name: p },
+					qty: [{ value: 1, unit: null }],
+					optional: false
+				}))
+			}
+		);
+	const itemId = (name: string) => db.select().from(items).where(eq(items.name, name)).get()!.id;
+
+	it('shows a recipe using a fresh product once it is bought for a planned meal', () => {
+		const soep = recipe('Tomatensoep', ['Tomaten', 'Selder', 'Uien']);
+		const bolo = recipe('Bolognese', ['Gehakt', 'Selder', 'Uien']);
+		const meal = plan({ recipeId: soep, date: '2026-12-03' });
+		// not checked yet: nothing is bought
+		expect(getWeekView(db, TODAY).leftover).toBeNull();
+
+		run({
+			type: 'check',
+			listId: weekly,
+			mealIds: [meal],
+			decisions: [
+				{ itemId: itemId('Tomaten'), decision: 'have' },
+				{ itemId: itemId('Selder'), decision: 'buy' },
+				{ itemId: itemId('Uien'), decision: 'buy' }
+			]
+		});
+		expect(getWeekView(db, TODAY).leftover).toEqual({
+			meal: { id: meal, title: 'Tomatensoep', date: '2026-12-03' },
+			items: ['Selder'],
+			recipe: { id: bolo, name: 'Bolognese' }
+		});
+
+		// planned already: no hint
+		plan({ recipeId: bolo, date: '2026-12-05' });
+		expect(getWeekView(db, TODAY).leftover).toBeNull();
 	});
 });

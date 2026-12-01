@@ -778,7 +778,17 @@ export const fr: Messages = {
 		hint: 'Glissez pour réorganiser. Cochez un jour quand le repas est fait ; ce qui n’est pas coché passe à la semaine suivante.',
 		suggestions: 'Pas fait depuis un moment',
 		weeksAgo: (n: number) => `${n} sem`,
-		suggestLabel: (name: string, n: number) => `${name}, pas fait depuis ${n} semaines : ajouter`,
+		suggestLabel: (name: string, why: string) => `${name}, ${why} : ajouter`,
+		/** the reason on a suggestion chip */
+		suggestSeason: 'à cette période',
+		suggestRhythm: (weeks: string, every: number) =>
+			`${weeks} · d’habitude ${every === 1 ? 'chaque semaine' : `toutes les ${every} sem`}`,
+		/** leftover hint: "Nog selder en prei over na Tomatensoep?" */
+		leftoverTitle: (items: string[], meal: string) =>
+			`Reste de ${items.map((i) => i.toLowerCase()).join(' et ')} après ${meal} ?`,
+		leftoverText: (recipe: string) => `${recipe} en utilise aussi.`,
+		leftoverButton: 'Planifier',
+		leftoverDismiss: 'Pas maintenant',
 		checkOne: (title: string, n: number) => `${title} : ${n} à vérifier`,
 		checkMany: (n: number) => `Vérifier ${n} ingrédients`,
 		planned: (title: string, day: string) => `${title} prévu ${day}`,
