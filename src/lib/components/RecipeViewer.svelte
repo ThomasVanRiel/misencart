@@ -2,18 +2,24 @@
 	A recipe to read and cook from: amounts for the servings on screen (not saved), sub-recipes
 	expanded in place, the method as numbered steps with timers, and a cooking mode that keeps
 	the screen on. What is ticked off lives in this tab only (sessionStorage), never in the log.
+	Used for the family's recipes and for shared ones (/public); each page brings its own buttons.
 -->
+<script lang="ts" module>
+	/** A button next to Koken or under the recipe. */
+	export interface ViewerAction {
+		label: string;
+		onclick: () => void;
+		disabled?: boolean;
+		/** the full width of the row */
+		wide?: boolean;
+	}
+</script>
+
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
-	import { goto, pushState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { sync } from '#lib/client/sync.svelte.ts';
-	import { toasts } from '#lib/client/toast.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
-	import IconPicker from '#lib/components/IconPicker.svelte';
-	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import {
 		FACTORS,
 		formatClock,
@@ -26,10 +32,7 @@
 	} from '#lib/cooking.ts';
 	import { qtyToText } from '#lib/format.ts';
 	import { nl } from '#lib/i18n/nl.ts';
-	import { newMutationId } from '#lib/mutations.ts';
 	import { formatNumber } from '#lib/quantity.ts';
-	import { dayLong, type IsoDate } from '#lib/week.ts';
-	import type { PageData } from './$types';
 
 	interface Timer {
 		id: number;
@@ -49,14 +52,53 @@
 		timers: Timer[];
 	}
 
-	let { data, onedit }: { data: PageData; onedit: () => void } = $props();
+	interface Props {
+		recipe: CookRecipe;
+		/** where this recipe's progress is kept in the tab */
+		storageKey: string;
+		back: { href: string; parents: string[]; label: string };
+		/** where a sub-recipe's ↗ goes */
+		subHref: (id: number) => string;
+		/** shows Bewerken */
+		onedit?: () => void;
+		/** next to the title: the icon picker, or just the icon */
+		icon?: Snippet;
+		/** after the time: "Gedeeld met iedereen", "door Lies" */
+		meta?: string[];
+		/** a note under the title, such as who shares a linked recipe */
+		notice?: { title: string; text: string; link?: { href: string; label: string } } | null;
+		/** next to Koken */
+		actions?: ViewerAction[];
+		/** under the recipe, with an optional hint, and a red one last */
+		below?: ViewerAction[];
+		belowHint?: string;
+		danger?: ViewerAction | null;
+		usedIn?: { id: number; name: string; href: string }[];
+		/** shown without a method; empty hides it */
+		noSteps?: string;
+		/** at the end, before the buttons under the recipe (the page's own markup) */
+		children?: Snippet;
+	}
 
-	// The page only shows the viewer when the recipe exists.
-	const recipe = $derived(data.cook as CookRecipe);
-	const id = untrack(() => data.cook!.id);
-	const storageKey = `misencart:cook:${id}`;
+	let {
+		recipe,
+		storageKey,
+		back,
+		subHref,
+		onedit,
+		icon,
+		meta = [],
+		notice = null,
+		actions = [],
+		below = [],
+		belowHint,
+		danger = null,
+		usedIn = [],
+		noSteps = nl.cook.noSteps,
+		children
+	}: Props = $props();
 
-	let servings = $state<number | null>(untrack(() => data.cook!.servings));
+	let servings = $state<number | null>(untrack(() => recipe.servings));
 	/** without a serving count: ×½, ×1, ×2… */
 	let factorPick = $state(1);
 	const got = new SvelteSet<string>();
@@ -256,58 +298,6 @@
 			awake = false;
 		};
 	});
-
-	// -------------------------------------------------------------------- actions
-
-	/** A one-off meal, checked right away; going back from Nakijken takes it off again. */
-	async function addToList() {
-		const [result] = await sync.send({ id: newMutationId(), type: 'plan_meal', recipeId: id });
-		if (result?.ok && 'mealId' in result.result) {
-			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved route + query string
-			await goto(`${resolve('/check')}?undo=${result.result.mealId}`);
-		} else toasts.show(nl.common.failed);
-	}
-
-	/** On the week menu for a day; its ingredients wait on Nakijken like any planned meal. */
-	async function planOn(date: IsoDate) {
-		history.back();
-		const [result] = await sync.send({
-			id: newMutationId(),
-			type: 'plan_meal',
-			recipeId: id,
-			date
-		});
-		if (!result?.ok) {
-			toasts.show(nl.common.failed);
-			return;
-		}
-		const message = nl.week.planned(recipe.name, dayLong(date));
-		if (recipe.lines.length)
-			toasts.show(message, { label: nl.week.checkNow, run: () => void goto(resolve('/check')) });
-		else toasts.show(message);
-	}
-
-	async function makeCopy() {
-		const res = await fetch(`/api/recipes/${id}/unlink`, { method: 'POST' }).catch(() => null);
-		if (!res?.ok) {
-			toasts.show(nl.common.failed);
-			return;
-		}
-		toasts.show(nl.recipe.copied);
-		// reload so the page starts from the (now own) recipe
-		window.location.reload();
-	}
-
-	async function removeLinked() {
-		if (!confirm(nl.recipe.confirmDelete)) return;
-		const res = await fetch(`/api/recipes/${id}`, { method: 'DELETE' }).catch(() => null);
-		if (!res?.ok) {
-			toasts.show(nl.common.failed);
-			return;
-		}
-		toasts.show(nl.recipe.deleted(recipe.name));
-		await goto(resolve('/(tabs)/recipes'));
-	}
 </script>
 
 <svelte:head><title>{recipe.name}</title></svelte:head>
@@ -369,11 +359,8 @@
 							</small>
 						</span>
 					</button>
-					<a
-						class="open-sub"
-						href={resolve('/recipes/[id]', { id: String(line.id) })}
-						aria-label={nl.cook.openSub(line.name)}
-					>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
+					<a class="open-sub" href={subHref(line.id)} aria-label={nl.cook.openSub(line.name)}>
 						<svg
 							width="16"
 							height="16"
@@ -401,16 +388,12 @@
 
 <main class:cooking class:with-timers={timers.length > 0}>
 	<div class="top">
-		<BackLink
-			href={resolve('/(tabs)/recipes')}
-			parents={['(tabs)', '/recipes/[id]', '/public/[id]']}
-			label={nl.cook.back}
-		/>
+		<BackLink href={back.href} parents={back.parents} label={back.label} />
 		{#if cooking}
 			<button type="button" class="top-btn" onclick={() => (cooking = false)}>
 				{nl.cook.stop}
 			</button>
-		{:else if !data.linked}
+		{:else if onedit}
 			<button type="button" class="top-btn" onclick={onedit}>{nl.cook.edit}</button>
 		{/if}
 	</div>
@@ -418,24 +401,23 @@
 	<header>
 		<div class="title-row">
 			<h1>{recipe.name}</h1>
-			{#if data.recipe}
-				<IconPicker recipeId={data.recipe.id} name={data.recipe.name} icon={data.recipe.icon} />
-			{/if}
+			{@render icon?.()}
 		</div>
 		<p class="meta">
 			{#if recipe.minutes}<span>{nl.cook.minutes(recipe.minutes)}</span>{/if}
-			{#if data.share}<span>{nl.cook.shared}</span>{/if}
+			{#each meta as bit (bit)}<span>{bit}</span>{/each}
 			{#if cooking && awake}<span class="awake">{nl.cook.awake}</span>{/if}
 		</p>
 	</header>
 
-	{#if data.linked}
+	{#if notice}
 		<div class="linked-note">
-			<strong>{nl.recipe.linkedBy(data.linked.author)}</strong>
-			<span>{nl.recipe.linkedHint}</span>
-			<a href={resolve('/public/[id]', { id: String(data.linked.publicId) })}>
-				{nl.recipe.shareView}
-			</a>
+			<strong>{notice.title}</strong>
+			<span>{notice.text}</span>
+			{#if notice.link}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
+				<a href={notice.link.href}>{notice.link.label}</a>
+			{/if}
 		</div>
 	{/if}
 
@@ -444,14 +426,17 @@
 			<button type="button" class="primary" onclick={() => (cooking = true)}>
 				{nl.cook.start}
 			</button>
-			<button type="button" class="secondary" onclick={addToList}>{nl.recipe.addToList}</button>
-			<button
-				type="button"
-				class="secondary wide"
-				onclick={() => pushState('', { sheet: 'planDay' })}
-			>
-				{nl.cook.toMenu}
-			</button>
+			{#each actions as action (action.label)}
+				<button
+					type="button"
+					class="secondary"
+					class:wide={action.wide}
+					disabled={action.disabled}
+					onclick={action.onclick}
+				>
+					{action.label}
+				</button>
+			{/each}
 		</div>
 	{/if}
 
@@ -573,7 +558,7 @@
 				{/each}
 			</ol>
 		{:else}
-			<p class="empty">{data.linked ? '' : nl.cook.noSteps}</p>
+			{#if noSteps}<p class="empty">{noSteps}</p>{/if}
 		{/each}
 	</section>
 
@@ -584,12 +569,14 @@
 		</details>
 	{/if}
 
-	{#if data.usedIn.length}
+	{#if usedIn.length}
 		<p class="used-in">
 			{nl.recipe.usedIn}:
-			{#each data.usedIn as parent, i (parent.id)}
+			{#each usedIn as parent, i (parent.id)}
 				{#if i},
-				{/if}<a href={resolve('/recipes/[id]', { id: String(parent.id) })}>{parent.name}</a>
+				{/if}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
+				<a href={parent.href}>{parent.name}</a>
 			{/each}
 		</p>
 	{/if}
@@ -598,10 +585,20 @@
 		<button type="button" class="restart" onclick={restart}>{nl.cook.restart}</button>
 	{/if}
 
-	{#if data.linked && !cooking}
-		<button type="button" class="secondary" onclick={makeCopy}>{nl.recipe.copy}</button>
-		<p class="hint">{nl.recipe.copyHint}</p>
-		<button type="button" class="delete" onclick={removeLinked}>{nl.recipe.removeLinked}</button>
+	{@render children?.()}
+
+	{#if !cooking}
+		{#each below as action (action.label)}
+			<button type="button" class="secondary" disabled={action.disabled} onclick={action.onclick}>
+				{action.label}
+			</button>
+		{/each}
+		{#if belowHint}<p class="hint">{belowHint}</p>{/if}
+		{#if danger}
+			<button type="button" class="delete" disabled={danger.disabled} onclick={danger.onclick}>
+				{danger.label}
+			</button>
+		{/if}
 	{/if}
 </main>
 
@@ -636,13 +633,6 @@
 	</div>
 {/if}
 <p class="visually-hidden" aria-live="assertive">{announce}</p>
-
-<PlanDaySheet
-	open={page.state.sheet === 'planDay'}
-	title={recipe.name}
-	onclose={() => history.back()}
-	onpick={planOn}
-/>
 
 <style>
 	main {

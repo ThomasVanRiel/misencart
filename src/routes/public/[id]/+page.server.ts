@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getSystem } from '#lib/server/db/index.ts';
-import { getPublic } from '#lib/server/sharing/public.ts';
+import { getPublic, getPublicCook } from '#lib/server/sharing/public.ts';
 import { recipes } from '#lib/server/db/schema.ts';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
@@ -36,5 +36,7 @@ export const load: PageServerLoad = ({ params, locals }) => {
 		ingredients: recipe.ingredients,
 		lines: recipe.lines
 	};
-	return { recipe: shown, signedIn, mine };
+	// for the viewer: sub-recipes expanded
+	const cook = getPublicCook(getSystem(), id)!;
+	return { recipe: shown, cook, signedIn, mine };
 };

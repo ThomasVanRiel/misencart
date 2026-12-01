@@ -5,33 +5,112 @@
  * Shared by server (validation) and client (drawing); the drawing is in RecipeIcon.svelte.
  */
 
+/** In picker order, by group (`ICON_GROUPS`). Stored by name: never rename one, only add. */
 export const RECIPE_ICONS = [
+	// dishes
 	'utensils',
 	'soup',
 	'salad',
-	'leafy-green',
-	'carrot',
-	'wheat',
+	'cooking-pot',
 	'pizza',
 	'sandwich',
 	'hamburger',
+	'bowl-chopsticks',
+	'flame',
+	'croissant',
+	// pasta, grains, potatoes
+	'pasta',
+	'wheat',
+	'potato',
+	'fries',
+	// vegetables
+	'leafy-green',
+	'broccoli',
+	'carrot',
+	'tomato',
+	'pepper',
+	'mushroom',
+	'onion',
+	'avocado',
+	'bean',
+	'sprout',
+	// meat, fish, eggs
 	'beef',
 	'ham',
+	'bacon',
 	'drumstick',
 	'fish',
 	'shrimp',
 	'egg',
-	'cooking-pot',
-	'croissant',
-	'cake-slice',
-	'ice-cream-bowl',
+	'egg-fried',
+	// sauces and dairy
+	'sauce',
 	'milk',
-	'flame'
+	'cheese',
+	// fruit and sweet
+	'apple',
+	'citrus',
+	'cherry',
+	'cake-slice',
+	'cake',
+	'cupcake',
+	'cookie',
+	'donut',
+	'dessert',
+	'ice-cream-bowl',
+	'ice-cream-cone',
+	'nut'
 ] as const;
 export type RecipeIcon = (typeof RECIPE_ICONS)[number];
 
 export const isRecipeIcon = (value: unknown): value is RecipeIcon =>
 	typeof value === 'string' && (RECIPE_ICONS as readonly string[]).includes(value);
+
+/** The picker's sections; names in nl.recipe.iconGroups. */
+export const ICON_GROUPS = {
+	dishes: [
+		'utensils',
+		'soup',
+		'salad',
+		'cooking-pot',
+		'pizza',
+		'sandwich',
+		'hamburger',
+		'bowl-chopsticks',
+		'flame',
+		'croissant'
+	],
+	starch: ['pasta', 'wheat', 'potato', 'fries'],
+	vegetables: [
+		'leafy-green',
+		'broccoli',
+		'carrot',
+		'tomato',
+		'pepper',
+		'mushroom',
+		'onion',
+		'avocado',
+		'bean',
+		'sprout'
+	],
+	protein: ['beef', 'ham', 'bacon', 'drumstick', 'fish', 'shrimp', 'egg', 'egg-fried'],
+	sauces: ['sauce', 'milk', 'cheese'],
+	sweet: [
+		'apple',
+		'citrus',
+		'cherry',
+		'cake-slice',
+		'cake',
+		'cupcake',
+		'cookie',
+		'donut',
+		'dessert',
+		'ice-cream-bowl',
+		'ice-cream-cone',
+		'nut'
+	]
+} as const satisfies Record<string, readonly RecipeIcon[]>;
+export type IconGroup = keyof typeof ICON_GROUPS;
 
 type Family =
 	'neutral' | 'amber' | 'green' | 'orange' | 'wheat' | 'red' | 'brown' | 'blue' | 'pink';
@@ -40,24 +119,50 @@ const FAMILY_OF: Record<RecipeIcon, Family> = {
 	utensils: 'neutral',
 	soup: 'amber',
 	salad: 'green',
-	'leafy-green': 'green',
-	carrot: 'orange',
-	wheat: 'wheat',
+	'cooking-pot': 'brown',
 	pizza: 'orange',
 	sandwich: 'red',
 	hamburger: 'red',
+	'bowl-chopsticks': 'amber',
+	flame: 'red',
+	croissant: 'wheat',
+	pasta: 'wheat',
+	wheat: 'wheat',
+	potato: 'brown',
+	fries: 'wheat',
+	'leafy-green': 'green',
+	broccoli: 'green',
+	carrot: 'orange',
+	tomato: 'red',
+	pepper: 'red',
+	mushroom: 'brown',
+	onion: 'amber',
+	avocado: 'green',
+	bean: 'brown',
+	sprout: 'green',
 	beef: 'red',
 	ham: 'red',
+	bacon: 'red',
 	drumstick: 'amber',
 	fish: 'blue',
 	shrimp: 'blue',
 	egg: 'wheat',
-	'cooking-pot': 'brown',
-	croissant: 'wheat',
-	'cake-slice': 'pink',
-	'ice-cream-bowl': 'pink',
+	'egg-fried': 'wheat',
+	sauce: 'orange',
 	milk: 'blue',
-	flame: 'red'
+	cheese: 'wheat',
+	apple: 'red',
+	citrus: 'wheat',
+	cherry: 'red',
+	'cake-slice': 'pink',
+	cake: 'pink',
+	cupcake: 'pink',
+	cookie: 'brown',
+	donut: 'pink',
+	dessert: 'pink',
+	'ice-cream-bowl': 'pink',
+	'ice-cream-cone': 'pink',
+	nut: 'brown'
 };
 
 /** [tile light, tile dark, dot light, dot dark]; tiles keep ink text at ≥ 4.5:1 in both themes */
@@ -82,77 +187,15 @@ export function iconColours(icon: RecipeIcon): { tile: string; dot: string } {
 /**
  * Keywords per icon (Dutch, Flemish usage, a few English). Matched inside words, so compounds
  * work ("tomatensoep", "kipcurry"); `^` marks a keyword that must start a word ("^ei" is not
- * "klein"), `$` one that must also end it.
+ * "klein"), `$` one that must also end it, and `!` a kind of dish: in a compound it beats the
+ * ingredient before it ("tomatensaus" is a sauce, "appeltaart" a cake).
  */
 const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
-	soup: ['soep', 'bouillon', 'ramen', 'minestrone', 'veloute', 'curry', 'dahl', 'soup'],
-	salad: ['salade', 'slaatje', 'poke', 'salad'],
-	'leafy-green': [
-		'witloof',
-		'spinazie',
-		'prei',
-		'groente',
-		'broccoli',
-		'spruit',
-		'^kool$',
-		'boerenkool',
-		'andijvie',
-		'asperge',
-		'bloemkool',
-		'courgette'
-	],
-	carrot: ['wortel', 'pompoen', 'carrot'],
-	wheat: [
-		'pasta',
-		'spaghetti',
-		'lasagne',
-		'macaroni',
-		'penne',
-		'tagliatelle',
-		'fusilli',
-		'ravioli',
-		'gnocchi',
-		'noedel',
-		'^mie$',
-		'rijst',
-		'risotto',
-		'paella',
-		'couscous',
-		'^brood',
-		'wok'
-	],
-	pizza: ['pizza', 'flammkuchen', 'focaccia'],
-	sandwich: [
-		'taco',
-		'wrap',
-		'burrito',
-		'fajita',
-		'quesadilla',
-		'broodje',
-		'sandwich',
-		'croque',
-		'^toast'
-	],
-	hamburger: ['burger'],
-	beef: [
-		'rund',
-		'biefstuk',
-		'steak',
-		'gehakt',
-		'bolognese',
-		'balletjes',
-		'vlees',
-		'spareribs',
-		'beef'
-	],
-	ham: ['hesp', '^ham$', 'spek', 'worst', 'chipolata', 'varken', 'ribbetjes'],
-	drumstick: ['kip', 'kalkoen', 'eend', 'chicken'],
-	fish: ['^vis', 'zalm', 'kabeljauw', 'tonijn', 'pangasius', 'forel', 'makreel', 'sushi', 'fish'],
-	shrimp: ['scampi', 'garnaal', 'garnalen', 'mossel', 'zeevruchten', 'kreeft'],
-	egg: ['^ei$', '^eieren', 'omelet', 'frittata', 'quiche', 'pannenkoek', 'wafel'],
+	soup: ['!soep', '!bouillon', '!veloute', 'ramen', 'minestrone', 'curry', 'dahl', 'soup'],
+	salad: ['!salade', '!slaatje', 'salad'],
 	'cooking-pot': [
-		'stoof',
-		'stoverij',
+		'!stoof',
+		'!stoverij',
 		'goulash',
 		'ragout',
 		'hutspot',
@@ -162,40 +205,215 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'waterzooi',
 		'stew'
 	],
+	pizza: ['!pizza', 'flammkuchen', 'focaccia'],
+	sandwich: [
+		'taco',
+		'!wrap',
+		'burrito',
+		'fajita',
+		'quesadilla',
+		'!broodje',
+		'sandwich',
+		'croque',
+		'^toast'
+	],
+	hamburger: ['!burger'],
+	'bowl-chopsticks': [
+		'rijst',
+		'risotto',
+		'paella',
+		'^wok',
+		'noedel',
+		'^mie$',
+		'^bami',
+		'^nasi',
+		'pad thai',
+		'loempia',
+		'gyoza',
+		'dumpling',
+		'dim sum',
+		'bibimbap',
+		'teriyaki',
+		'sushi',
+		'poke',
+		'^bowl'
+	],
+	flame: ['bbq', 'barbecue', 'grill', 'gourmet'],
 	croissant: ['croissant', 'ontbijt', 'brunch', 'koffiekoek'],
-	'cake-slice': ['taart', 'cake', 'tiramisu', 'dessert', 'mousse', 'crumble', 'brownie', 'koek'],
+	pasta: [
+		'pasta',
+		'spaghetti',
+		'lasagne',
+		'macaroni',
+		'penne',
+		'tagliatelle',
+		'pappardelle',
+		'linguine',
+		'fusilli',
+		'farfalle',
+		'rigatoni',
+		'orzo',
+		'ravioli',
+		'tortellini',
+		'cannelloni',
+		'gnocchi',
+		'carbonara'
+	],
+	wheat: ['couscous', 'bulgur', 'quinoa', 'polenta', '^brood', 'havermout', 'granola', 'muesli'],
+	potato: [
+		'aardappel',
+		'^patat',
+		'krieltjes',
+		'stoemp',
+		'gratin',
+		'kroket',
+		'rosti',
+		'puree',
+		'potato'
+	],
+	fries: ['friet', 'fries'],
+	'leafy-green': [
+		'witloof',
+		'spinazie',
+		'prei',
+		'groente',
+		'^kool$',
+		'boerenkool',
+		'savooi',
+		'andijvie',
+		'^sla$',
+		'asperge',
+		'courgette',
+		'aubergine',
+		'venkel'
+	],
+	broccoli: ['broccoli', 'bloemkool', 'romanesco'],
+	carrot: ['wortel', 'pompoen', 'carrot'],
+	tomato: ['^tomaat', '^tomaten', '^tomaatje', 'tomato', 'gazpacho', 'caprese', 'bruschetta'],
+	pepper: ['paprika', '^peper', 'jalapeno', 'pepper'],
+	mushroom: [
+		'champignon',
+		'paddenstoel',
+		'oesterzwam',
+		'shiitake',
+		'porcini',
+		'truffel',
+		'mushroom'
+	],
+	onion: ['^ui$', '^uien', 'sjalot', 'onion'],
+	avocado: ['avocado', 'guacamole'],
+	bean: ['^bonen', 'boontjes', 'linzen', 'kikkererwt', 'erwten', 'hummus', 'falafel', 'beans'],
+	sprout: ['spruit', 'vegan', 'veggie', 'tofu', 'tempeh', 'kiemen'],
+	beef: ['rund', 'biefstuk', 'steak', 'gehakt', 'balletjes', 'vlees', 'spareribs', 'beef'],
+	ham: [
+		'hesp',
+		'^ham$',
+		'worst',
+		'saucijs',
+		'chipolata',
+		'chorizo',
+		'salami',
+		'varken',
+		'ribbetjes'
+	],
+	bacon: ['^spek', 'bacon', 'lardon'],
+	drumstick: ['kip', 'kalkoen', 'eend', 'chicken'],
+	fish: ['^vis', 'zalm', 'kabeljauw', 'tonijn', 'pangasius', 'forel', 'makreel', 'fish'],
+	shrimp: ['scampi', 'garnaal', 'garnalen', 'mossel', 'zeevruchten', 'kreeft'],
+	egg: ['^ei$', '^eieren', 'roerei', 'omelet', 'frittata', '!quiche', 'pannenkoek', 'wafel'],
+	'egg-fried': ['spiegelei', 'uitsmijter', 'shakshuka'],
+	sauce: [
+		'!saus',
+		'bechamel',
+		'bolognese',
+		'^ragu',
+		'pesto',
+		'dressing',
+		'vinaigrette',
+		'mayonaise',
+		'aioli',
+		'^jus$',
+		'gravy',
+		'hollandaise',
+		'bearnaise',
+		'salsa',
+		'tzatziki',
+		'coulis',
+		'sauce'
+	],
+	milk: ['^pap$', 'rijstpap', 'yoghurt', 'milkshake', 'smoothie', 'chocomelk'],
+	cheese: [
+		'^kaas',
+		'fondue',
+		'raclette',
+		'mozzarella',
+		'^brie$',
+		'camembert',
+		'^feta',
+		'halloumi',
+		'cheese'
+	],
+	apple: ['^appel', 'apple'],
+	citrus: ['citroen', 'limoen', 'sinaas', '^lemon', '^lime$'],
+	cherry: ['^kers$', '^kersen', '^kriek', 'cherry', 'clafoutis'],
+	'cake-slice': ['!taart', '!cake', 'tiramisu', 'crumble', 'brownie', 'peperkoek', 'koek'],
+	cake: ['verjaardag', 'feest', 'birthday'],
+	cupcake: ['cupcake', 'muffin'],
+	cookie: ['koekje', 'speculoos', 'cookie', 'biscuit'],
+	donut: ['donut', 'doughnut', 'oliebol', 'smoutebol', 'beignet', 'berliner'],
+	dessert: ['dessert', '!mousse', '!pudding', 'panna cotta', 'creme brulee', 'trifle', 'verrine'],
 	'ice-cream-bowl': ['^ijs', 'sorbet', 'dame blanche'],
-	milk: ['bechamel', 'saus', '^pap$', 'rijstpap'],
-	flame: ['bbq', 'barbecue', 'grill', 'gourmet']
+	'ice-cream-cone': ['hoorntje', 'cornet', 'softijs'],
+	nut: ['^noot', 'noten', 'pinda', 'cashew', 'nuts']
 };
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 const RULES = Object.entries(KEYWORDS).flatMap(([icon, words]) =>
 	words.map((word) => {
-		const start = word.startsWith('^');
-		const end = word.endsWith('$');
-		const text = word.replace(/^\^|\$$/g, '');
+		const dish = word.startsWith('!');
+		const bare = dish ? word.slice(1) : word;
+		const start = bare.startsWith('^');
+		const end = bare.endsWith('$');
+		const text = bare.replace(/^\^|\$$/g, '');
 		const pattern = new RegExp(`${start ? '(?<![a-z])' : ''}${text}${end ? '(?![a-z])' : ''}`);
-		return { icon: icon as RecipeIcon, pattern, length: text.length };
+		return { icon: icon as RecipeIcon, pattern, length: text.length, dish };
 	})
 );
 
+interface Match {
+	icon: RecipeIcon;
+	at: number;
+	end: number;
+	/** where the word holding the keyword starts */
+	word: number;
+	dish: boolean;
+}
+
 /**
- * The icon for a recipe or meal name: the keyword that appears first in the name wins (the dish
- * usually comes first: "Witloof met hesp" is witloof), a longer keyword breaks a tie
- * ("rijstpap" over "rijst"); no keyword gives the plain knife and fork.
+ * The icon for a recipe or meal name. The first word with a keyword decides (the dish usually
+ * comes first: "Witloof met hesp" is witloof). Inside that word, a keyword inside a longer one
+ * doesn't count ("rijst" in "rijstpap"), a kind of dish beats an ingredient ("tomatensaus"),
+ * else the first keyword wins ("kipcurry"). No keyword gives the plain knife and fork.
  */
 export function iconFor(name: string): RecipeIcon {
 	const text = fold(name);
-	let best: { icon: RecipeIcon; at: number; length: number } | null = null;
+	const matches: Match[] = [];
 	for (const rule of RULES) {
 		const at = text.search(rule.pattern);
 		if (at < 0) continue;
-		if (!best || at < best.at || (at === best.at && rule.length > best.length))
-			best = { icon: rule.icon, at, length: rule.length };
+		let word = at;
+		while (word > 0 && /[a-z]/.test(text[word - 1])) word--;
+		matches.push({ icon: rule.icon, at, end: at + rule.length, word, dish: rule.dish });
 	}
-	return best?.icon ?? 'utensils';
+	const counted = matches.filter(
+		(m) =>
+			!matches.some((o) => o !== m && o.at <= m.at && o.end >= m.end && o.end - o.at > m.end - m.at)
+	);
+	counted.sort(
+		(a, b) => a.word - b.word || Number(b.dish) - Number(a.dish) || a.at - b.at || b.end - a.end
+	);
+	return counted[0]?.icon ?? 'utensils';
 }
 
 /** The family's choice if there is one, else the one from the name. */

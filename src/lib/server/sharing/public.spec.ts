@@ -13,6 +13,7 @@ import { households } from '../system/schema';
 import {
 	filterPublic,
 	getPublic,
+	getPublicCook,
 	linkPublic,
 	listPublic,
 	listSharedForAdmin,
@@ -97,6 +98,26 @@ describe('publishing', () => {
 		expect(a.select().from(events).where(eq(events.type, 'recipe_published')).all()).toHaveLength(
 			1
 		);
+	});
+
+	it('shows a shared recipe in the viewer with its sub-recipes expanded', () => {
+		const bolo = saveRecipe(a, actor, bolognese);
+		const las = saveRecipe(a, actor, lasagne(bolo));
+		const publicId = publish(las);
+		const boloPublic = shareState(system, aId, bolo)!.publicId;
+
+		const cook = getPublicCook(system, publicId)!;
+		expect(cook).toMatchObject({ id: publicId, name: 'Lasagne', servings: 4, minutes: 90 });
+		const [sub, sheets] = cook.lines;
+		expect(sub).toMatchObject({ kind: 'recipe', id: boloPublic, name: 'Bolognese', multiplier: 1 });
+		expect(sub.kind === 'recipe' && sub.recipe?.instructions).toBe('Laten sudderen.');
+		expect(
+			sub.kind === 'recipe' && sub.recipe?.lines.map((l) => (l.kind === 'item' ? l.name : ''))
+		).toEqual(['Gehakt', 'Uien']);
+		expect(sheets).toMatchObject({ kind: 'item', name: 'Lasagnevellen' });
+		// unshared: gone
+		unpublishRecipe(system, a, actor, aId, las);
+		expect(getPublicCook(system, publicId)).toBeNull();
 	});
 
 	it('shares a sub-recipe that was archived but is still used', () => {

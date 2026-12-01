@@ -9,7 +9,7 @@ What each screen does, as built. UI copy is Dutch; screenshots are in [`screensh
 - Dark mode ("Charcoal") follows the device unless _Weergave_ in Instellingen says _Licht_ or _Donker_ (per device): ground `#161514`, surface `#211F1D`, ink `#ECE9E6`, muted `#A5A09B`; green text turns lighter (`#7CCF9C`), green buttons keep `#2F7D4F` with white text.
 - A slim gingham band (green checks, scalloped hem) runs along the top of Week, Lijst and Recepten; not in shop mode or on pushed pages.
 - Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
-- Icons: simple stroke SVGs. Recipes and meals get a food icon from [Lucide](https://lucide.dev) (ISC) over a soft colour dot, set slightly off-centre; the icon comes from the name (Dutch keywords, `src/lib/recipe-icons.ts`) unless the family picked one. No emoji.
+- Icons: simple stroke SVGs. Recipes and meals get a food icon over a soft colour dot, set slightly off-centre: 47 of them, mostly from [Lucide](https://lucide.dev) (ISC), plus pasta, saus, tomaat, aardappel, frietjes, champignon, paprika and ui drawn in the same style (`RecipeIcon.svelte`). The icon comes from the name (Dutch keywords, `src/lib/recipe-icons.ts`; in a compound the dish wins, so "tomatensaus" is a sauce) unless the family picked one. No emoji.
 - Text contrast ≥ 4.5:1.
 - Designed for 390×844. From 1100 px wide the app gets a top bar and a three-column week (see [Groot scherm](#groot-scherm)); other pages stay a single column with more room.
 
@@ -126,7 +126,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
 
-- "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen". Tap the icon to pick another one or _Automatisch_ (from the name); optional, also on linked recipes.
+- "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen". Tap the icon to pick another one, grouped (Gerechten, Pasta/granen/aardappelen, Groenten, Vlees/vis/ei, Sauzen en zuivel, Fruit en zoet), or _Automatisch_ (from the name); optional, also on linked recipes.
 - _Koken_ (primary), _Op de lijst zetten_ (a one-off: opens Nakijken; going back from there, by the link or the back gesture, takes it off again, so nothing changes until you confirm) and _Op het menu zetten_ (a sheet with the next 14 days; the meal lands on that day and its ingredients wait on Nakijken like any planned meal; the toast offers _Nakijken_).
 - **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.
 - **Ingrediënten**, "Tik wat je klaarzet": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1,5" at 9 porties); the chevron folds one, ↗ opens it.
@@ -175,7 +175,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 - Works without signing in, so the link can be shared. "‹ Recepten" only when signed in.
 - Filters (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (at most 15–90 min).
 - Cards: name, "door Lies · 1 u 30 · 6 porties", "Met Bolognese, Bechamel". Never the family's name.
-- Detail: ingredients (sub-recipes link to their own page) and Bereiding. Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes) and _Toevoegen aan mijn recepten_.
+- Detail: the same viewer as the family's recipes (Recept, above): icon from the name, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in.
 
 <br clear="right">
 

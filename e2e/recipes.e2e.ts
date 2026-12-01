@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ownFamily } from './own-family';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -101,7 +102,11 @@ test('back from checking a recipe takes it off again', async ({ page }) => {
 	await expect(page.getByText(new RegExp(`${recipe}.*na te kijken`))).toBeHidden();
 });
 
-test('a recipe put on the menu shows the banner until it is checked', async ({ page }) => {
+test('a recipe put on the menu shows the banner until it is checked', async ({
+	page: admin,
+	browser
+}) => {
+	const page = await ownFamily(admin, browser);
 	const recipe = unique('Soep');
 	await createRecipe(page, recipe, [`3 ${unique('Prei')}`]);
 	await page.getByRole('link', { name: new RegExp(recipe) }).click();

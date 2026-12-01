@@ -5,6 +5,7 @@
  * matched to their own products, re-matched lazily whenever the author changes it.
  */
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import type { CookLine, CookRecipe } from '../../cooking';
 import { displayName, normalizeName } from '../../normalize';
 import type { Qty } from '../../quantity';
 import type { IngredientInput } from '../../recipes';
@@ -385,6 +386,55 @@ export function getPublic(system: SystemDb, id: number): PublicDetail | null {
 			multiplier: l.multiplier
 		}))
 	};
+}
+
+/**
+ * A shared recipe as the recipe viewer shows it, sub-recipes expanded in place (only ones still
+ * shared). Line ids stand in for product ids: shared lines carry names, not this family's items.
+ */
+export function getPublicCook(system: SystemDb, id: number): CookRecipe | null {
+	const build = (recipeId: number, path: number[]): CookRecipe | null => {
+		const [row] = liveRecipes(system, [recipeId]);
+		if (!row) return null;
+		const lines = system
+			.select()
+			.from(publicRecipeLines)
+			.where(eq(publicRecipeLines.publicRecipeId, recipeId))
+			.orderBy(asc(publicRecipeLines.position))
+			.all();
+		return {
+			id: row.id,
+			name: row.name,
+			servings: row.servings,
+			minutes: row.minutes,
+			instructions: row.instructions,
+			originalText: null,
+			linked: false,
+			lines: lines.map((l): CookLine => {
+				if (!l.componentId)
+					return {
+						kind: 'item',
+						itemId: l.id,
+						name: l.name ?? '',
+						qty: l.qty,
+						optional: l.optional
+					};
+				const sub =
+					path.length <= MAX_RECIPE_DEPTH && !path.includes(l.componentId)
+						? build(l.componentId, [...path, l.componentId])
+						: null;
+				return {
+					kind: 'recipe',
+					id: l.componentId,
+					name: sub?.name ?? l.name ?? '',
+					multiplier: l.multiplier,
+					optional: l.optional,
+					recipe: sub
+				};
+			})
+		};
+	};
+	return build(id, [id]);
 }
 
 // --- linking (reader side) ---

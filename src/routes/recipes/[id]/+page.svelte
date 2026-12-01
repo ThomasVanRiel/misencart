@@ -7,7 +7,7 @@
 	import { page } from '$app/state';
 	import Toast from '#lib/components/Toast.svelte';
 	import RecipeEditor from './RecipeEditor.svelte';
-	import RecipeViewer from './RecipeViewer.svelte';
+	import FamilyRecipe from './FamilyRecipe.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,7 +19,7 @@
 	<RecipeEditor {data} />
 {:else}
 	{#key data.cook?.id}
-		<RecipeViewer {data} onedit={() => pushState('', { editing: true })} />
+		<FamilyRecipe {data} onedit={() => pushState('', { editing: true })} />
 	{/key}
 {/if}
 

@@ -7,7 +7,7 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId } from '#lib/mutations.ts';
-	import { iconFor, isRecipeIcon, RECIPE_ICONS, type RecipeIcon } from '#lib/recipe-icons.ts';
+	import { ICON_GROUPS, iconFor, isRecipeIcon, type RecipeIcon } from '#lib/recipe-icons.ts';
 	import RecipeIconView from './RecipeIcon.svelte';
 
 	interface Props {
@@ -69,20 +69,25 @@
 				<small>{nl.recipe.iconAutoHint}</small>
 			</span>
 		</button>
-		<div class="grid">
-			{#each RECIPE_ICONS as option (option)}
-				<button
-					type="button"
-					class="option"
-					aria-label={nl.recipe.iconNames[option]}
-					title={nl.recipe.iconNames[option]}
-					aria-pressed={current === option}
-					onclick={() => void choose(option)}
-				>
-					<RecipeIconView icon={option} size={24} />
-				</button>
-			{/each}
-		</div>
+		{#each Object.entries(ICON_GROUPS) as [group, icons] (group)}
+			<section aria-label={nl.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}>
+				<h3>{nl.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}</h3>
+				<div class="grid">
+					{#each icons as option (option)}
+						<button
+							type="button"
+							class="option"
+							aria-label={nl.recipe.iconNames[option]}
+							title={nl.recipe.iconNames[option]}
+							aria-pressed={current === option}
+							onclick={() => void choose(option)}
+						>
+							<RecipeIconView icon={option} size={24} />
+						</button>
+					{/each}
+				</div>
+			</section>
+		{/each}
 	</div>
 {/if}
 
@@ -136,6 +141,20 @@
 
 	.auto small {
 		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	h3 {
+		margin: 4px 0 0;
+		font-family: var(--font-body);
+		font-size: 12px;
+		font-weight: 600;
 		color: var(--c-muted);
 	}
 

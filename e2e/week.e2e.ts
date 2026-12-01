@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ownFamily } from './own-family';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 const days = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
@@ -36,7 +37,12 @@ test('plans a free-text meal today and marks it made', async ({ page }) => {
 	await expect(page.getByRole('button', { name: `${title}: gemaakt` })).toBeHidden();
 });
 
-test('a planned recipe shows the dot, the banner and the shopping reminder', async ({ page }) => {
+test('a planned recipe shows the dot, the banner and the shopping reminder', async ({
+	page: admin,
+	browser
+}) => {
+	// its own family: other tests confirming Nakijken would check this meal too
+	const page = await ownFamily(admin, browser);
 	const recipe = unique('Stoof');
 	const ingredient = unique('Stoofvlees');
 	await page.goto('/recipes/new');
