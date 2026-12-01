@@ -44,9 +44,15 @@
 				}).catch(() => null)
 			: null;
 		busy = false;
-		const ok = res?.ok && ((await res.json()) as { results: { ok: boolean }[] }).results[0]?.ok;
-		if (!ok) return toasts.show(nl.common.failed);
-		await goto(resolve('/check'));
+		const result = res?.ok
+			? ((await res.json()) as { results: { ok: boolean; result?: { mealId?: number } }[] })
+					.results[0]
+			: undefined;
+		const mealId = result?.ok ? result.result?.mealId : undefined;
+		if (!mealId) return toasts.show(nl.common.failed);
+		// going back from Nakijken takes the meal off again (the recipe stays linked)
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved route + query string
+		await goto(`${resolve('/check')}?undo=${mealId}`);
 	}
 </script>
 

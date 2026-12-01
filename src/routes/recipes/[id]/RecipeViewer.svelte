@@ -5,13 +5,14 @@
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, pushState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
+	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import {
 		FACTORS,
 		formatClock,
@@ -26,6 +27,7 @@
 	import { nl } from '#lib/i18n/nl.ts';
 	import { newMutationId } from '#lib/mutations.ts';
 	import { formatNumber } from '#lib/quantity.ts';
+	import { dayLong, type IsoDate } from '#lib/week.ts';
 	import type { PageData } from './$types';
 
 	interface Timer {
@@ -256,10 +258,32 @@
 
 	// -------------------------------------------------------------------- actions
 
+	/** A one-off meal, checked right away; going back from Nakijken takes it off again. */
 	async function addToList() {
 		const [result] = await sync.send({ id: newMutationId(), type: 'plan_meal', recipeId: id });
-		if (result?.ok) await goto(resolve('/check'));
-		else toasts.show(nl.common.failed);
+		if (result?.ok && 'mealId' in result.result) {
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved route + query string
+			await goto(`${resolve('/check')}?undo=${result.result.mealId}`);
+		} else toasts.show(nl.common.failed);
+	}
+
+	/** On the week menu for a day; its ingredients wait on Nakijken like any planned meal. */
+	async function planOn(date: IsoDate) {
+		history.back();
+		const [result] = await sync.send({
+			id: newMutationId(),
+			type: 'plan_meal',
+			recipeId: id,
+			date
+		});
+		if (!result?.ok) {
+			toasts.show(nl.common.failed);
+			return;
+		}
+		const message = nl.week.planned(recipe.name, dayLong(date));
+		if (recipe.lines.length)
+			toasts.show(message, { label: nl.week.checkNow, run: () => void goto(resolve('/check')) });
+		else toasts.show(message);
 	}
 
 	async function makeCopy() {
@@ -415,6 +439,13 @@
 				{nl.cook.start}
 			</button>
 			<button type="button" class="secondary" onclick={addToList}>{nl.recipe.addToList}</button>
+			<button
+				type="button"
+				class="secondary wide"
+				onclick={() => pushState('', { sheet: 'planDay' })}
+			>
+				{nl.cook.toMenu}
+			</button>
 		</div>
 	{/if}
 
@@ -489,8 +520,8 @@
 							<span class="dot">
 								{#if done.has(key)}
 									<svg
-										width="16"
-										height="16"
+										width="26"
+										height="26"
 										viewBox="0 0 24 24"
 										fill="none"
 										stroke="currentColor"
@@ -600,6 +631,13 @@
 {/if}
 <p class="visually-hidden" aria-live="assertive">{announce}</p>
 
+<PlanDaySheet
+	open={page.state.sheet === 'planDay'}
+	title={recipe.name}
+	onclose={() => history.back()}
+	onpick={planOn}
+/>
+
 <style>
 	main {
 		max-width: 560px;
@@ -677,6 +715,10 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 10px;
+	}
+
+	.actions .wide {
+		grid-column: 1 / -1;
 	}
 
 	.primary,
@@ -925,14 +967,13 @@
 	.step {
 		display: flex;
 		align-items: flex-start;
-		gap: 10px;
-		padding: 6px 8px 6px 0;
+		gap: 6px;
+		padding: 8px 10px 8px 0;
 		border-radius: var(--radius);
 	}
 
 	.step p {
 		margin: 0;
-		padding-top: 11px;
 		font-size: 16px;
 		line-height: 1.5;
 	}
@@ -945,50 +986,70 @@
 		background: var(--c-primary-tint);
 	}
 
+	/* a big, faint number whose top lines up with the first line of the step */
 	.num {
 		flex: none;
-		display: grid;
-		place-items: center;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
 		width: var(--touch);
-		height: var(--touch);
+		min-height: var(--touch);
 		padding: 0;
 		border: 0;
 		background: none;
 		color: var(--c-primary-dark);
-		font-size: 15px;
+		font-family: var(--font-heading);
+		font-size: 30px;
 		font-weight: 700;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
 		cursor: pointer;
 	}
 
 	.dot {
-		display: grid;
-		place-items: center;
-		width: 30px;
-		height: 30px;
-		border-radius: 50%;
-		border: 2px solid var(--c-primary);
+		display: block;
+		margin-top: -2px;
+		opacity: 0.4;
+		transition: opacity 120ms;
+	}
+
+	.num:hover .dot,
+	.step.current .dot {
+		opacity: 1;
 	}
 
 	.step.done .dot {
-		background: var(--c-primary);
-		color: #fff;
+		margin-top: 0;
+		opacity: 1;
+		color: var(--c-primary);
 	}
 
+	/* fits inside the line (no taller than the text), so pills on adjacent lines can't touch */
 	.timer-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		min-height: 32px;
-		margin: -4px 0;
-		padding: 0 10px;
+		position: relative;
+		display: inline;
+		padding: 0 7px 0 5px;
 		border: 1px solid var(--c-primary);
-		border-radius: 16px;
-		background: var(--c-surface);
+		border-radius: 999px;
+		background: var(--c-primary-tint);
 		color: var(--c-primary-dark);
 		font: inherit;
 		font-weight: 600;
-		vertical-align: baseline;
+		line-height: inherit;
+		white-space: nowrap;
 		cursor: pointer;
+	}
+
+	.timer-chip svg {
+		margin-right: 3px;
+		vertical-align: -2px;
+	}
+
+	/* a taller tap area than the pill shows */
+	.timer-chip::before {
+		content: '';
+		position: absolute;
+		inset: -6px -2px;
 	}
 
 	.empty,

@@ -124,10 +124,10 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
 
 - "‹ Terug", _Bewerken_; the name, "1 u 30", "Gedeeld met iedereen".
-- _Koken_ (primary) and _Op de lijst zetten_.
+- _Koken_ (primary), _Op de lijst zetten_ (a one-off: opens Nakijken; going back from there, by the link or the back gesture, takes it off again, so nothing changes until you confirm) and _Op het menu zetten_ (a sheet with the next 14 days; the meal lands on that day and its ingredients wait on Nakijken like any planned meal; the toast offers _Nakijken_).
 - **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.
 - **Ingrediënten**, "Tik wat je klaarzet": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1,5" at 9 porties); the chevron folds one, ↗ opens it.
-- **Bereiding**: the method as numbered steps, split from what was typed or pasted (numbered or bulleted lines, otherwise one step per line or per sentence). Sub-recipes' methods come first, each under its own name. Tap the number to mark a step done. Durations in a step ("5 min", "10-15 minuten", "een kwartier", "1 u 30") are buttons that start a timer.
+- **Bereiding**: the method as numbered steps, split from what was typed or pasted (numbered or bulleted lines, otherwise one step per line or per sentence). Sub-recipes' methods come first, each under its own name. Step numbers are large and faint in the heading font, their top level with the step's first line; tap one to mark the step done (a tick replaces it). Durations in a step ("5 min", "10-15 minuten", "1/2 uur", "1u30", "een kwartier", "3 minuutjes") are pills, no taller than the line, that start a timer.
 - _Originele tekst_ (pasted recipes), "Gebruikt in: Lasagne", and _Opnieuw beginnen_ once something is ticked off.
 
 <br clear="right">
@@ -172,7 +172,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 - Works without signing in, so the link can be shared. "‹ Recepten" only when signed in.
 - Filters (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (at most 15–90 min).
 - Cards: name, "door Lies · 1 u 30 · 6 porties", "Met Bolognese, Bechamel". Never the family's name.
-- Detail: ingredients (sub-recipes link to their own page) and Bereiding. Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken) and _Toevoegen aan mijn recepten_.
+- Detail: ingredients (sub-recipes link to their own page) and Bereiding. Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes) and _Toevoegen aan mijn recepten_.
 
 <br clear="right">
 

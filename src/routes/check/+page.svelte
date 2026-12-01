@@ -1,20 +1,48 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { untrack } from 'svelte';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { sync } from '#lib/client/sync.svelte.ts';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import CheckPanel from '#lib/components/CheckPanel.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
+	import { newMutationId } from '#lib/mutations.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	/**
+	 * "Op de lijst zetten" on a recipe plans it and opens this page with ?undo=<meal>: leaving
+	 * without confirming takes that meal off again, so back is a no-op.
+	 */
+	const undo = untrack(() => Number(page.url.searchParams.get('undo')) || null);
+	let confirmed = false;
+
+	beforeNavigate(({ type, to }) => {
+		// "leave": the tab closes or reloads; the meal stays (a reload comes back here)
+		if (!undo || confirmed || type === 'leave' || to?.route.id === '/check') return;
+		if (!data.check.meals.some((m) => m.id === undo)) return;
+		void sync.send({ id: newMutationId(), type: 'remove_meal', mealId: undo });
+	});
+
+	function done() {
+		confirmed = true;
+		void goto(resolve('/(tabs)'));
+	}
 </script>
 
 <svelte:head><title>{nl.check.title}</title></svelte:head>
 
 <main>
-	<CheckPanel check={data.check} listId={data.listId} ondone={() => void goto(resolve('/(tabs)'))}>
+	<CheckPanel check={data.check} listId={data.listId} ondone={done}>
 		{#snippet back()}
-			<a href={resolve('/(tabs)')} class="back">{nl.check.back}</a>
+			<BackLink
+				href={resolve('/(tabs)')}
+				parents={['(tabs)', '/recipes/[id]', '/public/[id]']}
+				label={nl.check.back}
+			/>
 		{/snippet}
 		{#snippet nothing()}
 			<a class="primary" href={resolve('/(tabs)')}>{nl.check.toList}</a>
@@ -33,16 +61,6 @@
 		flex-direction: column;
 		gap: 16px;
 		min-height: 100dvh;
-	}
-
-	.back {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		align-self: flex-start;
-		font-size: 14px;
-		font-weight: 500;
-		text-decoration: none;
 	}
 
 	.primary {

@@ -48,7 +48,17 @@ test('a recipe with a sub-recipe, shared and filterable on the public page', asy
 	await expect(visitor.getByRole('heading', { name: cap(dish) })).toBeVisible();
 	await expect(visitor.getByRole('link', { name: cap(sauce) })).toBeVisible();
 	await expect(visitor.getByText('Meld je aan om dit recept')).toBeVisible();
+	const publicPath = new URL(visitor.url()).pathname;
 	await anon.close();
+
+	// from the public page too, going back from checking leaves nothing planned
+	await page.goto(publicPath);
+	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
+	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await page.getByRole('link', { name: '‹ Terug' }).click();
+	await expect(page.getByRole('heading', { name: cap(dish) })).toBeVisible();
+	await page.goto('/check');
+	await expect(page.getByRole('button', { name: new RegExp(cap(meat)) })).toBeHidden();
 
 	// planned, the check screen shows the sub-recipe's products
 	await page.goto('/recipes');

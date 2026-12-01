@@ -11,7 +11,17 @@ declare global {
 		}
 		interface PageState {
 			/** Open bottom sheet; set via shallow routing so the back gesture closes it. */
-			sheet?: 'add' | 'entry' | 'meal' | 'addMeal' | 'perishable' | 'product' | 'check' | 'keys';
+			sheet?:
+				| 'add'
+				| 'entry'
+				| 'meal'
+				| 'addMeal'
+				| 'perishable'
+				| 'product'
+				| 'check'
+				| 'keys'
+				/** recipe viewer: pick a day to put it on the menu */
+				| 'planDay';
 			/** for sheet = 'perishable': the product being edited (absent = adding) */
 			itemId?: number;
 			/** for sheet = 'perishable': dating a product for this meal */

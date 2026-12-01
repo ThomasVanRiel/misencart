@@ -77,15 +77,42 @@ test('creates a recipe, adds it, checks the ingredients and lists them with the 
 	await expect(page.getByRole('button', { name: `${Herb} bewerken` })).toBeHidden();
 });
 
-test('a planned meal shows the banner until it is checked', async ({ page }) => {
+test('back from checking a recipe takes it off again', async ({ page }) => {
+	const recipe = unique('Stoof');
+	await createRecipe(page, recipe, [`2 ${unique('Wortel')}`]);
+	await page.getByRole('link', { name: new RegExp(recipe) }).click();
+
+	// the back link returns to the recipe
+	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
+	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await page.getByRole('link', { name: '‹ Terug' }).click();
+	await expect(page.getByRole('button', { name: 'Bewerken' })).toBeVisible();
+
+	// and so does the browser's back
+	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
+	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await page.goBack();
+	await expect(page.getByRole('button', { name: 'Bewerken' })).toBeVisible();
+
+	// nothing waits to be checked
+	await page.goto('/check');
+	await expect(page.getByText(recipe)).toBeHidden();
+	await page.goto('/');
+	await expect(page.getByText(new RegExp(`${recipe}.*na te kijken`))).toBeHidden();
+});
+
+test('a recipe put on the menu shows the banner until it is checked', async ({ page }) => {
 	const recipe = unique('Soep');
 	await createRecipe(page, recipe, [`3 ${unique('Prei')}`]);
 	await page.getByRole('link', { name: new RegExp(recipe) }).click();
-	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
-	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await page.getByRole('button', { name: 'Op het menu zetten' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Op het menu zetten' });
+	await sheet.getByRole('button', { name: /vandaag/ }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText(new RegExp(`${recipe} op .* gezet`, 'i'))).toBeVisible();
 
-	// leave without checking: the list reminds you
-	await page.getByRole('link', { name: '‹ Terug' }).click();
+	// not checked yet: the list reminds you
+	await page.goto('/');
 	const banner = page.getByRole('link', { name: /Nakijken/ });
 	await expect(banner).toBeVisible();
 	await banner.click();

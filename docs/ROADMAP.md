@@ -104,6 +104,7 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Timers from durations in a step (min/uur/seconden, ranges, "een kwartier", English units); vibrate + beep when done
 - [x] Cooking mode: Wake Lock, larger text, current step highlighted; progress kept in the tab (sessionStorage), never logged
 - [x] _Koken_ from a meal on the week
+- [x] _Op het menu zetten_ from a recipe (pick a day); _Op de lijst zetten_ is undone by going back from Nakijken
 - [x] MCP `get_recipe`: sub-recipes with their ingredients, the method as `steps`, optional `servings` to scale
 
 ## Ideas (not planned yet)
