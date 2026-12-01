@@ -4,6 +4,7 @@
 	right, top to bottom, and a long name only makes its own column taller.
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { iconColours, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
 	import RecipeIcon from './RecipeIcon.svelte';
 
@@ -14,6 +15,8 @@
 		name: string;
 		/** "4 ingrediënten · 30 min" */
 		tag: string;
+		/** the family's 1–5 stars, shown top left */
+		stars?: number | null;
 	}
 
 	let { tiles }: { tiles: Tile[] } = $props();
@@ -28,6 +31,11 @@
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers resolve -->
 					<a class="tile" style:--tile={iconColours(tile.icon).tile} href={tile.href}>
+						{#if tile.stars}
+							<span class="stars" role="img" aria-label={t.recipes.starsLabel(tile.stars)}>
+								{'★'.repeat(tile.stars)}
+							</span>
+						{/if}
 						<RecipeIcon icon={tile.icon} size={28} />
 						{#if tile.tag}<span class="tag">{tile.tag}</span>{/if}
 						{tile.name}
@@ -67,6 +75,13 @@
 		font-size: 15px;
 		font-weight: 500;
 		text-decoration: none;
+	}
+
+	.stars {
+		font-size: 13px;
+		line-height: 1;
+		letter-spacing: 0.05em;
+		color: var(--c-star);
 	}
 
 	.tag {

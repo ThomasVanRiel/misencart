@@ -72,6 +72,8 @@
 		onedit?: () => void;
 		/** next to the title: the icon picker, or just the icon */
 		icon?: Snippet;
+		/** under the title: the family's stars */
+		rating?: Snippet;
 		/** after the time: "Gedeeld met iedereen", "door Lies" */
 		meta?: string[];
 		/** a note under the title, such as who shares a linked recipe */
@@ -101,6 +103,7 @@
 		subHref,
 		onedit,
 		icon,
+		rating,
 		meta = [],
 		notice = null,
 		actions = [],
@@ -577,6 +580,7 @@
 			{#each meta as bit (bit)}<span>{bit}</span>{/each}
 			{#if cooking && awake}<span class="awake">{t.cook.awake}</span>{/if}
 		</p>
+		{@render rating?.()}
 	</header>
 
 	{#if notice}

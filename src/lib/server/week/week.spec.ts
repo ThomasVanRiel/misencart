@@ -70,6 +70,20 @@ describe('week view', () => {
 		expect(week.days[4].meals[0]).toMatchObject({ recipeId: null, ingredientCount: 0, toCheck: 0 });
 	});
 
+	it('continues into next week once every day from today on has a meal', () => {
+		const dates = (): string[] => getWeekView(db, TODAY).days.map((d) => d.date);
+		// days before today may stay empty
+		for (const date of ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'])
+			plan({ title: 'Soep', date });
+		expect(dates()).toHaveLength(7);
+		plan({ title: 'Pizza', date: '2026-12-06' });
+		expect(dates().slice(6)).toEqual(['2026-12-06', '2026-12-07']);
+		plan({ title: 'Curry', date: '2026-12-07' });
+		const week = getWeekView(db, TODAY);
+		expect(week.days.map((d) => d.date).slice(7)).toEqual(['2026-12-07', '2026-12-08']);
+		expect(week.days[7].meals.map((m) => m.title)).toEqual(['Curry']);
+	});
+
 	it('does not show one-off meals (no date) on the week', () => {
 		plan({ recipeId: curry });
 		expect(getWeekView(db, TODAY).days.flatMap((d) => d.meals)).toEqual([]);

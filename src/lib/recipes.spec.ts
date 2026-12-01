@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { sortRecipes } from './recipes';
 
-const r = (name: string, minutes: number | null, lastMade: string | null) => ({
-	name,
-	minutes,
-	lastMade
-});
+const r = (
+	name: string,
+	minutes: number | null,
+	lastMade: string | null,
+	stars: number | null = null
+) => ({ name, minutes, lastMade, stars });
 // the server's order: often picked first
 const list = [
-	r('Lasagne', 90, '2026-10-02'),
-	r('Wraps', null, '2026-11-27'),
+	r('Lasagne', 90, '2026-10-02', 5),
+	r('Wraps', null, '2026-11-27', 3),
 	r('Curry', 30, null),
-	r('appeltaart', 60, '2026-11-27'),
+	r('appeltaart', 60, '2026-11-27', 5),
 	r('Soep', 30, '2026-06-01')
 ];
 const names = (l: typeof list) => l.map((x) => x.name);
@@ -48,6 +49,16 @@ describe('sortRecipes', () => {
 			'Lasagne',
 			'Soep',
 			'Curry'
+		]);
+	});
+
+	it('puts the most stars first, recipes without stars last, ties by name', () => {
+		expect(names(sortRecipes(list, 'stars', 'nl'))).toEqual([
+			'appeltaart',
+			'Lasagne',
+			'Wraps',
+			'Curry',
+			'Soep'
 		]);
 	});
 

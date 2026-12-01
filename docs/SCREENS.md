@@ -61,6 +61,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 - Header: "Week 49 · 30 nov – 6 dec".
 - Seven day rows, each with a round day badge (filled green for today). Tap the badge (it has a small + on its rim) to add a meal to that day; an empty day has a dashed badge and "+ Maaltijd toevoegen". Each meal shows its icon and title, an optional second line (the most urgent expiry, or a warning), who added it (if not you), "9 ingr." or "nakijken", and a drag handle. Empty days: "+ Maaltijd toevoegen" (a recipe or free text such as "Pizza-avond").
+- When every day from today to Sunday has a meal, the week runs on into next week under "Volgende week", one day at a time: there is always a free day to plan on (up to next Sunday). Empty days before today don't count.
 - Today's and past meals show **✓ / ✕** (made / not made). Nothing moves automatically during the week.
 - Drag a meal (long-press on a phone) to another day; meals on the same day stack.
 - "Nog te maken": meals from last week that weren't marked.
@@ -117,9 +118,9 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <img src="screenshots/recipes.png" alt="Recepten" width="240" align="right">
 
-- "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", then the search box with a _Filters_ button beside it. The filters (Met ingrediënt: a product name or synonym, sub-recipes included; Tijd: at most 15–90 min; _Wis filters_) stay folded away until that button is tapped; it reads "Filters · 1" and turns green while some are on. They filter as you type.
-- _Sorteren_ in the same panel: Vaak gekozen (default), Naam (A–Z), Snelst klaar, Laatst gemaakt (adds "3 dagen geleden" / "nog niet gemaakt" to the tiles). Remembered per device; not a filter, so _Wis filters_ leaves it.
-- Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
+- "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", then the search box with a _Filters_ button beside it. The filters (Met ingrediënt: a product name or synonym, sub-recipes included; Tijd: at most 15–90 min; Sterren: at least 1–5 stars, unrated recipes drop out; _Wis filters_) stay folded away until that button is tapped; it reads "Filters · 1" and turns green while some are on. They filter as you type.
+- _Sorteren_ in the same panel: Vaak gekozen (default), Naam (A–Z), Snelst klaar, Laatst gemaakt (adds "3 dagen geleden" / "nog niet gemaakt" to the tiles), Meeste sterren (unrated last). Remembered per device; not a filter, so _Wis filters_ leaves it.
+- Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the family's stars top left (only when rated), the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
 
 <br clear="right">
 
@@ -130,6 +131,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
 
 - "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen", and what the week menu remembers: "3× gemaakt", "laatst 3 weken geleden", "meestal op vrijdag" (only with a clear habit), "op het menu: do 3/12".
+- **Sterren**: five stars under the title; tap one to rate 1–5, tap the current one again to clear. Optional, also on linked recipes, never shared; used to sort and filter on Recepten.
 - **Volgende keer**: the family's note ("Bechamel iets dikker…") with who wrote it and when, at the top; _Notitie aanpassen_ edits or clears it. Without a note, "Notitie voor de volgende keer" sits under the method, and in cooking mode ticking the last step asks "Klaar! Iets om te onthouden voor de volgende keer?". Optional, also on linked recipes, never shared. Tap the icon to pick another one, grouped (Gerechten, Pasta/granen/aardappelen, Groenten, Vlees/vis/ei, Sauzen en zuivel, Fruit en zoet), or _Automatisch_ (from the name); optional, also on linked recipes.
 - _Koken_ (primary), _Op de lijst zetten_ (a one-off: opens Nakijken; going back from there, by the link or the back gesture, takes it off again, so nothing changes until you confirm) and _Op het menu zetten_ (a sheet with the next 14 days; the meal lands on that day and its ingredients wait on Nakijken like any planned meal; the toast offers _Nakijken_).
 - **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.

@@ -24,7 +24,7 @@ export const isRecipeLine = (line: IngredientInput): line is RecipeLineInput => 
 export const TIME_FILTERS = [15, 30, 45, 60, 90] as const;
 
 /** Orders of the Recepten tab; `usual` keeps the server's (often picked first, then name). */
-export const RECIPE_SORTS = ['usual', 'name', 'time', 'lastMade'] as const;
+export const RECIPE_SORTS = ['usual', 'name', 'time', 'lastMade', 'stars'] as const;
 export type RecipeSort = (typeof RECIPE_SORTS)[number];
 export const isRecipeSort = (v: unknown): v is RecipeSort =>
 	(RECIPE_SORTS as readonly unknown[]).includes(v);
@@ -33,11 +33,13 @@ interface Sortable {
 	name: string;
 	minutes: number | null;
 	lastMade: string | null;
+	stars: number | null;
 }
 
 /**
  * Recipes in the chosen order, ties by name: `name` A–Z, `time` quickest first, `lastMade` most
- * recent first. Recipes without a time or never made go last. `usual` keeps the given order.
+ * recent first, `stars` most stars first. Recipes without a time, never made or without stars go
+ * last. `usual` keeps the given order.
  */
 export function sortRecipes<T extends Sortable>(
 	recipes: T[],
@@ -51,7 +53,8 @@ export function sortRecipes<T extends Sortable>(
 	const cmp = {
 		name: () => 0,
 		time: (a: T, b: T) => missingLast(a.minutes, b.minutes, (x, y) => x - y),
-		lastMade: (a: T, b: T) => missingLast(a.lastMade, b.lastMade, (x, y) => y.localeCompare(x))
+		lastMade: (a: T, b: T) => missingLast(a.lastMade, b.lastMade, (x, y) => y.localeCompare(x)),
+		stars: (a: T, b: T) => missingLast(a.stars, b.stars, (x, y) => y - x)
 	}[sort];
 	return [...recipes].sort((a, b) => cmp(a, b) || byName(a, b));
 }

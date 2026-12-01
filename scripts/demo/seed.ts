@@ -564,6 +564,17 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		})
 	);
 
+	// Stars on a few favourites (the rest stay unrated: stars are optional)
+	asOf(db, sundayBefore, () => {
+		for (const [recipeId, stars] of [
+			[r.lasagne, 5],
+			[r.stoofvlees, 5],
+			[r.curry, 4],
+			[r.tacos, 3]
+		] as const)
+			run(db, lies, { type: 'set_recipe_stars', recipeId, stars });
+	});
+
 	// The lasagne and its sub-recipes as an assistant would structure them
 	asOf(db, sundayBefore, () => structureDemo(db, tom, r));
 

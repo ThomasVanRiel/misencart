@@ -18,7 +18,7 @@ import {
 } from '../db/schema';
 import { learnAliases, type SearchPick } from '../learning/aliases';
 import { applyCheck } from '../recipes/check';
-import { setRecipeIcon, setRecipeNote } from '../recipes/recipes';
+import { setRecipeIcon, setRecipeNote, setRecipeStars } from '../recipes/recipes';
 import {
 	addAlias,
 	archiveItem,
@@ -508,6 +508,9 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'set_recipe_note':
 				setRecipeNote(tx, actor, m.recipeId, m.note);
+				break;
+			case 'set_recipe_stars':
+				setRecipeStars(tx, actor, m.recipeId, m.stars);
 				break;
 			case 'mark_meal':
 				markMeal(tx, actor, m.mealId, m.status);

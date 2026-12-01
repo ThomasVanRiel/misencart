@@ -29,6 +29,8 @@ export interface RecipeDetail {
 	icon: string | null;
 	/** a linked recipe's icon as its author picked it */
 	linkedIcon: string | null;
+	/** the family's own 1–5 stars, null = not rated */
+	stars: number | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
 	/** The structure as stored (possibly stale) */
@@ -62,6 +64,8 @@ export interface RecipeSummary {
 	lastAddedAt: string | null;
 	/** the last day it was marked made, if ever (sorting) */
 	lastMade: string | null;
+	/** the family's own 1–5 stars, null = not rated */
+	stars: number | null;
 }
 
 /** Create or update a recipe; new product names are created as products. Returns its id. */
@@ -282,6 +286,19 @@ export function setRecipeNote(tx: Tx, actor: Actor, recipeId: number, note: stri
 	logEvent(tx, actor, 'recipe_note_set', { payload: { recipeId, note: text, from: recipe.note } });
 }
 
+/** The family's 1–5 stars, also on a linked (read-only) recipe; null clears. Never shared. */
+export function setRecipeStars(tx: Tx, actor: Actor, recipeId: number, stars: number | null) {
+	const recipe = tx
+		.select({ stars: recipes.stars })
+		.from(recipes)
+		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
+		.get();
+	if (!recipe) throw new MutationError(404, 'recipe not found');
+	if (recipe.stars === stars) return;
+	tx.update(recipes).set({ stars }).where(eq(recipes.id, recipeId)).run();
+	logEvent(tx, actor, 'recipe_stars_set', { payload: { recipeId, stars, from: recipe.stars } });
+}
+
 export function archiveRecipe(db: Db, actor: Actor, id: number): void {
 	db.transaction((tx) => {
 		const changed = tx
@@ -336,6 +353,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		minutes: recipe.minutes,
 		icon: recipe.icon,
 		linkedIcon: recipe.linkedIcon,
+		stars: recipe.stars,
 		linkedPublicId: recipe.linkedPublicId,
 		structure: readStructure(recipe.structure),
 		ingredients,
@@ -358,6 +376,7 @@ export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 				string | null
 			>`(select group_concat(rf.item_id) from recipe_flat rf where rf.recipe_id = "recipes"."id")`,
 			linked: sql<boolean>`"recipes"."linked_public_id" is not null`,
+			stars: recipes.stars,
 			freq,
 			lastAddedAt: sql<
 				string | null

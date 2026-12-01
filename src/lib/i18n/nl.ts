@@ -784,6 +784,7 @@ export const nl = {
 		today: 'Vandaag',
 		addMeal: '+ Maaltijd toevoegen',
 		addMealTo: (day: string) => `Maaltijd toevoegen op ${day}`,
+		nextWeek: 'Volgende week',
 		carryOver: 'Nog te maken',
 		carryOverHint: 'Vorige week niet afgevinkt. Sleep naar een dag of vink af.',
 		made: 'Gemaakt',
@@ -885,9 +886,18 @@ export const nl = {
 			usual: 'Vaak gekozen',
 			name: 'Naam (A–Z)',
 			time: 'Snelst klaar',
-			lastMade: 'Laatst gemaakt'
+			lastMade: 'Laatst gemaakt',
+			stars: 'Meeste sterren'
 		},
 		neverMade: 'nog niet gemaakt',
+		stars: 'Sterren',
+		anyStars: 'Maakt niet uit',
+		minStars: (n: number) =>
+			n === 5 ? '5 sterren' : `Minstens ${n} ${n === 1 ? 'ster' : 'sterren'}`,
+		/** tiles and the recipe page, for screen readers */
+		starsLabel: (n: number) => (n === 1 ? '1 ster' : `${n} sterren`),
+		setStars: (n: number) => (n === 1 ? '1 ster geven' : `${n} sterren geven`),
+		clearStars: 'Sterren wissen',
 		/** the recipe page: what the week menu remembers */
 		madeTimes: (n: number) => `${n}× gemaakt`,
 		lastMade: (when: string) => `laatst ${when}`,

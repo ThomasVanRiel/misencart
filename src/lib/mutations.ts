@@ -56,6 +56,8 @@ export type Mutation =
 	| { id: string; type: 'set_recipe_icon'; recipeId: number; icon: RecipeIcon | null }
 	/** "Volgende keer": the family's note on a recipe; null or empty clears it */
 	| { id: string; type: 'set_recipe_note'; recipeId: number; note: string | null }
+	/** the family's 1–5 stars for a recipe; null clears them */
+	| { id: string; type: 'set_recipe_stars'; recipeId: number; stars: number | null }
 	// "Producten opruimen"
 	| { id: string; type: 'rename_item'; itemId: number; name: string }
 	| { id: string; type: 'add_alias'; itemId: number; alias: string }
@@ -111,6 +113,9 @@ export const MAX_NAME_LENGTH = 80;
 /** longest "Volgende keer" note */
 export const MAX_NOTE_LENGTH = 500;
 export const MAX_BATCH = 200;
+export const MAX_STARS = 5;
+export const isStars = (v: unknown): v is number =>
+	Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= MAX_STARS;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
@@ -234,6 +239,10 @@ export function parseMutation(raw: unknown): Mutation | string {
 			if (raw.note !== null && (typeof raw.note !== 'string' || raw.note.length > MAX_NOTE_LENGTH))
 				return 'invalid note';
 			return { id, type: 'set_recipe_note', recipeId: raw.recipeId, note: raw.note };
+		case 'set_recipe_stars':
+			if (!isId(raw.recipeId)) return 'invalid recipeId';
+			if (raw.stars !== null && !isStars(raw.stars)) return 'invalid stars';
+			return { id, type: 'set_recipe_stars', recipeId: raw.recipeId, stars: raw.stars };
 		case 'mark_meal':
 			if (!isId(raw.mealId)) return 'invalid mealId';
 			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')

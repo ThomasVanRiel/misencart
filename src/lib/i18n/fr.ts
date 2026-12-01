@@ -799,6 +799,7 @@ export const fr: Messages = {
 		today: 'Aujourd’hui',
 		addMeal: '+ Ajouter un repas',
 		addMealTo: (day: string) => `Ajouter un repas ${day}`,
+		nextWeek: 'Semaine prochaine',
 		carryOver: 'Encore à faire',
 		carryOverHint: 'Pas coché la semaine passée. Glissez vers un jour ou cochez.',
 		made: 'Fait',
@@ -899,9 +900,18 @@ export const fr: Messages = {
 			usual: 'Souvent choisies',
 			name: 'Nom (A–Z)',
 			time: 'Les plus rapides',
-			lastMade: 'Faites récemment'
+			lastMade: 'Faites récemment',
+			stars: 'Les mieux notées'
 		},
 		neverMade: 'pas encore faite',
+		stars: 'Étoiles',
+		anyStars: 'Peu importe',
+		minStars: (n: number) =>
+			n === 5 ? '5 étoiles' : `Au moins ${n} ${n === 1 ? 'étoile' : 'étoiles'}`,
+		/** tiles and the recipe page, for screen readers */
+		starsLabel: (n: number) => (n === 1 ? '1 étoile' : `${n} étoiles`),
+		setStars: (n: number) => (n === 1 ? 'Donner 1 étoile' : `Donner ${n} étoiles`),
+		clearStars: 'Effacer les étoiles',
 		/** the recipe page: what the week menu remembers */
 		madeTimes: (n: number) => `faite ${n}×`,
 		lastMade: (when: string) => `dernière fois ${when}`,

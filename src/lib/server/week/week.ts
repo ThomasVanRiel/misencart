@@ -90,20 +90,22 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 
 export function getWeekView(db: Reader, today: IsoDate): WeekView {
 	const monday = mondayOf(today);
-	const sunday = addDays(monday, 6);
+	const lastDay = addDays(monday, 13); // at most next week's Sunday
 	const inWeek = withExpiries(
 		db,
-		mealRows(db, and(gte(meals.date, monday), lte(meals.date, sunday)))
+		mealRows(db, and(gte(meals.date, monday), lte(meals.date, lastDay)))
 	);
 	const carryOver = withExpiries(
 		db,
 		mealRows(db, and(lt(meals.date, monday), eq(meals.status, 'planned')))
 	);
 
-	const days = Array.from({ length: 7 }, (_, i) => {
-		const date = addDays(monday, i);
-		return { date, meals: inWeek.filter((m) => m.date === date) };
-	});
+	const day = (date: IsoDate) => ({ date, meals: inWeek.filter((m) => m.date === date) });
+	const days = Array.from({ length: 7 }, (_, i) => day(addDays(monday, i)));
+	// every day from today on has a meal: show the next day too, into next week
+	while (days.length < 14 && days.every((d) => d.date < today || d.meals.length)) {
+		days.push(day(addDays(monday, days.length)));
+	}
 
 	const plannedRecipes = new Set(
 		[...inWeek, ...carryOver].map((m) => m.recipeId).filter((id): id is number => id !== null)

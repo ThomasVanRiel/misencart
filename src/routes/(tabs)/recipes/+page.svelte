@@ -26,6 +26,7 @@
 	let query = $state('');
 	let ingredient = $state('');
 	let max = $state('');
+	let minStars = $state('');
 	/** per device, like a remembered tab: not a filter, so "Wis filters" leaves it */
 	let sort = $state<RecipeSort>('usual');
 	const SORT_KEY = 'misencart:recipe-sort';
@@ -66,10 +67,11 @@
 		sortRecipes(searched, sort, t.intl).filter(
 			(r) =>
 				(!ingredientIds || r.itemIds.some((id) => ingredientIds.has(id))) &&
-				(!max || (r.minutes !== null && r.minutes <= Number(max)))
+				(!max || (r.minutes !== null && r.minutes <= Number(max))) &&
+				(!minStars || (r.stars !== null && r.stars >= Number(minStars)))
 		)
 	);
-	const active = $derived([ingredient.trim(), max].filter(Boolean).length);
+	const active = $derived([ingredient.trim(), max, minStars].filter(Boolean).length);
 
 	const tiles = $derived(
 		shown.map((recipe) => ({
@@ -77,6 +79,7 @@
 			href: resolve('/recipes/[id]', { id: String(recipe.id) }),
 			icon: recipeIcon(recipe),
 			name: recipe.name,
+			stars: recipe.stars,
 			tag: [
 				t.recipes.count(recipe.ingredientCount),
 				recipe.minutes ? t.shared.minutes(recipe.minutes) : null,
@@ -122,7 +125,16 @@
 				{/each}
 			</select>
 		</label>
-		<label class="field wide">
+		<label class="field">
+			<span>{t.recipes.stars}</span>
+			<select bind:value={minStars}>
+				<option value="">{t.recipes.anyStars}</option>
+				{#each [5, 4, 3, 2, 1] as n (n)}
+					<option value={String(n)}>{t.recipes.minStars(n)}</option>
+				{/each}
+			</select>
+		</label>
+		<label class="field">
 			<span>{t.recipes.sort}</span>
 			<select value={sort} onchange={(e) => pickSort(e.currentTarget.value as RecipeSort)}>
 				{#each RECIPE_SORTS as option (option)}
@@ -138,6 +150,7 @@
 					onclick={() => {
 						ingredient = '';
 						max = '';
+						minStars = '';
 					}}
 				>
 					{t.shared.clear}

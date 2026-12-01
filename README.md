@@ -75,7 +75,7 @@ No MCP? `POST /api/add` takes plain text ("melk, brood") from Home Assistant, a 
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/public.png" alt="Shared recipes from families on the server, filterable" width="190"><br><sub><b>Gedeelde recepten</b> · public page</sub></td>
-<td align="center"><img src="docs/screenshots/recipes.png" alt="The recipe library with ingredient counts and cooking times" width="190"><br><sub><b>Recepten</b> · your library</sub></td>
+<td align="center"><img src="docs/screenshots/recipes.png" alt="The recipe library with stars, ingredient counts and cooking times" width="190"><br><sub><b>Recepten</b> · your library</sub></td>
 <td align="center"><img src="docs/screenshots/products.png" alt="Tidying products: a likely duplicate to merge, and every product with how it's used" width="190"><br><sub><b>Producten opruimen</b> · merge, rename</sub></td>
 </tr>
 </table>

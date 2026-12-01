@@ -134,7 +134,7 @@
 		}
 	}
 
-	/** First day from today on without a meal (this week), else today. */
+	/** First shown day from today on without a meal, else today. */
 	function firstFreeDay(after?: string | null): IsoDate {
 		const from = after && after > data.week.today ? after : data.week.today;
 		return (
@@ -403,6 +403,7 @@
 		{#each days as day (day.date)}
 			{@const isToday = day.date === data.week.today}
 			{@const past = day.date <= data.week.today}
+			{@const nextMonday = day.date === addDays(data.week.monday, 7)}
 			<li
 				data-day={day.date}
 				class:over={(drag && drag.over === day.date) || libraryDrag.isOver({ day: day.date })}
@@ -413,6 +414,7 @@
 					if (item) void addMeal(day.date, { recipeId: item.id });
 				}}
 			>
+				{#if nextMonday}<p class="next-week-label">{t.week.nextWeek}</p>{/if}
 				{#each day.meals as meal, i (meal.id)}
 					{@render mealRow(
 						meal,
@@ -732,6 +734,14 @@
 
 	.days li.over {
 		background: var(--c-primary-tint);
+	}
+
+	.next-week-label {
+		margin: 0;
+		padding: 10px 12px 2px;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--c-muted);
 	}
 
 	.row {

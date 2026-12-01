@@ -27,7 +27,7 @@ const listRecipesTool = tool({
 	scopes: RF,
 	title: 'List recipes',
 	description:
-		"The family's recipes, most used first: id, name, number of ingredients, total time in minutes, the last day it was made, whether it is a shared recipe from another family (read-only), and `structure`: none, current or stale (see set_recipe_structure).",
+		"The family's recipes, most used first: id, name, number of ingredients, total time in minutes, the family's stars (1–5, if rated), the last day it was made, whether it is a shared recipe from another family (read-only), and `structure`: none, current or stale (see set_recipe_structure).",
 	input: {},
 	write: false,
 	run(ctx) {
@@ -38,6 +38,7 @@ const listRecipesTool = tool({
 				name: r.name,
 				ingredients: r.ingredientCount,
 				minutes: r.minutes ?? undefined,
+				stars: r.stars ?? undefined,
 				shared_from_other_family: r.linked || undefined,
 				last_planned: r.lastAddedAt ?? undefined,
 				last_made: r.lastMade ?? undefined,

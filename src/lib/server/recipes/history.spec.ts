@@ -101,3 +101,32 @@ describe('Volgende keer', () => {
 		);
 	});
 });
+
+describe('stars', () => {
+	it('keeps 1–5 stars through a save, logged; null clears them', () => {
+		const id = saveRecipe(db, actor, soup);
+		expect(listRecipes(db)[0].stars).toBeNull();
+		run({ type: 'set_recipe_stars', recipeId: id, stars: 4 });
+		run({ type: 'set_recipe_stars', recipeId: id, stars: 4 }); // no change, no event
+		saveRecipe(db, actor, { ...soup, id, name: 'Tomatensoep met balletjes' });
+		expect(listRecipes(db)[0].stars).toBe(4);
+		run({ type: 'set_recipe_stars', recipeId: id, stars: null });
+		expect(listRecipes(db)[0].stars).toBeNull();
+		const logged = db.select().from(events).where(eq(events.type, 'recipe_stars_set')).all();
+		expect(logged.map((e) => e.payload)).toEqual([
+			{ recipeId: id, stars: 4, from: null },
+			{ recipeId: id, stars: null, from: 4 }
+		]);
+	});
+
+	it('refuses anything but a whole 1–5 or null, and unknown recipes', () => {
+		const base = { id: 'stars-test-1', type: 'set_recipe_stars', recipeId: 1 };
+		for (const stars of [0, 6, 2.5, '3', undefined])
+			expect(parseMutation({ ...base, stars })).toBe('invalid stars');
+		expect(parseMutation({ ...base, stars: null })).toMatchObject({ stars: null });
+		expect(parseMutation({ ...base, stars: 5 })).toMatchObject({ stars: 5 });
+		expect(() => run({ type: 'set_recipe_stars', recipeId: 999, stars: 3 })).toThrow(
+			'recipe not found'
+		);
+	});
+});

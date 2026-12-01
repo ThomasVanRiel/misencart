@@ -14,6 +14,7 @@
 	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import RecipeNote from '#lib/components/RecipeNote.svelte';
 	import RecipeViewer from '#lib/components/RecipeViewer.svelte';
+	import StarRating from '#lib/components/StarRating.svelte';
 	import type { CookRecipe } from '#lib/cooking.ts';
 	import { relativeTime } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -101,6 +102,12 @@
 	{/if}
 {/snippet}
 
+{#snippet rating()}
+	{#if data.recipe}
+		<StarRating recipeId={data.recipe.id} stars={data.recipe.stars} />
+	{/if}
+{/snippet}
+
 <RecipeViewer
 	{recipe}
 	storageKey="misencart:cook:{id}"
@@ -112,6 +119,7 @@
 	subHref={(sub) => resolve('/recipes/[id]', { id: String(sub) })}
 	onedit={data.linked ? undefined : onedit}
 	{icon}
+	{rating}
 	meta={[...(data.share ? [t.cook.shared] : []), ...pastMeals]}
 	notice={data.linked
 		? {
