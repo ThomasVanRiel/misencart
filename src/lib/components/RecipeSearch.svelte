@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { SlidersHorizontal } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** the search text */
@@ -57,11 +57,11 @@
 		}}
 	>
 		<SlidersHorizontal size={18} aria-hidden="true" />
-		<span>{nl.recipes.filtersOn(active)}</span>
+		<span>{t.recipes.filtersOn(active)}</span>
 	</button>
 </div>
 
-<div class="filters" id="{id}-filters" role="group" aria-label={nl.recipes.filters} hidden={!shown}>
+<div class="filters" id="{id}-filters" role="group" aria-label={t.recipes.filters} hidden={!shown}>
 	{@render children()}
 </div>
 

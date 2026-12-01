@@ -18,7 +18,7 @@ import { MAX_LABEL_LENGTH } from '#lib/server/auth/tokens.ts';
 import { API_TOKEN_SCOPES, type ApiTokenScope } from '#lib/server/db/schema.ts';
 import { getSystem } from '#lib/server/db/index.ts';
 import { formString } from '#lib/server/form.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Back to the client's registered redirect URI (and nowhere else). */
@@ -94,16 +94,16 @@ export const load: PageServerLoad = ({ url, locals, cookies, setHeaders }) => {
 export const actions: Actions = {
 	approve: async ({ request, url, locals, cookies }) => {
 		const req = check(url);
-		if ('invalid' in req) return fail(400, { error: nl.oauth.invalid });
+		if ('invalid' in req) return fail(400, { error: t.oauth.invalid });
 		const { memberId: me, household, db } = signedIn(locals, cookies, url);
 		const form = await request.formData();
 		const label =
 			formString(form, 'label').trim().slice(0, MAX_LABEL_LENGTH) ||
 			req.clientName ||
-			nl.oauth.defaultLabel;
+			t.oauth.defaultLabel;
 		const memberId = Number(formString(form, 'member')) || me;
 		if (!listMembers(db).some((m) => m.id === memberId)) {
-			return fail(400, { error: nl.common.failed });
+			return fail(400, { error: t.common.failed });
 		}
 		const raw = formString(form, 'scope');
 		const scope: ApiTokenScope = (API_TOKEN_SCOPES as readonly string[]).includes(raw)
@@ -123,7 +123,7 @@ export const actions: Actions = {
 	},
 	deny: ({ url, locals, cookies }) => {
 		const req = check(url);
-		if ('invalid' in req) return fail(400, { error: nl.oauth.invalid });
+		if ('invalid' in req) return fail(400, { error: t.oauth.invalid });
 		signedIn(locals, cookies, url);
 		back(req, url, { error: 'access_denied' });
 	}

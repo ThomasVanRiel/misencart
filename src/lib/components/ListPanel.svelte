@@ -9,7 +9,7 @@
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import EntryRow from './EntryRow.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
 
 	interface Props {
@@ -47,12 +47,12 @@
 
 {#if desk}
 	<div class="desk-head">
-		<h2 class="desk-title">{nl.list.title}</h2>
-		<span>{nl.desk.liveShared(active?.openCount ?? 0)}</span>
+		<h2 class="desk-title">{t.list.title}</h2>
+		<span>{t.desk.liveShared(active?.openCount ?? 0)}</span>
 	</div>
 {/if}
 
-<div role="tablist" aria-label={nl.list.listsLabel} class="segmented">
+<div role="tablist" aria-label={t.list.listsLabel} class="segmented">
 	{#each view.lists as list (list.id)}
 		<button
 			type="button"
@@ -62,7 +62,7 @@
 			aria-selected={list.id === active?.id}
 			onclick={() => ui.setActiveList(list.kind)}
 		>
-			{nl.list.tabWithCount(nl.list.kind[list.kind], list.openCount)}
+			{t.list.tabWithCount(t.list.kind[list.kind], list.openCount)}
 		</button>
 	{/each}
 </div>
@@ -72,12 +72,12 @@
 		<span class="banner-text">
 			<b>
 				{pending.meals.length === 1
-					? nl.list.pendingOne(pending.meals[0].addedBy, pending.meals[0].title)
-					: nl.list.pendingMany(pending.meals.length)}
+					? t.list.pendingOne(pending.meals[0].addedBy, pending.meals[0].title)
+					: t.list.pendingMany(pending.meals.length)}
 			</b>
-			<span>{nl.list.pendingItems(pending.items)}</span>
+			<span>{t.list.pendingItems(pending.items)}</span>
 		</span>
-		<span class="banner-link">{nl.list.checkLink}</span>
+		<span class="banner-link">{t.list.checkLink}</span>
 	</a>
 {/if}
 
@@ -94,24 +94,24 @@
 	>
 		<path d="M12 5v14M5 12h14" />
 	</svg>
-	{nl.list.addPlaceholder}
+	{t.list.addPlaceholder}
 </button>
 
 {#if regulars.length}
 	<section class="regulars">
-		<h2>{nl.list.regulars}</h2>
+		<h2>{t.list.regulars}</h2>
 		<div class="chips">
 			{#each regulars as item (item.id)}
 				<button
 					type="button"
 					class="chip"
-					aria-label={nl.list.addRegularLabel(item.name)}
+					aria-label={t.list.addRegularLabel(item.name)}
 					onclick={() =>
 						app.add([
 							{ item: { id: item.id, name: item.name }, line: { name: item.name, qty: [] } }
 						])}
 				>
-					{nl.list.addRegular(item.name)}
+					{t.list.addRegular(item.name)}
 				</button>
 			{/each}
 		</div>
@@ -130,7 +130,7 @@
 	<div role="tabpanel" id="list-panel" aria-labelledby="list-tab-{active?.kind}">
 		{#if entries.length}
 			{#if grouped.unplaced.length}
-				<h2 class="group">{nl.list.groupNew}</h2>
+				<h2 class="group">{t.list.groupNew}</h2>
 				<ul class="box">
 					{#each grouped.unplaced as entry (entry.id)}
 						<EntryRow
@@ -144,7 +144,7 @@
 			{/if}
 			{#if grouped.placed.length}
 				{#if grouped.unplaced.length || grouped.placed.some((p) => p.entry.order.placed)}
-					<h2 class="group">{nl.list.groupOrdered}</h2>
+					<h2 class="group">{t.list.groupOrdered}</h2>
 				{/if}
 				<ul class="box">
 					{#each grouped.placed as { entry, gapBefore } (entry.id)}
@@ -159,7 +159,7 @@
 				</ul>
 			{/if}
 		{:else}
-			<p class="empty">{desk ? nl.desk.listEmpty : nl.list.empty}</p>
+			<p class="empty">{desk ? t.desk.listEmpty : t.list.empty}</p>
 		{/if}
 	</div>
 </div>
@@ -168,24 +168,24 @@
 	<div class="start">
 		{#if remind && pending && !trip}
 			<div class="reminder" role="alert">
-				<b>{nl.list.reminderTitle(pending.items)}</b>
-				<span>{nl.list.reminderText}</span>
+				<b>{t.list.reminderTitle(pending.items)}</b>
+				<span>{t.list.reminderText}</span>
 				<div class="reminder-actions">
 					<a class="primary small" href={resolve('/check')} onclick={app.checkLink}>
-						{nl.list.reminderCheck}
+						{t.list.reminderCheck}
 					</a>
 					<button
 						type="button"
 						class="secondary small"
 						onclick={() => active && void app.startShopping(active.id)}
 					>
-						{nl.list.reminderSkip}
+						{t.list.reminderSkip}
 					</button>
 				</div>
 			</div>
 		{:else}
 			<button type="button" class="primary" onclick={start}>
-				{trip ? nl.list.continueShopping : nl.list.startShopping}
+				{trip ? t.list.continueShopping : t.list.startShopping}
 			</button>
 		{/if}
 	</div>

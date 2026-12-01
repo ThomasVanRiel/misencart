@@ -1,29 +1,29 @@
 <script lang="ts">
 	import AuthPage from '#lib/components/AuthPage.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
 </script>
 
-<svelte:head><title>{nl.admin.setupTitle}</title></svelte:head>
+<svelte:head><title>{t.admin.setupTitle}</title></svelte:head>
 
-<AuthPage title={nl.admin.setupTitle} intro={nl.admin.setupIntro}>
+<AuthPage title={t.admin.setupTitle} intro={t.admin.setupIntro}>
 	<form method="POST">
 		{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 		<label>
-			{nl.auth.setupCodeLabel}
+			{t.auth.setupCodeLabel}
 			<input name="code" autocomplete="off" autocapitalize="characters" required />
-			<span class="hint">{nl.auth.setupCodeHint}</span>
+			<span class="hint">{t.auth.setupCodeHint}</span>
 		</label>
 		<label>
-			{nl.admin.newPassword}
+			{t.admin.newPassword}
 			<input name="password" type="password" autocomplete="new-password" minlength="12" required />
 		</label>
 		<label>
-			{nl.admin.repeatPassword}
+			{t.admin.repeatPassword}
 			<input name="repeat" type="password" autocomplete="new-password" minlength="12" required />
 		</label>
-		<button class="primary">{nl.admin.save}</button>
+		<button class="primary">{t.admin.save}</button>
 	</form>
 </AuthPage>

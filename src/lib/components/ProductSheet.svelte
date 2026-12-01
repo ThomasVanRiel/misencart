@@ -1,6 +1,6 @@
 <!-- One product in "Producten opruimen": rename, other names, merge, walking order, remove. -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { createIndex } from '#lib/search.ts';
 	import type { ProductInfo } from '#lib/types.ts';
 	import Sheet from './Sheet.svelte';
@@ -66,7 +66,7 @@
 		<div class="content">
 			<header>
 				<h1 id="product-sheet-title">{product.name}</h1>
-				<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 			</header>
 
 			<form
@@ -77,15 +77,15 @@
 				}}
 			>
 				<label class="field">
-					<span>{nl.products.name}</span>
+					<span>{t.products.name}</span>
 					<input bind:value={name} maxlength="80" required />
 				</label>
-				<button class="small">{nl.products.save}</button>
+				<button class="small">{t.products.save}</button>
 			</form>
 
 			<section>
-				<h2>{nl.products.aliases}</h2>
-				<p class="hint">{nl.products.aliasesHint}</p>
+				<h2>{t.products.aliases}</h2>
+				<p class="hint">{t.products.aliasesHint}</p>
 				{#if product.aliases.length}
 					<div class="chips">
 						{#each product.aliases as a (a.id)}
@@ -93,7 +93,7 @@
 								{a.alias}
 								<button
 									type="button"
-									aria-label={nl.products.removeAlias(a.alias)}
+									aria-label={t.products.removeAlias(a.alias)}
 									onclick={() => onremovealias(a.id)}
 								>
 									×
@@ -113,36 +113,36 @@
 					}}
 				>
 					<label class="field">
-						<span class="visually-hidden">{nl.products.addAlias}</span>
+						<span class="visually-hidden">{t.products.addAlias}</span>
 						<input
 							bind:value={alias}
-							placeholder={nl.products.addAlias}
+							placeholder={t.products.addAlias}
 							maxlength="80"
 							autocomplete="off"
 						/>
 					</label>
-					<button class="small">{nl.products.add}</button>
+					<button class="small">{t.products.add}</button>
 				</form>
 			</section>
 
 			<section>
-				<h2>{nl.products.sameAs}</h2>
-				<p class="hint">{nl.products.sameAsHint}</p>
+				<h2>{t.products.sameAs}</h2>
+				<p class="hint">{t.products.sameAsHint}</p>
 				<label class="field">
-					<span class="visually-hidden">{nl.products.sameAs}</span>
-					<input bind:value={target} placeholder={nl.products.search} autocomplete="off" />
+					<span class="visually-hidden">{t.products.sameAs}</span>
+					<input bind:value={target} placeholder={t.products.search} autocomplete="off" />
 				</label>
 				{#if targets.length}
 					<div class="chips">
-						{#each targets as t (t.item.id)}
+						{#each targets as hit (hit.item.id)}
 							<button
 								type="button"
 								class="pick"
 								onclick={() =>
-									confirm(nl.products.confirmMerge(product.name, t.item.name)) &&
-									onmerge(t.item.id)}
+									confirm(t.products.confirmMerge(product.name, hit.item.name)) &&
+									onmerge(hit.item.id)}
 							>
-								{t.item.name}
+								{hit.item.name}
 							</button>
 						{/each}
 					</div>
@@ -151,19 +151,17 @@
 
 			{#if places.length}
 				<section>
-					<h2>{nl.products.order}</h2>
+					<h2>{t.products.order}</h2>
 					{#each places as p (p.listId)}
 						<div class="place">
 							<span>
-								{p.place
-									? nl.products.place(p.list, p.place, p.total)
-									: nl.products.noPlace(p.list)}
+								{p.place ? t.products.place(p.list, p.place, p.total) : t.products.noPlace(p.list)}
 							</span>
 							{#if p.place}
 								<button
 									type="button"
 									class="small"
-									aria-label={`${nl.products.earlier} (${p.list})`}
+									aria-label={`${t.products.earlier} (${p.list})`}
 									disabled={p.place <= 1}
 									onclick={() => onnudge(p.listId, -1)}
 								>
@@ -172,7 +170,7 @@
 								<button
 									type="button"
 									class="small"
-									aria-label={`${nl.products.later} (${p.list})`}
+									aria-label={`${t.products.later} (${p.list})`}
 									disabled={p.place >= p.total}
 									onclick={() => onnudge(p.listId, 1)}
 								>
@@ -188,11 +186,11 @@
 				type="button"
 				class="remove"
 				disabled={blocked}
-				onclick={() => confirm(nl.products.confirmRemove(product.name)) && onremove()}
+				onclick={() => confirm(t.products.confirmRemove(product.name)) && onremove()}
 			>
-				{nl.products.remove}
+				{t.products.remove}
 			</button>
-			{#if blocked}<p class="hint center">{nl.products.removeBlocked}</p>{/if}
+			{#if blocked}<p class="hint center">{t.products.removeBlocked}</p>{/if}
 		</div>
 	{/if}
 </Sheet>

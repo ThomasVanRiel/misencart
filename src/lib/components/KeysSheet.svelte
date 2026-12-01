@@ -1,6 +1,6 @@
 <!-- Keyboard shortcuts (large screen, or a phone with a keyboard). Handled in the (tabs) layout. -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -14,11 +14,11 @@
 <Sheet {open} {onclose} labelledby="keys-title" size="compact">
 	<div class="content">
 		<header>
-			<h1 id="keys-title">{nl.desk.keysTitle}</h1>
-			<button type="button" class="link" onclick={onclose}>{nl.desk.close}</button>
+			<h1 id="keys-title">{t.desk.keysTitle}</h1>
+			<button type="button" class="link" onclick={onclose}>{t.desk.close}</button>
 		</header>
 		<dl>
-			{#each nl.desk.keys as [key, label] (key)}
+			{#each t.desk.keys as [key, label] (key)}
 				<div>
 					<dt><kbd>{key}</kbd></dt>
 					<dd>{label}</dd>

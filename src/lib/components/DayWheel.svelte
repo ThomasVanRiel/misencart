@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { addDays, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
 
 	interface Props {
@@ -97,7 +97,7 @@
 	}
 
 	const display = (date: IsoDate) =>
-		date === from ? `${nl.wheel.today} ${dayMonth(date)}` : `${dayShort(date)} ${dayMonth(date)}`;
+		date === from ? `${t.wheel.today} ${dayMonth(date)}` : `${dayShort(date)} ${dayMonth(date)}`;
 </script>
 
 <div class="picker">
@@ -129,12 +129,12 @@
 				aria-selected={i === centre}
 				class:centre={i === centre}
 			>
-				{date ? display(date) : nl.wheel.placeholder}
+				{date ? display(date) : t.wheel.placeholder}
 			</div>
 		{/each}
 	</div>
 	<div class="lens" aria-hidden="true"></div>
-	<span id="wheel-hint-{days[0]}" class="visually-hidden">{nl.wheel.hint}</span>
+	<span id="wheel-hint-{days[0]}" class="visually-hidden">{t.wheel.hint}</span>
 	<input
 		bind:this={calendar}
 		class="native"

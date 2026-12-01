@@ -3,6 +3,8 @@
  * Dates are plain strings so they compare and sort as text and never shift with time zones.
  */
 
+import { t } from './i18n/index.ts';
+
 export type IsoDate = string;
 
 export function toIsoDate(d: Date): IsoDate {
@@ -54,12 +56,8 @@ export function daysBetween(a: IsoDate, b: IsoDate): number {
 	return Math.round((fromIsoDate(b).getTime() - fromIsoDate(a).getTime()) / 86_400_000);
 }
 
-const DAY_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-const DAY_LONG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-
-export const dayShort = (date: IsoDate) => DAY_SHORT[fromIsoDate(date).getDay()];
-export const dayLong = (date: IsoDate) => DAY_LONG[fromIsoDate(date).getDay()];
+export const dayShort = (date: IsoDate) => t.dates.dayShort[fromIsoDate(date).getDay()];
+export const dayLong = (date: IsoDate) => t.dates.dayLong[fromIsoDate(date).getDay()];
 /** "1/12" */
 export const dayMonth = (date: IsoDate) => {
 	const d = fromIsoDate(date);
@@ -69,5 +67,6 @@ export const dayMonth = (date: IsoDate) => {
 export function weekRange(monday: IsoDate): string {
 	const a = fromIsoDate(monday);
 	const b = fromIsoDate(addDays(monday, 6));
-	return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]}`;
+	const months = t.dates.months;
+	return `${a.getDate()} ${months[a.getMonth()]} – ${b.getDate()} ${months[b.getMonth()]}`;
 }

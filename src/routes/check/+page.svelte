@@ -7,7 +7,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import CheckPanel from '#lib/components/CheckPanel.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId } from '#lib/mutations.ts';
 	import type { PageProps } from './$types';
 
@@ -33,7 +33,7 @@
 	}
 </script>
 
-<svelte:head><title>{nl.check.title}</title></svelte:head>
+<svelte:head><title>{t.check.title}</title></svelte:head>
 
 <main>
 	<CheckPanel check={data.check} listId={data.listId} ondone={done}>
@@ -41,11 +41,11 @@
 			<BackLink
 				href={resolve('/(tabs)')}
 				parents={['(tabs)', '/recipes/[id]', '/public/[id]']}
-				label={nl.check.back}
+				label={t.check.back}
 			/>
 		{/snippet}
 		{#snippet nothing()}
-			<a class="primary" href={resolve('/(tabs)')}>{nl.check.toList}</a>
+			<a class="primary" href={resolve('/(tabs)')}>{t.check.toList}</a>
 		{/snippet}
 	</CheckPanel>
 </main>

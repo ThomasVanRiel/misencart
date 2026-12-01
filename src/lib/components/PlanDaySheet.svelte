@@ -3,7 +3,7 @@
 	ingredients; they wait on Nakijken like any planned meal.
 -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { addDays, dayLong, dayMonth, dayShort, toIsoDate, type IsoDate } from '#lib/week.ts';
 	import Sheet from './Sheet.svelte';
 
@@ -30,25 +30,25 @@
 	<div class="content">
 		<header>
 			<div>
-				<h1 id="plan-day-title">{nl.cook.planTitle}</h1>
+				<h1 id="plan-day-title">{t.cook.planTitle}</h1>
 				<p class="sub">{title}</p>
 			</div>
-			<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+			<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 		</header>
 		<div class="days">
 			{#each days as day, i (day)}
 				<button
 					type="button"
 					class:today={i === 0}
-					aria-label={i === 0 ? `${dayLong(day)}, ${nl.wheel.today}` : dayLong(day)}
+					aria-label={i === 0 ? `${dayLong(day)}, ${t.wheel.today}` : dayLong(day)}
 					onclick={() => onpick(day)}
 				>
 					<span>{dayShort(day)}</span>
-					<small>{i === 0 ? nl.wheel.today : dayMonth(day)}</small>
+					<small>{i === 0 ? t.wheel.today : dayMonth(day)}</small>
 				</button>
 			{/each}
 		</div>
-		<p class="hint">{nl.cook.planHint}</p>
+		<p class="hint">{t.cook.planHint}</p>
 	</div>
 </Sheet>
 

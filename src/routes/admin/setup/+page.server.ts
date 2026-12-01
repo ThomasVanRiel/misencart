@@ -12,7 +12,7 @@ import {
 	setAdminHash
 } from '#lib/server/system/admin.ts';
 import { setAdminCookie } from '#lib/server/system/admin-guard.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Choosing the admin password, once, with the setup code from the server log. */
@@ -26,18 +26,18 @@ export const actions: Actions = {
 		if (getAdminHash(system)) redirect(303, '/admin/login');
 		const ip = getClientAddress();
 		const wait = pinLimiter.retryAfter(ip);
-		if (wait > 0) return fail(429, { error: nl.auth.locked(Math.ceil(wait / 60_000)) });
+		if (wait > 0) return fail(429, { error: t.auth.locked(Math.ceil(wait / 60_000)) });
 
 		const form = await request.formData();
 		const password = formString(form, 'password');
 		if (!checkSetupCode(formString(form, 'code'), getSetupCode(SETUP_CODE))) {
 			pinLimiter.fail(ip);
-			return fail(400, { error: nl.auth.wrongSetupCode });
+			return fail(400, { error: t.auth.wrongSetupCode });
 		}
 		if (password.length < MIN_ADMIN_PASSWORD || password.length > 200)
-			return fail(400, { error: nl.admin.passwordTooShort });
+			return fail(400, { error: t.admin.passwordTooShort });
 		if (password !== formString(form, 'repeat'))
-			return fail(400, { error: nl.admin.passwordMismatch });
+			return fail(400, { error: t.admin.passwordMismatch });
 
 		setAdminHash(system, await hashPin(password));
 		pinLimiter.succeed(ip);

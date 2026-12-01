@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { useApp } from '#lib/client/view.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import RecipeSearch from '#lib/components/RecipeSearch.svelte';
 	import RecipeTiles from '#lib/components/RecipeTiles.svelte';
@@ -48,9 +48,9 @@
 			icon: recipeIcon(recipe),
 			name: recipe.name,
 			tag: [
-				nl.recipes.count(recipe.ingredientCount),
-				recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
-				recipe.linked ? nl.recipes.linked : null
+				t.recipes.count(recipe.ingredientCount),
+				recipe.minutes ? t.shared.minutes(recipe.minutes) : null,
+				recipe.linked ? t.recipes.linked : null
 			]
 				.filter(Boolean)
 				.join(' · ')
@@ -59,31 +59,31 @@
 </script>
 
 <div class="top">
-	<h1>{nl.recipes.title}</h1>
+	<h1>{t.recipes.title}</h1>
 	<AccountButton name={data.me} />
 </div>
 <div class="top-actions">
-	<a class="paste" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
-	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
+	<a class="paste" href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
+	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
 </div>
-<a class="browse" href={resolve('/public')}>{nl.shared.browse}</a>
+<a class="browse" href={resolve('/public')}>{t.shared.browse}</a>
 
 {#if recipes.length}
-	<RecipeSearch bind:value={query} placeholder={nl.recipes.search} {active}>
+	<RecipeSearch bind:value={query} placeholder={t.recipes.search} {active}>
 		<label class="field">
-			<span>{nl.shared.ingredient}</span>
+			<span>{t.shared.ingredient}</span>
 			<input
 				bind:value={ingredient}
-				placeholder={nl.shared.ingredientPlaceholder}
+				placeholder={t.shared.ingredientPlaceholder}
 				autocomplete="off"
 			/>
 		</label>
 		<label class="field">
-			<span>{nl.shared.time}</span>
+			<span>{t.shared.time}</span>
 			<select bind:value={max}>
-				<option value="">{nl.shared.anyTime}</option>
-				{#each TIME_FILTERS as t (t)}
-					<option value={String(t)}>{nl.shared.maxMinutes(t)}</option>
+				<option value="">{t.shared.anyTime}</option>
+				{#each TIME_FILTERS as minutes (minutes)}
+					<option value={String(minutes)}>{t.shared.maxMinutes(minutes)}</option>
 				{/each}
 			</select>
 		</label>
@@ -97,7 +97,7 @@
 						max = '';
 					}}
 				>
-					{nl.shared.clear}
+					{t.shared.clear}
 				</button>
 			</div>
 		{/if}
@@ -105,9 +105,9 @@
 {/if}
 
 {#if !recipes.length}
-	<p class="muted">{nl.recipes.empty}</p>
+	<p class="muted">{t.recipes.empty}</p>
 {:else if !shown.length}
-	<p class="muted">{nl.recipes.noMatch}</p>
+	<p class="muted">{t.recipes.noMatch}</p>
 {:else}
 	<RecipeTiles {tiles} />
 {/if}

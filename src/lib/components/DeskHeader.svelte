@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		onadd: () => void;
@@ -16,38 +16,38 @@
 	const isCurrent = (href: string) =>
 		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
 	const links = $derived([
-		{ href: resolve('/(tabs)/week'), label: nl.nav.week, dot: weekNeedsCheck },
+		{ href: resolve('/(tabs)/week'), label: t.nav.week, dot: weekNeedsCheck },
 		{
 			href: resolve('/(tabs)'),
-			label: listCount > 0 ? nl.nav.listWithCount(listCount) : nl.nav.list,
+			label: listCount > 0 ? t.nav.listWithCount(listCount) : t.nav.list,
 			dot: false
 		},
-		{ href: resolve('/(tabs)/recipes'), label: nl.nav.recipes, dot: false },
-		{ href: resolve('/products'), label: nl.desk.tidy, dot: false }
+		{ href: resolve('/(tabs)/recipes'), label: t.nav.recipes, dot: false },
+		{ href: resolve('/products'), label: t.desk.tidy, dot: false }
 	]);
 </script>
 
 <header>
-	<span class="brand">{nl.appName}</span>
-	<nav aria-label={nl.nav.label}>
+	<span class="brand">{t.appName}</span>
+	<nav aria-label={t.nav.label}>
 		{#each links as link (link.href)}
 			<a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
 				{link.label}
 				{#if link.dot}
-					<span class="dot" role="img" aria-label={nl.nav.mealsToCheck}></span>
+					<span class="dot" role="img" aria-label={t.nav.mealsToCheck}></span>
 				{/if}
 			</a>
 		{/each}
 	</nav>
 	<button type="button" class="keys" onclick={onkeys}>
 		<kbd>/</kbd>
-		{nl.desk.keySearch}
+		{t.desk.keySearch}
 		<kbd>?</kbd>
-		{nl.desk.keysTitle.toLowerCase()}
+		{t.desk.keysTitle.toLowerCase()}
 	</button>
 	<button type="button" class="add" onclick={onadd}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-		{nl.nav.add}
+		{t.nav.add}
 	</button>
 </header>
 

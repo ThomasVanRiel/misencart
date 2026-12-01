@@ -20,7 +20,7 @@ Grocery and pantry apps that do inventory, expiry tracking and stock levels exis
 2. **You only ever type names.** No categories, aisles, units or settings to maintain. The app learns the rest from what you do.
 3. **Everything extra is optional.** Expiry dates, reasons for not buying something, recipe details: you *may* add them, you never *must*.
 4. **One shared, live list.** Anyone in the family can add at any time. Changes appear on every phone instantly.
-5. **Dutch UI, English input welcome.** The app speaks Dutch (Flemish usage). English recipes can be pasted and are mapped to your own products.
+5. **Dutch UI, English input welcome.** The app speaks Dutch (Flemish usage), or English or French if the device asks for it. English recipes can be pasted and are mapped to your own products.
 6. **AI optional, data at home.** Every feature works without an AI service. The learning is plain statistics over your own history, on your own server. The one optional AI call translates unknown ingredient names when pasting a recipe; assistants are something a family connects on purpose.
 
 ## How it works

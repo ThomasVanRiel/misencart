@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import AuthPage from '#lib/components/AuthPage.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { SOURCE_URL } from '#lib/links.ts';
 	import type { PageProps } from './$types';
 
@@ -9,35 +9,35 @@
 	const invite = $derived(data.kind === 'invite');
 </script>
 
-<svelte:head><title>{invite ? nl.auth.inviteTitle : nl.auth.setupTitle}</title></svelte:head>
+<svelte:head><title>{invite ? t.auth.inviteTitle : t.auth.setupTitle}</title></svelte:head>
 
 <AuthPage
-	title={invite ? nl.auth.inviteTitle : nl.auth.setupTitle}
-	intro={data.kind === 'none' ? undefined : invite ? nl.auth.inviteIntro : nl.auth.setupIntro}
+	title={invite ? t.auth.inviteTitle : t.auth.setupTitle}
+	intro={data.kind === 'none' ? undefined : invite ? t.auth.inviteIntro : t.auth.setupIntro}
 >
 	{#if data.kind === 'none'}
-		<p class="error" role="alert">{nl.auth.inviteInvalid}</p>
-		<a class="primary link" href={resolve('/login')}>{nl.auth.login}</a>
+		<p class="error" role="alert">{t.auth.inviteInvalid}</p>
+		<a class="primary link" href={resolve('/login')}>{t.auth.login}</a>
 	{:else}
 		{#if invite}
 			<aside class="honest">
-				<b>{nl.auth.honestTitle}</b>
-				<span>{nl.auth.honestText}</span>
+				<b>{t.auth.honestTitle}</b>
+				<span>{t.auth.honestText}</span>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
-				<a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">{nl.auth.openSource} ↗</a>
+				<a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">{t.auth.openSource} ↗</a>
 			</aside>
 		{/if}
 		<form method="POST">
 			{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 			{#if data.kind === 'first'}
 				<label>
-					{nl.auth.setupCodeLabel}
+					{t.auth.setupCodeLabel}
 					<input name="code" autocomplete="off" autocapitalize="characters" required />
-					<span class="hint">{nl.auth.setupCodeHint}</span>
+					<span class="hint">{t.auth.setupCodeHint}</span>
 				</label>
 			{/if}
 			<label>
-				{nl.auth.familyLabel}
+				{t.auth.familyLabel}
 				<input
 					name="family"
 					value={form?.family ?? ''}
@@ -46,18 +46,18 @@
 					maxlength="60"
 					required
 				/>
-				<span class="hint">{nl.auth.familyHint}</span>
+				<span class="hint">{t.auth.familyHint}</span>
 			</label>
 			<label>
-				{nl.auth.newPinLabel}
+				{t.auth.newPinLabel}
 				<input name="pin" type="password" autocomplete="new-password" minlength="8" required />
 			</label>
 			<label>
-				{nl.auth.repeatPinLabel}
+				{t.auth.repeatPinLabel}
 				<input name="repeat" type="password" autocomplete="new-password" minlength="8" required />
 			</label>
 			<label>
-				{nl.auth.yourName}
+				{t.auth.yourName}
 				<input
 					name="name"
 					autocomplete="given-name"
@@ -66,7 +66,7 @@
 					required
 				/>
 			</label>
-			<button class="primary">{nl.auth.start}</button>
+			<button class="primary">{t.auth.start}</button>
 		</form>
 	{/if}
 </AuthPage>

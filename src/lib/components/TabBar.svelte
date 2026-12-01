@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		onadd: () => void;
@@ -17,7 +17,7 @@
 		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
 </script>
 
-<nav aria-label={nl.nav.label}>
+<nav aria-label={t.nav.label}>
 	<a
 		href={resolve('/(tabs)/week')}
 		aria-current={isCurrent(resolve('/(tabs)/week')) ? 'page' : undefined}
@@ -25,9 +25,9 @@
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" />
 		</svg>
-		{nl.nav.week}
+		{t.nav.week}
 		{#if weekNeedsCheck}
-			<span class="dot" role="img" aria-label={nl.nav.mealsToCheck}></span>
+			<span class="dot" role="img" aria-label={t.nav.mealsToCheck}></span>
 		{/if}
 	</a>
 	<a href={resolve('/(tabs)')} aria-current={isCurrent(resolve('/(tabs)')) ? 'page' : undefined}>
@@ -38,7 +38,7 @@
 				r="1"
 			/><circle cx="4.5" cy="18" r="1" />
 		</svg>
-		{listCount > 0 ? nl.nav.listWithCount(listCount) : nl.nav.list}
+		{listCount > 0 ? t.nav.listWithCount(listCount) : t.nav.list}
 	</a>
 	<a
 		href={resolve('/(tabs)/recipes')}
@@ -47,9 +47,9 @@
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M5 17a3 3 0 013-3h11" />
 		</svg>
-		{nl.nav.recipes}
+		{t.nav.recipes}
 	</a>
-	<button type="button" class="add" aria-label={nl.nav.add} onclick={onadd}>
+	<button type="button" class="add" aria-label={t.nav.add} onclick={onadd}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 	</button>
 </nav>

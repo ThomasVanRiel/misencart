@@ -9,7 +9,7 @@
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { qtyToText } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId } from '#lib/mutations.ts';
 	import { parseInput, parseQtyText, type ParsedLine } from '#lib/parse.ts';
 	import type { Qty } from '#lib/quantity.ts';
@@ -205,10 +205,10 @@
 		saving = false;
 		if (!res?.ok) {
 			const loop = res?.status === 400 && /loop|deep/.test(await res.text().catch(() => ''));
-			toasts.show(loop ? nl.recipe.loop : nl.common.failed);
+			toasts.show(loop ? t.recipe.loop : t.common.failed);
 			return;
 		}
-		toasts.show(nl.recipe.saved(input.name));
+		toasts.show(t.recipe.saved(input.name));
 		if (forMeal && !initial) {
 			const { id } = (await res.json()) as { id: number };
 			await sync.send({
@@ -230,18 +230,18 @@
 	}
 
 	async function remove() {
-		if (!initial || !confirm(nl.recipe.confirmDelete)) return;
+		if (!initial || !confirm(t.recipe.confirmDelete)) return;
 		const res = await fetch(`/api/recipes/${initial.id}`, { method: 'DELETE' }).catch(() => null);
 		if (!res?.ok) {
-			toasts.show(nl.common.failed);
+			toasts.show(t.common.failed);
 			return;
 		}
-		toasts.show(nl.recipe.deleted(initial.name));
+		toasts.show(t.recipe.deleted(initial.name));
 		await goto(resolve('/(tabs)/recipes'));
 	}
 </script>
 
-<svelte:head><title>{initial?.name ?? nl.recipe.newTitle}</title></svelte:head>
+<svelte:head><title>{initial?.name ?? t.recipe.newTitle}</title></svelte:head>
 
 {#snippet removeIcon()}
 	<svg
@@ -261,7 +261,7 @@
 {#snippet usedInList()}
 	{#if data.usedIn.length}
 		<p class="used-in">
-			{nl.recipe.usedIn}:
+			{t.recipe.usedIn}:
 			{#each data.usedIn as parent, i (parent.id)}
 				{#if i},
 				{/if}<a href={resolve('/recipes/[id]', { id: String(parent.id) })}>{parent.name}</a>
@@ -274,24 +274,24 @@
 	<div class="top">
 		{#if initial}
 			<button type="button" class="back" onclick={() => history.back()}>
-				{nl.recipe.cancel}
+				{t.recipe.cancel}
 			</button>
 		{:else}
-			<a href={resolve('/(tabs)/recipes')} class="back">{nl.recipe.back}</a>
+			<a href={resolve('/(tabs)/recipes')} class="back">{t.recipe.back}</a>
 		{/if}
-		<button type="button" class="save" disabled={saving} onclick={save}>{nl.recipe.save}</button>
+		<button type="button" class="save" disabled={saving} onclick={save}>{t.recipe.save}</button>
 	</div>
 
-	<h1 class="visually-hidden">{initial?.name ?? nl.recipe.newTitle}</h1>
+	<h1 class="visually-hidden">{initial?.name ?? t.recipe.newTitle}</h1>
 	{#if forMeal && !initial}
 		<p class="for-meal">
-			{nl.recipe.forMeal(forMeal.title, forMeal.date ? dayLong(forMeal.date) : '')}
+			{t.recipe.forMeal(forMeal.title, forMeal.date ? dayLong(forMeal.date) : '')}
 		</p>
 	{/if}
 
 	<div class="name-row">
 		<label class="field name">
-			<span>{nl.recipe.name}</span>
+			<span>{t.recipe.name}</span>
 			<input
 				bind:value={name}
 				oninput={() => (nameError = false)}
@@ -301,11 +301,11 @@
 			/>
 		</label>
 		<div class="field">
-			<span id="servings-label">{nl.recipe.servings}</span>
+			<span id="servings-label">{t.recipe.servings}</span>
 			<div class="stepper" role="group" aria-labelledby="servings-label">
 				<button
 					type="button"
-					aria-label={nl.recipe.fewer}
+					aria-label={t.recipe.fewer}
 					disabled={(servings ?? 1) <= 1}
 					onclick={() => (servings = Math.max(1, (servings ?? 1) - 1))}
 				>
@@ -314,7 +314,7 @@
 				<span aria-live="polite">{servings ?? '–'}</span>
 				<button
 					type="button"
-					aria-label={nl.recipe.more}
+					aria-label={t.recipe.more}
 					onclick={() => (servings = Math.min(100, (servings ?? 0) + 1))}
 				>
 					+
@@ -322,26 +322,26 @@
 			</div>
 		</div>
 		<label class="field time">
-			<span>{nl.recipe.minutes}</span>
+			<span>{t.recipe.minutes}</span>
 			<span class="with-unit">
 				<input
 					bind:value={minutesText}
 					oninput={() => (minutesError = false)}
 					inputmode="numeric"
 					maxlength="5"
-					aria-label={nl.recipe.minutesLabel}
+					aria-label={t.recipe.minutesLabel}
 					aria-invalid={minutesError}
 				/>
-				<span aria-hidden="true">{nl.recipe.minutesUnit}</span>
+				<span aria-hidden="true">{t.recipe.minutesUnit}</span>
 			</span>
 		</label>
 	</div>
-	{#if nameError}<p id="name-error" class="error">{nl.recipe.nameRequired}</p>{/if}
+	{#if nameError}<p id="name-error" class="error">{t.recipe.nameRequired}</p>{/if}
 
 	<section>
 		<div class="head">
-			<h2>{nl.recipe.ingredients}</h2>
-			<span>{nl.recipe.optionalHint}</span>
+			<h2>{t.recipe.ingredients}</h2>
+			<span>{t.recipe.optionalHint}</span>
 		</div>
 		{#if rows.length}
 			<ul class="box">
@@ -352,16 +352,16 @@
 							bind:value={row.qtyText}
 							onchange={() => updateQty(row)}
 							aria-label={row.recipe
-								? nl.recipe.factorLabel(rowName(row))
-								: nl.recipe.amountLabel(rowName(row))}
-							title={row.recipe ? nl.recipe.factorHint : undefined}
+								? t.recipe.factorLabel(rowName(row))
+								: t.recipe.amountLabel(rowName(row))}
+							title={row.recipe ? t.recipe.factorHint : undefined}
 							aria-invalid={row.invalid}
 						/>
 						<span class="nm">
 							{rowName(row)}
-							{#if row.recipe}<span class="new">{nl.recipe.isRecipe}</span>
+							{#if row.recipe}<span class="new">{t.recipe.isRecipe}</span>
 							{:else if row.item && !('id' in row.item)}<span class="new">
-									{nl.recipe.isNew}
+									{t.recipe.isNew}
 								</span>{/if}
 						</span>
 						<button
@@ -369,15 +369,15 @@
 							class="opt"
 							role="switch"
 							aria-checked={row.optional}
-							aria-label={nl.recipe.optionalLabel(rowName(row))}
+							aria-label={t.recipe.optionalLabel(rowName(row))}
 							onclick={() => (row.optional = !row.optional)}
 						>
-							<span class="sw" class:on={row.optional}><span></span></span>{nl.recipe.optional}
+							<span class="sw" class:on={row.optional}><span></span></span>{t.recipe.optional}
 						</button>
 						<button
 							type="button"
 							class="rm"
-							aria-label={nl.recipe.removeIngredient(rowName(row))}
+							aria-label={t.recipe.removeIngredient(rowName(row))}
 							onclick={() => rows.splice(i, 1)}
 						>
 							{@render removeIcon()}
@@ -386,16 +386,16 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="empty">{nl.recipe.noIngredients}</p>
+			<p class="empty">{t.recipe.noIngredients}</p>
 		{/if}
 
 		<label class="adder">
-			<span class="visually-hidden">{nl.recipe.addIngredientLabel}</span>
+			<span class="visually-hidden">{t.recipe.addIngredientLabel}</span>
 			<textarea
 				bind:value={adding}
 				onkeydown={addFromInput}
 				rows="1"
-				placeholder="{nl.recipe.addIngredient} · {nl.recipe.addIngredientHint}"
+				placeholder="{t.recipe.addIngredient} · {t.recipe.addIngredientHint}"
 				autocomplete="off"
 				autocapitalize="off"
 				spellcheck="false"></textarea>
@@ -407,7 +407,7 @@
 				{/each}
 				{#each recipeSuggestions as s (s.item.id)}
 					<button type="button" class="is-recipe" onclick={() => pickRecipe(s.item)}>
-						{s.item.name} <small>{nl.recipe.isRecipe}</small>
+						{s.item.name} <small>{t.recipe.isRecipe}</small>
 					</button>
 				{/each}
 			</div>
@@ -415,13 +415,13 @@
 	</section>
 
 	<details>
-		<summary>{nl.recipe.instructions}</summary>
+		<summary>{t.recipe.instructions}</summary>
 		<label class="field">
-			<span>{nl.recipe.instructionsLabel}</span>
+			<span>{t.recipe.instructionsLabel}</span>
 			<textarea bind:value={instructions} rows="8"></textarea>
 		</label>
 		{#if initial?.originalText}
-			<h3>{nl.recipe.originalText}</h3>
+			<h3>{t.recipe.originalText}</h3>
 			<pre>{initial.originalText}</pre>
 		{/if}
 	</details>
@@ -434,20 +434,20 @@
 			aria-checked={shared}
 			onclick={() => (shared = !shared)}
 		>
-			<span class="label">{nl.recipe.share}</span>
+			<span class="label">{t.recipe.share}</span>
 			<span class="sw" class:on={shared}><span></span></span>
 		</button>
-		<p class="hint">{nl.recipe.shareHint}</p>
+		<p class="hint">{t.recipe.shareHint}</p>
 		{#if shared}
 			<label class="field">
-				<span>{nl.recipe.shareAuthor}</span>
+				<span>{t.recipe.shareAuthor}</span>
 				<input bind:value={author} maxlength="60" autocomplete="off" />
 			</label>
-			{#if rows.some((r) => r.recipe)}<p class="hint">{nl.recipe.shareSubs}</p>{/if}
+			{#if rows.some((r) => r.recipe)}<p class="hint">{t.recipe.shareSubs}</p>{/if}
 		{/if}
 		{#if initialShare}
 			<a href={resolve('/public/[id]', { id: String(initialShare.publicId) })}>
-				{nl.recipe.shareView}
+				{t.recipe.shareView}
 			</a>
 		{/if}
 	</div>
@@ -455,7 +455,7 @@
 	{@render usedInList()}
 
 	{#if initial}
-		<button type="button" class="delete" onclick={remove}>{nl.recipe.delete}</button>
+		<button type="button" class="delete" onclick={remove}>{t.recipe.delete}</button>
 	{/if}
 </main>
 

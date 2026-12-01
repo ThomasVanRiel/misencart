@@ -6,7 +6,7 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { sync } from '#lib/client/sync.svelte.ts';
 import { toasts } from '#lib/client/toast.svelte.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import { newMutationId } from '#lib/mutations.ts';
 import { dayLong, type IsoDate } from '#lib/week.ts';
 
@@ -19,7 +19,7 @@ export async function planAndCheck(recipeId: number): Promise<void> {
 	if (result?.ok && 'mealId' in result.result) {
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved route + query string
 		await goto(`${resolve('/check')}?undo=${result.result.mealId}`);
-	} else toasts.show(nl.common.failed);
+	} else toasts.show(t.common.failed);
 }
 
 /** "Op het menu zetten": on the week for a day; its ingredients wait on Nakijken. */
@@ -34,11 +34,11 @@ export async function planOnDay(
 		date
 	});
 	if (!result?.ok) {
-		toasts.show(nl.common.failed);
+		toasts.show(t.common.failed);
 		return;
 	}
-	const message = nl.week.planned(recipe.name, dayLong(date));
+	const message = t.week.planned(recipe.name, dayLong(date));
 	if (recipe.hasIngredients)
-		toasts.show(message, { label: nl.week.checkNow, run: () => void goto(resolve('/check')) });
+		toasts.show(message, { label: t.week.checkNow, run: () => void goto(resolve('/check')) });
 	else toasts.show(message);
 }

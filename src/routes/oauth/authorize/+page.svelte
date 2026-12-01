@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -10,62 +10,62 @@
 	const action = (name: string) => `${page.url.search}&/${name}`;
 </script>
 
-<svelte:head><title>{nl.oauth.title}</title></svelte:head>
+<svelte:head><title>{t.oauth.title}</title></svelte:head>
 
 <main>
 	{#if data.invalid}
-		<h1>{nl.oauth.invalidTitle}</h1>
-		<p class="muted">{nl.oauth.invalid}</p>
+		<h1>{t.oauth.invalidTitle}</h1>
+		<p class="muted">{t.oauth.invalid}</p>
 	{:else}
-		<h1>{nl.oauth.title}</h1>
+		<h1>{t.oauth.title}</h1>
 		<p>
-			{nl.oauth.intro(data.client ?? nl.oauth.defaultClient, data.family)}
+			{t.oauth.intro(data.client ?? t.oauth.defaultClient, data.family)}
 		</p>
 
 		<aside class="honest">
-			<h2>{nl.connections.honestTitle}</h2>
-			<p>{nl.connections.honestText}</p>
+			<h2>{t.connections.honestTitle}</h2>
+			<p>{t.connections.honestText}</p>
 		</aside>
 
 		<form class="box" method="POST" action={action('approve')}>
 			<label>
-				<span>{nl.oauth.label}</span>
+				<span>{t.oauth.label}</span>
 				<input
 					name="label"
 					maxlength={data.maxLabel}
 					autocomplete="off"
-					value={data.client ?? nl.oauth.defaultLabel}
+					value={data.client ?? t.oauth.defaultLabel}
 					aria-describedby="label-hint"
 				/>
-				<span class="s" id="label-hint">{nl.oauth.labelHint}</span>
+				<span class="s" id="label-hint">{t.oauth.labelHint}</span>
 			</label>
 			<label>
-				<span>{nl.connections.member}</span>
+				<span>{t.connections.member}</span>
 				<select name="member" aria-describedby="member-hint">
 					{#each data.members as m (m.id)}
 						<option value={m.id} selected={m.id === data.me}>{m.name}</option>
 					{/each}
 				</select>
-				<span class="s" id="member-hint">{nl.connections.memberHint}</span>
+				<span class="s" id="member-hint">{t.connections.memberHint}</span>
 			</label>
 			<fieldset>
-				<legend>{nl.connections.scope}</legend>
+				<legend>{t.connections.scope}</legend>
 				{#each SCOPES as s (s)}
 					<label class="radio">
 						<input type="radio" name="scope" value={s} checked={s === data.scope} />
 						<span class="t">
-							{nl.connections.scopes[s]}
-							<span class="s">{nl.connections.scopeHints[s]}</span>
+							{t.connections.scopes[s]}
+							<span class="s">{t.connections.scopeHints[s]}</span>
 						</span>
 					</label>
 				{/each}
 			</fieldset>
 			{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
-			<p class="s">{nl.oauth.returnTo(data.returnHost)}</p>
-			<button class="primary">{nl.oauth.allow}</button>
+			<p class="s">{t.oauth.returnTo(data.returnHost)}</p>
+			<button class="primary">{t.oauth.allow}</button>
 		</form>
 		<form method="POST" action={action('deny')}>
-			<button class="secondary">{nl.oauth.deny}</button>
+			<button class="secondary">{t.oauth.deny}</button>
 		</form>
 	{/if}
 </main>

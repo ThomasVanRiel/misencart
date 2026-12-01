@@ -2,6 +2,8 @@
 declare global {
 	namespace App {
 		interface Locals {
+			/** the device's UI language (hooks.server.ts) */
+			locale: import('#lib/i18n/index.ts').Locale;
 			session: import('#lib/server/auth/sessions.ts').SessionInfo | null;
 			/** the signed-in device's family, and its database */
 			household: import('#lib/server/system/schema.ts').Household | null;

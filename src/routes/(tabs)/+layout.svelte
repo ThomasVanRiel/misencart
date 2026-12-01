@@ -19,7 +19,7 @@
 	import EntrySheet from '#lib/components/EntrySheet.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import { applyPending } from '#lib/optimistic.ts';
 	import type { Qty } from '#lib/quantity.ts';
@@ -50,7 +50,7 @@
 
 	async function send(...mutations: Mutation[]) {
 		const results = await sync.send(...mutations);
-		if (results.some((r) => !r.ok)) toasts.show(nl.common.failed);
+		if (results.some((r) => !r.ok)) toasts.show(t.common.failed);
 		return results;
 	}
 
@@ -82,16 +82,16 @@
 		}));
 		void send(...mutations);
 
-		const listName = nl.list.kind[activeList.kind];
+		const listName = t.list.kind[activeList.kind];
 		const first = 'id' in requests[0].item ? requests[0].item.name : requests[0].line.name;
 		const message =
 			requests.length > 1
-				? nl.add.addedMany(requests.length)
+				? t.add.addedMany(requests.length)
 				: activeList.kind === 'weekly'
-					? nl.add.added(first)
-					: nl.add.addedTo(first, listName);
+					? t.add.added(first)
+					: t.add.addedTo(first, listName);
 		toasts.show(message, {
-			label: nl.common.undo,
+			label: t.common.undo,
 			run: () =>
 				void send(
 					...mutations.map((m) => ({
@@ -114,8 +114,8 @@
 		const entryId = await confirmedId(entry);
 		if (!entryId) return;
 		void send({ id: newMutationId(), type: 'tick', entryId });
-		toasts.show(nl.list.ticked(entry.name), {
-			label: nl.common.undo,
+		toasts.show(t.list.ticked(entry.name), {
+			label: t.common.undo,
 			run: () => void send({ id: newMutationId(), type: 'untick', entryId })
 		});
 	}
@@ -188,8 +188,8 @@
 		if (!entryId) return;
 		void send({ id: newMutationId(), type: 'remove', entryId });
 		if (page.state.sheet === 'entry') closeSheet();
-		toasts.show(nl.entry.removed(entry.name), {
-			label: nl.common.undo,
+		toasts.show(t.entry.removed(entry.name), {
+			label: t.common.undo,
 			run: () =>
 				void send({
 					id: newMutationId(),
@@ -277,7 +277,7 @@
 		/>
 	{/if}
 	{#if !sync.online && !shopping}
-		<p class="offline" role="status">{nl.common.offline}</p>
+		<p class="offline" role="status">{t.common.offline}</p>
 	{/if}
 
 	<!-- One wrapper either way: switching branches would re-mount the page during navigation. -->
@@ -328,10 +328,10 @@
 			ondone={closeSheet}
 		>
 			{#snippet back()}
-				<button type="button" class="panel-close" onclick={closeSheet}>{nl.desk.close}</button>
+				<button type="button" class="panel-close" onclick={closeSheet}>{t.desk.close}</button>
 			{/snippet}
 			{#snippet nothing()}
-				<button type="button" class="panel-done" onclick={closeSheet}>{nl.desk.close}</button>
+				<button type="button" class="panel-done" onclick={closeSheet}>{t.desk.close}</button>
 			{/snippet}
 		</CheckPanel>
 	</SidePanel>

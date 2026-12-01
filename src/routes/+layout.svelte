@@ -5,14 +5,14 @@
 	import '@fontsource/gloock/400.css';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
-	<title>{nl.appName}</title>
+	<title>{t.appName}</title>
 	<link rel="icon" href={favicon} />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

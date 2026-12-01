@@ -19,7 +19,7 @@ import {
 	listHouseholds,
 	useInvite
 } from '#lib/server/system/households.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -44,12 +44,12 @@ export const load: PageServerLoad = ({ url }) => {
 export const actions: Actions = {
 	default: async ({ request, cookies, url, getClientAddress }) => {
 		const m = mode(url);
-		if (m.kind === 'none') return fail(400, { family: '', name: '', error: nl.auth.inviteInvalid });
+		if (m.kind === 'none') return fail(400, { family: '', name: '', error: t.auth.inviteInvalid });
 
 		const ip = getClientAddress();
 		const wait = pinLimiter.retryAfter(ip);
 		if (wait > 0)
-			return fail(429, { family: '', name: '', error: nl.auth.locked(Math.ceil(wait / 60_000)) });
+			return fail(429, { family: '', name: '', error: t.auth.locked(Math.ceil(wait / 60_000)) });
 
 		const form = await request.formData();
 		const family = formString(form, 'family').trim();
@@ -60,24 +60,24 @@ export const actions: Actions = {
 
 		if (m.kind === 'first' && !checkSetupCode(formString(form, 'code'), getSetupCode(SETUP_CODE))) {
 			pinLimiter.fail(ip);
-			return fail(400, { ...keep, error: nl.auth.wrongSetupCode });
+			return fail(400, { ...keep, error: t.auth.wrongSetupCode });
 		}
-		if (!family) return fail(400, { ...keep, error: nl.auth.familyRequired });
+		if (!family) return fail(400, { ...keep, error: t.auth.familyRequired });
 		const invalid = validatePin(pin);
 		if (invalid) {
 			return fail(400, {
 				...keep,
-				error: invalid === 'too_short' ? nl.auth.pinTooShort : nl.auth.pinTooLong
+				error: invalid === 'too_short' ? t.auth.pinTooShort : t.auth.pinTooLong
 			});
 		}
-		if (pin !== repeat) return fail(400, { ...keep, error: nl.auth.pinMismatch });
-		if (!name) return fail(400, { ...keep, error: nl.auth.nameRequired });
+		if (pin !== repeat) return fail(400, { ...keep, error: t.auth.pinMismatch });
+		if (!name) return fail(400, { ...keep, error: t.auth.nameRequired });
 
 		let household;
 		try {
 			household = createHousehold(getSystem(), DATA_DIR, family, { isAdmin: m.kind === 'first' });
 		} catch (e) {
-			if (e instanceof HouseholdError) return fail(400, { ...keep, error: nl.auth.familyTaken });
+			if (e instanceof HouseholdError) return fail(400, { ...keep, error: t.auth.familyTaken });
 			throw e;
 		}
 		if (m.kind === 'invite') useInvite(getSystem(), m.inviteId, household.id);

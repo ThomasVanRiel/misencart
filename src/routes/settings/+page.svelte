@@ -3,15 +3,22 @@
 	import { resolve } from '$app/paths';
 	import { getTheme, setTheme, type ThemePick } from '#lib/client/theme.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import {
+		currentLocale,
+		LOCALE_COOKIE,
+		LOCALE_NAMES,
+		LOCALES,
+		t,
+		type Locale
+	} from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const themes: [ThemePick, string][] = [
-		['auto', nl.settings.themeAuto],
-		['light', nl.settings.themeLight],
-		['dark', nl.settings.themeDark]
+		['auto', t.settings.themeAuto],
+		['light', t.settings.themeLight],
+		['dark', t.settings.themeDark]
 	];
 	let theme = $state<ThemePick>('auto');
 	onMount(() => (theme = getTheme()));
@@ -20,23 +27,50 @@
 		theme = pick;
 		setTheme(pick);
 	}
+
+	const locale = currentLocale();
+
+	/** A device preference like the theme, but the server renders with it: a cookie, then reload. */
+	function pickLocale(pick: Locale) {
+		if (pick === locale) return;
+		const secure = location.protocol === 'https:' ? '; Secure' : '';
+		document.cookie = `${LOCALE_COOKIE}=${pick}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+		navigator.serviceWorker?.controller?.postMessage({ type: 'clear-pages' });
+		location.reload();
+	}
 </script>
 
-<svelte:head><title>{nl.settings.title}</title></svelte:head>
+<svelte:head><title>{t.settings.title}</title></svelte:head>
 
 <main>
-	<BackLink href={resolve('/(tabs)')} parents={['(tabs)']} toMain label={nl.settings.back} />
-	<h1>{nl.settings.title}</h1>
+	<BackLink href={resolve('/(tabs)')} parents={['(tabs)']} toMain label={t.settings.back} />
+	<h1>{t.settings.title}</h1>
 
 	<section>
-		<h2>{nl.settings.device}</h2>
+		<h2>{t.settings.device}</h2>
 		<div class="box">
 			<a class="row" href={resolve('/who')}>
-				<span class="t">{nl.settings.youAre(data.me ?? '')}</span>
-				<span class="go">{nl.settings.change} ›</span>
+				<span class="t">{t.settings.youAre(data.me ?? '')}</span>
+				<span class="go">{t.settings.change} ›</span>
 			</a>
 			<div class="row static theme">
-				<span class="t" id="theme-label">{nl.settings.theme}</span>
+				<span class="t" id="language-label">{t.settings.language}</span>
+				<div class="segmented" role="radiogroup" aria-labelledby="language-label">
+					{#each LOCALES as value (value)}
+						<button
+							type="button"
+							role="radio"
+							lang={value}
+							aria-checked={locale === value}
+							onclick={() => pickLocale(value)}
+						>
+							{LOCALE_NAMES[value]}
+						</button>
+					{/each}
+				</div>
+			</div>
+			<div class="row static theme">
+				<span class="t" id="theme-label">{t.settings.theme}</span>
 				<div class="segmented" role="radiogroup" aria-labelledby="theme-label">
 					{#each themes as [value, label] (value)}
 						<button
@@ -54,22 +88,22 @@
 	</section>
 
 	<section>
-		<h2>{nl.settings.family}</h2>
+		<h2>{t.settings.family}</h2>
 		<div class="box">
 			<div class="row static"><span class="t"><b>{data.family}</b></span></div>
 			<a class="row" href={resolve('/products')}>
 				<span class="t">
-					{nl.settings.products}<span class="s">{nl.settings.productsHint}</span>
+					{t.settings.products}<span class="s">{t.settings.productsHint}</span>
 				</span>
 				<span class="go">›</span>
 			</a>
 			<a class="row" href={resolve('/cards')}>
-				<span class="t">{nl.settings.cards}<span class="s">{nl.settings.cardsHint}</span></span>
+				<span class="t">{t.settings.cards}<span class="s">{t.settings.cardsHint}</span></span>
 				<span class="go">›</span>
 			</a>
 			<a class="row" href={resolve('/connections')}>
 				<span class="t">
-					{nl.settings.connections}<span class="s">{nl.settings.connectionsHint}</span>
+					{t.settings.connections}<span class="s">{t.settings.connectionsHint}</span>
 				</span>
 				<span class="go">›</span>
 			</a>
@@ -81,7 +115,7 @@
 		action="/who?/logout"
 		onsubmit={() => navigator.serviceWorker?.controller?.postMessage({ type: 'clear-pages' })}
 	>
-		<button class="logout">{nl.settings.logout}</button>
+		<button class="logout">{t.settings.logout}</button>
 	</form>
 </main>
 

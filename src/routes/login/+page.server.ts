@@ -6,7 +6,7 @@ import { createSession, getPinHash } from '#lib/server/auth/sessions.ts';
 import { dbFor, getSystem } from '#lib/server/db/index.ts';
 import { formString } from '#lib/server/form.ts';
 import { findHouseholdByName, listHouseholds } from '#lib/server/system/households.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Compared against for unknown family names, so timing doesn't reveal which families exist. */
@@ -32,7 +32,7 @@ export const actions: Actions = {
 			pinLimiter.retryAfter(ip),
 			familyKey ? pinLimiter.retryAfter(familyKey) : 0
 		);
-		if (wait > 0) return fail(429, { ...keep, error: nl.auth.locked(Math.ceil(wait / 60_000)) });
+		if (wait > 0) return fail(429, { ...keep, error: t.auth.locked(Math.ceil(wait / 60_000)) });
 
 		const db = household ? dbFor(household) : null;
 		const stored = db ? getPinHash(db) : undefined;
@@ -49,7 +49,7 @@ export const actions: Actions = {
 			);
 			return fail(locked ? 429 : 400, {
 				...keep,
-				error: locked ? nl.auth.locked(Math.ceil(locked / 60_000)) : nl.auth.wrongFamilyOrPin
+				error: locked ? t.auth.locked(Math.ceil(locked / 60_000)) : t.auth.wrongFamilyOrPin
 			});
 		}
 

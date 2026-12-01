@@ -16,7 +16,7 @@
 	import ListPanel from '#lib/components/ListPanel.svelte';
 	import MealSheet from '#lib/components/MealSheet.svelte';
 	import PerishableSheet from '#lib/components/PerishableSheet.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import type { MealView } from '#lib/types.ts';
 	import {
@@ -79,7 +79,7 @@
 
 	async function send(m: Mutation) {
 		const [result] = await sync.send(m);
-		if (!result?.ok) toasts.show(nl.common.failed);
+		if (!result?.ok) toasts.show(t.common.failed);
 		return result;
 	}
 
@@ -87,7 +87,7 @@
 		if (meal.date === date) return;
 		overrides[meal.id] = { ...overrides[meal.id], date };
 		void send({ id: newMutationId(), type: 'move_meal', mealId: meal.id, date });
-		toasts.show(nl.week.moved(meal.title, dayLong(date)));
+		toasts.show(t.week.moved(meal.title, dayLong(date)));
 	}
 
 	function mark(meal: MealView, status: MealView['status']) {
@@ -99,14 +99,14 @@
 		history.back();
 		const result = await send({ id: newMutationId(), type: 'link_meal_recipe', mealId, recipeId });
 		const recipe = app.view().recipes.find((r) => r.id === recipeId);
-		if (result?.ok && recipe) toasts.show(nl.week.mealSheet.linked(recipe.name));
+		if (result?.ok && recipe) toasts.show(t.week.mealSheet.linked(recipe.name));
 	}
 
 	function remove(meal: MealView) {
 		overrides[meal.id] = { removed: true };
 		history.back();
 		void send({ id: newMutationId(), type: 'remove_meal', mealId: meal.id });
-		toasts.show(nl.week.mealSheet.removed(meal.title));
+		toasts.show(t.week.mealSheet.removed(meal.title));
 	}
 
 	async function addMeal(date: IsoDate, meal: { recipeId: number } | { title: string }) {
@@ -121,14 +121,14 @@
 			'recipeId' in meal ? app.view().recipes.find((r) => r.id === meal.recipeId) : undefined;
 		if (recipe && recipe.ingredientCount > 0) {
 			// ingredients reach the list after checking: offer that right away
-			toasts.show(nl.week.planned(title, dayLong(date)), {
-				label: nl.week.checkNow,
+			toasts.show(t.week.planned(title, dayLong(date)), {
+				label: t.week.checkNow,
 				run: () => void app.openCheck()
 			});
 		} else if (!recipe) {
-			toasts.show(nl.week.plannedFree(title, dayLong(date)));
+			toasts.show(t.week.plannedFree(title, dayLong(date)));
 		} else {
-			toasts.show(nl.week.planned(title, dayLong(date)));
+			toasts.show(t.week.planned(title, dayLong(date)));
 		}
 	}
 
@@ -171,9 +171,9 @@
 		return [
 			meal.addedById !== data.memberId ? meal.addedBy : null,
 			meal.toCheck
-				? nl.week.toCheck
+				? t.week.toCheck
 				: meal.ingredientCount
-					? nl.week.ingredients(meal.ingredientCount)
+					? t.week.ingredients(meal.ingredientCount)
 					: null
 		]
 			.filter(Boolean)
@@ -181,21 +181,21 @@
 	}
 
 	function sub(meal: MealView): { text: string; warn: boolean } {
-		if (meal.status === 'made') return { text: nl.week.made, warn: false };
-		if (meal.status === 'skipped') return { text: nl.week.skipped, warn: false };
+		if (meal.status === 'made') return { text: t.week.made, warn: false };
+		if (meal.status === 'skipped') return { text: t.week.skipped, warn: false };
 		const e = meal.expiry;
 		if (!e) return { text: '', warn: false };
 		const day = dayShort(e.date);
 		if (e.late && meal.date)
 			return {
-				text: nl.week.expiryLate(e.itemName, day, daysBetween(e.date, meal.date)),
+				text: t.week.expiryLate(e.itemName, day, daysBetween(e.date, meal.date)),
 				warn: true
 			};
 		return {
 			text:
 				e.kind === 'use_by'
-					? nl.week.expiryUseBy(e.itemName.toLowerCase(), day)
-					: nl.week.expiryBestBefore(e.itemName, day),
+					? t.week.expiryUseBy(e.itemName.toLowerCase(), day)
+					: t.week.expiryBestBefore(e.itemName, day),
 			warn: false
 		};
 	}
@@ -236,7 +236,7 @@
 			<DayBadge
 				label={dayLabel}
 				today={isToday}
-				addLabel={nl.week.addMealTo(dayLong(addDate))}
+				addLabel={t.week.addMealTo(dayLong(addDate))}
 				onadd={() => void pushState('', { sheet: 'addMeal', date: addDate })}
 			/>
 		{:else if dayLabel}
@@ -247,14 +247,14 @@
 		<button
 			type="button"
 			class="meal"
-			aria-label={nl.week.open(meal.title)}
+			aria-label={t.week.open(meal.title)}
 			onclick={() => void pushState('', { sheet: 'meal', mealId: meal.id })}
 		>
 			<span class="title"><RecipeIcon icon={mealIcon(meal)} size={18} />{meal.title}</span>
 			{#if isToday || sub(meal).text}
 				{@const info = sub(meal)}
 				<span class="sub" class:warn={info.warn}>
-					{#if isToday}<b>{nl.week.today}</b>{/if}{#if isToday && info.text}&nbsp;·
+					{#if isToday}<b>{t.week.today}</b>{/if}{#if isToday && info.text}&nbsp;·
 					{/if}{info.text}
 				</span>
 			{/if}
@@ -265,7 +265,7 @@
 				<button
 					type="button"
 					class="mark made"
-					aria-label={nl.week.markMade(meal.title)}
+					aria-label={t.week.markMade(meal.title)}
 					onclick={() => mark(meal, 'made')}
 				>
 					<svg
@@ -285,7 +285,7 @@
 				<button
 					type="button"
 					class="mark skip"
-					aria-label={nl.week.markSkipped(meal.title)}
+					aria-label={t.week.markSkipped(meal.title)}
 					onclick={() => mark(meal, 'skipped')}
 				>
 					<svg
@@ -307,7 +307,7 @@
 			<button
 				type="button"
 				class="handle"
-				aria-label={nl.week.drag(meal.title)}
+				aria-label={t.week.drag(meal.title)}
 				onpointerdown={(e) => dragStart(e, meal)}
 				onpointermove={dragMove}
 				onpointerup={dragEnd}
@@ -332,16 +332,16 @@
 {#snippet week()}
 	<header>
 		<div>
-			<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
-			<h1>{nl.week.title}</h1>
+			<p class="kicker">{t.week.heading(data.week.week, weekRange(data.week.monday))}</p>
+			<h1>{t.week.title}</h1>
 		</div>
 		<AccountButton name={page.data.me ?? null} />
 	</header>
 
 	{#if carryOver.length}
 		<section class="carry">
-			<h2>{nl.week.carryOver}</h2>
-			<p class="hint">{nl.week.carryOverHint}</p>
+			<h2>{t.week.carryOver}</h2>
+			<p class="hint">{t.week.carryOverHint}</p>
 			<div class="box">
 				{#each carryOver as meal (meal.id)}
 					{@render mealRow(meal, dayShort(meal.date!), false, true)}
@@ -350,7 +350,7 @@
 		</section>
 	{/if}
 
-	<ul class="box days" aria-label={nl.week.days}>
+	<ul class="box days" aria-label={t.week.days}>
 		{#each days as day (day.date)}
 			{@const isToday = day.date === data.week.today}
 			{@const past = day.date <= data.week.today}
@@ -378,18 +378,18 @@
 						<button
 							type="button"
 							class="add"
-							aria-label={nl.week.addMealTo(dayLong(day.date))}
+							aria-label={t.week.addMealTo(dayLong(day.date))}
 							onclick={() => void pushState('', { sheet: 'addMeal', date: day.date })}
 						>
 							<DayBadge label={dayShort(day.date)} today={isToday} empty />
-							{nl.week.addMeal}
+							{t.week.addMeal}
 						</button>
 					</div>
 				{/if}
 				{#if libraryDrag.item && libraryDrag.isOver({ day: day.date })}
 					<!-- an overlay, not a replacement: the element under the pointer must stay -->
 					<span class="drop-here" aria-hidden="true">
-						{nl.desk.dropHere(libraryDrag.item.name)}
+						{t.desk.dropHere(libraryDrag.item.name)}
 					</span>
 				{/if}
 			</li>
@@ -398,24 +398,24 @@
 	{#if suggestion && suggestedMeal}
 		<div class="suggest-move" role="status">
 			<span>
-				<b>{nl.week.moveTitle(suggestion.title, dayLong(suggestion.date))}</b>
+				<b>{t.week.moveTitle(suggestion.title, dayLong(suggestion.date))}</b>
 				<span>
-					{nl.week.moveText(
+					{t.week.moveText(
 						suggestion.itemName,
 						dayLong(suggestion.date).replace(/^./, (c) => c.toUpperCase())
 					)}
 				</span>
 			</span>
 			<button type="button" onclick={() => move(suggestedMeal, suggestion.date)}>
-				{nl.week.moveButton}
+				{t.week.moveButton}
 			</button>
 		</div>
 	{/if}
-	<p class="hint">{nl.week.hint}</p>
+	<p class="hint">{t.week.hint}</p>
 
 	<section>
-		<h2>{nl.week.perishables}</h2>
-		<p class="hint sec">{nl.week.perishablesHint}</p>
+		<h2>{t.week.perishables}</h2>
+		<p class="hint sec">{t.week.perishablesHint}</p>
 		{#if data.week.perishables.length}
 			<ul class="box perishables">
 				{#each data.week.perishables as p (p.itemId)}
@@ -423,16 +423,16 @@
 					<li>
 						<button
 							type="button"
-							aria-label={nl.week.editPerishable(p.name)}
+							aria-label={t.week.editPerishable(p.name)}
 							onclick={() => void pushState('', { sheet: 'perishable', itemId: p.itemId })}
 						>
 							<span class="title">{p.name}</span>
 							<span class="when" class:warn={urgent}>
 								{p.date < data.week.today
-									? nl.week.expired
+									? t.week.expired
 									: p.kind === 'use_by'
-										? nl.week.useByShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)
-										: nl.week.bestBeforeShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)}
+										? t.week.useByShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)
+										: t.week.bestBeforeShort(`${dayShort(p.date)} ${dayMonth(p.date)}`)}
 							</span>
 						</button>
 					</li>
@@ -444,22 +444,22 @@
 			class="add-perishable"
 			onclick={() => void pushState('', { sheet: 'perishable' })}
 		>
-			{nl.week.addPerishable}
+			{t.week.addPerishable}
 		</button>
 	</section>
 
 	{#if data.week.suggestions.length && !wide.current}
 		<section>
-			<h2>{nl.week.suggestions}</h2>
+			<h2>{t.week.suggestions}</h2>
 			<div class="chips">
 				{#each data.week.suggestions as s (s.recipeId)}
 					<button
 						type="button"
 						class="chip"
-						aria-label={nl.week.suggestLabel(s.name, s.weeks)}
+						aria-label={t.week.suggestLabel(s.name, s.weeks)}
 						onclick={() => void addMeal(firstFreeDay(), { recipeId: s.recipeId })}
 					>
-						{s.name} <span>{nl.week.weeksAgo(s.weeks)}</span>
+						{s.name} <span>{t.week.weeksAgo(s.weeks)}</span>
 					</button>
 				{/each}
 			</div>
@@ -470,8 +470,8 @@
 		<div class="cta">
 			<a class="primary" href={resolve('/check')} onclick={app.checkLink}>
 				{pending.meals.length === 1
-					? nl.week.checkOne(pending.meals[0].title, pending.items)
-					: nl.week.checkMany(pending.items)}
+					? t.week.checkOne(pending.meals[0].title, pending.items)
+					: t.week.checkMany(pending.items)}
 			</a>
 		</div>
 	{/if}
@@ -479,7 +479,7 @@
 
 {#if wide.current}
 	<div class="desk">
-		<section class="col side" aria-label={nl.desk.library}>
+		<section class="col side" aria-label={t.desk.library}>
 			<Library
 				suggestions={data.week.suggestions}
 				onplan={(recipeId: number) => void addMeal(firstFreeDay(), { recipeId })}
@@ -488,7 +488,7 @@
 		<div class="col main">
 			{@render week()}
 		</div>
-		<section class="col side" aria-label={nl.list.title}>
+		<section class="col side" aria-label={t.list.title}>
 			<ListPanel desk />
 		</section>
 	</div>
@@ -522,7 +522,7 @@
 		: undefined}
 	catalog={app.view().catalog}
 	today={data.week.today}
-	sub={perishableFor ? nl.week.addSheet.linkSub(perishableFor.title) : undefined}
+	sub={perishableFor ? t.week.addSheet.linkSub(perishableFor.title) : undefined}
 	onclose={() => history.back()}
 	onsave={(
 		item: { itemId: number } | { name: string },

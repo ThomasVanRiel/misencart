@@ -111,6 +111,7 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Headings in Gloock (Inter stays for everything else); a slim gingham band with a scalloped hem on the main screens
 - [x] Dark mode ("Charcoal") following the device setting; colours only through tokens, green fills unchanged, green text lighter
 - [x] _Weergave_ per device in Instellingen: Automatisch / Licht / Donker
+- [x] _Taal_ per device in Instellingen: Nederlands / English / Français (`en.ts`, `fr.ts`)
 - [x] Week: round day badges; tap one (small + on its rim) to add a meal to that day; dashed badge on empty days; "Zichtbaar voor het gezin" removed
 - [x] Recipe icons (Lucide) on a colour dot: chosen from the name by Dutch keywords (`src/lib/recipe-icons.ts`), optional pick per recipe on its page (`set_recipe_icon` mutation + event); shown on the week, recipe tiles (coloured by the icon's family) and the desk library
 - [x] More recipe icons (47: noodles/rice, broccoli, beans, cheese, sweets… plus custom pasta, sauce, tomato, potato, fries, mushroom, pepper, onion), grouped in the picker; dish words win in compounds

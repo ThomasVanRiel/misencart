@@ -24,6 +24,8 @@ import { isCrossSiteForm } from '#lib/server/csrf.ts';
 import { mcpChallenge, wellKnown } from '#lib/server/auth/oauth.ts';
 import { households, type Household } from '#lib/server/system/schema.ts';
 import { eq } from 'drizzle-orm';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, pickLocale } from '#lib/i18n/index.ts';
+import { withLocale } from '#lib/server/i18n.ts';
 
 export const init: ServerInit = () => {
 	const all = prepareAll();
@@ -87,7 +89,29 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 	return null;
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
+/**
+ * Every request runs in the device's language (cookie, else Accept-Language), which `t` reads;
+ * pages carry it in <html lang> for the browser. Agents and voice assistants get Dutch, the
+ * language of the family's product names.
+ */
+export const handle: Handle = ({ event, resolve }) => {
+	const locale = TOKEN_PATHS.has(event.url.pathname)
+		? DEFAULT_LOCALE
+		: pickLocale(event.cookies.get(LOCALE_COOKIE), event.request.headers.get('accept-language'));
+	event.locals.locale = locale;
+	return withLocale(locale, () =>
+		handleRequest({
+			event,
+			resolve: (e, opts) =>
+				resolve(e, {
+					...opts,
+					transformPageChunk: ({ html }) => html.replace('%lang%', locale)
+				})
+		})
+	);
+};
+
+const handleRequest: Handle = async ({ event, resolve }) => {
 	event.locals.session = null;
 	event.locals.household = null;
 	event.locals.db = null;

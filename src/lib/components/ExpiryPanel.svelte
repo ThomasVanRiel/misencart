@@ -1,6 +1,6 @@
 <!-- Optional date for a product in shop mode: quick day chips, any date, and the kind of date. -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EntryView } from '#lib/types.ts';
 	import DayWheel from './DayWheel.svelte';
 	import type { IsoDate } from '#lib/week.ts';
@@ -29,11 +29,11 @@
 </script>
 
 <div class="panel">
-	<span class="ask">{asked ? nl.shop.expiryAskWhy : nl.shop.expiryAsk}</span>
+	<span class="ask">{asked ? t.shop.expiryAskWhy : t.shop.expiryAsk}</span>
 	<DayWheel
 		from={today}
 		value={current}
-		label={nl.shop.expiryDateLabel(entry.name)}
+		label={t.shop.expiryDateLabel(entry.name)}
 		onchange={(date: IsoDate) => onset(date, kind)}
 	/>
 	<div class="chips">
@@ -43,7 +43,7 @@
 			aria-pressed={kind === 'use_by'}
 			onclick={() => setKind('use_by')}
 		>
-			{nl.shop.useBy}
+			{t.shop.useBy}
 		</button>
 		<button
 			type="button"
@@ -51,14 +51,14 @@
 			aria-pressed={kind === 'best_before'}
 			onclick={() => setKind('best_before')}
 		>
-			{nl.shop.bestBefore}
+			{t.shop.bestBefore}
 		</button>
 		{#if current}
 			<button type="button" class="small clear" onclick={() => onset(null, kind)}>
-				{nl.shop.expiryClear}
+				{t.shop.expiryClear}
 			</button>
 		{/if}
-		<button type="button" class="small close" onclick={onclose}>{nl.shop.expiryClose}</button>
+		<button type="button" class="small close" onclick={onclose}>{t.shop.expiryClose}</button>
 	</div>
 </div>
 

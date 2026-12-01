@@ -8,7 +8,7 @@ import {
 } from '#lib/server/auth/members.ts';
 import { deleteSession, setSessionMember } from '#lib/server/auth/sessions.ts';
 import { formString } from '#lib/server/form.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Signed in (member may still be unknown), or back to the login. */
@@ -27,14 +27,14 @@ export const actions: Actions = {
 		const { session, db } = signedIn(locals);
 		const id = Number(formString(await request.formData(), 'member'));
 		if (!Number.isSafeInteger(id) || !memberExists(db, id))
-			return fail(400, { error: nl.common.failed });
+			return fail(400, { error: t.common.failed });
 		setSessionMember(db, session.id, id);
 		redirect(303, takeNext(cookies) ?? '/');
 	},
 	create: async ({ request, locals, cookies }) => {
 		const { session, db } = signedIn(locals);
 		const name = formString(await request.formData(), 'name').trim();
-		if (!name || name.length > MAX_MEMBER_NAME) return fail(400, { error: nl.auth.nameRequired });
+		if (!name || name.length > MAX_MEMBER_NAME) return fail(400, { error: t.auth.nameRequired });
 		setSessionMember(db, session.id, findOrCreateMember(db, name));
 		redirect(303, takeNext(cookies) ?? '/');
 	},

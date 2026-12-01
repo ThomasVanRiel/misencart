@@ -5,7 +5,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { relativeTime } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -24,95 +24,95 @@
 	async function copy(text: string) {
 		try {
 			await navigator.clipboard.writeText(text);
-			toasts.show(nl.connections.copied);
+			toasts.show(t.connections.copied);
 		} catch {
 			// clipboard not allowed (http): the text is selectable on screen
 		}
 	}
 </script>
 
-<svelte:head><title>{nl.connections.title}</title></svelte:head>
+<svelte:head><title>{t.connections.title}</title></svelte:head>
 
 <main>
-	<BackLink href={resolve('/settings')} parents={['/settings']} label={nl.connections.back} />
-	<h1>{nl.connections.title}</h1>
-	<p class="muted">{nl.connections.intro}</p>
+	<BackLink href={resolve('/settings')} parents={['/settings']} label={t.connections.back} />
+	<h1>{t.connections.title}</h1>
+	<p class="muted">{t.connections.intro}</p>
 
 	<aside class="honest">
-		<h2>{nl.connections.honestTitle}</h2>
-		<p>{nl.connections.honestText}</p>
+		<h2>{t.connections.honestTitle}</h2>
+		<p>{t.connections.honestText}</p>
 	</aside>
 
 	{#if created}
 		<div class="token" role="status">
-			<p><b>{nl.connections.created(created.label)}</b></p>
-			<p>{nl.connections.tokenOnce}</p>
+			<p><b>{t.connections.created(created.label)}</b></p>
+			<p>{t.connections.tokenOnce}</p>
 			<div class="copyrow">
 				<input
 					readonly
 					value={created.token}
-					aria-label={nl.connections.tokenLabel}
+					aria-label={t.connections.tokenLabel}
 					onfocus={(e) => e.currentTarget.select()}
 				/>
 				<button type="button" class="small" onclick={() => copy(created.token)}>
-					{nl.connections.copy}
+					{t.connections.copy}
 				</button>
 			</div>
-			<p>{nl.connections.claudeCode}</p>
+			<p>{t.connections.claudeCode}</p>
 			<div class="copyrow">
-				<textarea readonly rows="3" aria-label={nl.connections.claudeCode}>{command}</textarea>
+				<textarea readonly rows="3" aria-label={t.connections.claudeCode}>{command}</textarea>
 				<button type="button" class="small" onclick={() => copy(command)}>
-					{nl.connections.copy}
+					{t.connections.copy}
 				</button>
 			</div>
-			<p class="s">{nl.connections.otherClients(data.mcpUrl)}</p>
+			<p class="s">{t.connections.otherClients(data.mcpUrl)}</p>
 			<button type="button" class="small" onclick={() => (dismissed = true)}>
-				{nl.connections.done}
+				{t.connections.done}
 			</button>
 		</div>
 	{/if}
 
 	<section>
-		<h2>{nl.connections.active}</h2>
+		<h2>{t.connections.active}</h2>
 		{#if data.tokens.length}
 			<ul class="box">
-				{#each data.tokens as t (t.id)}
+				{#each data.tokens as token (token.id)}
 					<li>
 						<span class="t">
-							<b>{t.label}</b>
+							<b>{token.label}</b>
 							<span class="s">
-								{t.memberName} · {nl.connections.scopes[t.scope]} ·
-								{t.lastUsedAt
-									? nl.connections.lastUsed(relativeTime(t.lastUsedAt))
-									: nl.connections.neverUsed}
+								{token.memberName} · {t.connections.scopes[token.scope]} ·
+								{token.lastUsedAt
+									? t.connections.lastUsed(relativeTime(token.lastUsedAt))
+									: t.connections.neverUsed}
 							</span>
 						</span>
 						<form
 							method="POST"
 							action="?/revoke"
 							use:enhance={({ cancel }) => {
-								if (!confirm(nl.connections.confirmRevoke(t.label))) return cancel();
+								if (!confirm(t.connections.confirmRevoke(token.label))) return cancel();
 								return async ({ update, result }) => {
 									await update();
-									if (result.type === 'success') toasts.show(nl.connections.revoked(t.label));
+									if (result.type === 'success') toasts.show(t.connections.revoked(token.label));
 								};
 							}}
 						>
-							<input type="hidden" name="id" value={t.id} />
-							<button class="small danger" aria-label={nl.connections.revokeLabel(t.label)}>
-								{nl.connections.revoke}
+							<input type="hidden" name="id" value={token.id} />
+							<button class="small danger" aria-label={t.connections.revokeLabel(token.label)}>
+								{t.connections.revoke}
 							</button>
 						</form>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<p class="muted">{nl.connections.empty}</p>
+			<p class="muted">{t.connections.empty}</p>
 		{/if}
 	</section>
 
 	<section>
-		<h2>{nl.connections.new}</h2>
+		<h2>{t.connections.new}</h2>
 		<form
 			class="new box"
 			method="POST"
@@ -124,38 +124,38 @@
 				}}
 		>
 			<label>
-				<span>{nl.connections.label}</span>
+				<span>{t.connections.label}</span>
 				<input
 					name="label"
 					required
 					maxlength="60"
 					autocomplete="off"
-					placeholder={nl.connections.labelPlaceholder}
+					placeholder={t.connections.labelPlaceholder}
 				/>
 			</label>
 			<label>
-				<span>{nl.connections.member}</span>
+				<span>{t.connections.member}</span>
 				<select name="member" aria-describedby="member-hint">
 					{#each data.members as m (m.id)}
 						<option value={m.id} selected={m.id === data.me}>{m.name}</option>
 					{/each}
 				</select>
-				<span class="s" id="member-hint">{nl.connections.memberHint}</span>
+				<span class="s" id="member-hint">{t.connections.memberHint}</span>
 			</label>
 			<fieldset>
-				<legend>{nl.connections.scope}</legend>
+				<legend>{t.connections.scope}</legend>
 				{#each SCOPES as s (s)}
 					<label class="radio">
 						<input type="radio" name="scope" value={s} bind:group={scope} />
 						<span class="t">
-							{nl.connections.scopes[s]}
-							<span class="s">{nl.connections.scopeHints[s]}</span>
+							{t.connections.scopes[s]}
+							<span class="s">{t.connections.scopeHints[s]}</span>
 						</span>
 					</label>
 				{/each}
 			</fieldset>
 			{#if form && 'error' in form}<p class="error" role="alert">{form.error}</p>{/if}
-			<button class="primary">{nl.connections.create}</button>
+			<button class="primary">{t.connections.create}</button>
 		</form>
 	</section>
 </main>

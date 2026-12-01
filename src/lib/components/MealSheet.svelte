@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { MealView } from '#lib/types.ts';
 	import { dayLong, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
 	import DayWheel from './DayWheel.svelte';
@@ -43,9 +43,9 @@
 	/** ingredient whose date wheel is open */
 	let editing = $state<number | null>(null);
 	const statuses = [
-		['planned', nl.week.mealSheet.planned],
-		['made', nl.week.made],
-		['skipped', nl.week.skipped]
+		['planned', t.week.mealSheet.planned],
+		['made', t.week.made],
+		['skipped', t.week.skipped]
 	] as const;
 </script>
 
@@ -57,14 +57,14 @@
 					<h1 id="meal-sheet-title">{meal.title}</h1>
 					<p class="sub">
 						{meal.date ? dayLong(meal.date) : ''}{#if meal.addedBy}
-							· {nl.week.mealSheet.addedBy(meal.addedBy)}{/if}
+							· {t.week.mealSheet.addedBy(meal.addedBy)}{/if}
 					</p>
 				</div>
-				<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 			</header>
 
 			<section>
-				<h2>{nl.week.mealSheet.moveTo}</h2>
+				<h2>{t.week.mealSheet.moveTo}</h2>
 				<div class="chips">
 					{#each days as day (day)}
 						<button
@@ -81,7 +81,7 @@
 			</section>
 
 			<section>
-				<h2>{nl.week.mealSheet.status}</h2>
+				<h2>{t.week.mealSheet.status}</h2>
 				<div class="chips">
 					{#each statuses as [value, label] (value)}
 						<button
@@ -97,17 +97,17 @@
 
 			{#if !meal.recipeId}
 				<section>
-					<p class="hint">{nl.week.mealSheet.noRecipe}</p>
+					<p class="hint">{t.week.mealSheet.noRecipe}</p>
 					<div class="pair">
 						<button type="button" class="secondary" onclick={onchooserecipe}>
-							{nl.week.mealSheet.chooseRecipe}
+							{t.week.mealSheet.chooseRecipe}
 						</button>
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string (resolve() can't type a query on a dynamic route) -->
 						<a
 							class="secondary"
 							href={`${resolve('/recipes/[id]', { id: 'new' })}?meal=${meal.id}`}
 						>
-							{nl.week.mealSheet.makeRecipe}
+							{t.week.mealSheet.makeRecipe}
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</div>
@@ -116,8 +116,8 @@
 
 			{#if meal.status === 'planned'}
 				<section>
-					<h2>{nl.week.mealSheet.dates}</h2>
-					<p class="hint">{nl.week.mealSheet.datesHint}</p>
+					<h2>{t.week.mealSheet.dates}</h2>
+					<p class="hint">{t.week.mealSheet.datesHint}</p>
 					{#if meal.ingredients.length}
 						<ul class="dates">
 							{#each meal.ingredients as ing (ing.itemId)}
@@ -128,16 +128,16 @@
 										type="button"
 										class="date"
 										aria-expanded={editing === ing.itemId}
-										aria-label={nl.week.mealSheet.dateLabel(ing.name)}
+										aria-label={t.week.mealSheet.dateLabel(ing.name)}
 										onclick={() => (editing = editing === ing.itemId ? null : ing.itemId)}
 									>
 										{ing.date
 											? `${dayShort(ing.date)} ${dayMonth(ing.date)}`
-											: nl.week.mealSheet.setDate}
+											: t.week.mealSheet.setDate}
 									</button>
 									<select
 										value={kind}
-										aria-label={nl.week.mealSheet.kindLabel(ing.name)}
+										aria-label={t.week.mealSheet.kindLabel(ing.name)}
 										disabled={!ing.date}
 										onchange={(e) =>
 											ing.date &&
@@ -147,15 +147,15 @@
 												e.currentTarget.value as 'use_by' | 'best_before'
 											)}
 									>
-										<option value="use_by">{nl.shop.useBy}</option>
-										<option value="best_before">{nl.shop.bestBefore}</option>
+										<option value="use_by">{t.shop.useBy}</option>
+										<option value="best_before">{t.shop.bestBefore}</option>
 									</select>
 									{#if editing === ing.itemId}
 										<div class="wheel">
 											<DayWheel
 												from={today}
 												value={ing.date}
-												label={nl.week.mealSheet.dateLabel(ing.name)}
+												label={t.week.mealSheet.dateLabel(ing.name)}
 												onchange={(date: IsoDate) => ondate(ing.itemId, date, kind)}
 											/>
 											{#if ing.date}
@@ -167,7 +167,7 @@
 														editing = null;
 													}}
 												>
-													{nl.week.mealSheet.noDate}
+													{t.week.mealSheet.noDate}
 												</button>
 											{/if}
 										</div>
@@ -177,7 +177,7 @@
 						</ul>
 					{/if}
 					<button type="button" class="add-date" onclick={onadddate}>
-						{nl.week.mealSheet.addDate}
+						{t.week.mealSheet.addDate}
 					</button>
 				</section>
 			{/if}
@@ -185,19 +185,19 @@
 			{#if meal.recipeId}
 				<div class="recipe-links">
 					<a class="secondary" href={resolve('/recipes/[id]', { id: String(meal.recipeId) })}>
-						{nl.week.mealSheet.recipe}
+						{t.week.mealSheet.recipe}
 					</a>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string -->
 					<a
 						class="secondary cook"
 						href={`${resolve('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
 					>
-						{nl.week.mealSheet.cook}
+						{t.week.mealSheet.cook}
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>
 			{/if}
-			<button type="button" class="remove" onclick={onremove}>{nl.week.mealSheet.remove}</button>
+			<button type="button" class="remove" onclick={onremove}>{t.week.mealSheet.remove}</button>
 		</div>
 	{/if}
 </Sheet>

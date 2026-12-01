@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { qtyToText } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { parseQtyText } from '#lib/parse.ts';
 	import type { EntryView } from '#lib/types.ts';
 	import type { Qty } from '#lib/quantity.ts';
@@ -48,11 +48,11 @@
 		<form class="content" onsubmit={save}>
 			<header>
 				<h1 id="entry-sheet-title">{entry.name}</h1>
-				<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 			</header>
 
 			<label class="field">
-				<span class="label">{nl.entry.qtyLabel}</span>
+				<span class="label">{t.entry.qtyLabel}</span>
 				<input
 					bind:value={text}
 					oninput={() => (invalid = false)}
@@ -62,14 +62,14 @@
 					aria-describedby="entry-qty-hint"
 				/>
 				<span id="entry-qty-hint" class="hint" class:error={invalid}>
-					{invalid ? nl.entry.qtyInvalid : nl.entry.qtyHint}
+					{invalid ? t.entry.qtyInvalid : t.entry.qtyHint}
 				</span>
 			</label>
 
-			<button type="submit" class="primary">{nl.entry.save}</button>
+			<button type="submit" class="primary">{t.entry.save}</button>
 			<div class="row">
-				<button type="button" class="secondary" onclick={ontick}>{nl.entry.tick}</button>
-				<button type="button" class="secondary danger" onclick={onremove}>{nl.entry.remove}</button>
+				<button type="button" class="secondary" onclick={ontick}>{t.entry.tick}</button>
+				<button type="button" class="secondary danger" onclick={onremove}>{t.entry.remove}</button>
 			</div>
 		</form>
 	{/if}

@@ -3,7 +3,7 @@
 	With `linkFor`: pick the recipe for an existing free-text meal (recipes only).
 -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { createIndex } from '#lib/search.ts';
 	import type { RecipeSummary } from '#lib/types.ts';
 	import { dayLong, type IsoDate } from '#lib/week.ts';
@@ -54,31 +54,31 @@
 		<header>
 			<div>
 				<h1 id="add-meal-title">
-					{linkFor ? nl.week.addSheet.linkTitle : nl.week.addSheet.title}
+					{linkFor ? t.week.addSheet.linkTitle : t.week.addSheet.title}
 				</h1>
-				{#if linkFor}<p class="sub">{nl.week.addSheet.linkSub(linkFor)}</p>
+				{#if linkFor}<p class="sub">{t.week.addSheet.linkSub(linkFor)}</p>
 				{:else if date}<p class="sub">{dayLong(date)}</p>{/if}
 			</div>
-			<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+			<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 		</header>
 
 		<label class="search">
-			<span class="visually-hidden">{nl.week.addSheet.search}</span>
+			<span class="visually-hidden">{t.week.addSheet.search}</span>
 			<input
 				bind:this={field}
 				bind:value={query}
 				{onkeydown}
-				placeholder={nl.week.addSheet.search}
+				placeholder={t.week.addSheet.search}
 				autocomplete="off"
 				enterkeyhint="done"
 			/>
 		</label>
 
-		<ul class="box" aria-label={nl.week.addSheet.recipes}>
+		<ul class="box" aria-label={t.week.addSheet.recipes}>
 			{#each shown as recipe (recipe.id)}
 				<li>
 					<button type="button" onclick={() => onadd({ recipeId: recipe.id })}>
-						<span class="tag">{nl.add.tagRecipeCount(recipe.ingredientCount)}</span>
+						<span class="tag">{t.add.tagRecipeCount(recipe.ingredientCount)}</span>
 						{recipe.name}
 					</button>
 				</li>
@@ -86,7 +86,7 @@
 			{#if query.trim() && !exact && !linkFor}
 				<li>
 					<button type="button" class="free" onclick={() => onadd({ title: query.trim() })}>
-						{nl.week.addSheet.freeText(query.trim())}
+						{t.week.addSheet.freeText(query.trim())}
 					</button>
 				</li>
 			{/if}

@@ -4,7 +4,7 @@ import { listMembers } from '#lib/server/auth/members.ts';
 import { createToken, listTokens, MAX_LABEL_LENGTH, revokeToken } from '#lib/server/auth/tokens.ts';
 import { API_TOKEN_SCOPES, type ApiTokenScope } from '#lib/server/db/schema.ts';
 import { formString } from '#lib/server/form.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals, url }) => {
@@ -23,14 +23,14 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const label = formString(form, 'label').trim();
 		if (!label || label.length > MAX_LABEL_LENGTH)
-			return fail(400, { error: nl.connections.labelRequired });
+			return fail(400, { error: t.connections.labelRequired });
 		const memberId = Number(formString(form, 'member')) || session.memberId;
 		const scopeRaw = formString(form, 'scope');
 		const scope: ApiTokenScope = (API_TOKEN_SCOPES as readonly string[]).includes(scopeRaw)
 			? (scopeRaw as ApiTokenScope)
 			: 'full';
 		if (!listMembers(db).some((m) => m.id === memberId))
-			return fail(400, { error: nl.common.failed });
+			return fail(400, { error: t.common.failed });
 		const { token } = createToken(db, { memberId: session.memberId }, household.id, {
 			label,
 			memberId,
@@ -42,7 +42,7 @@ export const actions: Actions = {
 	revoke: async ({ request, locals }) => {
 		const { session, db } = requireMember(locals);
 		const id = Number(formString(await request.formData(), 'id'));
-		if (!Number.isSafeInteger(id) || id <= 0) return fail(400, { error: nl.common.failed });
+		if (!Number.isSafeInteger(id) || id <= 0) return fail(400, { error: t.common.failed });
 		revokeToken(db, { memberId: session.memberId }, id);
 		return { revoked: true };
 	}

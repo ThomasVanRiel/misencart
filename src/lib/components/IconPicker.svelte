@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId } from '#lib/mutations.ts';
 	import { ICON_GROUPS, iconFor, isRecipeIcon, type RecipeIcon } from '#lib/recipe-icons.ts';
 	import RecipeIconView from './RecipeIcon.svelte';
@@ -42,7 +42,7 @@
 		// resolves once the server answered (offline it waits in the outbox)
 		if (result && !result.ok) {
 			picked = before;
-			toasts.show(nl.common.failed);
+			toasts.show(t.common.failed);
 		}
 	}
 </script>
@@ -50,7 +50,7 @@
 <button
 	type="button"
 	class="current"
-	aria-label={nl.recipe.iconPick}
+	aria-label={t.recipe.iconPick}
 	aria-expanded={open}
 	aria-controls="icon-picker"
 	onclick={() => (open = !open)}
@@ -59,7 +59,7 @@
 </button>
 
 {#if open}
-	<div id="icon-picker" class="picker" role="group" aria-label={nl.recipe.iconPick}>
+	<div id="icon-picker" class="picker" role="group" aria-label={t.recipe.iconPick}>
 		<button
 			type="button"
 			class="auto"
@@ -68,20 +68,20 @@
 		>
 			<RecipeIconView icon={auto} size={22} />
 			<span>
-				<b>{nl.recipe.iconAuto}</b>
-				<small>{nl.recipe.iconAutoHint}</small>
+				<b>{t.recipe.iconAuto}</b>
+				<small>{t.recipe.iconAutoHint}</small>
 			</span>
 		</button>
 		{#each Object.entries(ICON_GROUPS) as [group, icons] (group)}
-			<section aria-label={nl.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}>
-				<h3>{nl.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}</h3>
+			<section aria-label={t.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}>
+				<h3>{t.recipe.iconGroups[group as keyof typeof ICON_GROUPS]}</h3>
 				<div class="grid">
 					{#each icons as option (option)}
 						<button
 							type="button"
 							class="option"
-							aria-label={nl.recipe.iconNames[option]}
-							title={nl.recipe.iconNames[option]}
+							aria-label={t.recipe.iconNames[option]}
+							title={t.recipe.iconNames[option]}
 							aria-pressed={current === option}
 							onclick={() => void choose(option)}
 						>

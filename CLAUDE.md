@@ -21,7 +21,7 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 - **Optional means optional.** Expiry dates, not-bought reasons, recipe details: never block a flow on them.
 - **No stock tracking.** No inventory counts, no pantry view. Expiry dates exist only for meals this week.
 - **Mobile first.** Design for 390×844 first; large screens are an enhancement. Touch targets ≥ 44 px.
-- **UI language is Dutch (Flemish usage)**; all strings live in `src/lib/i18n/nl.ts`. Code, comments, commits, docs and identifiers are English.
+- **UI language is Dutch (Flemish usage) by default, with English and French translations.** All strings live in `src/lib/i18n/nl.ts` (the reference) with `en.ts` and `fr.ts` in the same shape; code reads them through `t` from `#lib/i18n/index.ts`, which follows the device's language (cookie `misencart_lang`, else `Accept-Language`). Add every new string to all three. Never cache a section of `t` at module level. Product and recipe names are not translated. Agent-facing text (MCP, `/api/add`) stays Dutch. Code, comments, commits, docs and identifiers are English.
 - **Shop mode must survive bad signal.** Queue mutations offline; never lose a tick.
 
 ## Stack (decided; propose changes in an issue first)
@@ -75,7 +75,7 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 ## SvelteKit 3 notes
 
 - Kit config lives in `vite.config.ts` (no `svelte.config.js`); env vars are declared in `src/env.ts` and imported from `$app/env/private` / `$app/env/public`.
-- There is no `$lib` alias: use the `#lib/*` subpath import **with the file extension** (`#lib/i18n/nl.ts`, `#lib/server/db/index.ts`).
+- There is no `$lib` alias: use the `#lib/*` subpath import **with the file extension** (`#lib/i18n/index.ts`, `#lib/server/db/index.ts`).
 - `resolve()` from `$app/paths` takes route ids, including groups: `resolve('/(tabs)/week')`.
 - Code under `scripts/` and `src/lib/server/db/client.ts` must not import `$app/*` (runs under `tsx`/Vitest).
 - npm 12 blocks install scripts unless listed in `allowScripts` in `package.json`.

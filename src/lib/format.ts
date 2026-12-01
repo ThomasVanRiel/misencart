@@ -1,4 +1,4 @@
-import { nl } from './i18n/nl';
+import { t } from './i18n/index.ts';
 import { formatNumber, type Qty } from './quantity';
 
 const DAY = 86_400_000;
@@ -8,11 +8,11 @@ export function relativeTime(iso: string, now = new Date()): string {
 	const then = new Date(iso);
 	const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 	const days = Math.round((startOf(now) - startOf(then)) / DAY);
-	if (days <= 0) return nl.time.today;
-	if (days === 1) return nl.time.yesterday;
-	if (days < 14) return nl.time.daysAgo(days);
-	if (days < 60) return nl.time.weeksAgo(Math.floor(days / 7));
-	return nl.time.monthsAgo(Math.floor(days / 30));
+	if (days <= 0) return t.time.today;
+	if (days === 1) return t.time.yesterday;
+	if (days < 14) return t.time.daysAgo(days);
+	if (days < 60) return t.time.weeksAgo(Math.floor(days / 7));
+	return t.time.monthsAgo(Math.floor(days / 30));
 }
 
 /** Quantity as editable text: "2", "600 g + 1 pak". */
@@ -38,9 +38,7 @@ export function segments(
 	return out;
 }
 
-const WEEKDAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-
 /** "ma", "di", … in local time. */
 export function shortWeekday(iso: string): string {
-	return WEEKDAYS[new Date(iso).getDay()];
+	return t.dates.dayShort[new Date(iso).getDay()];
 }

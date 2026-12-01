@@ -10,7 +10,7 @@
 	import ExpiryPanel from '#lib/components/ExpiryPanel.svelte';
 	import ShopRow from '#lib/components/ShopRow.svelte';
 	import { toIsoDate } from '#lib/week.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type NotBoughtReason } from '#lib/mutations.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
 	import type { EntryView } from '#lib/types.ts';
@@ -30,9 +30,9 @@
 	function sub(entry: EntryView): string {
 		const parts = [
 			entry.meals.join(', '),
-			entry.addedBy.length ? nl.list.addedBy(entry.addedBy) : ''
+			entry.addedBy.length ? t.list.addedBy(entry.addedBy) : ''
 		];
-		if (!entry.order.placed && grouped.unplaced.includes(entry)) parts.unshift(nl.shop.new);
+		if (!entry.order.placed && grouped.unplaced.includes(entry)) parts.unshift(t.shop.new);
 		return parts.filter(Boolean).join(' · ');
 	}
 
@@ -52,7 +52,7 @@
 				at: new Date().toISOString()
 			})
 			.then((results) => {
-				if (results.some((r) => !r.ok)) toasts.show(nl.common.failed);
+				if (results.some((r) => !r.ok)) toasts.show(t.common.failed);
 			});
 	}
 
@@ -66,7 +66,7 @@
 		if (known) {
 			for (const e of ids) {
 				const by = e.addedBy.find((name) => name !== page.data.me);
-				if (!known.has(e.id) && isNew(e) && by) toasts.show(nl.shop.addedWhileShopping(by, e.name));
+				if (!known.has(e.id) && isNew(e) && by) toasts.show(t.shop.addedWhileShopping(by, e.name));
 			}
 		}
 		known = new Set(ids.map((e) => e.id));
@@ -84,7 +84,7 @@
 				date,
 				kind
 			})
-			.then((r) => r.some((x) => !x.ok) && toasts.show(nl.common.failed));
+			.then((r) => r.some((x) => !x.ok) && toasts.show(t.common.failed));
 	}
 
 	function toggle(entry: EntryView) {
@@ -104,7 +104,7 @@
 		if (result?.ok) {
 			// straight to the loyalty cards for the checkout
 			await goto(resolve(`/cards?klaar=${inCart}`));
-		} else toasts.show(nl.common.failed);
+		} else toasts.show(t.common.failed);
 	}
 
 	// Keep the screen on while shopping (where supported).
@@ -131,15 +131,15 @@
 	});
 </script>
 
-<svelte:head><title>{nl.shop.title}</title></svelte:head>
+<svelte:head><title>{t.shop.title}</title></svelte:head>
 
 <div class="page">
 	<header>
 		<div class="top">
-			<a href={resolve('/(tabs)')} class="back">{nl.shop.back}</a>
-			{#if awake}<span class="awake">{nl.shop.awake}</span>{/if}
-			<a class="cards" href={resolve('/cards')}>{nl.cards.open}</a>
-			<button type="button" class="add" aria-label={nl.shop.add} onclick={app.openAdd}>
+			<a href={resolve('/(tabs)')} class="back">{t.shop.back}</a>
+			{#if awake}<span class="awake">{t.shop.awake}</span>{/if}
+			<a class="cards" href={resolve('/cards')}>{t.cards.open}</a>
+			<button type="button" class="add" aria-label={t.shop.add} onclick={app.openAdd}>
 				<svg
 					width="22"
 					height="22"
@@ -155,14 +155,14 @@
 			</button>
 		</div>
 		<div class="title">
-			<h1>{nl.shop.title}</h1>
-			{#if total}<span class="count">{nl.shop.remaining(left, total)}</span>{/if}
+			<h1>{t.shop.title}</h1>
+			{#if total}<span class="count">{t.shop.remaining(left, total)}</span>{/if}
 		</div>
 		{#if total}
 			<div
 				class="bar"
 				role="progressbar"
-				aria-label={nl.shop.progress}
+				aria-label={t.shop.progress}
 				aria-valuemin="0"
 				aria-valuemax={total}
 				aria-valuenow={total - left}
@@ -170,25 +170,25 @@
 				<div style:width="{((total - left) / total) * 100}%"></div>
 			</div>
 			<p class="stats">
-				{nl.shop.inCart(inCart)}{#if skipped}&nbsp;· {nl.shop.notBought(skipped)}{/if}
+				{t.shop.inCart(inCart)}{#if skipped}&nbsp;· {t.shop.notBought(skipped)}{/if}
 			</p>
 		{/if}
 	</header>
 
 	<div class="content">
 		{#if !trip}
-			<p class="muted">{nl.shop.noTrip}</p>
+			<p class="muted">{t.shop.noTrip}</p>
 			{#if list}
 				<button type="button" class="primary" onclick={() => void app.startShopping(list.id)}>
-					{nl.shop.start}
+					{t.shop.start}
 				</button>
 			{/if}
 		{:else if !total}
-			<p class="muted">{nl.shop.empty}</p>
+			<p class="muted">{t.shop.empty}</p>
 		{:else}
 			{#if grouped.unplaced.length}
 				<section>
-					<h2>{nl.shop.groupNew}</h2>
+					<h2>{t.shop.groupNew}</h2>
 					<ul class="box">
 						{#each grouped.unplaced as entry (entry.id)}
 							<ShopRow
@@ -219,7 +219,7 @@
 			{/if}
 			{#if grouped.placed.length}
 				<section>
-					<h2>{nl.shop.groupAll}</h2>
+					<h2>{t.shop.groupAll}</h2>
 					<ul class="box">
 						{#each grouped.placed as { entry, gapBefore } (entry.id)}
 							<ShopRow
@@ -249,20 +249,20 @@
 					</ul>
 				</section>
 			{/if}
-			<p class="hint">{nl.shop.hint}</p>
+			<p class="hint">{t.shop.hint}</p>
 		{/if}
 	</div>
 
 	{#if trip}
 		<footer>
-			<button type="button" class="done" onclick={finish}>{nl.shop.done}</button>
-			<p>{nl.shop.doneHint}</p>
+			<button type="button" class="done" onclick={finish}>{t.shop.done}</button>
+			<p>{t.shop.doneHint}</p>
 		</footer>
 	{/if}
 </div>
 
 {#if !sync.online}
-	<p class="offline" role="status">{nl.common.offline}</p>
+	<p class="offline" role="status">{t.common.offline}</p>
 {/if}
 
 <style>

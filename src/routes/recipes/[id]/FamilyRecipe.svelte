@@ -12,7 +12,7 @@
 	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import RecipeViewer from '#lib/components/RecipeViewer.svelte';
 	import type { CookRecipe } from '#lib/cooking.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { IsoDate } from '#lib/week.ts';
 	import type { PageData } from './$types';
 
@@ -25,22 +25,22 @@
 	async function makeCopy() {
 		const res = await fetch(`/api/recipes/${id}/unlink`, { method: 'POST' }).catch(() => null);
 		if (!res?.ok) {
-			toasts.show(nl.common.failed);
+			toasts.show(t.common.failed);
 			return;
 		}
-		toasts.show(nl.recipe.copied);
+		toasts.show(t.recipe.copied);
 		// reload so the page starts from the (now own) recipe
 		window.location.reload();
 	}
 
 	async function removeLinked() {
-		if (!confirm(nl.recipe.confirmDelete)) return;
+		if (!confirm(t.recipe.confirmDelete)) return;
 		const res = await fetch(`/api/recipes/${id}`, { method: 'DELETE' }).catch(() => null);
 		if (!res?.ok) {
-			toasts.show(nl.common.failed);
+			toasts.show(t.common.failed);
 			return;
 		}
-		toasts.show(nl.recipe.deleted(recipe.name));
+		toasts.show(t.recipe.deleted(recipe.name));
 		await goto(resolve('/(tabs)/recipes'));
 	}
 
@@ -67,34 +67,34 @@
 	back={{
 		href: resolve('/(tabs)/recipes'),
 		parents: ['(tabs)', '/recipes/[id]', '/public/[id]'],
-		label: nl.cook.back
+		label: t.cook.back
 	}}
 	subHref={(sub) => resolve('/recipes/[id]', { id: String(sub) })}
 	onedit={data.linked ? undefined : onedit}
 	{icon}
-	meta={data.share ? [nl.cook.shared] : []}
+	meta={data.share ? [t.cook.shared] : []}
 	notice={data.linked
 		? {
-				title: nl.recipe.linkedBy(data.linked.author),
-				text: nl.recipe.linkedHint,
+				title: t.recipe.linkedBy(data.linked.author),
+				text: t.recipe.linkedHint,
 				link: {
 					href: resolve('/public/[id]', { id: String(data.linked.publicId) }),
-					label: nl.recipe.shareView
+					label: t.recipe.shareView
 				}
 			}
 		: null}
 	actions={[
-		{ label: nl.recipe.addToList, onclick: () => void planAndCheck(id) },
-		{ label: nl.cook.toMenu, wide: true, onclick: () => pushState('', { sheet: 'planDay' }) }
+		{ label: t.recipe.addToList, onclick: () => void planAndCheck(id) },
+		{ label: t.cook.toMenu, wide: true, onclick: () => pushState('', { sheet: 'planDay' }) }
 	]}
-	below={data.linked ? [{ label: nl.recipe.copy, onclick: makeCopy }] : []}
-	belowHint={data.linked ? nl.recipe.copyHint : undefined}
-	danger={data.linked ? { label: nl.recipe.removeLinked, onclick: removeLinked } : null}
+	below={data.linked ? [{ label: t.recipe.copy, onclick: makeCopy }] : []}
+	belowHint={data.linked ? t.recipe.copyHint : undefined}
+	danger={data.linked ? { label: t.recipe.removeLinked, onclick: removeLinked } : null}
 	usedIn={data.usedIn.map((u) => ({
 		...u,
 		href: resolve('/recipes/[id]', { id: String(u.id) })
 	}))}
-	noSteps={data.linked ? '' : nl.cook.noSteps}
+	noSteps={data.linked ? '' : t.cook.noSteps}
 />
 
 <PlanDaySheet

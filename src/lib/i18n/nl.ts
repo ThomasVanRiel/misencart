@@ -1,6 +1,7 @@
 /**
- * All UI strings (Dutch, Flemish usage). Components import from here; no inline copy.
- * Functions are used where a string depends on a value.
+ * All UI strings in Dutch (Flemish usage), the reference language: en.ts and fr.ts follow its
+ * shape (`Messages`). Components import `t` from ./index.ts, which picks the device's language;
+ * no inline copy. Functions are used where a string depends on a value.
  */
 import type { IconGroup, RecipeIcon } from '../recipe-icons';
 
@@ -21,6 +22,13 @@ export const nl = {
 		undo: 'Ongedaan maken',
 		offline: 'Geen verbinding · je wijzigingen worden bewaard',
 		failed: 'Dat lukte niet. Probeer het opnieuw.'
+	},
+
+	dates: {
+		/** Sunday first, like Date.getDay() */
+		dayShort: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+		dayLong: ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
+		months: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 	},
 
 	time: {
@@ -170,6 +178,7 @@ export const nl = {
 		device: 'Dit toestel',
 		youAre: (name: string) => `Je bent ${name}`,
 		change: 'Wijzigen',
+		language: 'Taal',
 		theme: 'Weergave',
 		themeAuto: 'Automatisch',
 		themeLight: 'Licht',

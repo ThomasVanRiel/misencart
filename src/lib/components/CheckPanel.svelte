@@ -9,7 +9,7 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import CheckRow from './CheckRow.svelte';
 	import { relativeTime } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId } from '#lib/mutations.ts';
 	import { formatQty, mergeQty } from '#lib/quantity.ts';
 	import type { CheckView } from '#lib/server/recipes/check.ts';
@@ -56,12 +56,12 @@
 
 	function reason(l: Line): string {
 		const parts: string[] = [];
-		if (l.decision === 'have' && isChecked(l)) return nl.check.markedOut;
-		if (l.reason.kind === 'skipped') parts.push(nl.check.reasonSkipped(l.reason.have, l.reason.n));
-		if (l.reason.kind === 'staple') parts.push(nl.check.reasonStaple);
-		if (l.reason.kind === 'optional') parts.push(nl.check.reasonOptional);
+		if (l.decision === 'have' && isChecked(l)) return t.check.markedOut;
+		if (l.reason.kind === 'skipped') parts.push(t.check.reasonSkipped(l.reason.have, l.reason.n));
+		if (l.reason.kind === 'staple') parts.push(t.check.reasonStaple);
+		if (l.reason.kind === 'optional') parts.push(t.check.reasonOptional);
 		if (l.lastBoughtAt && l.decision === 'have')
-			parts.push(nl.check.bought(relativeTime(l.lastBoughtAt)));
+			parts.push(t.check.bought(relativeTime(l.lastBoughtAt)));
 		return parts.join(' · ');
 	}
 
@@ -80,20 +80,20 @@
 		});
 		saving = false;
 		if (result?.ok && 'added' in result.result) {
-			toasts.show(nl.check.done(result.result.added));
+			toasts.show(t.check.done(result.result.added));
 			ondone();
 		} else {
-			toasts.show(nl.common.failed);
+			toasts.show(t.common.failed);
 		}
 	}
 </script>
 
 <header>
 	{@render back()}
-	<h1 id={titleId}>{nl.check.title}</h1>
+	<h1 id={titleId}>{t.check.title}</h1>
 	{#if check.meals.length}
 		<p class="sub">
-			{nl.check.summary(
+			{t.check.summary(
 				check.meals.length,
 				check.lines.length + check.onList.length,
 				check.onList.length
@@ -106,24 +106,24 @@
 	<button
 		type="button"
 		class="toggle"
-		aria-label={on ? nl.check.noneLabel(group) : nl.check.allLabel(group)}
+		aria-label={on ? t.check.noneLabel(group) : t.check.allLabel(group)}
 		onclick={() => set(!on)}
 	>
-		{on ? nl.check.none : nl.check.all}
+		{on ? t.check.none : t.check.all}
 	</button>
 {/snippet}
 
 {#if !check.meals.length}
-	<p class="nothing">{nl.check.nothing}</p>
+	<p class="nothing">{t.check.nothing}</p>
 	{@render nothing()}
 {:else}
 	{#if toBuy.length}
 		<section>
 			<div class="head">
-				<h2>{nl.check.toBuy}</h2>
+				<h2>{t.check.toBuy}</h2>
 				<span class="right">
-					<span>{nl.check.toBuyHint}</span>
-					{@render toggle(nl.check.toBuy, allOn(toBuy), (on) => setAll(toBuy, on))}
+					<span>{t.check.toBuyHint}</span>
+					{@render toggle(t.check.toBuy, allOn(toBuy), (on) => setAll(toBuy, on))}
 				</span>
 			</div>
 			<ul class="box">
@@ -144,21 +144,21 @@
 		<section>
 			<div class="head-col">
 				<div class="head">
-					<h2>{nl.check.maybeHome}</h2>
+					<h2>{t.check.maybeHome}</h2>
 					<span class="right">
 						{#if maybe.length > COLLAPSED && !expanded}
 							<button type="button" class="more" onclick={() => (expanded = true)}>
-								{nl.check.more(maybe.length - COLLAPSED)}
+								{t.check.more(maybe.length - COLLAPSED)}
 							</button>
 						{/if}
-						{@render toggle(nl.check.maybeHome, allOn(maybe), (on) => {
+						{@render toggle(t.check.maybeHome, allOn(maybe), (on) => {
 							setAll(maybe, on);
 							// ticking everything: show what got ticked
 							if (on) expanded = true;
 						})}
 					</span>
 				</div>
-				<p class="hint">{nl.check.maybeHomeHint}</p>
+				<p class="hint">{t.check.maybeHomeHint}</p>
 			</div>
 			<ul class="box">
 				{#each visibleMaybe as line (line.itemId)}
@@ -179,13 +179,13 @@
 		<section>
 			<div class="head-col">
 				<div class="head">
-					<h2>{nl.check.onList}</h2>
-					{@render toggle(nl.check.onList, shared.size === 0, (on) => {
+					<h2>{t.check.onList}</h2>
+					{@render toggle(t.check.onList, shared.size === 0, (on) => {
 						if (on) shared.clear();
 						else for (const o of check.onList) shared.add(o.itemId);
 					})}
 				</div>
-				<p class="hint">{nl.check.onListHint}</p>
+				<p class="hint">{t.check.onListHint}</p>
 			</div>
 			<ul class="box">
 				{#each check.onList as item (item.itemId)}
@@ -195,11 +195,11 @@
 						sub={[
 							item.meals.join(', '),
 							add
-								? nl.check.onListAdd(
+								? t.check.onListAdd(
 										formatQty(item.listQty) || '–',
 										formatQty(mergeQty(item.listQty, item.qty))
 									)
-								: nl.check.onListShared(formatQty(item.listQty))
+								: t.check.onListShared(formatQty(item.listQty))
 						]
 							.filter(Boolean)
 							.join(' · ')}
@@ -215,7 +215,7 @@
 
 	<div class="actions">
 		<button type="button" class="primary" disabled={saving} onclick={submit}>
-			{nl.check.submit(count)}
+			{t.check.submit(count)}
 		</button>
 	</div>
 {/if}

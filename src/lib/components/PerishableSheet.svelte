@@ -1,6 +1,6 @@
 <!-- Add or change a product's date from the week menu (also products not in any recipe). -->
 <script lang="ts">
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { createIndex } from '#lib/search.ts';
 	import type { CatalogItem } from '#lib/types.ts';
 	import type { IsoDate } from '#lib/week.ts';
@@ -48,19 +48,19 @@
 	<div class="content">
 		<header>
 			<div>
-				<h1 id="perishable-title">{current?.name ?? nl.week.perishableSheet.title}</h1>
+				<h1 id="perishable-title">{current?.name ?? t.week.perishableSheet.title}</h1>
 				{#if sub}<p class="sub">{sub}</p>{/if}
 			</div>
-			<button type="button" class="link" onclick={onclose}>{nl.sheet.close}</button>
+			<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 		</header>
 
 		{#if !current}
 			<label class="field">
-				<span>{nl.week.perishableSheet.product}</span>
+				<span>{t.week.perishableSheet.product}</span>
 				<input
 					bind:value={query}
 					oninput={() => (picked = null)}
-					placeholder={nl.week.perishableSheet.search}
+					placeholder={t.week.perishableSheet.search}
 					autocomplete="off"
 				/>
 			</label>
@@ -87,19 +87,19 @@
 			<DayWheel
 				from={today}
 				value={date}
-				label={nl.week.perishableSheet.date(target.name)}
+				label={t.week.perishableSheet.date(target.name)}
 				onchange={(d: IsoDate) => (date = d)}
 			/>
 			<div class="chips">
 				<button type="button" aria-pressed={kind === 'use_by'} onclick={() => (kind = 'use_by')}>
-					{nl.shop.useBy}
+					{t.shop.useBy}
 				</button>
 				<button
 					type="button"
 					aria-pressed={kind === 'best_before'}
 					onclick={() => (kind = 'best_before')}
 				>
-					{nl.shop.bestBefore}
+					{t.shop.bestBefore}
 				</button>
 			</div>
 			<button
@@ -114,13 +114,13 @@
 						kind
 					)}
 			>
-				{nl.week.perishableSheet.save}
+				{t.week.perishableSheet.save}
 			</button>
 		{/if}
 
 		{#if current}
 			<button type="button" class="clear" onclick={() => onclear(current.itemId)}>
-				{nl.week.perishableSheet.usedUp}
+				{t.week.perishableSheet.usedUp}
 			</button>
 		{/if}
 	</div>

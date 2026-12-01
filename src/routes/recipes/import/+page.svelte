@@ -4,7 +4,7 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Toast from '#lib/components/Toast.svelte';
 	import { qtyToText } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { parseQtyText } from '#lib/parse.ts';
 	import { formatQty } from '#lib/quantity.ts';
 	import type { RecipeInput } from '#lib/recipes.ts';
@@ -48,7 +48,7 @@
 			body: JSON.stringify({ text })
 		}).catch(() => null);
 		busy = false;
-		if (!res?.ok) return toasts.show(nl.common.failed);
+		if (!res?.ok) return toasts.show(t.common.failed);
 		view = (await res.json()) as ImportView;
 		name = view.name;
 		rows = view.lines.map((l, key) => ({
@@ -98,48 +98,48 @@
 			body: JSON.stringify(input)
 		}).catch(() => null);
 		busy = false;
-		if (!res?.ok) return toasts.show(nl.common.failed);
+		if (!res?.ok) return toasts.show(t.common.failed);
 		const { id } = (await res.json()) as { id: number };
-		toasts.show(nl.import.saved(input.name));
+		toasts.show(t.import.saved(input.name));
 		await goto(resolve('/recipes/[id]', { id: String(id) }));
 	}
 </script>
 
-<svelte:head><title>{view ? nl.import.reviewTitle : nl.import.title}</title></svelte:head>
+<svelte:head><title>{view ? t.import.reviewTitle : t.import.title}</title></svelte:head>
 
 <main>
-	<a href={resolve('/(tabs)/recipes')} class="back">{nl.import.back}</a>
+	<a href={resolve('/(tabs)/recipes')} class="back">{t.import.back}</a>
 
 	{#if !view}
-		<h1>{nl.import.title}</h1>
-		<p class="sub">{nl.import.intro}</p>
+		<h1>{t.import.title}</h1>
+		<p class="sub">{t.import.intro}</p>
 		<form onsubmit={convert}>
 			<label>
-				<span class="visually-hidden">{nl.import.textLabel}</span>
-				<textarea bind:value={text} rows="14" placeholder={nl.import.textLabel}></textarea>
+				<span class="visually-hidden">{t.import.textLabel}</span>
+				<textarea bind:value={text} rows="14" placeholder={t.import.textLabel}></textarea>
 			</label>
 			<button class="primary" disabled={busy || !text.trim()}>
-				{busy ? nl.import.converting : nl.import.convert}
+				{busy ? t.import.converting : t.import.convert}
 			</button>
 		</form>
 	{:else}
 		<header>
-			<h1>{nl.import.reviewTitle}</h1>
-			<p class="sub">{view.usedLlm ? nl.import.reviewSubLlm : nl.import.reviewSub}</p>
+			<h1>{t.import.reviewTitle}</h1>
+			<p class="sub">{view.usedLlm ? t.import.reviewSubLlm : t.import.reviewSub}</p>
 		</header>
 
 		<label class="field">
-			<span>{nl.import.name}</span>
+			<span>{t.import.name}</span>
 			<input bind:value={name} maxlength="80" aria-invalid={tried && !name.trim()} />
 		</label>
 
 		{#if !rows.length}
-			<p class="sub">{nl.import.nothing}</p>
+			<p class="sub">{t.import.nothing}</p>
 		{:else}
 			<section>
 				<div class="head">
-					<h2>{nl.import.ingredients}</h2>
-					<span>{nl.import.tapToChange}</span>
+					<h2>{t.import.ingredients}</h2>
+					<span>{t.import.tapToChange}</span>
 				</div>
 				<ul class="box">
 					{#each rows as row (row.key)}
@@ -149,27 +149,25 @@
 									type="button"
 									class="line"
 									aria-expanded={editing === row.key}
-									aria-label={nl.import.edit(row.source)}
+									aria-label={t.import.edit(row.source)}
 									onclick={() => ((editing = editing === row.key ? null : row.key), (search = ''))}
 								>
 									<span class="src">{row.source}</span>
 									<span class="to">
-										<span>{row.item ? row.item.name : nl.import.whichOne}</span>
+										<span>{row.item ? row.item.name : t.import.whichOne}</span>
 										{#if row.qty.length}
 											<b>
-												{row.approximate
-													? nl.import.approx(formatQty(row.qty))
-													: formatQty(row.qty)}
+												{row.approximate ? t.import.approx(formatQty(row.qty)) : formatQty(row.qty)}
 											</b>
 										{/if}
-										<span class="st {row.status}">{nl.import.status[row.status]}</span>
+										<span class="st {row.status}">{t.import.status[row.status]}</span>
 									</span>
 								</button>
 								{#if row.status === 'choose' && row.choices && !row.item}
 									<div class="picks">
 										{#each row.choices as c, i (i)}
 											<button type="button" class="pick" onclick={() => choose(row, c)}>
-												{'id' in c ? c.name : nl.import.newSuffix(c.name)}
+												{'id' in c ? c.name : t.import.newSuffix(c.name)}
 											</button>
 										{/each}
 									</div>
@@ -177,7 +175,7 @@
 								{#if editing === row.key}
 									<div class="editor">
 										<label class="field small">
-											<span>{nl.import.product}</span>
+											<span>{t.import.product}</span>
 											<input
 												bind:value={search}
 												placeholder={row.item?.name ?? ''}
@@ -201,13 +199,13 @@
 														class="pick"
 														onclick={() => choose(row, { name: search.trim() })}
 													>
-														{nl.import.newSuffix(search.trim())}
+														{t.import.newSuffix(search.trim())}
 													</button>
 												{/if}
 											</div>
 										{/if}
 										<label class="field small">
-											<span>{nl.import.amount}</span>
+											<span>{t.import.amount}</span>
 											<input
 												bind:value={row.qtyText}
 												onchange={() => setQty(row)}
@@ -219,7 +217,7 @@
 											class="remove"
 											onclick={() => ((row.removed = true), (editing = null))}
 										>
-											{nl.import.remove}
+											{t.import.remove}
 										</button>
 									</div>
 								{/if}
@@ -228,17 +226,17 @@
 					{/each}
 				</ul>
 				{#if remembered.length}
-					<p class="note">{nl.import.remembered(remembered.join(', '))}</p>
+					<p class="note">{t.import.remembered(remembered.join(', '))}</p>
 				{/if}
 			</section>
 		{/if}
 
 		<div class="actions">
-			{#if tried && unresolved}<p class="error" role="alert">{nl.import.chooseFirst}</p>{/if}
+			{#if tried && unresolved}<p class="error" role="alert">{t.import.chooseFirst}</p>{/if}
 			<button type="button" class="primary" disabled={busy || !active.length} onclick={save}>
-				{nl.import.save(active.length)}
+				{t.import.save(active.length)}
 			</button>
-			<p class="note center">{nl.import.saveHint}</p>
+			<p class="note center">{t.import.saveHint}</p>
 		</div>
 	{/if}
 </main>

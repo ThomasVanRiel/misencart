@@ -1,14 +1,14 @@
 <script lang="ts">
 	import AuthPage from '#lib/components/AuthPage.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>{nl.auth.whoTitle}</title></svelte:head>
+<svelte:head><title>{t.auth.whoTitle}</title></svelte:head>
 
-<AuthPage title={nl.auth.whoTitle} intro={`${nl.auth.family(data.family)}. ${nl.auth.whoIntro}`}>
+<AuthPage title={t.auth.whoTitle} intro={`${t.auth.family(data.family)}. ${t.auth.whoIntro}`}>
 	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
 	{#if data.members.length}
@@ -28,10 +28,10 @@
 
 	<form method="POST" action="?/create">
 		<label>
-			{data.members.length ? nl.auth.someoneElse : nl.auth.yourName}
+			{data.members.length ? t.auth.someoneElse : t.auth.yourName}
 			<input name="name" autocomplete="given-name" maxlength="40" required />
 		</label>
-		<button class="primary">{nl.auth.addMe}</button>
+		<button class="primary">{t.auth.addMe}</button>
 	</form>
 
 	<form
@@ -40,7 +40,7 @@
 		class="logout"
 		onsubmit={() => navigator.serviceWorker?.controller?.postMessage({ type: 'clear-pages' })}
 	>
-		<button class="link">{nl.auth.logout}</button>
+		<button class="link">{t.auth.logout}</button>
 	</form>
 </AuthPage>
 

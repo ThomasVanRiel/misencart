@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Toast from '#lib/components/Toast.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { dayMonth, toIsoDate } from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
@@ -16,23 +16,23 @@
 	async function copy(link: string) {
 		try {
 			await navigator.clipboard.writeText(link);
-			toasts.show(nl.admin.copied);
+			toasts.show(t.admin.copied);
 		} catch {
 			// clipboard not allowed (http): the link is selectable on screen
 		}
 	}
 </script>
 
-<svelte:head><title>{nl.admin.title}</title></svelte:head>
+<svelte:head><title>{t.admin.title}</title></svelte:head>
 
 <main>
 	<div class="top">
-		<h1>{nl.admin.title}</h1>
+		<h1>{t.admin.title}</h1>
 		<form method="POST" action="?/logout">
-			<button class="small">{nl.admin.logout}</button>
+			<button class="small">{t.admin.logout}</button>
 		</form>
 	</div>
-	<p class="muted">{nl.admin.intro}</p>
+	<p class="muted">{t.admin.intro}</p>
 
 	<ul class="box">
 		{#each data.families as f (f.id)}
@@ -40,9 +40,9 @@
 				<span class="t">
 					<b>{f.name}</b>
 					<span class="s">
-						{nl.admin.since(date(f.createdAt))}{#if f.members !== null}
-							· {nl.admin.members(f.members)}{/if}{#if f.disabled}
-							· {nl.admin.disabled}{/if}
+						{t.admin.since(date(f.createdAt))}{#if f.members !== null}
+							· {t.admin.members(f.members)}{/if}{#if f.disabled}
+							· {t.admin.disabled}{/if}
 					</span>
 				</span>
 				<button
@@ -51,18 +51,18 @@
 					aria-expanded={renaming === f.id}
 					onclick={() => (renaming = renaming === f.id ? null : f.id)}
 				>
-					{nl.admin.rename}
+					{t.admin.rename}
 				</button>
 				<form
 					method="POST"
 					action={f.disabled ? '?/enable' : '?/disable'}
 					use:enhance={({ cancel }) => {
-						if (!f.disabled && !confirm(nl.admin.confirmDisable(f.name))) cancel();
+						if (!f.disabled && !confirm(t.admin.confirmDisable(f.name))) cancel();
 					}}
 				>
 					<input type="hidden" name="id" value={f.id} />
 					<button class="small" class:danger={!f.disabled}>
-						{f.disabled ? nl.admin.enable : nl.admin.disable}
+						{f.disabled ? t.admin.enable : t.admin.disable}
 					</button>
 				</form>
 			</li>
@@ -72,11 +72,11 @@
 						method="POST"
 						action="?/resetCode"
 						use:enhance={({ cancel }) => {
-							if (!confirm(nl.admin.confirmResetCode(f.name))) cancel();
+							if (!confirm(t.admin.confirmResetCode(f.name))) cancel();
 						}}
 					>
 						<input type="hidden" name="id" value={f.id} />
-						<button class="small">{nl.admin.resetCode}</button>
+						<button class="small">{t.admin.resetCode}</button>
 					</form>
 				</li>
 			{/if}
@@ -93,15 +93,10 @@
 					>
 						<input type="hidden" name="id" value={f.id} />
 						<label>
-							<span class="s">{nl.admin.renameHint}</span>
-							<input
-								name="name"
-								value={f.name}
-								aria-label={nl.admin.renameLabel(f.name)}
-								required
-							/>
+							<span class="s">{t.admin.renameHint}</span>
+							<input name="name" value={f.name} aria-label={t.admin.renameLabel(f.name)} required />
 						</label>
-						<button class="small">{nl.admin.save}</button>
+						<button class="small">{t.admin.save}</button>
 					</form>
 					{#if form && 'renameError' in form}<p class="error" role="alert">
 							{form.renameError}
@@ -113,42 +108,38 @@
 
 	{#if form && 'newCode' in form && form.newCode}
 		<div class="invite" role="status">
-			<p><b>{nl.admin.newCode(form.newCode.family)}</b></p>
-			<p>{nl.admin.newCodeHint}</p>
-			<input
-				readonly
-				value={form.newCode.code}
-				aria-label={nl.admin.newCode(form.newCode.family)}
-			/>
+			<p><b>{t.admin.newCode(form.newCode.family)}</b></p>
+			<p>{t.admin.newCodeHint}</p>
+			<input readonly value={form.newCode.code} aria-label={t.admin.newCode(form.newCode.family)} />
 		</div>
 	{/if}
 
 	<form method="POST" action="?/invite" use:enhance>
-		<button class="primary">{nl.admin.invite}</button>
+		<button class="primary">{t.admin.invite}</button>
 	</form>
 	{#if form && 'link' in form && form.link}
 		<div class="invite" role="status">
-			<p>{nl.admin.inviteHint}</p>
+			<p>{t.admin.inviteHint}</p>
 			<input
 				readonly
 				value={form.link}
-				aria-label={nl.admin.invite}
+				aria-label={t.admin.invite}
 				onfocus={(e) => e.currentTarget.select()}
 			/>
-			<button type="button" class="small" onclick={() => copy(form.link)}>{nl.admin.copy}</button>
+			<button type="button" class="small" onclick={() => copy(form.link)}>{t.admin.copy}</button>
 		</div>
 	{/if}
 
 	{#if data.invites.length}
 		<section>
-			<h2>{nl.admin.openInvites}</h2>
+			<h2>{t.admin.openInvites}</h2>
 			<ul class="box">
 				{#each data.invites as inv (inv.id)}
 					<li>
-						<span class="t"><span class="s">{nl.admin.expires(date(inv.expiresAt))}</span></span>
+						<span class="t"><span class="s">{t.admin.expires(date(inv.expiresAt))}</span></span>
 						<form method="POST" action="?/revoke" use:enhance>
 							<input type="hidden" name="id" value={inv.id} />
-							<button class="small danger">{nl.admin.revoke}</button>
+							<button class="small danger">{t.admin.revoke}</button>
 						</form>
 					</li>
 				{/each}
@@ -158,24 +149,24 @@
 
 	{#if data.shared.length}
 		<section>
-			<h2>{nl.admin.sharedTitle}</h2>
+			<h2>{t.admin.sharedTitle}</h2>
 			<ul class="box">
 				{#each data.shared as r (r.id)}
 					<li>
 						<span class="t">
 							<b>{r.name}</b>
-							<span class="s">{nl.admin.sharedBy(r.family, r.author)}</span>
+							<span class="s">{t.admin.sharedBy(r.family, r.author)}</span>
 						</span>
 						<form
 							method="POST"
 							action="?/removeShared"
 							use:enhance={({ cancel }) => {
-								if (!confirm(nl.admin.confirmRemoveShared(r.name))) cancel();
+								if (!confirm(t.admin.confirmRemoveShared(r.name))) cancel();
 							}}
 						>
 							<input type="hidden" name="id" value={r.id} />
-							<button class="small danger" aria-label={nl.admin.removeSharedLabel(r.name)}>
-								{nl.admin.removeShared}
+							<button class="small danger" aria-label={t.admin.removeSharedLabel(r.name)}>
+								{t.admin.removeShared}
 							</button>
 						</form>
 					</li>

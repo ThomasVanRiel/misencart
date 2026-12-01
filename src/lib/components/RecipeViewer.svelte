@@ -31,7 +31,7 @@
 		type CookRecipe
 	} from '#lib/cooking.ts';
 	import { qtyToText } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/quantity.ts';
 
 	interface Timer {
@@ -94,7 +94,7 @@
 		belowHint,
 		danger = null,
 		usedIn = [],
-		noSteps = nl.cook.noSteps,
+		noSteps = t.cook.noSteps,
 		children
 	}: Props = $props();
 
@@ -238,7 +238,7 @@
 
 	function ring(timer: Timer) {
 		timer.rang = true;
-		announce = nl.cook.timerRang(timer.label);
+		announce = t.cook.timerRang(timer.label);
 		navigator.vibrate?.([400, 200, 400, 200, 400]);
 		if (!audio) return;
 		try {
@@ -319,7 +319,7 @@
 					<span class="amt">{amount}</span>
 					<span class="nm">
 						{line.name}
-						{#if line.optional}<small>{nl.recipe.optional}</small>{/if}
+						{#if line.optional}<small>{t.recipe.optional}</small>{/if}
 					</span>
 				</button>
 			</li>
@@ -331,7 +331,7 @@
 						type="button"
 						class="sub-toggle"
 						aria-expanded={line.recipe ? open : undefined}
-						aria-label={nl.cook.showSub(line.name)}
+						aria-label={t.cook.showSub(line.name)}
 						disabled={!line.recipe}
 						onclick={() => toggle(collapsed, key)}
 					>
@@ -354,13 +354,13 @@
 						<span class="nm">
 							{line.name}
 							<small>
-								{nl.recipe.isRecipe}{#if line.optional}
-									· {nl.recipe.optional}{/if}
+								{t.recipe.isRecipe}{#if line.optional}
+									· {t.recipe.optional}{/if}
 							</small>
 						</span>
 					</button>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
-					<a class="open-sub" href={subHref(line.id)} aria-label={nl.cook.openSub(line.name)}>
+					<a class="open-sub" href={subHref(line.id)} aria-label={t.cook.openSub(line.name)}>
 						<svg
 							width="16"
 							height="16"
@@ -391,10 +391,10 @@
 		<BackLink href={back.href} parents={back.parents} label={back.label} />
 		{#if cooking}
 			<button type="button" class="top-btn" onclick={() => (cooking = false)}>
-				{nl.cook.stop}
+				{t.cook.stop}
 			</button>
 		{:else if onedit}
-			<button type="button" class="top-btn" onclick={onedit}>{nl.cook.edit}</button>
+			<button type="button" class="top-btn" onclick={onedit}>{t.cook.edit}</button>
 		{/if}
 	</div>
 
@@ -404,9 +404,9 @@
 			{@render icon?.()}
 		</div>
 		<p class="meta">
-			{#if recipe.minutes}<span>{nl.cook.minutes(recipe.minutes)}</span>{/if}
+			{#if recipe.minutes}<span>{t.cook.minutes(recipe.minutes)}</span>{/if}
 			{#each meta as bit (bit)}<span>{bit}</span>{/each}
-			{#if cooking && awake}<span class="awake">{nl.cook.awake}</span>{/if}
+			{#if cooking && awake}<span class="awake">{t.cook.awake}</span>{/if}
 		</p>
 	</header>
 
@@ -424,7 +424,7 @@
 	{#if !cooking}
 		<div class="actions">
 			<button type="button" class="primary" onclick={() => (cooking = true)}>
-				{nl.cook.start}
+				{t.cook.start}
 			</button>
 			{#each actions as action (action.label)}
 				<button
@@ -441,11 +441,11 @@
 	{/if}
 
 	<div class="servings">
-		<span id="servings-label">{recipe.servings ? nl.cook.servings : nl.cook.amount}</span>
+		<span id="servings-label">{recipe.servings ? t.cook.servings : t.cook.amount}</span>
 		<div class="stepper" role="group" aria-labelledby="servings-label">
 			<button
 				type="button"
-				aria-label={nl.cook.fewer}
+				aria-label={t.cook.fewer}
 				disabled={recipe.servings ? (servings ?? 1) <= 1 : factorPick === FACTORS[0]}
 				onclick={fewer}
 			>
@@ -456,7 +456,7 @@
 			</span>
 			<button
 				type="button"
-				aria-label={nl.cook.more}
+				aria-label={t.cook.more}
 				disabled={recipe.servings
 					? (servings ?? 0) >= 100
 					: factorPick === FACTORS[FACTORS.length - 1]}
@@ -467,27 +467,27 @@
 		</div>
 		{#if changedServings}
 			<button type="button" class="reset" onclick={resetServings}>
-				{recipe.servings ? nl.cook.resetServings(recipe.servings) : nl.cook.resetFactor}
+				{recipe.servings ? t.cook.resetServings(recipe.servings) : t.cook.resetFactor}
 			</button>
 		{/if}
 	</div>
 
 	<section aria-labelledby="ingredients-title">
 		<div class="head">
-			<h2 id="ingredients-title">{nl.cook.ingredients}</h2>
-			<span>{nl.cook.gatherHint}</span>
+			<h2 id="ingredients-title">{t.cook.ingredients}</h2>
+			<span>{t.cook.gatherHint}</span>
 		</div>
 		{#if recipe.lines.length}
 			<ul class="box">
 				{@render lines(recipe, factor, 'r', 0)}
 			</ul>
 		{:else}
-			<p class="empty">{nl.recipe.noIngredients}</p>
+			<p class="empty">{t.recipe.noIngredients}</p>
 		{/if}
 	</section>
 
 	<section aria-labelledby="steps-title">
-		<h2 id="steps-title">{nl.cook.steps}</h2>
+		<h2 id="steps-title">{t.cook.steps}</h2>
 		{#each sections as section (section.recipeId)}
 			{#if sections.length > 1}<h3>{section.name}</h3>{/if}
 			<ol class="steps">
@@ -504,8 +504,8 @@
 							class="num"
 							aria-pressed={done.has(key)}
 							aria-label={sections.length > 1
-								? `${section.name}: ${nl.cook.stepDone(i + 1)}`
-								: nl.cook.stepDone(i + 1)}
+								? `${section.name}: ${t.cook.stepDone(i + 1)}`
+								: t.cook.stepDone(i + 1)}
 							onclick={() => toggleStep(key)}
 						>
 							<span class="dot">
@@ -534,9 +534,9 @@
 									<button
 										type="button"
 										class="timer-chip"
-										aria-label={nl.cook.startTimer(part.text)}
+										aria-label={t.cook.startTimer(part.text)}
 										onclick={() =>
-											startTimer(nl.cook.timerLabel(section.name, i + 1), part.duration.seconds)}
+											startTimer(t.cook.timerLabel(section.name, i + 1), part.duration.seconds)}
 									>
 										<svg
 											width="14"
@@ -564,14 +564,14 @@
 
 	{#if recipe.originalText}
 		<details>
-			<summary>{nl.recipe.originalText}</summary>
+			<summary>{t.recipe.originalText}</summary>
 			<pre>{recipe.originalText}</pre>
 		</details>
 	{/if}
 
 	{#if usedIn.length}
 		<p class="used-in">
-			{nl.recipe.usedIn}:
+			{t.recipe.usedIn}:
 			{#each usedIn as parent, i (parent.id)}
 				{#if i},
 				{/if}
@@ -582,7 +582,7 @@
 	{/if}
 
 	{#if progress}
-		<button type="button" class="restart" onclick={restart}>{nl.cook.restart}</button>
+		<button type="button" class="restart" onclick={restart}>{t.cook.restart}</button>
 	{/if}
 
 	{@render children?.()}
@@ -603,16 +603,16 @@
 </main>
 
 {#if timers.length}
-	<div class="timers" role="region" aria-label={nl.cook.timers}>
+	<div class="timers" role="region" aria-label={t.cook.timers}>
 		{#each timers as timer (timer.id)}
 			{@const left = (timer.endsAt - now) / 1000}
 			<div class="timer" class:rang={left <= 0}>
 				<span class="label">{timer.label}</span>
-				<span class="clock">{left > 0 ? formatClock(left) : nl.cook.timerDone}</span>
+				<span class="clock">{left > 0 ? formatClock(left) : t.cook.timerDone}</span>
 				<button
 					type="button"
 					class="stop"
-					aria-label={nl.cook.stopTimer(timer.label)}
+					aria-label={t.cook.stopTimer(timer.label)}
 					onclick={() => stopTimer(timer)}
 				>
 					<svg

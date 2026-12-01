@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('a browser that asks for English', () => {
+	test.use({ locale: 'en-GB' });
+
+	test('gets English until Taal picks another language', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+		await expect(page.getByRole('navigation', { name: 'Main menu' })).toBeVisible();
+
+		await page.goto('/settings');
+		const group = page.getByRole('radiogroup', { name: 'Language' });
+		await expect(group.getByRole('radio', { name: 'English' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+
+		// French: rendered by the server and hydrated, also on the next page
+		await group.getByRole('radio', { name: 'Français' }).click();
+		await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+		await page.goto('/week');
+		await expect(page.getByRole('heading', { name: 'Cette semaine' })).toBeVisible();
+		await expect(page.getByText(/^Semaine \d+ · \d+ \S+ – \d+ \S+$/)).toBeVisible();
+
+		// and back to Dutch, whatever the browser says
+		await page.goto('/settings');
+		await page
+			.getByRole('radiogroup', { name: 'Langue' })
+			.getByRole('radio', { name: 'Nederlands' })
+			.click();
+		await expect(page.getByRole('heading', { name: 'Instellingen' })).toBeVisible();
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+	});
+});

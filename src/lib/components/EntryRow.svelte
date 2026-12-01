@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { shortWeekday } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatQty } from '#lib/quantity.ts';
 	import type { EntryView } from '#lib/types.ts';
 
@@ -67,11 +67,11 @@
 	const source = $derived(
 		[
 			entry.meals.join(', '),
-			entry.addedBy.length ? nl.list.addedBy(entry.addedBy) : '',
+			entry.addedBy.length ? t.list.addedBy(entry.addedBy) : '',
 			entry.notBought
-				? nl.list.notBoughtOn(
+				? t.list.notBoughtOn(
 						shortWeekday(entry.notBought.at),
-						entry.notBought.reason ? nl.shop.reasonsLower[entry.notBought.reason] : null
+						entry.notBought.reason ? t.shop.reasonsLower[entry.notBought.reason] : null
 					)
 				: ''
 		]
@@ -82,7 +82,7 @@
 
 <li class:pending={entry.pending} class:gap={gapBefore} aria-busy={entry.pending || undefined}>
 	<div class="swipe-bg" aria-hidden="true" style:opacity={Math.min(1, -dx / SWIPE_PX)}>
-		{nl.list.swipeRemove}
+		{t.list.swipeRemove}
 	</div>
 	<div
 		class="slide"
@@ -94,16 +94,16 @@
 		onpointercancel={() => ((swiping = false), (dx = 0))}
 		onclickcapture={clickCapture}
 	>
-		<button type="button" class="tick" aria-label={nl.list.tick(entry.name)} onclick={ontick}>
+		<button type="button" class="tick" aria-label={t.list.tick(entry.name)} onclick={ontick}>
 			<span class="circle" aria-hidden="true"></span>
 		</button>
-		<button type="button" class="body" aria-label={nl.list.edit(entry.name)} onclick={onopen}>
+		<button type="button" class="body" aria-label={t.list.edit(entry.name)} onclick={onopen}>
 			<span class="name">
 				{entry.name}{#if qty}&nbsp;<b>{qty}</b>{/if}
 			</span>
 			{#if source}<span class="sub">{source}</span>{/if}
 		</button>
-		<button type="button" class="remove" aria-label={nl.list.remove(entry.name)} onclick={onremove}>
+		<button type="button" class="remove" aria-label={t.list.remove(entry.name)} onclick={onremove}>
 			<svg
 				width="16"
 				height="16"

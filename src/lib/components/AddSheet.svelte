@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { relativeTime, segments } from '#lib/format.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { parseInput } from '#lib/parse.ts';
 	import { formatQty, mergeQty } from '#lib/quantity.ts';
 	import { confidentMatch, createIndex, didYouMean, type SearchResult } from '#lib/search.ts';
@@ -97,12 +97,12 @@
 			const from = formatQty(entry.qty);
 			const to = formatQty(mergeQty(entry.qty, line?.qty ?? []));
 			return from && to !== from
-				? nl.add.onListWillBe(from, to)
-				: nl.add.onList + (from ? ` ${from}` : '');
+				? t.add.onListWillBe(from, to)
+				: t.add.onList + (from ? ` ${from}` : '');
 		}
 		const parts = [
-			!line?.qty.length && item.usualQty ? nl.add.usual(formatQty(item.usualQty)) : '',
-			item.lastAddedAt ? nl.add.lastAdded(relativeTime(item.lastAddedAt)) : ''
+			!line?.qty.length && item.usualQty ? t.add.usual(formatQty(item.usualQty)) : '',
+			item.lastAddedAt ? t.add.lastAdded(relativeTime(item.lastAddedAt)) : ''
 		];
 		return parts.filter(Boolean).join(' · ');
 	}
@@ -162,20 +162,20 @@
 	}
 
 	function tag(result: Result, top: boolean): string {
-		if (result.kind === 'recipe') return nl.add.tagRecipe;
-		return top ? nl.add.tagProductEnter : nl.add.tagProduct;
+		if (result.kind === 'recipe') return t.add.tagRecipe;
+		return top ? t.add.tagProductEnter : t.add.tagProduct;
 	}
 </script>
 
 <Sheet {open} {onclose} labelledby="add-sheet-title">
 	<div class="content">
 		<header>
-			<h1 id="add-sheet-title">{nl.add.title}</h1>
-			<button type="button" class="link" onclick={onclose}>{nl.add.done}</button>
+			<h1 id="add-sheet-title">{t.add.title}</h1>
+			<button type="button" class="link" onclick={onclose}>{t.add.done}</button>
 		</header>
 
 		<label class="search">
-			<span class="visually-hidden">{nl.add.searchLabel}</span>
+			<span class="visually-hidden">{t.add.searchLabel}</span>
 			<svg
 				width="18"
 				height="18"
@@ -200,7 +200,7 @@
 		</label>
 
 		{#if plan.length}
-			<div class="box" role="group" aria-label={nl.add.results}>
+			<div class="box" role="group" aria-label={t.add.results}>
 				<ul>
 					{#each plan as { line: l, match }, i (i)}
 						<li class="res">
@@ -208,18 +208,18 @@
 								<span>
 									{match?.name ?? l.name}{#if l.qty.length}&nbsp;<b>{formatQty(l.qty)}</b>{/if}
 								</span>
-								{#if !match}<span class="s">{nl.add.isNew}</span>{/if}
+								{#if !match}<span class="s">{t.add.isNew}</span>{/if}
 							</span>
 						</li>
 					{/each}
 				</ul>
 				<button type="button" class="primary" onclick={addAll}>
-					{nl.add.addMany(plan.length)}
+					{t.add.addMany(plan.length)}
 				</button>
 			</div>
 		{:else if line}
 			<div class="box">
-				<ul aria-label={nl.add.results}>
+				<ul aria-label={t.add.results}>
 					{#each results as result, i (`${result.kind}-${result.r.item.id}`)}
 						<li class="res" class:top={i === 0}>
 							<span class="t">
@@ -231,16 +231,16 @@
 									{@const sub = stateLine(result.r.item)}
 									{#if sub}<span class="s">{sub}</span>{/if}
 								{:else}
-									<span class="s">{nl.add.recipeSub(result.r.item.ingredientCount)}</span>
+									<span class="s">{t.add.recipeSub(result.r.item.ingredientCount)}</span>
 								{/if}
 							</span>
 							<button
 								type="button"
 								class="add"
-								aria-label={nl.add.addLabel(result.r.item.name)}
+								aria-label={t.add.addLabel(result.r.item.name)}
 								onclick={() => choose(result)}
 							>
-								{nl.add.addButton}
+								{t.add.addButton}
 							</button>
 						</li>
 					{/each}
@@ -248,14 +248,14 @@
 						<li class="res create">
 							<span class="t">
 								<button type="button" class="create-btn" onclick={addNew}>
-									{nl.add.createNew(line.name)}
+									{t.add.createNew(line.name)}
 								</button>
 								{#if suggestion}
 									<span class="s">
 										<button type="button" class="inline" onclick={() => addSuggestion(suggestion)}>
-											{nl.add.didYouMean(suggestion.name)}
+											{t.add.didYouMean(suggestion.name)}
 										</button>
-										{nl.add.alreadyExists}
+										{t.add.alreadyExists}
 									</span>
 								{/if}
 							</span>
@@ -265,13 +265,13 @@
 			</div>
 		{/if}
 
-		<p class="hint">{nl.add.hint}</p>
+		<p class="hint">{t.add.hint}</p>
 
 		{#if !query.trim()}
 			<section class="library">
-				<h2>{nl.add.library}</h2>
-				<div class="filters" role="group" aria-label={nl.add.library}>
-					{#each [['all', nl.add.filterAll], ['recipes', nl.add.filterRecipes], ['products', nl.add.filterProducts]] as const as [value, label] (value)}
+				<h2>{t.add.library}</h2>
+				<div class="filters" role="group" aria-label={t.add.library}>
+					{#each [['all', t.add.filterAll], ['recipes', t.add.filterRecipes], ['products', t.add.filterProducts]] as const as [value, label] (value)}
 						<button
 							type="button"
 							class="f"
@@ -288,20 +288,20 @@
 							<button
 								type="button"
 								class="tile"
-								aria-label={nl.add.addLabel(entry.r.name)}
+								aria-label={t.add.addLabel(entry.r.name)}
 								onclick={() => onplan(entry.r.id)}
 							>
-								<span class="tag">{nl.add.tagRecipeCount(entry.r.ingredientCount)}</span>{entry.r
+								<span class="tag">{t.add.tagRecipeCount(entry.r.ingredientCount)}</span>{entry.r
 									.name}
 							</button>
 						{:else}
 							<button
 								type="button"
 								class="tile"
-								aria-label={nl.add.addLabel(entry.r.name)}
+								aria-label={t.add.addLabel(entry.r.name)}
 								onclick={() => addFromLibrary(entry.r)}
 							>
-								<span class="tag">{nl.add.tagProduct}</span>{entry.r.name}
+								<span class="tag">{t.add.tagProduct}</span>{entry.r.name}
 							</button>
 						{/if}
 					{/each}
@@ -311,8 +311,8 @@
 	</div>
 
 	<div class="actions">
-		<a class="secondary" href={resolve('/recipes/[id]', { id: 'new' })}>{nl.add.newRecipe}</a>
-		<a class="secondary" href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
+		<a class="secondary" href={resolve('/recipes/[id]', { id: 'new' })}>{t.add.newRecipe}</a>
+		<a class="secondary" href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
 	</div>
 </Sheet>
 

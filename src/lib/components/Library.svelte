@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { libraryDrag, type Dragged } from '#lib/client/drag.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { recipeIcon, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
 	import RecipeIcon from './RecipeIcon.svelte';
 	import { parseInput } from '#lib/parse.ts';
@@ -98,9 +98,9 @@
 
 	const recipeTag = (r: RecipeSummary) =>
 		[
-			nl.desk.tagRecipe(r.ingredientCount),
-			r.minutes ? nl.shared.minutes(r.minutes) : null,
-			r.linked ? nl.recipes.linked : null
+			t.desk.tagRecipe(r.ingredientCount),
+			r.minutes ? t.shared.minutes(r.minutes) : null,
+			r.linked ? t.recipes.linked : null
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -134,7 +134,7 @@
 		{ kind: 'recipe', id: r.id, name: r.name },
 		recipeTag(r),
 		() => onplan(r.id),
-		nl.desk.planRecipe(r.name),
+		t.desk.planRecipe(r.name),
 		recipeIcon(r)
 	)}
 {/snippet}
@@ -142,15 +142,15 @@
 {#snippet itemRow(item: CatalogItem)}
 	{@render row(
 		{ kind: 'item', id: item.id, name: item.name },
-		nl.desk.tagProduct,
+		t.desk.tagProduct,
 		() => addItem(item),
-		nl.desk.addItem(item.name)
+		t.desk.addItem(item.name)
 	)}
 {/snippet}
 
-<h2 class="h">{nl.desk.library}</h2>
+<h2 class="h">{t.desk.library}</h2>
 <label class="search">
-	<span class="visually-hidden">{nl.desk.searchLabel}</span>
+	<span class="visually-hidden">{t.desk.searchLabel}</span>
 	<svg
 		width="18"
 		height="18"
@@ -168,42 +168,42 @@
 		type="search"
 		bind:value={query}
 		{onkeydown}
-		placeholder={nl.desk.searchPlaceholder}
+		placeholder={t.desk.searchPlaceholder}
 		autocomplete="off"
 		spellcheck="false"
 	/>
 </label>
-<p class="hint">{query.trim() ? nl.desk.enterHint : nl.desk.dragHint}</p>
+<p class="hint">{query.trim() ? t.desk.enterHint : t.desk.dragHint}</p>
 
 {#if lines.length > 1}
-	<p class="hint">{nl.desk.addLines(lines.length)}</p>
+	<p class="hint">{t.desk.addLines(lines.length)}</p>
 {:else}
 	{#if !line && suggested.length}
-		<h3 class="tag-h">{nl.week.suggestions}</h3>
+		<h3 class="tag-h">{t.week.suggestions}</h3>
 		<ul>
 			{#each suggested as r (r.id)}{@render recipeRow(r)}{/each}
 		</ul>
 	{/if}
 	{#if recipes.length}
-		<h3 class="tag-h">{nl.recipes.title}</h3>
+		<h3 class="tag-h">{t.recipes.title}</h3>
 		<ul>
 			{#each recipes as r (r.id)}{@render recipeRow(r)}{/each}
 		</ul>
 	{/if}
 	{#if products.length}
-		<h3 class="tag-h">{line ? nl.desk.products : nl.desk.frequent}</h3>
+		<h3 class="tag-h">{line ? t.desk.products : t.desk.frequent}</h3>
 		<ul>
 			{#each products as item (item.id)}{@render itemRow(item)}{/each}
 		</ul>
 	{/if}
 	{#if line && !recipes.length && !products.length}
-		<p class="hint">{nl.desk.addNew(line.name)}</p>
+		<p class="hint">{t.desk.addNew(line.name)}</p>
 	{/if}
 {/if}
 
 <div class="foot">
-	<a href={resolve('/recipes/import')}>{nl.add.pasteRecipe}</a>
-	<a href={resolve('/recipes/[id]', { id: 'new' })}>{nl.recipes.new}</a>
+	<a href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
+	<a href={resolve('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
 </div>
 
 <style>

@@ -8,7 +8,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import ProductSheet from '#lib/components/ProductSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import { normalizeName } from '#lib/normalize.ts';
 	import { createIndex, editDistance } from '#lib/search.ts';
@@ -83,7 +83,7 @@
 	async function send(m: DistributiveOmit<Mutation, 'id'>, done?: string) {
 		const [result] = await sync.send({ ...m, id: newMutationId() });
 		if (!result?.ok) {
-			toasts.show(result && /taken/.test(result.error) ? nl.products.taken : nl.common.failed);
+			toasts.show(result && /taken/.test(result.error) ? t.products.taken : t.common.failed);
 			return false;
 		}
 		if (done) toasts.show(done);
@@ -92,10 +92,10 @@
 
 	function meta(p: (typeof data.products)[number]): string {
 		return [
-			p.uses ? nl.products.meta.uses(p.uses) : '',
-			p.aliases.length ? nl.products.meta.aliases(p.aliases.length) : '',
-			p.recipes ? nl.products.meta.recipes(p.recipes) : '',
-			p.onList ? nl.products.meta.onList : ''
+			p.uses ? t.products.meta.uses(p.uses) : '',
+			p.aliases.length ? t.products.meta.aliases(p.aliases.length) : '',
+			p.recipes ? t.products.meta.recipes(p.recipes) : '',
+			p.onList ? t.products.meta.onList : ''
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -108,7 +108,7 @@
 					const i = order.indexOf(inSheet.id);
 					return {
 						listId: l.id,
-						list: nl.list.kind[l.kind],
+						list: t.list.kind[l.kind],
 						place: i >= 0 ? i + 1 : null,
 						total: order.length
 					};
@@ -117,22 +117,18 @@
 	);
 </script>
 
-<svelte:head><title>{nl.products.title}</title></svelte:head>
+<svelte:head><title>{t.products.title}</title></svelte:head>
 
 <main>
 	<!-- reached from Instellingen, or from the top bar on a large screen -->
-	<BackLink
-		href={resolve('/settings')}
-		parents={['/settings', '(tabs)']}
-		label={nl.products.back}
-	/>
-	<h1>{nl.products.title}</h1>
-	<p class="muted">{nl.products.intro}</p>
+	<BackLink href={resolve('/settings')} parents={['/settings', '(tabs)']} label={t.products.back} />
+	<h1>{t.products.title}</h1>
+	<p class="muted">{t.products.intro}</p>
 
 	{#if duplicates.length && !query.trim()}
 		<section>
-			<h2>{nl.products.duplicates}</h2>
-			<p class="hint">{nl.products.duplicatesHint}</p>
+			<h2>{t.products.duplicates}</h2>
+			<p class="hint">{t.products.duplicatesHint}</p>
 			<ul class="box">
 				{#each duplicates as d (pairKey(d.keep.id, d.drop.id))}
 					<li class="dup">
@@ -140,17 +136,17 @@
 						<button
 							type="button"
 							class="small primary"
-							aria-label={nl.products.mergeLabel(d.drop.name, d.keep.name)}
+							aria-label={t.products.mergeLabel(d.drop.name, d.keep.name)}
 							onclick={() =>
 								send(
 									{ type: 'merge_items', fromId: d.drop.id, intoId: d.keep.id },
-									nl.products.merged(d.drop.name, d.keep.name)
+									t.products.merged(d.drop.name, d.keep.name)
 								)}
 						>
-							{nl.products.merge}
+							{t.products.merge}
 						</button>
 						<button type="button" class="small" onclick={() => dismiss(d.keep.id, d.drop.id)}>
-							{nl.products.notDuplicate}
+							{t.products.notDuplicate}
 						</button>
 					</li>
 				{/each}
@@ -159,8 +155,8 @@
 	{/if}
 
 	<label class="search">
-		<span class="visually-hidden">{nl.products.search}</span>
-		<input type="search" bind:value={query} placeholder={nl.products.search} autocomplete="off" />
+		<span class="visually-hidden">{t.products.search}</span>
+		<input type="search" bind:value={query} placeholder={t.products.search} autocomplete="off" />
 	</label>
 
 	<ul class="box">
@@ -169,7 +165,7 @@
 				<button
 					type="button"
 					class="row"
-					aria-label={nl.products.open(p.name)}
+					aria-label={t.products.open(p.name)}
 					onclick={() => void pushState('', { sheet: 'product', itemId: p.id })}
 				>
 					<span class="t">
@@ -189,7 +185,7 @@
 	{places}
 	onclose={() => history.back()}
 	onrename={(name: string) =>
-		inSheet && void send({ type: 'rename_item', itemId: inSheet.id, name }, nl.products.renamed)}
+		inSheet && void send({ type: 'rename_item', itemId: inSheet.id, name }, t.products.renamed)}
 	onaddalias={(alias: string) =>
 		inSheet && void send({ type: 'add_alias', itemId: inSheet.id, alias })}
 	onremovealias={(aliasId: number) => void send({ type: 'remove_alias', aliasId })}
@@ -200,7 +196,7 @@
 		history.back();
 		void send(
 			{ type: 'merge_items', fromId: from.id, intoId },
-			nl.products.merged(from.name, into?.name ?? '')
+			t.products.merged(from.name, into?.name ?? '')
 		);
 	}}
 	onnudge={(listId: number, direction: -1 | 1) =>
@@ -209,7 +205,7 @@
 		if (!inSheet) return;
 		const removed = inSheet;
 		history.back();
-		void send({ type: 'archive_item', itemId: removed.id }, nl.products.removed(removed.name));
+		void send({ type: 'archive_item', itemId: removed.id }, t.products.removed(removed.name));
 	}}
 />
 

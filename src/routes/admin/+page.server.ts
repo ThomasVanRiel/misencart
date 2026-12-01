@@ -23,7 +23,7 @@ import {
 	revokeInvite,
 	setHouseholdDisabled
 } from '#lib/server/system/households.ts';
-import { nl } from '#lib/i18n/nl.ts';
+import { t } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ cookies }) => {
@@ -66,7 +66,7 @@ export const actions: Actions = {
 		try {
 			renameHousehold(getSystem(), Number(formString(form, 'id')), formString(form, 'name'));
 		} catch (e) {
-			if (e instanceof HouseholdError) return fail(400, { renameError: nl.auth.familyTaken });
+			if (e instanceof HouseholdError) return fail(400, { renameError: t.auth.familyTaken });
 			throw e;
 		}
 	},

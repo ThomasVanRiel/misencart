@@ -6,7 +6,7 @@
 	import Barcode from '#lib/components/Barcode.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { parseCardInput, type CardFormat } from '#lib/cards.ts';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,42 +30,42 @@
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(input)
 		}).catch(() => null);
-		if (!res?.ok) return toasts.show(nl.common.failed);
+		if (!res?.ok) return toasts.show(t.common.failed);
 		form = null;
 		await invalidate('app:cards');
 	}
 
 	async function remove(id: number, name: string) {
-		if (!confirm(nl.cards.confirmRemove(name))) return;
+		if (!confirm(t.cards.confirmRemove(name))) return;
 		const res = await fetch(`/api/cards/${id}`, { method: 'DELETE' }).catch(() => null);
-		if (!res?.ok) return toasts.show(nl.common.failed);
+		if (!res?.ok) return toasts.show(t.common.failed);
 		await invalidate('app:cards');
 	}
 </script>
 
-<svelte:head><title>{nl.cards.title}</title></svelte:head>
+<svelte:head><title>{t.cards.title}</title></svelte:head>
 
 <main>
 	<div class="top">
-		<a href={resolve('/(tabs)')} class="back">{nl.cards.back}</a>
+		<a href={resolve('/(tabs)')} class="back">{t.cards.back}</a>
 		{#if data.cards.length}
 			<button type="button" class="link" onclick={() => ((editing = !editing), (form = null))}>
-				{editing ? nl.cards.done : nl.cards.edit}
+				{editing ? t.cards.done : t.cards.edit}
 			</button>
 		{/if}
 	</div>
 
 	{#if finished !== null}
 		<div class="finished" role="status">
-			<h1>{nl.cards.finished}</h1>
-			<p>{nl.cards.finishedText(Number(finished) || 0)}</p>
+			<h1>{t.cards.finished}</h1>
+			<p>{t.cards.finishedText(Number(finished) || 0)}</p>
 		</div>
 	{:else}
-		<h1>{nl.cards.title}</h1>
+		<h1>{t.cards.title}</h1>
 	{/if}
 
 	{#if !data.cards.length && !form}
-		<p class="muted">{nl.cards.empty}</p>
+		<p class="muted">{t.cards.empty}</p>
 	{/if}
 
 	{#each data.cards as card (card.id)}
@@ -75,12 +75,12 @@
 				{#if editing}
 					<span class="actions">
 						<button type="button" class="link" onclick={() => (form = { ...card })}>
-							{nl.cards.edit}
+							{t.cards.edit}
 						</button>
 						<button
 							type="button"
 							class="link danger"
-							aria-label={nl.cards.remove(card.name)}
+							aria-label={t.cards.remove(card.name)}
 							onclick={() => remove(card.id, card.name)}
 						>
 							×
@@ -96,16 +96,16 @@
 	{#if form}
 		<form class="form" onsubmit={save}>
 			<label>
-				{nl.cards.name}
+				{t.cards.name}
 				<input
 					bind:value={form.name}
-					placeholder={nl.cards.namePlaceholder}
+					placeholder={t.cards.namePlaceholder}
 					maxlength="60"
 					required
 				/>
 			</label>
 			<label>
-				{nl.cards.code}
+				{t.cards.code}
 				<input
 					bind:value={form.code}
 					oninput={() => (invalid = false)}
@@ -116,16 +116,16 @@
 				/>
 			</label>
 			<fieldset>
-				<legend>{nl.cards.format}</legend>
+				<legend>{t.cards.format}</legend>
 				{#each ['code128', 'ean13', 'qr'] as const as f (f)}
 					<label class="radio">
 						<input type="radio" name="format" value={f} bind:group={form.format} />
-						{nl.cards.formats[f]}
+						{t.cards.formats[f]}
 					</label>
 				{/each}
 			</fieldset>
-			{#if invalid}<p class="error" role="alert">{nl.cards.invalid}</p>{/if}
-			<button class="primary">{nl.cards.save}</button>
+			{#if invalid}<p class="error" role="alert">{t.cards.invalid}</p>{/if}
+			<button class="primary">{t.cards.save}</button>
 		</form>
 	{:else}
 		<button
@@ -133,12 +133,12 @@
 			class="add"
 			onclick={() => (form = { name: '', code: '', format: 'code128' })}
 		>
-			{nl.cards.add}
+			{t.cards.add}
 		</button>
 	{/if}
 
 	{#if finished !== null}
-		<a class="primary" href={resolve('/(tabs)')}>{nl.cards.toList}</a>
+		<a class="primary" href={resolve('/(tabs)')}>{t.cards.toList}</a>
 	{/if}
 </main>
 

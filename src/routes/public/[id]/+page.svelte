@@ -13,7 +13,7 @@
 	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
 	import RecipeViewer, { type ViewerAction } from '#lib/components/RecipeViewer.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { recipeIcon } from '#lib/recipe-icons.ts';
 	import type { IsoDate } from '#lib/week.ts';
 	import type { PageProps } from './$types';
@@ -34,31 +34,31 @@
 
 	async function add() {
 		const id = await link();
-		if (!id) return toasts.show(nl.common.failed);
-		toasts.show(nl.shared.added(r.name));
+		if (!id) return toasts.show(t.common.failed);
+		toasts.show(t.shared.added(r.name));
 		await goto(resolve('/recipes/[id]', { id: String(id) }));
 	}
 
 	/** Going back from Nakijken takes the meal off again (the recipe stays linked). */
 	async function addToList() {
 		const id = await link();
-		if (!id) return toasts.show(nl.common.failed);
+		if (!id) return toasts.show(t.common.failed);
 		await planAndCheck(id);
 	}
 
 	async function planOn(date: IsoDate) {
 		history.back();
 		const id = await link();
-		if (!id) return toasts.show(nl.common.failed);
+		if (!id) return toasts.show(t.common.failed);
 		await planOnDay({ id, name: r.name, hasIngredients: data.cook.lines.length > 0 }, date);
 	}
 
 	const actions = $derived<ViewerAction[]>(
 		data.signedIn
 			? [
-					{ label: nl.shared.addAndList, disabled: busy, onclick: () => void addToList() },
+					{ label: t.shared.addAndList, disabled: busy, onclick: () => void addToList() },
 					{
-						label: nl.cook.toMenu,
+						label: t.cook.toMenu,
 						wide: true,
 						disabled: busy,
 						onclick: () => pushState('', { sheet: 'planDay' })
@@ -72,18 +72,18 @@
 			: data.mine
 				? [
 						{
-							label: nl.shared.open,
+							label: t.shared.open,
 							onclick: () => void goto(resolve('/recipes/[id]', { id: String(data.mine) }))
 						}
 					]
-				: [{ label: nl.shared.add, disabled: busy, onclick: () => void add() }]
+				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }]
 	);
 </script>
 
 <svelte:head>
 	<meta
 		name="description"
-		content={[r.author ? nl.shared.by(r.author) : null, r.ingredients.join(', ')]
+		content={[r.author ? t.shared.by(r.author) : null, r.ingredients.join(', ')]
 			.filter(Boolean)
 			.join(' · ')}
 	/>
@@ -97,18 +97,18 @@
 	<RecipeViewer
 		recipe={data.cook}
 		storageKey="misencart:cook:public:{data.cook.id}"
-		back={{ href: resolve('/public'), parents: ['/public'], label: `‹ ${nl.shared.title}` }}
+		back={{ href: resolve('/public'), parents: ['/public'], label: `‹ ${t.shared.title}` }}
 		subHref={(sub) => resolve('/public/[id]', { id: String(sub) })}
 		{icon}
-		meta={r.author ? [nl.shared.by(r.author)] : []}
+		meta={r.author ? [t.shared.by(r.author)] : []}
 		{actions}
 		{below}
 		noSteps=""
 	>
 		{#if !data.signedIn}
 			<p class="login">
-				{nl.shared.login}
-				<a href={resolve('/login')}>{nl.shared.loginLink}</a>
+				{t.shared.login}
+				<a href={resolve('/login')}>{t.shared.loginLink}</a>
 			</p>
 		{/if}
 	</RecipeViewer>

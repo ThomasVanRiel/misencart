@@ -199,7 +199,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 ## Instellingen
 
-- "Dit toestel · Je bent Lies · Wijzigen" and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); the family's name.
+- "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the browser's language, else Dutch; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); the family's name.
 - Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
 - "Afmelden op dit toestel".
 

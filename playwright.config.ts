@@ -13,6 +13,8 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'retain-on-failure',
+		// the tests read the Dutch UI; without this the browser would ask for English
+		locale: 'nl-BE',
 		storageState: 'test-results/.auth/state.json'
 	},
 	projects: [

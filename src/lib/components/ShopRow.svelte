@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { nl } from '#lib/i18n/nl.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { NOT_BOUGHT_REASONS, type NotBoughtReason } from '#lib/mutations.ts';
 	import { formatQty } from '#lib/quantity.ts';
 	import type { EntryView } from '#lib/types.ts';
@@ -104,13 +104,13 @@
 
 <li class:gap={gapBefore} class:nb={notBought} aria-busy={entry.pending || undefined}>
 	<div class="swipe-bg" aria-hidden="true" style:opacity={Math.min(1, -dx / SWIPE_PX)}>
-		{nl.shop.notBoughtRow.split(' · ')[0]}
+		{t.shop.notBoughtRow.split(' · ')[0]}
 	</div>
 	<button
 		type="button"
 		class="row"
 		aria-pressed={bought}
-		aria-label={bought ? nl.shop.untickLabel(entry.name) : nl.shop.tickLabel(entry.name)}
+		aria-label={bought ? t.shop.untickLabel(entry.name) : t.shop.tickLabel(entry.name)}
 		style:transform={dx ? `translateX(${dx}px)` : undefined}
 		onpointerdown={down}
 		onpointermove={move}
@@ -141,18 +141,18 @@
 		{/if}
 		<span class="t">
 			<!-- prettier-ignore -->
-			<span class:done={bought}>{entry.name}{#if qty}&nbsp;{qty}{/if}{#if isNew && !bought}<span class="new">{nl.shop.newOnList}</span>{/if}</span>
+			<span class:done={bought}>{entry.name}{#if qty}&nbsp;{qty}{/if}{#if isNew && !bought}<span class="new">{t.shop.newOnList}</span>{/if}</span>
 			{#if notBought}
-				<span class="s warn">{nl.shop.notBoughtRow}</span>
+				<span class="s warn">{t.shop.notBoughtRow}</span>
 			{:else if sub && !bought}
 				<span class="s">{sub}</span>
 			{/if}
 		</span>
 	</button>
 	{#if notBought}
-		<button type="button" class="undo" onclick={onundo}>{nl.shop.undo}</button>
+		<button type="button" class="undo" onclick={onundo}>{t.shop.undo}</button>
 		<div class="why">
-			<span>{nl.shop.why}</span>
+			<span>{t.shop.why}</span>
 			<div class="chips">
 				{#each NOT_BOUGHT_REASONS as reason (reason)}
 					<button
@@ -160,14 +160,14 @@
 						aria-pressed={entry.notBought?.reason === reason}
 						onclick={() => onnotbought(entry.notBought?.reason === reason ? null : reason)}
 					>
-						{nl.shop.reasons[reason]}
+						{t.shop.reasons[reason]}
 					</button>
 				{/each}
 			</div>
 		</div>
 	{:else if !bought}
 		<button type="button" class="kb" onclick={() => onnotbought(null)}>
-			{nl.shop.markNotBought(entry.name)}
+			{t.shop.markNotBought(entry.name)}
 		</button>
 	{/if}
 	{@render extra?.()}
