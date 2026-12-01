@@ -554,6 +554,15 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		plan(tom, r.lasagne, addDays(thisMonday, 3))
 	);
 
+	// "Volgende keer" on the lasagne, written after the last time it was made
+	asOf(db, sundayBefore, () =>
+		run(db, tom, {
+			type: 'set_recipe_note',
+			recipeId: r.lasagne,
+			note: 'Bechamel iets dikker, anders loopt de lasagne uit.'
+		})
+	);
+
 	// Instellingen: a loyalty card and two assistants.
 	saveCard(db, lies, { name: 'Supermarkt', code: '2710045218831', format: 'ean13' });
 	createToken(db, lies, household.id, { label: 'Claude', memberId: lies.memberId!, scope: 'full' });

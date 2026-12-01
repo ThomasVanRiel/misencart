@@ -22,6 +22,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - The Week tab shows an orange dot when meals are waiting to be checked.
 - _In de winkel_ is full screen without tabs.
 - Pushed pages (recipe, paste, check, settings pages) have a back link; the back gesture closes the top sheet first.
+- **Swipes** (phone): left/right moves between Week, Lijst and Recepten (none past the ends); swiping up from the tab bar opens _Toevoegen_. Rows that swipe themselves, drag handles, sideways-scrolling areas, fields, open sheets and touches at the very screen edge (the system back gesture) keep their own gestures.
 - Bottom sheets close with their close button, a tap on the scrim, Escape, or by dragging them down (from the handle, or anywhere while the sheet is scrolled to the top). Behind an open sheet the page doesn't pull-to-refresh.
 
 ## Lijst
@@ -64,7 +65,8 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - Drag a meal (long-press on a phone) to another day; meals on the same day stack.
 - "Nog te maken": meals from last week that weren't marked.
 - Expiry warning (orange) when a use-by date falls before the meal's day, with a suggestion card: "Tacos naar maandag? Dan is kippendijen nog goed. · Verplaatsen".
-- "Al even niet gemaakt": chips of recipes with weeks since last made; tap to plan on the first free day.
+- Leftover card (green, only when there's no expiry card) once _Nakijken_ decided to buy a fresh product for a planned meal that another recipe also uses: "Nog tomaten over na Tacos? Tomatensoep met balletjes gebruikt dat ook. · Niet nu · Inplannen". _Inplannen_ puts it on the first free day after that meal; _Niet nu_ hides it on this device.
+- "Al even niet gemaakt": chips with the reason: "6 wk", "9 wk · meestal om de 3 wk" (late against how often it's usually made) or "rond deze tijd" (made around this time last year). Tap to plan on the recipe's usual weekday when that's free this week, else on the first free day.
 - "Houdbaar": products with a date that aren't tied to a meal.
 - Primary button when something needs checking: "Lasagne: 14 nakijken".
 - Tapping a meal opens its sheet: move to a day, Gepland / Gemaakt / Niet gemaakt, _Houdbaarheid_ (a date per ingredient, plus "+ Product met datum" for anything else this meal uses, also on a free-text meal: "Pizza-avond: mozzarella tot do"), _Recept openen_ and _Koken_ (the recipe in cooking mode), _Van het menu halen_.
@@ -116,6 +118,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 <img src="screenshots/recipes.png" alt="Recepten" width="240" align="right">
 
 - "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", then the search box with a _Filters_ button beside it. The filters (Met ingrediënt: a product name or synonym, sub-recipes included; Tijd: at most 15–90 min; _Wis filters_) stay folded away until that button is tapped; it reads "Filters · 1" and turns green while some are on. They filter as you type.
+- _Sorteren_ in the same panel: Vaak gekozen (default), Naam (A–Z), Snelst klaar, Laatst gemaakt (adds "3 dagen geleden" / "nog niet gemaakt" to the tiles). Remembered per device; not a filter, so _Wis filters_ leaves it.
 - Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
 
 <br clear="right">
@@ -126,7 +129,8 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
 
-- "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen". Tap the icon to pick another one, grouped (Gerechten, Pasta/granen/aardappelen, Groenten, Vlees/vis/ei, Sauzen en zuivel, Fruit en zoet), or _Automatisch_ (from the name); optional, also on linked recipes.
+- "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen", and what the week menu remembers: "3× gemaakt", "laatst 3 weken geleden", "meestal op vrijdag" (only with a clear habit), "op het menu: do 3/12".
+- **Volgende keer**: the family's note ("Bechamel iets dikker…") with who wrote it and when, at the top; _Notitie aanpassen_ edits or clears it. Without a note, "Notitie voor de volgende keer" sits under the method, and in cooking mode ticking the last step asks "Klaar! Iets om te onthouden voor de volgende keer?". Optional, also on linked recipes, never shared. Tap the icon to pick another one, grouped (Gerechten, Pasta/granen/aardappelen, Groenten, Vlees/vis/ei, Sauzen en zuivel, Fruit en zoet), or _Automatisch_ (from the name); optional, also on linked recipes.
 - _Koken_ (primary), _Op de lijst zetten_ (a one-off: opens Nakijken; going back from there, by the link or the back gesture, takes it off again, so nothing changes until you confirm) and _Op het menu zetten_ (a sheet with the next 14 days; the meal lands on that day and its ingredients wait on Nakijken like any planned meal; the toast offers _Nakijken_).
 - **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.
 - **Ingrediënten**, "Tik wat je klaarzet": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1,5" at 9 porties); the chevron folds one, ↗ opens it.

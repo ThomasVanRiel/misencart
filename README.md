@@ -26,10 +26,10 @@ UI language: Dutch (Flemish), English or French, per device (Instellingen → Ta
 
 ## A week with MiseEnCart
 
-1. **Plan.** On _Week_, put recipes (or "Pizza-avond") on days. Anyone in the family can, and the app suggests what you haven't made in a while.
+1. **Plan.** On _Week_, put recipes (or "Pizza-avond") on days. Anyone in the family can, and the app suggests what you haven't made in a while: late against how often you usually make it, or what you made around this time last year. Once you've checked what to buy, it points out another recipe that uses up the fresh leftovers ("Nog selder over na de soep?").
 2. **Check.** _Nakijken_ merges all new meals into one list of products: **Te kopen** is ticked, **Wellicht in huis** is not ("8 van de laatste 9 keer overgeslagen"). Tick only what has run out.
-3. **Collect.** During the week everyone adds what they notice, from the round **+** anywhere in the app. Adding something that's already there raises the amount instead of duplicating it.
-4. **Cook.** Open a meal's recipe from the week: amounts for the servings you need, sub-recipes spelled out, numbered steps, timers from the text ("20 min") and the screen stays on.
+3. **Collect.** During the week everyone adds what they notice, from the round **+** anywhere in the app (or swipe up from the tab bar). Adding something that's already there raises the amount instead of duplicating it.
+4. **Cook.** Open a meal's recipe from the week: amounts for the servings you need, sub-recipes spelled out, numbered steps, timers from the text ("20 min") and the screen stays on. Each recipe remembers how often and when you made it, and an optional note for next time ("minder zout").
 5. **Shop.** _Start met winkelen_ shows the whole list in the order you walk, with new products first ("Nog geen plek"). Tick as you go, swipe left for _Niet gekocht_ (with an optional reason). Whatever isn't bought stays on the list for next time.
 
 The more you use it, the better the order, the suggestions and the search get. See [DESIGN.md](docs/DESIGN.md) for what it learns and how.
