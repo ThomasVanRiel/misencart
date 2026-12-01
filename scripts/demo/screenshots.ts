@@ -114,6 +114,16 @@ await shot('recipes');
 await page.locator('a.tile', { hasText: 'Lasagne' }).click();
 await page.getByRole('button', { name: 'Bewerken' }).waitFor();
 await shot('recipe');
+// M14: the same recipe structured by an assistant, with the timeline open
+await page.getByRole('radio', { name: 'Gestructureerd' }).click();
+await page.getByRole('button', { name: /Tijdlijn/ }).click();
+await page.getByRole('heading', { name: 'Bereiding' }).evaluate((el) => {
+	el.scrollIntoView();
+	window.scrollBy(0, -12);
+});
+await shot('recipe-structured');
+await page.getByRole('radio', { name: 'Zoals geschreven' }).click();
+await page.evaluate(() => window.scrollTo(0, 0));
 // cooking: an ingredient set out, the first steps done, a timer running
 await page.getByRole('button', { name: 'Koken' }).click();
 await page.getByRole('button', { name: /Lasagnevellen/ }).click();

@@ -19,6 +19,7 @@ How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 - It only puts on the list **what you name**. Planning a meal never adds the meal's ingredients: the meal waits on _Week_ with "nakijken", like a meal someone planned in the app, until someone in the house goes through the check screen. Only you know what's in the cupboard.
 - When a name is close to an existing product, it asks ("Tomaat of Tomaten?") instead of creating a near-duplicate.
 - It can't sign in to the app, see other families, or reach anything except `/mcp` and `/api/add`.
+- It can **structure a recipe** for you (optional): "Structureer de lasagne", or the prompt _Recept structureren_ ("alle" for every recipe without an up-to-date structure). It splits the method into parts and steps, links each step to the ingredients it uses, and marks durations and waiting time. The recipe then gets _Zoals geschreven / Gestructureerd_ next to _Bereiding_, with a timeline and _Intussen_ hints. It never changes the ingredients or what goes on the list; edit the recipe and the structure is marked as outdated until you ask again.
 
 ## Privacy
 
@@ -66,7 +67,7 @@ Nothing is connected until a family member creates a connection. The server neve
 
    Clients that only offer a bearer-token field can use `Authorization: Bearer mc_1_…`. Clients that only speak stdio can use a bridge such as `mcp-remote`: command `npx`, args `["mcp-remote", "https://boodschappen.example.com/mcp", "--header", "api-key: mc_1_…"]`.
 
-The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
+The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_, _Recept structureren_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
 
 ## Voice and shortcuts: `POST /api/add`
 

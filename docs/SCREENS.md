@@ -139,6 +139,16 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 
 <br clear="right">
 
+<img src="screenshots/recipe-structured.png" alt="Gestructureerd" width="240" align="right">
+
+**Gestructureerd** (M14, only when an assistant structured the recipe): a switch next to _Bereiding_, **Zoals geschreven · Gestructureerd**, changes the whole page; the device setting picks the default, and a recipe changed since it was structured opens as written ("Deze structuur hoort bij een oudere versie van het recept" in the structured view).
+
+- Ingredients grouped per part ("Bolognese", "Afwerken", "Overige"), with the prep in italics ("fijn gesneden"). Ticks are shared with the written view.
+- **Tijdlijn**, folded to "Tijdlijn · ± 2 u 28" until tapped: one row per part, solid bars for work and dashed bars for waiting, planned for one cook (waits overlap, work doesn't). The estimate also shows in the header when the recipe has no time.
+- Steps per part; sub-recipe parts come from their own structure or written method. Under each step: a timer pill for its duration, and chips for what it uses ("2 Uien · fijn gesneden"; the amount only at its first mention, sub-recipes dashed). Waiting steps start with _Wachten_; under a wait of 5 min or more, **Intussen** names the first step you can do meanwhile ("Bechamel: Smelt de boter…"), tap to go there.
+
+<br clear="right">
+
 <img src="screenshots/recipe-cook.png" alt="Koken" width="240" align="right">
 
 **Koken** keeps the screen on ("Scherm blijft aan"), shows larger text, highlights the first step that isn't done and scrolls to the next one when you tick it. _Klaar met koken_ goes back to reading.
@@ -203,7 +213,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 ## Instellingen
 
-- "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the browser's language, else Dutch; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); the family's name.
+- "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the browser's language, else Dutch; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); _Bereiding gestructureerd tonen_ (a switch, per device: recipes with a structure open on _Gestructureerd_); the family's name.
 - Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
 - "Afmelden op dit toestel".
 

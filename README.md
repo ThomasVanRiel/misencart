@@ -31,7 +31,7 @@ UI language: Dutch (Flemish), English or French, per device (Instellingen → Ta
 1. **Plan.** On _Week_, put recipes (or "Pizza-avond") on days. Anyone in the family can, and the app suggests what you haven't made in a while: late against how often you usually make it, or what you made around this time last year. Once you've checked what to buy, it points out another recipe that uses up the fresh leftovers ("Nog selder over na de soep?").
 2. **Check.** _Nakijken_ merges all new meals into one list of products: **Te kopen** is ticked, **Wellicht in huis** is not ("8 van de laatste 9 keer overgeslagen"). Tick only what has run out.
 3. **Collect.** During the week everyone adds what they notice, from the round **+** anywhere in the app (or swipe up from the tab bar). Adding something that's already there raises the amount instead of duplicating it.
-4. **Cook.** Open a meal's recipe from the week: amounts for the servings you need, sub-recipes spelled out, numbered steps, timers from the text ("20 min") and the screen stays on. Each recipe remembers how often and when you made it, and an optional note for next time ("minder zout").
+4. **Cook.** Open a meal's recipe from the week: amounts for the servings you need, sub-recipes spelled out, numbered steps, timers from the text ("20 min") and the screen stays on. Each recipe remembers how often and when you made it, and an optional note for next time ("minder zout"). Ask your assistant to structure a recipe and it gets a second view: steps per part with their ingredients, a timeline for one cook and what to do while something simmers.
 5. **Shop.** _Start met winkelen_ shows the whole list in the order you walk, with new products first ("Nog geen plek"). Tick as you go, swipe left for _Niet gekocht_ (with an optional reason). Whatever isn't bought stays on the list for next time.
 
 The more you use it, the better the order, the suggestions and the search get. See [DESIGN.md](docs/DESIGN.md) for what it learns and how.
@@ -64,13 +64,16 @@ No MCP? `POST /api/add` takes plain text ("melk, brood") from Home Assistant, a 
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="docs/screenshots/add.png" alt="Quick add: 'kpdj' finds Kippendijen, already on the list" width="190"><br><sub><b>Toevoegen</b> · typos and shortcuts</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/recipe-cook.png" alt="Cooking a lasagne: the bolognese's first step done, the second highlighted with a one-hour timer running" width="190"><br><sub><b>Koken</b> · steps and timers</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/import.png" alt="A pasted English recipe mapped to Dutch products, with two lines to choose" width="190"><br><sub><b>Recept plakken</b> · English → your products</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/shop-expiry.png" alt="Ticking a product in the shop offers an optional use-by date" width="190"><br><sub><b>Houdbaar tot?</b> · optional, one tap</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/add.png" alt="Quick add: 'kpdj' finds Kippendijen, already on the list" width="190"><br><sub><b>Toevoegen</b> · typos and shortcuts</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/recipe-structured.png" alt="A lasagne structured by an assistant: a timeline for one cook and steps with their ingredients" width="190"><br><sub><b>Gestructureerd</b> · optional, by your assistant</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/recipe-cook.png" alt="Cooking a lasagne: the bolognese's first step done, the second highlighted with a one-hour timer running" width="190"><br><sub><b>Koken</b> · steps and timers</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/screenshots/import.png" alt="A pasted English recipe mapped to Dutch products, with two lines to choose" width="190"><br><sub><b>Recept plakken</b> · English → your products</sub></td>
+<td align="center"><img src="docs/screenshots/shop-expiry.png" alt="Ticking a product in the shop offers an optional use-by date" width="190"><br><sub><b>Houdbaar tot?</b> · optional, one tap</sub></td>
 <td align="center"><img src="docs/screenshots/card.png" alt="After shopping: the loyalty card as a barcode" width="190"><br><sub><b>Klaar met winkelen</b> · your card at the till</sub></td>
+</tr>
+<tr>
 <td align="center"><img src="docs/screenshots/public.png" alt="Shared recipes from families on the server, filterable" width="190"><br><sub><b>Gedeelde recepten</b> · public page</sub></td>
 <td align="center"><img src="docs/screenshots/recipes.png" alt="The recipe library with ingredient counts and cooking times" width="190"><br><sub><b>Recepten</b> · your library</sub></td>
 <td align="center"><img src="docs/screenshots/products.png" alt="Tidying products: a likely duplicate to merge, and every product with how it's used" width="190"><br><sub><b>Producten opruimen</b> · merge, rename</sub></td>
