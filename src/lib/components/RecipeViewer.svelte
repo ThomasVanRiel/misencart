@@ -51,7 +51,7 @@
 	}
 
 	interface Saved {
-		/** M14: which method is shown; kept while this recipe is open in the tab */
+		/** Which method is shown; kept while this recipe is open in the tab */
 		variant?: Variant;
 		servings: number | null;
 		factor: number;
@@ -129,7 +129,7 @@
 	const factor = $derived(recipe.servings ? servingsFactor(recipe.servings, servings) : factorPick);
 	const sections = $derived(stepSections(recipe));
 
-	// M14: "Zoals geschreven" or "Gestructureerd" (only when the recipe has a structure). The
+	// "Zoals geschreven" or "Gestructureerd" (only when the recipe has a structure). The
 	// device setting picks the default; a stale structure opens as written.
 	const hasStructure = $derived(!!recipe.structure);
 	let variantPick = $state<Variant | null>(null);
@@ -1185,7 +1185,7 @@
 	}
 
 	/* fits inside the line (no taller than the text), so pills on adjacent lines can't touch */
-	/* M14: the method's two variants */
+	/* The method's two variants */
 	.method-head {
 		align-items: center;
 		gap: 8px;

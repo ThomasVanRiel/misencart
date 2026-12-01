@@ -1,5 +1,5 @@
 /**
- * Large-screen layout (M7): top navigation, three-column week, check in a side panel.
+ * Large-screen layout: top navigation, three-column week, check in a side panel.
  * The phone layout is the reference; this only adds room. False during SSR.
  */
 import { MediaQuery } from 'svelte/reactivity';

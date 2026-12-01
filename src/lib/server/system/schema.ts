@@ -67,7 +67,7 @@ export const publicRecipes = sqliteTable(
 		instructions: text('instructions'),
 		/** the author family's icon pick (`RECIPE_ICONS`); null = from the name */
 		icon: text('icon'),
-		/** M14: the author's structure (refs "L1"… follow the lines' order); null = none or stale */
+		/** The author's structure (refs "L1"… follow the lines' order); null = none or stale */
 		structure: text('structure', { mode: 'json' }),
 		/** the URL: /public/<slug>, from the name (`public_recipe_slugs` keeps earlier ones) */
 		slug: text('slug'),

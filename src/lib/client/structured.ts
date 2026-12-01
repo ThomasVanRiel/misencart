@@ -1,5 +1,5 @@
 /**
- * "Bereiding gestructureerd tonen" (M14), per device like the theme: whether a recipe with a
+ * "Bereiding gestructureerd tonen", per device like the theme: whether a recipe with a
  * structure opens on "Gestructureerd" instead of "Zoals geschreven".
  */
 const KEY = 'misencart:structured';

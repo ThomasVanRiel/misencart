@@ -18,7 +18,7 @@ export interface CookRecipe {
 	/** linked to a recipe another family shares (read-only here) */
 	linked: boolean;
 	lines: CookLine[];
-	/** M14: parts and steps from an assistant, if any */
+	/** Parts and steps from an assistant, if any */
 	structure: RecipeStructure | null;
 	/** the recipe changed since the structure was made */
 	structureStale: boolean;

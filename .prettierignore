@@ -10,5 +10,5 @@ bun.lockb
 /drizzle/
 /drizzle-system/
 
-# Design docs and mockups are hand-written / exported; leave as-is
+# Docs are hand-written; leave as-is
 /docs/

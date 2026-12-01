@@ -1,5 +1,5 @@
 <!--
-	M14: a structured recipe planned for one cook, folded to one line ("Tijdlijn · ± 2 u 20")
+	A structured recipe planned for one cook, folded to one line ("Tijdlijn · ± 2 u 20")
 	until tapped. One row per section; solid bars are work, dashed bars are waiting (the cook is
 	free). Bars are a picture of the plan; the steps below stay the way to cook from.
 -->

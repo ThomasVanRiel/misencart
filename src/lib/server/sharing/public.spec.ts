@@ -360,7 +360,7 @@ describe('linking', () => {
 	});
 });
 
-describe('structure on shared recipes (M14)', () => {
+describe('structure on shared recipes', () => {
 	const structure = {
 		parts: [
 			{ id: 'saus', name: 'Saus', recipe: 'L1', steps: [] },

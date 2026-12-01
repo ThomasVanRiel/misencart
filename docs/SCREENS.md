@@ -1,6 +1,6 @@
 # Screens
 
-What each screen does, as built. UI copy is Dutch; screenshots are in [`screenshots/`](screenshots/) (made with `npm run screenshots` from a demo family). The original design mockups in [`mockups/`](mockups/) are kept as design history; where they differ, the app and this file are the reference.
+What each screen does, as built. UI copy is Dutch; screenshots are in [`screenshots/`](screenshots/) (made with `npm run screenshots` from a demo family).
 
 ## Visual style
 
@@ -141,7 +141,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 
 <img src="screenshots/recipe-structured.png" alt="Gestructureerd" width="240" align="right">
 
-**Gestructureerd** (M14, only when an assistant structured the recipe): a switch next to _Bereiding_, **Zoals geschreven · Gestructureerd**, changes the whole page; the device setting picks the default, and a recipe changed since it was structured opens as written ("Deze structuur hoort bij een oudere versie van het recept" in the structured view).
+**Gestructureerd** (only when an assistant structured the recipe): a switch next to _Bereiding_, **Zoals geschreven · Gestructureerd**, changes the whole page; the device setting picks the default, and a recipe changed since it was structured opens as written ("Deze structuur hoort bij een oudere versie van het recept" in the structured view).
 
 - Ingredients grouped per part ("Bolognese", "Afwerken", "Overige"), with the prep in italics ("fijn gesneden"). Ticks are shared with the written view.
 - **Tijdlijn**, folded to "Tijdlijn · ± 2 u 28" until tapped: one row per part, solid bars for work and dashed bars for waiting, planned for one cook (waits overlap, work doesn't). The estimate also shows in the header when the recipe has no time.

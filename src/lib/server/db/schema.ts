@@ -204,7 +204,7 @@ export const MEAL_STATUSES = ['planned', 'made', 'skipped'] as const;
 
 /**
  * A recipe (or free text) someone intends to cook. `date` null = a one-off added from the
- * add sheet, not on the week menu (M5).
+ * add sheet, not on the week menu.
  */
 export const meals = sqliteTable(
 	'meals',
@@ -281,7 +281,7 @@ export const entrySources = sqliteTable(
 			.notNull()
 			.references(() => listEntries.id, { onDelete: 'cascade' }),
 		memberId: integer('member_id').references(() => members.id),
-		/** meals arrive in M5; no FK until the table exists */
+		/** no FK to meals (the table came later) */
 		mealId: integer('meal_id'),
 		addedAt: text('added_at').notNull().default(nowIso)
 	},

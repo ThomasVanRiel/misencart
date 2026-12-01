@@ -1,97 +1,92 @@
 # MiseEnCart: design
 
-*Mise en place, but for your cart. A shared shopping list for a household, with just enough intelligence to save time every week.*
+_Mise en place, but for your cart. A shared shopping list for a household, with just enough intelligence to save time every week._
 
-This is the product in two pages: why it exists, how a week works, and what it learns. Screen by screen: [SCREENS.md](SCREENS.md). Under the hood: [DATA_MODEL.md](DATA_MODEL.md).
+This is the why: the problem, the principles, how a week works and the choices behind it. Screen by screen: [SCREENS.md](SCREENS.md). Tables and algorithms: [DATA_MODEL.md](DATA_MODEL.md).
 
 ## The problem
 
-Every Monday: plan meals for the week, work out what to buy, go to the shop. Today that happens in a shared Google Doc. It works, but:
+Every week: plan meals, work out what to buy, go to the shop. Before this app that happened in a shared Google Doc. It worked, but:
 
-- going through each recipe's ingredients and checking what's still in the cupboard is slow and error-prone;
-- the list is in no particular order, so you zigzag through the shop;
-- family members add things during the week ("salt is almost gone") in free text, so you get duplicates and spelling variants.
+- going through each recipe and checking what's still in the cupboard was slow and error-prone;
+- the list was in no particular order, so you zigzagged through the shop;
+- family members added things during the week in free text, so you got duplicates and spelling variants.
 
-Grocery and pantry apps that do inventory, expiry tracking and stock levels exist, but they're overkill. **This is a tool to compile a shopping list, not to manage stock.**
+Pantry apps with inventory, stock levels and expiry tracking solve a bigger problem than this one, and ask for upkeep nobody keeps up. **This is a tool to compile a shopping list, not to manage stock.**
 
 ## Principles
 
-1. **Mobile first.** The phone is the main target. A large screen is for heavier editing.
-2. **You only ever type names.** No categories, aisles, units or settings to maintain. The app learns the rest from what you do.
-3. **Everything extra is optional.** Expiry dates, reasons for not buying something, recipe details: you *may* add them, you never *must*.
-4. **One shared, live list.** Anyone in the family can add at any time. Changes appear on every phone instantly.
-5. **Dutch UI, English input welcome.** The app speaks Dutch (Flemish usage), or English or French if the device asks for it. English recipes can be pasted and are mapped to your own products.
-6. **AI optional, data at home.** Every feature works without an AI service. The learning is plain statistics over your own history, on your own server. The one optional AI call translates unknown ingredient names when pasting a recipe; assistants are something a family connects on purpose.
+1. **You only ever type names.** No categories, aisles, units or settings to maintain. Everything else is learned from what the family does, or optional with a sensible default.
+2. **Optional means optional.** Expiry dates, not-bought reasons, recipe times and notes: you _may_ add them, a flow never waits for them.
+3. **A person decides what's in the cupboard.** The app proposes, someone in the house confirms. Nothing (a rule, a model, an assistant) puts a meal's ingredients on the list by itself.
+4. **Phone first, shop floor first.** Designed for 390×844 with big targets; shop mode keeps the screen on and keeps working without signal. A large screen is an extra, never a requirement.
+5. **One shared, live list.** Anyone in the family adds at any time; every phone updates at once.
+6. **Data at home, AI optional.** The learning is plain statistics over the family's own history, on its own server. Every feature works without a model.
+7. **Dutch first.** The UI is Dutch (Flemish usage), or English or French per device. English recipes can be pasted and are mapped to the family's own products.
 
-## How it works
+## The weekly loop
 
-### The weekly routine
+1. **Plan** (_Week_). Put recipes or free text ("Pizza-avond") on days. Anyone can; each meal shows who added it. The app suggests what you haven't made in a while.
+2. **Check** (_Nakijken_). The ingredients of all new meals merge into one list (sub-recipes expanded, 2 + 2 onions = 4). They start split into **Te kopen** (ticked) and **Wellicht in huis** (unticked, with the reason: "8 van de laatste 9 keer overgeslagen"). Tick only what has run out. This is the one moment the app asks a person to think, and every decision teaches it.
+3. **Collect** (_Lijst_). During the week everyone adds what they notice, from the round **+** anywhere. Adding something already there raises the amount instead of duplicating it.
+4. **Shop** (_In de winkel_). The whole list in the order you walk, new products first. Tick as you go; swipe for _Niet gekocht_. Whatever isn't bought stays on the list. The loyalty card is one tap away at the till.
+5. **Cook.** A recipe opens to read, not as a form: servings that scale, sub-recipes spelled out, numbered steps, timers from the text.
 
-1. **Plan** (tab *Week*). Drop recipes onto days. The app suggests meals you haven't made in a while. The menu is visible to the whole family and anyone can edit it; each meal shows who added it.
-2. **Check ingredients** (*Nakijken*). The ingredients of all new meals are merged into one list (2 onions + 2 onions = 4 onions). They're split into **"Te kopen"** (ticked) and **"Wellicht in huis"** (unticked): things you usually skip, like rice or spices. Tick only what has run out. Optional ingredients start unticked. "Wellicht in huis" is learned per product from these decisions, so recipes don't need to say what's in the cupboard: *optioneel* on a recipe line means the dish works without it, not "we probably have it".
-3. **The list** (*Lijst*) is always open. Recipe ingredients land there, next to whatever the family added during the week. Every line shows who added it and which meal it's for.
-4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list. *Klaar met winkelen* shows your loyalty cards as barcodes for the till.
+Meals stay on their day until someone marks them made or not made; unmarked meals carry over to next week as _Nog te maken_. Nothing needs daily upkeep.
 
-There are two lists: **Wekelijks** (the usual shop) and **Grote inkoop** (occasional bulk trips). Each one learns its own walking order: the bulk store is usually a different shop, so a bulk trip never changes the weekly order.
+Two lists, **Wekelijks** and **Grote inkoop** (the occasional bulk trip, usually another shop), each with its own walking order.
 
-### During the week
+## What it learns
 
-- **Adding is one tap away from anywhere** (the round + button). Fuzzy search tolerates typos ("tomaaten"), shortcuts ("kpdj" → Kippendijen), amounts ("2 tomaten") and several items at once ("melk, brood, eieren").
-- Adding something already on the list increases the amount instead of duplicating it.
-- If someone adds a meal mid-week, its ingredients wait to be checked. *Start met winkelen* reminds you before you leave.
-- **Meals stay where they are until a day is marked ✓ made or ✕ not made.** No daily upkeep. Meals not marked by the end of the week move to "Nog te maken" next week.
-- **Optional expiry dates.** When you tick e.g. chicken in the shop, the app may offer a quick date ("te gebruiken tot di"). Meals then show their most urgent ingredient. If a meal is planned too late, the app suggests moving it ("Tacos naar woensdag?"). Meals can be dragged to reorder. Dates disappear once the meal is done. There's no stock tracking.
-
-## What the app learns
-
-Everything below is derived from a log of what people do. Nothing needs to be entered by hand.
+Everything below comes from an append-only log of what people do; nothing is entered by hand, and all of it can be rebuilt from the log.
 
 | It learns | From |
 |---|---|
-| Walking order in the shop | The order items are ticked during trips |
-| "Wellicht in huis" | How often an ingredient is unticked on the check screen |
-| Regulars (milk, bread…) | Items bought in most recent weeks |
-| Usual amount | The amount you usually buy |
-| Synonyms (EN/NL, nicknames, typos) | Which product you pick after typing something |
-| Suggestions | Recipes late against how often you usually make them, or made around this time last year; planned on their usual weekday when it's free |
-| Leftover hint | A fresh product bought for one meal that another recipe also uses ("Nog selder over na de soep?") |
+| Walking order in the shop, per list | The order items are ticked during trips (batch-ticking after the fact is ignored) |
+| "Wellicht in huis" | How often a product is unticked on the check screen |
+| Regulars and usual amounts | What's bought in most weeks, and in what amount |
+| Other names (typos, nicknames, English) | Which product you pick after typing something |
+| Meal suggestions | Recipes late against how often you usually make them, or made around this time last year |
+| Leftover hint | A fresh product bought for one meal that another recipe also uses |
 
-New items appear at the top of the shop list ("Nog geen plek") until they've been ticked once.
+Cold start is handled by small built-in seeds (pantry staples start as "in huis", vegetables early and frozen late in the shop) that the family's own history quickly overrides. Learning is per family and stays on the server.
 
 ## Recipes
 
-Recipes are presets: a name, a serving count, an optional time and ingredient lines ("600 g kippendijen"). Each line can be marked *optioneel*. You can type a recipe, or **paste one** (usually English): lines are parsed, translated and matched to your products. You confirm anything it isn't sure about. The original text is kept for cooking.
+Recipes are presets: a name, optional servings and time, and ingredient lines ("600 g kippendijen"). A line can be _optioneel_: the dish works without it. A line can also be another recipe (lasagne = bolognese + bechamel + lasagnevellen); change the bolognese and every recipe using it follows. Recipes are typed, or pasted (usually English) and matched to the family's products, with the family confirming anything uncertain.
 
-**Cooking.** Opening a recipe shows it to read, not a form: pick the number of servings and every amount follows (on screen only), sub-recipes are spelled out in place, and the method is split into numbered steps. *Koken* keeps the screen on; tap a step when it's done, tap "20 min" in a step to start a timer. What you tick off stays on that phone; it isn't stock and it isn't logged.
-
-**Structured method (optional).** A family's assistant can structure a recipe (MCP): parts, steps linked to the ingredients they use, durations and waiting time, and what has to be done first. The recipe then offers _Zoals geschreven / Gestructureerd_ next to _Bereiding_: ingredients per part, chips with amounts in each step, a timeline for one cook with an estimate, and _Intussen_ hints ("while the bolognese simmers: the bechamel"). A setting per device opens recipes structured. The structure never changes ingredients or the list, is shared with the recipe, and is marked outdated when the recipe changes. The app itself never calls a model for this.
-
-**Memory.** The recipe page shows what the week menu remembers: how often it was made, when last, the usual weekday if there clearly is one, and when it's next on the menu. *Volgende keer* is an optional family note ("minder zout") shown at the top the next time; it's offered at the end of cooking, never asked. The Recepten tab sorts on often picked, name, time or last made.
-
-**Sub-recipes.** A line can be another recipe: lasagne = bolognese ×1 + bechamel ×1 + lasagnevellen. Type the recipe's name where you add ingredients. The check screen expands everything into products (scaled, merged with the rest); change the bolognese and every recipe using it follows.
-
-**Shared recipes.** A family can switch on *Delen met iedereen* for a recipe. Every family on the server can then add it to their recipes and put it on their list, and it appears on a **public page** (`/public`, no sign-in needed) that can be filtered on name, author, ingredient and time. The author is a free-text name (pre-filled with the member's name); the family name is never shown. A family that adds a shared recipe gets a read-only copy matched to its own products, which follows the author's changes. If the author stops sharing, it quietly becomes the family's own recipe; *Eigen kopie maken* does that on purpose, to edit it.
-
-## Tidying up
-
-Because people only type names, duplicates happen ("Tomaat" next to "Tomaten"). *Producten opruimen* (from Instellingen) lists likely duplicates to merge, and lets you rename a product, edit its other names, merge it into another one, nudge its place in the walking order or remove it. Merging keeps the history of both, so nothing learned is lost.
-
-## Phone first
-
-Everything is designed for a phone at 390×844 and works the same on a larger screen. On a laptop the week gets a planning layout: three columns (library, week, live list) where recipes and products are dragged onto a day or onto the list, the check screen opens beside the week, and keyboard shortcuts get you around. It's an extra: the phone stays the reference, and anything you can do on a large screen you can also do on the phone.
-
-## Not in scope
-
-Stock levels, inventory counts, prices, nutrition, personal accounts with passwords (a family shares one code; each phone just picks a name), open sign-up.
+Each recipe remembers how often and when it was made, and holds an optional _Volgende keer_ note ("minder zout"). An assistant can add a **structured method** (parts, steps linked to their ingredients, waits, a timeline for one cook); it's a second view, never required, and never changes ingredients or the list.
 
 ## Assistants
 
-A family can connect an assistant (Claude, Home Assistant, a script) through MCP: in *Instellingen → Koppelingen* a member makes a labelled key per assistant, choosing who it acts as and what it may do (read; read and add; everything). An assistant can add what someone names and plan meals, but it never puts a meal's ingredients on the list: like a meal planned in the app, the meal waits until someone in the house goes through the check screen. Nothing leaves the server by itself, but what a connected assistant reads goes to whoever runs that assistant; the screen says so, and keys can be revoked any time. Assistants that sign in through the browser (claude.ai) ask for the same thing on an approval screen; what they get shows up as a key under Koppelingen. Voice assistants that don't speak MCP (Home Assistant, Siri) can add to the list with one HTTP request. Setup: [ASSISTANTS.md](ASSISTANTS.md); how it's built: [MCP.md](MCP.md).
+A family can connect Claude or another assistant over MCP, or a voice client over one HTTP endpoint. Each connection acts as one family member, with a scope the family picks (read; read and add; everything), and can be revoked at any time. Assistants follow the same rules as the app: they take names, and they never put a meal's ingredients on the list. A meal planned by an assistant waits on _Nakijken_ like any other. Setup: [ASSISTANTS.md](ASSISTANTS.md); how it's built: [MCP.md](MCP.md).
 
-## Several families on one server
+## Families and sharing
 
-One server can host several families (friends who don't self-host). Each family has its own list, recipes, learning and family code, in its own database file; nothing is shared between families except recipes a family explicitly shares. Families sign in with their family name and code. Whoever runs the server invites new families from `/admin` (its own password, separate from any family) with a one-time link. Recipes a family shares appear for every family, and on a public page without the family's name.
+One server can host several families (friends who don't self-host). Each family has its own database file, list, recipes, learning and family code; whoever runs the server invites families from `/admin`. The one thing that crosses families is a recipe a family chooses to share: others can add a read-only copy matched to their own products, and it appears on a public page under a free-text author name, never the family's name.
 
-## Technology (summary)
+## Choices and why
 
-Self-hosted on a home server behind a reverse proxy with HTTPS. One small TypeScript web app (SvelteKit) with a SQLite database, installable on phones as a home-screen app. Live updates between phones; shop mode keeps working with poor signal. Access is protected by a family name and family code, which set a long-lived cookie per device. Each device picks a family member's name once. Hosting: [HOSTING.md](HOSTING.md). Details: [DATA_MODEL.md](DATA_MODEL.md), [ROADMAP.md](ROADMAP.md).
+- **No categories or aisles.** Every product would need one, and they're wrong per shop anyway. The tick order of real trips gives a better walking order for free.
+- **A check screen instead of automation.** Only someone in the kitchen knows if there's rice left. Making that a quick, pre-filled confirmation (rather than a stock count) keeps it honest and cheap, and the decisions are exactly the data the app needs.
+- **_Optioneel_ is about the dish, not the cupboard.** What's usually in stock is learned per product from the check screen, so recipes don't have to encode it.
+- **A family code, not accounts.** A household shares one code; each phone picks a name once. No passwords to forget, and "who added this" still works.
+- **An event log as the source of truth.** Learning becomes pure functions over history, testable and tunable, and a change to an algorithm can be replayed over everything (`npm run recompute`).
+- **One database file per family.** Isolation by construction, simple backups and restores, and no cross-family queries to get wrong.
+- **Optimistic and offline.** The shop is where signal is worst; a tick must never be lost, so mutations queue on the phone and replay with their real time.
+
+## Not in scope
+
+Stock levels, inventory counts, a pantry view, prices, nutrition, personal accounts with passwords, open sign-up.
+
+## Not built yet
+
+- "Te duur" twice → suggest the bulk list for that product (once, dismissable).
+- Data export and import (JSON).
+- An accessibility pass: screen-reader labels, focus order, reduced motion.
+- A kitchen device: an always-on, add-only screen (an `add`-scope token already covers access).
+- Ready-made voice setups: a Home Assistant intent and a shareable Siri Shortcut on top of `POST /api/add`.
+
+## Technology
+
+One SvelteKit (TypeScript) process serves the UI and API, with SQLite per family, Server-Sent Events for live updates and an IndexedDB outbox for offline use. It runs as one Docker container behind the household's own reverse proxy with HTTPS, and installs on phones as a home-screen app. Hosting: [HOSTING.md](HOSTING.md).

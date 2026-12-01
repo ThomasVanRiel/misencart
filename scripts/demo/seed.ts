@@ -564,7 +564,7 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		})
 	);
 
-	// M14: the lasagne and its sub-recipes as an assistant would structure them
+	// The lasagne and its sub-recipes as an assistant would structure them
 	asOf(db, sundayBefore, () => structureDemo(db, tom, r));
 
 	// Instellingen: a loyalty card and two assistants.

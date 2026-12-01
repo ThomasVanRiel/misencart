@@ -103,15 +103,14 @@ Open `/setup` with that code to create your family (a family name, a family code
 
 ## Docs
 
-|                                  |                                                                   |
-| -------------------------------- | ----------------------------------------------------------------- |
-| [Design](docs/DESIGN.md)         | What and why: the weekly routine, what the app learns, principles |
-| [Screens](docs/SCREENS.md)       | Every screen: behaviour and visual style                          |
-| [Assistants](docs/ASSISTANTS.md) | Connect Claude, Home Assistant, Siri or a script                  |
-| [Hosting](docs/HOSTING.md)       | Docker, nginx + certbot, friends, updates, backups                |
-| [Data model](docs/DATA_MODEL.md) | Tables, event log, learning algorithms, sync                      |
-| [MCP server](docs/MCP.md)        | How the assistant integration is built: tools, scopes, OAuth      |
-| [Roadmap](docs/ROADMAP.md)       | What's done and what's next                                       |
+|                                  |                                                                    |
+| -------------------------------- | ------------------------------------------------------------------ |
+| [Design](docs/DESIGN.md)         | What and why: principles, the weekly loop, what it learns, choices |
+| [Screens](docs/SCREENS.md)       | Every screen: behaviour and visual style                           |
+| [Assistants](docs/ASSISTANTS.md) | Connect Claude, Home Assistant, Siri or a script                   |
+| [Hosting](docs/HOSTING.md)       | Docker, nginx + certbot, friends, updates, backups                 |
+| [Data model](docs/DATA_MODEL.md) | Tables, event log, learning algorithms, sync                       |
+| [MCP server](docs/MCP.md)        | How the assistant integration is built: tools, scopes, OAuth       |
 
 ## Development
 

@@ -1,5 +1,5 @@
 /**
- * Planning a structured recipe for one cook (M14): waiting steps (simmering, oven) run on
+ * Planning a structured recipe for one cook: waiting steps (simmering, oven) run on
  * their own, active steps one at a time. Gives the estimated total, a timeline per section and
  * what to do meanwhile ("Intussen"). Pure.
  */

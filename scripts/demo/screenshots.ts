@@ -114,7 +114,7 @@ await shot('recipes');
 await page.locator('a.tile', { hasText: 'Lasagne' }).click();
 await page.getByRole('button', { name: 'Bewerken' }).waitFor();
 await shot('recipe');
-// M14: the same recipe structured by an assistant, with the timeline open
+// The same recipe structured by an assistant, with the timeline open
 await page.getByRole('radio', { name: 'Gestructureerd' }).click();
 await page.getByRole('button', { name: /Tijdlijn/ }).click();
 await page.getByRole('heading', { name: 'Bereiding' }).evaluate((el) => {

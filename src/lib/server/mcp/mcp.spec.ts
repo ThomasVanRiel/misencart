@@ -587,7 +587,7 @@ describe('voice add (POST /api/add)', () => {
 	});
 });
 
-describe('recipe structure (M14)', () => {
+describe('recipe structure', () => {
 	const lasagneLike = () => {
 		const bolo = saveRecipe(
 			db,

@@ -1,6 +1,6 @@
 /**
  * Client mutation queue: optimistic, ordered, retried until the server answers.
- * M3 persists this queue in IndexedDB so shop mode survives reloads without signal.
+ * The queue is persisted in IndexedDB so shop mode survives reloads without signal.
  */
 import { loadMutations, removeMutations, saveMutations } from './outbox';
 import { refreshList } from './refresh';

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
-// Large screen (M7): three-column week, drag from the library, check in a side panel.
+// Large screen: three-column week, drag from the library, check in a side panel.
 test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 test.describe.configure({ mode: 'serial' });
 

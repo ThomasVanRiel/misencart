@@ -1,5 +1,5 @@
 /**
- * A recipe's structure (M14): the method as parts and steps, which ingredient lines each step
+ * A recipe's structure: the method as parts and steps, which ingredient lines each step
  * uses, durations, waits and what has to be done first. Written by an assistant through MCP
  * (`set_recipe_structure`), never derived; the app only renders it ("Gestructureerd").
  * Shared by server (validation) and client (viewer, timeline).

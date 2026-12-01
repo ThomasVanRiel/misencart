@@ -1,6 +1,6 @@
 /**
  * Constants for the learning algorithms (see docs/DATA_MODEL.md).
- * Algorithms land in later milestones; this file is the single place for their thresholds.
+ * This file is the single place for their thresholds.
  */
 
 /**

@@ -9,9 +9,7 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 1. `docs/DESIGN.md`: the product in two pages
 2. `docs/SCREENS.md`: screen-by-screen behaviour and visual style
 3. `docs/DATA_MODEL.md`: tables, event log, learning algorithms, sync
-4. `docs/ROADMAP.md`: milestones; work through them in order
-5. `docs/MCP.md` (how the assistant integration is built) and `docs/ASSISTANTS.md` (user guide); `docs/HOSTING.md`
-6. `docs/mockups/*.dc.html`: the original design markup, kept as history; the app and SCREENS.md are the reference now. Not runnable; don't import them.
+4. `docs/MCP.md` (how the assistant integration is built) and `docs/ASSISTANTS.md` (user guide); `docs/HOSTING.md`
 
 When a screen changes visibly, run `npm run screenshots` (demo data from `scripts/demo/seed.ts`) and update SCREENS.md and the README.
 
@@ -27,7 +25,7 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 ## Stack (decided; propose changes in an issue first)
 
 - SvelteKit + TypeScript (strict), `adapter-node`, one process serves UI and API
-- SQLite with `better-sqlite3` and Drizzle ORM/migrations; DB file at `$DATA_DIR/misencart.db`
+- SQLite with `better-sqlite3` and Drizzle ORM/migrations; one DB file per family at `$DATA_DIR/households/<slug>.db`, plus `$DATA_DIR/system.db`
 - Server-Sent Events for live updates; optimistic client updates; IndexedDB outbox for offline
 - Client-side fuzzy search (e.g. `@leeoniya/ufuzzy`) over items, recipes and aliases
 - Vitest for unit tests, Playwright for e2e (mobile viewport)
@@ -40,7 +38,7 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 - Derived values (`item_stats`) must be recomputable from events (`npm run recompute`).
 - Keep components small; shared UI (sheet, tab bar, row, chip) in `src/lib/components/`.
 - Accessibility: real `<button>`/`<a>`/`<input>` with labels; `aria-label` on icon-only buttons.
-- Small PRs, one roadmap item (or a few related ones) each. Update the roadmap checkboxes in the same PR.
+- Small commits, one feature (or a few related changes) each. Update the docs that describe it in the same commit.
 - Run lint, typecheck and tests before committing.
 
 ## Multiple families
@@ -54,12 +52,12 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 
 - Never commit secrets, real household data, the database, or `.env`. Use `.env.example`.
 - PIN is stored hashed (scrypt/argon2). Sessions: random token, only its hash in the DB; cookie `httpOnly; Secure; SameSite=Lax`. Rate-limit PIN attempts per IP and lock out after repeated failures.
-- Optional LLM translation (M6) is off unless an API key/endpoint is configured; never send list data anywhere else.
+- Optional LLM translation is off unless an API key/endpoint is configured; never send list data anywhere else.
 - The one other way data leaves: the MCP endpoint `/mcp` (docs/MCP.md), which a family member turns on by creating an agent token. The server only answers; the agent's client fetches. Tokens work only on `/mcp` and `/api/add` (`api-key` or bearer header, never a query string) and cookie sessions don't work there. OAuth (`/oauth/*`, docs/MCP.md) only issues those same tokens, after a member approves. Agents never apply the meal check.
 
 ## Commands
 
-- `npm run dev`: dev server (migrations + seed run on start; DB at `$DATA_DIR/misencart.db`, default `./data`)
+- `npm run dev`: dev server (migrations + seed run on start; `DATA_DIR` defaults to `./data`)
 - `npm run lint` / `npm run format`: Prettier + ESLint
 - `npm run check`: svelte-check (typecheck)
 - `npm run verify`: lint + typecheck + unit tests; run before every commit

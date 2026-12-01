@@ -1,5 +1,5 @@
 /**
- * The "Gestructureerd" variant of a recipe (M14): its structure turned into what the viewer
+ * The "Gestructureerd" variant of a recipe: its structure turned into what the viewer
  * shows. Sub-recipe parts are filled from the sub-recipe's own structure, or its written method.
  * Pure; amounts are scaled for the servings on screen.
  */

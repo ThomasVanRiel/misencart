@@ -1,5 +1,5 @@
 /**
- * Saving a recipe's structure (M14, written by an assistant through MCP) and telling whether
+ * Saving a recipe's structure (written by an assistant through MCP) and telling whether
  * it still matches the recipe.
  */
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';

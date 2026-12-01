@@ -31,7 +31,7 @@ export interface RecipeDetail {
 	linkedIcon: string | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
-	/** M14, as stored (possibly stale) */
+	/** The structure as stored (possibly stale) */
 	structure: RecipeStructure | null;
 	ingredients: { itemId: number; name: string; qty: Qty; optional: boolean; position: number }[];
 	/** sub-recipes, numbered in the same sequence as `ingredients` */
