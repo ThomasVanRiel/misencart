@@ -20,6 +20,9 @@ export type IngredientInput = ItemLineInput | RecipeLineInput;
 
 export const isRecipeLine = (line: IngredientInput): line is RecipeLineInput => 'recipe' in line;
 
+/** Choices of the recipe time filter ("Hoogstens 30 min"), in minutes. */
+export const TIME_FILTERS = [15, 30, 45, 60, 90] as const;
+
 /** Shared with every family and on the public page; `author` is free text ("door Lies"). */
 export interface ShareInput {
 	author: string | null;

@@ -39,8 +39,10 @@ test('a recipe with a sub-recipe, shared and filterable on the public page', asy
 	const visitor = await anon.newPage();
 	await visitor.goto(`/public?ingredient=${meat}`);
 	await expect(visitor.getByRole('link', { name: new RegExp(cap(dish)) })).toContainText(
-		'door E2E-kok · 25 min'
+		'25 min · door E2E-kok'
 	);
+	// a link with filters on opens with the filters shown
+	await expect(visitor.getByLabel('Met ingrediënt')).toHaveValue(meat);
 	await visitor.goto(`/public?ingredient=${meat}&max=15`);
 	await expect(visitor.getByRole('link', { name: new RegExp(cap(dish)) })).toHaveCount(0);
 	await visitor.goto(`/public?ingredient=${meat}`);
@@ -62,6 +64,11 @@ test('a recipe with a sub-recipe, shared and filterable on the public page', asy
 
 	// planned, the check screen shows the sub-recipe's products
 	await page.goto('/recipes');
+	// the filters stay folded away until asked for
+	await expect(page.getByLabel('Met ingrediënt')).toBeHidden();
+	await page.getByRole('button', { name: 'Filters' }).click();
+	await page.getByLabel('Met ingrediënt').fill(meat);
+	await expect(page.getByRole('button', { name: 'Filters · 1' })).toBeVisible();
 	await page.getByRole('link', { name: new RegExp(cap(dish)) }).click();
 	await page.getByRole('button', { name: 'Op de lijst zetten' }).click();
 	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();

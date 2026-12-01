@@ -117,6 +117,8 @@ export const recipes = sqliteTable('recipes', {
 	linkedVersion: text('linked_version'),
 	/** optional icon the family picked (`RECIPE_ICONS`); null = chosen from the name */
 	icon: text('icon'),
+	/** a linked recipe's icon as its author picked it; shown when the family picked none */
+	linkedIcon: text('linked_icon'),
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')

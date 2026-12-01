@@ -3,6 +3,8 @@ import { forApi } from '#lib/server/auth/api.ts';
 import { publish } from '#lib/server/bus.ts';
 import { applyMutation, MutationError } from '#lib/server/list/mutations.ts';
 import { currentVersion } from '#lib/server/list/queries.ts';
+import { getSystem } from '#lib/server/db/index.ts';
+import { republishIfShared } from '#lib/server/sharing/public.ts';
 import {
 	MAX_BATCH,
 	parseMutation,
@@ -28,7 +30,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const m = parseMutation(item);
 		if (typeof m === 'string') return { ok: false, status: 400, error: m };
 		try {
-			return { ok: true, result: applyMutation(db, actor, m) };
+			const result = applyMutation(db, actor, m);
+			// a shared recipe's icon is part of what other families see
+			if (m.type === 'set_recipe_icon')
+				republishIfShared(getSystem(), db, actor, householdId, m.recipeId);
+			return { ok: true, result };
 		} catch (e) {
 			if (e instanceof MutationError) return { ok: false, status: e.status, error: e.message };
 			throw e;

@@ -5,10 +5,8 @@ import {
 	publicAuthors,
 	type PublicFilters
 } from '#lib/server/sharing/public.ts';
+import { TIME_FILTERS as TIMES } from '#lib/recipes.ts';
 import type { PageServerLoad } from './$types';
-
-/** Time filter choices, in minutes. */
-const TIMES = [15, 30, 45, 60, 90] as const;
 
 /** Shared recipes, readable without signing in. Filters are plain query parameters. */
 export const load: PageServerLoad = ({ url, locals, setHeaders }) => {

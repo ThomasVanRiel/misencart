@@ -416,6 +416,14 @@ export function iconFor(name: string): RecipeIcon {
 	return counted[0]?.icon ?? 'utensils';
 }
 
-/** The family's choice if there is one, else the one from the name. */
-export const recipeIcon = (recipe: { name: string; icon?: string | null }): RecipeIcon =>
-	isRecipeIcon(recipe.icon) ? recipe.icon : iconFor(recipe.name);
+/** The family's choice if there is one, else the author's (linked recipes), else from the name. */
+export const recipeIcon = (recipe: {
+	name: string;
+	icon?: string | null;
+	linkedIcon?: string | null;
+}): RecipeIcon =>
+	isRecipeIcon(recipe.icon)
+		? recipe.icon
+		: isRecipeIcon(recipe.linkedIcon)
+			? recipe.linkedIcon
+			: iconFor(recipe.name);

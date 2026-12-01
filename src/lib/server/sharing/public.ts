@@ -4,10 +4,11 @@
  * another family links it: it becomes a read-only recipe in their database whose names are
  * matched to their own products, re-matched lazily whenever the author changes it.
  */
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { CookLine, CookRecipe } from '../../cooking';
 import { displayName, normalizeName } from '../../normalize';
 import type { Qty } from '../../quantity';
+import { isRecipeIcon, type RecipeIcon } from '../../recipe-icons';
 import type { IngredientInput } from '../../recipes';
 import type { Db } from '../db/client';
 import { items, recipeIngredients, recipes } from '../db/schema';
@@ -33,6 +34,8 @@ export interface PublicSummary {
 	author: string | null;
 	servings: number | null;
 	minutes: number | null;
+	/** the author's icon pick; null = from the name */
+	icon: RecipeIcon | null;
 	/** every product, sub-recipes included */
 	ingredients: string[];
 	/** names of direct sub-recipes */
@@ -116,6 +119,7 @@ export function publishRecipe(
 		servings: recipe.servings,
 		minutes: recipe.minutes,
 		instructions: recipe.instructions,
+		icon: isRecipeIcon(recipe.icon) ? recipe.icon : null,
 		updatedAt: at,
 		removedAt: null
 	};
@@ -321,6 +325,7 @@ export function listPublic(system: SystemDb): PublicSummary[] {
 		author: r.author,
 		servings: r.servings,
 		minutes: r.minutes,
+		icon: isRecipeIcon(r.icon) ? r.icon : null,
 		ingredients: [...new Set(products(r.id, [r.id]))],
 		components: (lines.get(r.id) ?? [])
 			.filter((l) => l.componentId)
@@ -560,7 +565,7 @@ function ensureLinked(
 			instructions: pub.instructions,
 			ingredients
 		},
-		{ linked: { publicId, version: pub.updatedAt } }
+		{ linked: { publicId, version: pub.updatedAt, icon: isRecipeIcon(pub.icon) ? pub.icon : null } }
 	);
 	// remember the shared name on lines matched by id too
 	for (const imp of imports) {
@@ -588,11 +593,19 @@ export function linkPublic(
 	return db.transaction((tx) => ensureLinked(tx, actor, householdId, nodes, publicId));
 }
 
-/** "Eigen kopie maken": the recipe stops following the shared one and becomes editable. */
+/**
+ * "Eigen kopie maken": the recipe stops following the shared one and becomes editable. The
+ * author's icon stays, as the family's own pick (unless they picked one already).
+ */
 export function unlinkRecipe(tx: Tx, actor: Actor, recipeId: number, reason = 'copy'): void {
 	const changed = tx
 		.update(recipes)
-		.set({ linkedPublicId: null, linkedVersion: null })
+		.set({
+			linkedPublicId: null,
+			linkedVersion: null,
+			icon: sql`coalesce(${recipes.icon}, ${recipes.linkedIcon})`,
+			linkedIcon: null
+		})
 		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
 		.run().changes;
 	if (changed) logEvent(tx, actor, 'recipe_unlinked', { payload: { recipeId, reason } });

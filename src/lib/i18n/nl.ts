@@ -804,7 +804,10 @@ export const nl = {
 		noMatch: 'Geen recept gevonden.',
 		new: 'Nieuw recept',
 		count: (n: number) => (n === 1 ? '1 ingrediënt' : `${n} ingrediënten`),
-		linked: 'gedeeld'
+		linked: 'gedeeld',
+		filters: 'Filters',
+		/** the filter button; with n filters on, "Filters · 2" */
+		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters')
 	},
 
 	/** large screen (M7) */

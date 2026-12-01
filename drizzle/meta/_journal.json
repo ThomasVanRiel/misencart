@@ -71,6 +71,13 @@
       "when": 1796120435898,
       "tag": "0009_recipe_icon",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796134981498,
+      "tag": "0010_linked_icon",
+      "breakpoints": true
     }
   ]
 }

@@ -115,7 +115,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <img src="screenshots/recipes.png" alt="Recepten" width="240" align="right">
 
-- "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", search.
+- "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", then the search box with a _Filters_ button beside it. The filters (Met ingrediënt: a product name or synonym, sub-recipes included; Tijd: at most 15–90 min; _Wis filters_) stay folded away until that button is tapped; it reads "Filters · 1" and turns green while some are on. They filter as you type.
 - Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
 
 <br clear="right">
@@ -173,9 +173,9 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 <img src="screenshots/public.png" alt="Gedeelde recepten" width="240" align="right">
 
 - Works without signing in, so the link can be shared. Gingham band on top like the tabs; "‹ Recepten" and the account button only when signed in.
-- Filters (a plain GET form): the search box from Recepten (Zoek op naam), then a card with Met ingrediënt, Door (authors), Tijd (at most 15–90 min) and the buttons _Wis filters_ (when filtered) and _Filteren_, styled like _Recept plakken_ / _Nieuw recept_.
-- Cards: name, "door Lies · 1 u 30 · 6 porties", "Met Bolognese, Bechamel". Never the family's name.
-- Detail: the same viewer as the family's recipes (Recept, above): icon from the name, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in.
+- The same search box and _Filters_ button as Recepten (a plain GET form). The folded card holds Met ingrediënt, Door (authors), Tijd and the buttons _Wis filters_ (when filtered) and _Filteren_; a link with filters on opens with the card shown.
+- The same tiles as Recepten, with the author's icon and colour: "7 ingrediënten · 1 u · door Lies" and the name. Never the family's name.
+- Detail: the same viewer as the family's recipes (Recept, above): the author's icon, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in.
 
 <br clear="right">
 

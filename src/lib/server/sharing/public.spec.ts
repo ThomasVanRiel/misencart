@@ -213,7 +213,7 @@ describe('filters', () => {
 			components: []
 		},
 		{ name: 'Soep', author: null, minutes: null, ingredients: ['Wortelen', 'Uien'], components: [] }
-	].map((r, i) => ({ ...r, id: i + 1, servings: 4, updatedAt: '' }));
+	].map((r, i) => ({ ...r, id: i + 1, servings: 4, icon: null, updatedAt: '' }));
 	const names = (f: Parameters<typeof filterPublic>[1]) => filterPublic(list, f).map((r) => r.name);
 
 	it('filters on name (also sub-recipe names), author, product and time', () => {
@@ -281,6 +281,28 @@ describe('linking', () => {
 		expect(syncLinked(system, b, bId)).toBe(1);
 		expect(getRecipe(b, id)!.ingredients.map((i) => i.name)).toEqual(['Gehakt', 'Uien', 'Passata']);
 		expect(syncLinked(system, b, bId)).toBe(0);
+	});
+
+	it('carries the author’s icon; the family’s own pick wins, and a copy keeps it', () => {
+		const bolo = saveRecipe(a, actor, bolognese);
+		const setIcon = (db: Db, recipeId: number, icon: 'flame' | 'soup' | null) =>
+			applyMutation(db, actor, { id: `icon-${clock++}`, type: 'set_recipe_icon', recipeId, icon });
+		setIcon(a, bolo, 'flame');
+		const pub = publish(bolo);
+		expect(listPublic(system)[0].icon).toBe('flame');
+		const id = linkPublic(system, b, actor, bId, pub);
+		expect(listRecipes(b)[0]).toMatchObject({ icon: null, linkedIcon: 'flame' });
+
+		// the author picks another: shared again, and the copy follows on the next sync
+		setIcon(a, bolo, 'soup');
+		republishIfShared(system, a, actor, aId, bolo);
+		expect(getPublic(system, pub)!.icon).toBe('soup');
+		expect(syncLinked(system, b, bId)).toBe(1);
+		expect(getRecipe(b, id)).toMatchObject({ icon: null, linkedIcon: 'soup' });
+
+		// "Eigen kopie maken": the author's icon becomes the family's own
+		b.transaction((tx) => unlinkRecipe(tx, actor, id));
+		expect(getRecipe(b, id)).toMatchObject({ icon: 'soup', linkedIcon: null });
 	});
 
 	it('keeps the family’s product after they merged it into another', () => {

@@ -3,8 +3,11 @@
 	import { useApp } from '#lib/client/view.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
-	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
-	import { iconColours, recipeIcon } from '#lib/recipe-icons.ts';
+	import RecipeSearch from '#lib/components/RecipeSearch.svelte';
+	import RecipeTiles from '#lib/components/RecipeTiles.svelte';
+	import { normalizeName } from '#lib/normalize.ts';
+	import { recipeIcon } from '#lib/recipe-icons.ts';
+	import { TIME_FILTERS } from '#lib/recipes.ts';
 	import { createIndex } from '#lib/search.ts';
 	import type { PageProps } from './$types';
 
@@ -12,12 +15,47 @@
 	const app = useApp();
 	const recipes = $derived(app.view().recipes);
 	let query = $state('');
+	let ingredient = $state('');
+	let max = $state('');
 
 	const index = $derived(createIndex(recipes.map((r) => ({ ...r, aliases: [] }))));
-	const shown = $derived(query.trim() ? index.search(query, 50).map((r) => r.item) : recipes);
-	// Masonry: two columns filled alternately, so order still reads left to right, top to bottom,
-	// and a long name only makes its own column taller.
-	const columns = $derived([0, 1].map((c) => shown.filter((_, i) => i % 2 === c)));
+	const searched = $derived(query.trim() ? index.search(query, 50).map((r) => r.item) : recipes);
+
+	// products whose name or a synonym contains the typed ingredient
+	const ingredientIds = $derived.by(() => {
+		const q = normalizeName(ingredient);
+		if (!q) return null;
+		return new Set(
+			app
+				.view()
+				.catalog.filter((c) => [c.name, ...c.aliases].some((n) => normalizeName(n).includes(q)))
+				.map((c) => c.id)
+		);
+	});
+	const shown = $derived(
+		searched.filter(
+			(r) =>
+				(!ingredientIds || r.itemIds.some((id) => ingredientIds.has(id))) &&
+				(!max || (r.minutes !== null && r.minutes <= Number(max)))
+		)
+	);
+	const active = $derived([ingredient.trim(), max].filter(Boolean).length);
+
+	const tiles = $derived(
+		shown.map((recipe) => ({
+			key: recipe.id,
+			href: resolve('/recipes/[id]', { id: String(recipe.id) }),
+			icon: recipeIcon(recipe),
+			name: recipe.name,
+			tag: [
+				nl.recipes.count(recipe.ingredientCount),
+				recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
+				recipe.linked ? nl.recipes.linked : null
+			]
+				.filter(Boolean)
+				.join(' · ')
+		}))
+	);
 </script>
 
 <div class="top">
@@ -31,22 +69,39 @@
 <a class="browse" href={resolve('/public')}>{nl.shared.browse}</a>
 
 {#if recipes.length}
-	<label class="search">
-		<span class="visually-hidden">{nl.recipes.search}</span>
-		<svg
-			width="18"
-			height="18"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			aria-hidden="true"
-		>
-			<circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
-		</svg>
-		<input type="search" bind:value={query} placeholder={nl.recipes.search} autocomplete="off" />
-	</label>
+	<RecipeSearch bind:value={query} placeholder={nl.recipes.search} {active}>
+		<label class="field">
+			<span>{nl.shared.ingredient}</span>
+			<input
+				bind:value={ingredient}
+				placeholder={nl.shared.ingredientPlaceholder}
+				autocomplete="off"
+			/>
+		</label>
+		<label class="field">
+			<span>{nl.shared.time}</span>
+			<select bind:value={max}>
+				<option value="">{nl.shared.anyTime}</option>
+				{#each TIME_FILTERS as t (t)}
+					<option value={String(t)}>{nl.shared.maxMinutes(t)}</option>
+				{/each}
+			</select>
+		</label>
+		{#if active}
+			<div class="actions">
+				<button
+					type="button"
+					class="secondary"
+					onclick={() => {
+						ingredient = '';
+						max = '';
+					}}
+				>
+					{nl.shared.clear}
+				</button>
+			</div>
+		{/if}
+	</RecipeSearch>
 {/if}
 
 {#if !recipes.length}
@@ -54,34 +109,7 @@
 {:else if !shown.length}
 	<p class="muted">{nl.recipes.noMatch}</p>
 {:else}
-	<div class="grid">
-		{#each columns as column, c (c)}
-			<ul>
-				{#each column as recipe (recipe.id)}
-					{@const icon = recipeIcon(recipe)}
-					<li>
-						<a
-							class="tile"
-							style:--tile={iconColours(icon).tile}
-							href={resolve('/recipes/[id]', { id: String(recipe.id) })}
-						>
-							<RecipeIcon {icon} size={28} />
-							<span class="tag">
-								{[
-									nl.recipes.count(recipe.ingredientCount),
-									recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
-									recipe.linked ? nl.recipes.linked : null
-								]
-									.filter(Boolean)
-									.join(' · ')}
-							</span>
-							{recipe.name}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{/each}
-	</div>
+	<RecipeTiles {tiles} />
 {/if}
 
 <style>
@@ -132,67 +160,6 @@
 	.new:hover {
 		color: var(--c-on-fill);
 		background: var(--c-primary-fill-hover);
-	}
-
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		height: 48px;
-		padding: 0 14px;
-		background: var(--c-surface);
-		border: 1px solid var(--c-border-strong);
-		border-radius: var(--radius);
-		color: var(--c-muted);
-	}
-
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: 100%;
-		border: 0;
-		outline: 0;
-		background: none;
-		font-size: 16px;
-		color: var(--c-ink);
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: start;
-		gap: 8px;
-	}
-
-	.grid ul {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.tile {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-height: var(--touch);
-		padding: 12px;
-		border-radius: var(--radius-lg);
-		background: var(--tile);
-		color: var(--c-ink);
-		font-size: 15px;
-		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.tag {
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--c-muted-strong);
 	}
 
 	.muted {

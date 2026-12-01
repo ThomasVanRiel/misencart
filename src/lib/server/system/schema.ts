@@ -65,6 +65,8 @@ export const publicRecipes = sqliteTable(
 		servings: integer('servings'),
 		minutes: integer('minutes'),
 		instructions: text('instructions'),
+		/** the author family's icon pick (`RECIPE_ICONS`); null = from the name */
+		icon: text('icon'),
 		createdAt: text('created_at').notNull().default(nowIso),
 		/** changes on every republish; linked copies compare it to resync */
 		updatedAt: text('updated_at').notNull().default(nowIso),

@@ -55,8 +55,12 @@ export interface RecipeSummary {
 	ingredientCount: number;
 	/** total time, if given */
 	minutes: number | null;
-	/** the family's own icon pick; null = from the name (`recipeIcon`) */
+	/** the family's own icon pick; null = the author's or from the name (`recipeIcon`) */
 	icon: string | null;
+	/** a linked recipe's icon as its author picked it */
+	linkedIcon: string | null;
+	/** product ids it uses, sub-recipes included (the ingredient filter) */
+	itemIds: number[];
 	/** linked to a recipe another family shared (read-only) */
 	linked: boolean;
 	freq: number;

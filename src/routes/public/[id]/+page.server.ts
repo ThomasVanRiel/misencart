@@ -32,6 +32,7 @@ export const load: PageServerLoad = ({ params, locals }) => {
 		author: recipe.author,
 		servings: recipe.servings,
 		minutes: recipe.minutes,
+		icon: recipe.icon,
 		instructions: recipe.instructions,
 		ingredients: recipe.ingredients,
 		lines: recipe.lines

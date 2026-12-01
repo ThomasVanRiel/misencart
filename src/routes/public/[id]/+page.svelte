@@ -14,7 +14,7 @@
 	import RecipeViewer, { type ViewerAction } from '#lib/components/RecipeViewer.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
-	import { iconFor } from '#lib/recipe-icons.ts';
+	import { recipeIcon } from '#lib/recipe-icons.ts';
 	import type { IsoDate } from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
@@ -90,7 +90,7 @@
 </svelte:head>
 
 {#snippet icon()}
-	<span class="icon"><RecipeIcon icon={iconFor(r.name)} size={30} /></span>
+	<span class="icon"><RecipeIcon icon={recipeIcon(r)} size={30} /></span>
 {/snippet}
 
 {#key data.cook.id}

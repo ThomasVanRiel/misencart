@@ -15,14 +15,17 @@
 		name: string;
 		/** the family's pick, null = automatic */
 		icon: string | null;
+		/** a linked recipe: the author's pick, which "Automatisch" falls back to */
+		linkedIcon?: string | null;
 	}
 
-	let { recipeId, name, icon }: Props = $props();
+	let { recipeId, name, icon, linkedIcon = null }: Props = $props();
 
 	// local until the next load: the pick shows right away, also offline (the outbox sends it)
 	let picked: RecipeIcon | null | undefined = $state();
 	const current = $derived(picked !== undefined ? picked : isRecipeIcon(icon) ? icon : null);
-	const shown = $derived(current ?? iconFor(name));
+	const auto = $derived(isRecipeIcon(linkedIcon) ? linkedIcon : iconFor(name));
+	const shown = $derived(current ?? auto);
 	let open = $state(false);
 
 	async function choose(next: RecipeIcon | null) {
@@ -63,7 +66,7 @@
 			aria-pressed={current === null}
 			onclick={() => void choose(null)}
 		>
-			<RecipeIconView icon={iconFor(name)} size={22} />
+			<RecipeIconView icon={auto} size={22} />
 			<span>
 				<b>{nl.recipe.iconAuto}</b>
 				<small>{nl.recipe.iconAutoHint}</small>

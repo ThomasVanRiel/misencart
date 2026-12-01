@@ -52,7 +52,12 @@
 
 {#snippet icon()}
 	{#if data.recipe}
-		<IconPicker recipeId={data.recipe.id} name={data.recipe.name} icon={data.recipe.icon} />
+		<IconPicker
+			recipeId={data.recipe.id}
+			name={data.recipe.name}
+			icon={data.recipe.icon}
+			linkedIcon={data.recipe.linkedIcon}
+		/>
 	{/if}
 {/snippet}
 

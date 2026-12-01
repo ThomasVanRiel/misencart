@@ -85,6 +85,9 @@ describe('recipeIcon', () => {
 		expect(recipeIcon({ name: 'Lasagne', icon: 'flame' })).toBe('flame');
 		expect(recipeIcon({ name: 'Lasagne', icon: null })).toBe('pasta');
 		expect(recipeIcon({ name: 'Lasagne', icon: 'rocket' })).toBe('pasta');
+		// a linked recipe: the author's pick, unless the family picked their own
+		expect(recipeIcon({ name: 'Lasagne', icon: null, linkedIcon: 'soup' })).toBe('soup');
+		expect(recipeIcon({ name: 'Lasagne', icon: 'flame', linkedIcon: 'soup' })).toBe('flame');
 	});
 });
 

@@ -24,8 +24,10 @@ export interface RecipeDetail {
 	instructions: string | null;
 	originalText: string | null;
 	minutes: number | null;
-	/** the family's own icon pick; null = from the name */
+	/** the family's own icon pick; null = the author's (linked) or from the name */
 	icon: string | null;
+	/** a linked recipe's icon as its author picked it */
+	linkedIcon: string | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
 	ingredients: { itemId: number; name: string; qty: Qty; optional: boolean; position: number }[];
@@ -44,8 +46,12 @@ export interface RecipeSummary {
 	name: string;
 	ingredientCount: number;
 	minutes: number | null;
-	/** the family's own icon pick; null = from the name (`recipeIcon`) */
+	/** the family's own icon pick; null = the author's or from the name (`recipeIcon`) */
 	icon: string | null;
+	/** a linked recipe's icon as its author picked it */
+	linkedIcon: string | null;
+	/** product ids it uses, sub-recipes included (the ingredient filter) */
+	itemIds: number[];
 	/** linked to a recipe another family shared */
 	linked: boolean;
 	/** meals planned from it in the last 8 weeks (search ranking) */
@@ -62,7 +68,7 @@ export function saveRecipeTx(
 	tx: Tx,
 	actor: Actor,
 	input: RecipeInput,
-	options: { linked?: { publicId: number; version: string } } = {}
+	options: { linked?: { publicId: number; version: string; icon: RecipeIcon | null } } = {}
 ): number {
 	const name = displayName(input.name);
 	let id = input.id;
@@ -73,7 +79,11 @@ export function saveRecipeTx(
 		instructions: input.instructions,
 		...(input.minutes !== undefined ? { minutes: input.minutes } : {}),
 		...(options.linked
-			? { linkedPublicId: options.linked.publicId, linkedVersion: options.linked.version }
+			? {
+					linkedPublicId: options.linked.publicId,
+					linkedVersion: options.linked.version,
+					linkedIcon: options.linked.icon
+				}
 			: {})
 	};
 
@@ -296,6 +306,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		originalText: recipe.originalText,
 		minutes: recipe.minutes,
 		icon: recipe.icon,
+		linkedIcon: recipe.linkedIcon,
 		linkedPublicId: recipe.linkedPublicId,
 		ingredients,
 		components
@@ -304,6 +315,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 
 export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 	const since = new Date(now.getTime() - 56 * 86_400_000).toISOString();
+	const freq = sql<number>`(select count(*) from meals m where m.recipe_id = "recipes"."id" and m.created_at >= ${since})`;
 	return db
 		.select({
 			id: recipes.id,
@@ -311,17 +323,25 @@ export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 			ingredientCount: sql<number>`(select count(*) from recipe_flat rf where rf.recipe_id = "recipes"."id")`,
 			minutes: recipes.minutes,
 			icon: recipes.icon,
+			linkedIcon: recipes.linkedIcon,
+			itemIds: sql<
+				string | null
+			>`(select group_concat(rf.item_id) from recipe_flat rf where rf.recipe_id = "recipes"."id")`,
 			linked: sql<boolean>`"recipes"."linked_public_id" is not null`,
-			freq: sql<number>`(select count(*) from meals m where m.recipe_id = "recipes"."id" and m.created_at >= ${since})`,
+			freq,
 			lastAddedAt: sql<
 				string | null
 			>`(select max(m.created_at) from meals m where m.recipe_id = "recipes"."id")`
 		})
 		.from(recipes)
 		.where(isNull(recipes.archivedAt))
-		.orderBy(desc(sql`6`), asc(recipes.name))
+		.orderBy(desc(freq), asc(recipes.name))
 		.all()
-		.map((r) => ({ ...r, linked: Boolean(r.linked) }));
+		.map((r) => ({
+			...r,
+			itemIds: r.itemIds ? r.itemIds.split(',').map(Number) : [],
+			linked: Boolean(r.linked)
+		}));
 }
 
 /** "onions" → alias of Uien, unless it is the name already or belongs to another product. */

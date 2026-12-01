@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `linked_icon` text;
