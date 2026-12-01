@@ -33,6 +33,7 @@ export const load: PageServerLoad = ({ url, locals, setHeaders }) => {
 			ingredient: filters.ingredient ?? '',
 			max: filters.maxMinutes ? String(filters.maxMinutes) : ''
 		},
-		signedIn: !!locals.session?.memberId
+		signedIn: !!locals.session?.memberId,
+		me: locals.session?.memberId ? locals.session.memberName : null
 	};
 };

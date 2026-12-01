@@ -172,8 +172,8 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 
 <img src="screenshots/public.png" alt="Gedeelde recepten" width="240" align="right">
 
-- Works without signing in, so the link can be shared. "‹ Recepten" only when signed in.
-- Filters (a plain GET form): Zoek op naam, Met ingrediënt, Door (authors), Tijd (at most 15–90 min).
+- Works without signing in, so the link can be shared. Gingham band on top like the tabs; "‹ Recepten" and the account button only when signed in.
+- Filters (a plain GET form): the search box from Recepten (Zoek op naam), then a card with Met ingrediënt, Door (authors), Tijd (at most 15–90 min) and the buttons _Wis filters_ (when filtered) and _Filteren_, styled like _Recept plakken_ / _Nieuw recept_.
 - Cards: name, "door Lies · 1 u 30 · 6 porties", "Met Bolognese, Bechamel". Never the family's name.
 - Detail: the same viewer as the family's recipes (Recept, above): icon from the name, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in.
 
