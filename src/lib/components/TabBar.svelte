@@ -129,13 +129,13 @@
 		margin-left: 6px;
 		border: 0;
 		border-radius: 26px;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		cursor: pointer;
 	}
 
 	.add:hover {
-		background: var(--c-primary-dark);
+		background: var(--c-primary-fill-hover);
 	}
 
 	.add svg {

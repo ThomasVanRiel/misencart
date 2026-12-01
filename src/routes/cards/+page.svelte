@@ -198,7 +198,7 @@
 		gap: 10px;
 		padding: 16px;
 		border-radius: var(--radius-lg);
-		background: #fff;
+		background: var(--c-surface);
 		border: 1px solid var(--c-border);
 	}
 
@@ -301,8 +301,8 @@
 		height: 52px;
 		border: 0;
 		border-radius: var(--radius-lg);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 16px;
 		font-weight: 600;
 		text-decoration: none;
@@ -310,6 +310,6 @@
 	}
 
 	.primary:hover {
-		color: #fff;
+		color: var(--c-on-fill);
 	}
 </style>

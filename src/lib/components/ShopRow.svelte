@@ -202,8 +202,8 @@
 		align-items: center;
 		justify-content: flex-end;
 		padding-right: 18px;
-		background: var(--c-warn);
-		color: #fff;
+		background: var(--c-warn-fill);
+		color: var(--c-on-fill);
 		font-weight: 600;
 		opacity: 0;
 		pointer-events: none;
@@ -248,7 +248,7 @@
 	}
 
 	.on {
-		background: #c9d9cf;
+		background: var(--c-primary-border);
 		color: var(--c-primary-dark);
 	}
 
@@ -273,8 +273,8 @@
 		margin-left: 8px;
 		padding: 2px 7px;
 		border-radius: 6px;
-		background: #e8ecf7;
-		color: #2c4a8c;
+		background: var(--c-info-tint);
+		color: var(--c-info);
 		font-size: 11px;
 		font-weight: 600;
 		letter-spacing: 0.04em;
@@ -283,7 +283,7 @@
 	}
 
 	.done {
-		color: #6e7672;
+		color: var(--c-muted);
 		text-decoration: line-through;
 		font-weight: 400;
 	}
@@ -295,7 +295,7 @@
 	}
 
 	.s.warn {
-		color: #6b4a33;
+		color: var(--c-warn-ink);
 	}
 
 	.undo {
@@ -319,7 +319,7 @@
 		gap: 8px;
 		padding: 0 16px 12px 58px;
 		font-size: 12px;
-		color: #6b4a33;
+		color: var(--c-warn-ink);
 	}
 
 	.chips {

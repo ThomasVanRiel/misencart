@@ -8,6 +8,9 @@
 	import { useApp } from '#lib/client/view.ts';
 	import { wide } from '#lib/client/wide.svelte.ts';
 	import AddMealSheet from '#lib/components/AddMealSheet.svelte';
+	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
+	import { iconFor, recipeIcon, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
+	import DayBadge from '#lib/components/DayBadge.svelte';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import Library from '#lib/components/Library.svelte';
 	import ListPanel from '#lib/components/ListPanel.svelte';
@@ -30,6 +33,10 @@
 	let { data }: PageProps = $props();
 	const app = useApp();
 	const pending = $derived(app.view().pendingCheck);
+	const recipeIcons = $derived(new Map(app.view().recipes.map((r) => [r.id, recipeIcon(r)])));
+	/** the recipe's icon (the family may have picked one), else one from the meal's own title */
+	const mealIcon = (meal: MealView): RecipeIconKey =>
+		(meal.recipeId ? recipeIcons.get(meal.recipeId) : undefined) ?? iconFor(meal.title);
 
 	/** Optimistic changes until the refreshed week arrives. */
 	let overrides = $state<
@@ -225,26 +232,25 @@
 		class:done={meal.status !== 'planned'}
 		style:transform={drag?.mealId === meal.id ? `translateY(${drag.dy}px)` : undefined}
 	>
-		<span class="dn" class:today={isToday}>
-			{dayLabel}
-			{#if addDate}
-				<button
-					type="button"
-					class="add-more"
-					aria-label={nl.week.addMealTo(dayLong(addDate))}
-					onclick={() => void pushState('', { sheet: 'addMeal', date: addDate })}
-				>
-					+
-				</button>
-			{/if}
-		</span>
+		{#if addDate}
+			<DayBadge
+				label={dayLabel}
+				today={isToday}
+				addLabel={nl.week.addMealTo(dayLong(addDate))}
+				onadd={() => void pushState('', { sheet: 'addMeal', date: addDate })}
+			/>
+		{:else if dayLabel}
+			<DayBadge label={dayLabel} />
+		{:else}
+			<span class="badge-gap" aria-hidden="true"></span>
+		{/if}
 		<button
 			type="button"
 			class="meal"
 			aria-label={nl.week.open(meal.title)}
 			onclick={() => void pushState('', { sheet: 'meal', mealId: meal.id })}
 		>
-			<span class="title">{meal.title}</span>
+			<span class="title"><RecipeIcon icon={mealIcon(meal)} size={18} />{meal.title}</span>
 			{#if isToday || sub(meal).text}
 				{@const info = sub(meal)}
 				<span class="sub" class:warn={info.warn}>
@@ -328,26 +334,6 @@
 		<div>
 			<p class="kicker">{nl.week.heading(data.week.week, weekRange(data.week.monday))}</p>
 			<h1>{nl.week.title}</h1>
-			<p class="visible">
-				<svg
-					width="14"
-					height="14"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle
-						cx="12"
-						cy="12"
-						r="3"
-					/>
-				</svg>
-				{nl.week.visibleToFamily}
-			</p>
 		</div>
 		<AccountButton name={page.data.me ?? null} />
 	</header>
@@ -389,13 +375,13 @@
 				{/each}
 				{#if day.meals.length === 0}
 					<div class="row">
-						<span class="dn" class:today={isToday}>{dayShort(day.date)}</span>
 						<button
 							type="button"
 							class="add"
 							aria-label={nl.week.addMealTo(dayLong(day.date))}
 							onclick={() => void pushState('', { sheet: 'addMeal', date: day.date })}
 						>
+							<DayBadge label={dayShort(day.date)} today={isToday} empty />
 							{nl.week.addMeal}
 						</button>
 					</div>
@@ -640,15 +626,6 @@
 		font-size: 32px;
 	}
 
-	.visible {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		margin: 4px 0 0;
-		font-size: 12px;
-		color: var(--c-muted);
-	}
-
 	h2 {
 		font-family: var(--font-body);
 		font-size: 13px;
@@ -689,8 +666,8 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		min-height: 52px;
-		padding: 4px 4px 4px 14px;
+		min-height: 56px;
+		padding: 4px 4px 4px 6px;
 		background: inherit;
 	}
 
@@ -706,18 +683,10 @@
 		border-radius: var(--radius);
 	}
 
-	.dn {
+	/* keeps second meals of a day aligned under the first one's badge */
+	.badge-gap {
 		flex: none;
-		width: 30px;
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--c-muted);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-
-	.dn.today {
-		color: var(--c-primary-dark);
+		width: var(--touch);
 	}
 
 	.meal {
@@ -742,6 +711,16 @@
 
 	.done .title {
 		color: var(--c-muted);
+	}
+
+	/* the meal's icon sits in the title's first line, so long names still wrap under it */
+	.title :global(.ri) {
+		vertical-align: -3px;
+		margin-right: 6px;
+	}
+
+	.done .title :global(.ri) {
+		opacity: 0.6;
 	}
 
 	.sub {
@@ -771,7 +750,7 @@
 		flex-direction: column;
 		gap: 2px;
 		font-size: 12px;
-		color: #6b4a33;
+		color: var(--c-warn-ink);
 	}
 
 	.suggest-move b {
@@ -784,8 +763,8 @@
 		padding: 0 14px;
 		border: 0;
 		border-radius: 10px;
-		background: var(--c-warn);
-		color: #fff;
+		background: var(--c-warn-fill);
+		color: var(--c-on-fill);
 		font-size: 14px;
 		font-weight: 600;
 		cursor: pointer;
@@ -852,6 +831,9 @@
 
 	.add {
 		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 10px;
 		min-height: var(--touch);
 		padding: 0;
 		border: 0;
@@ -860,33 +842,6 @@
 		font-size: 15px;
 		color: var(--c-muted);
 		cursor: pointer;
-	}
-
-	.dn {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.add-more {
-		position: relative;
-		width: 24px;
-		height: 22px;
-		margin-left: -4px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--c-control);
-		font-size: 18px;
-		line-height: 1;
-		cursor: pointer;
-	}
-
-	/* 44 px hit area */
-	.add-more::after {
-		content: '';
-		position: absolute;
-		inset: -11px -10px;
 	}
 
 	.hint {
@@ -986,8 +941,8 @@
 		align-items: center;
 		height: 52px;
 		border-radius: var(--radius-lg);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 16px;
 		font-weight: 600;
 		text-decoration: none;
@@ -995,6 +950,6 @@
 	}
 
 	.primary:hover {
-		color: #fff;
+		color: var(--c-on-fill);
 	}
 </style>

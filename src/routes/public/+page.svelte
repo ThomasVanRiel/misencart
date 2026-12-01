@@ -172,8 +172,8 @@
 		padding: 0 20px;
 		border: 0;
 		border-radius: var(--radius);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 15px;
 		font-weight: 600;
 		cursor: pointer;

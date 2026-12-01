@@ -1,6 +1,8 @@
 /* Design tokens from docs/SCREENS.md */
+/* Light is the default; Charcoal (dark) follows the device setting, see the block below. */
 :root {
-	--font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+	color-scheme: light dark;
+	--font-heading: 'Gloock', Georgia, serif;
 	--font-body: 'Inter', system-ui, sans-serif;
 
 	--c-ground: #f6f7f5;
@@ -13,15 +15,38 @@
 	--c-control: #9aa39e;
 	--c-handle: #c9cfcb;
 	--c-scrim: rgb(27 31 29 / 0.62);
+	--c-track: #e0e4e1;
 
+	/* green as text and lines */
 	--c-primary: #2f7d4f;
 	--c-primary-dark: #21603b;
 	--c-primary-tint: #eef5f0;
+	--c-primary-tint-strong: #e2efe6;
+	--c-primary-border: #cfe2d6;
+	/* green as a fill under white text: the same dark green in both themes */
+	--c-primary-fill: #2f7d4f;
+	--c-primary-fill-hover: #21603b;
+	--c-on-fill: #ffffff;
 
 	--c-warn: #9a4414;
+	--c-warn-fill: #9a4414;
 	--c-warn-tint: #fbefe6;
+	--c-warn-soft: #fdf7f2;
 	--c-warn-border: #ebcdb8;
 	--c-warn-dot: #c2571a;
+	--c-warn-ink: #6b4a33;
+
+	--c-info: #2c4a8c;
+	--c-info-tint: #e8ecf7;
+
+	/* dark pills and toasts on a light page, light ones on a dark page */
+	--c-inverse: #1b1f1d;
+	--c-on-inverse: #ffffff;
+	--c-on-inverse-accent: #9fd8b4;
+
+	/* gingham band at the top of the main screens */
+	--c-gingham: #eef5f0;
+	--c-gingham-check: rgb(47 125 79 / 0.22);
 
 	--radius: 12px;
 	--radius-lg: 14px;
@@ -30,6 +55,49 @@
 	--gutter: 20px;
 	--tabbar-h: 66px;
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Charcoal: warm neutral greys; green text gets lighter, green fills stay put. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--c-ground: #161514;
+		--c-surface: #211f1d;
+		--c-ink: #ece9e6;
+		--c-muted: #a5a09b;
+		--c-muted-strong: #c2bdb8;
+		--c-border: #2e2b28;
+		--c-border-strong: #3b3733;
+		--c-control: #77716b;
+		--c-handle: #4a4540;
+		--c-scrim: rgb(0 0 0 / 0.66);
+		--c-track: #3b3733;
+
+		--c-primary: #7ccf9c;
+		--c-primary-dark: #9fdcb6;
+		--c-primary-tint: #1f2a22;
+		--c-primary-tint-strong: #263429;
+		--c-primary-border: #2f4436;
+		--c-primary-fill: #2f7d4f;
+		--c-primary-fill-hover: #358a58;
+
+		--c-warn: #f2a878;
+		--c-warn-fill: #a64a1a;
+		--c-warn-tint: #2c201a;
+		--c-warn-soft: #262019;
+		--c-warn-border: #5a3b28;
+		--c-warn-dot: #e07a3c;
+		--c-warn-ink: #e0bfa3;
+
+		--c-info: #a9bff0;
+		--c-info-tint: #232a3a;
+
+		--c-inverse: #ece9e6;
+		--c-on-inverse: #161514;
+		--c-on-inverse-accent: #21603b;
+
+		--c-gingham: #1f2a22;
+		--c-gingham-check: rgb(124 207 156 / 0.14);
+	}
 }
 
 *,
@@ -54,14 +122,20 @@ body {
 
 h1,
 h2 {
-	font-family: var(--font-heading);
-	font-weight: 700;
 	margin: 0;
 }
 
+/* Gloock has one weight; section headings stay in Inter. */
 h1 {
-	font-size: 28px;
+	font-family: var(--font-heading);
+	font-weight: 400;
+	font-size: 30px;
 	line-height: 1.15;
+}
+
+h2 {
+	font-family: var(--font-body);
+	font-weight: 600;
 }
 
 a {

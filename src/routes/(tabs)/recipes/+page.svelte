@@ -3,6 +3,8 @@
 	import { useApp } from '#lib/client/view.ts';
 	import { nl } from '#lib/i18n/nl.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
+	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
+	import { iconColours, recipeIcon } from '#lib/recipe-icons.ts';
 	import { createIndex } from '#lib/search.ts';
 	import type { PageProps } from './$types';
 
@@ -13,6 +15,9 @@
 
 	const index = $derived(createIndex(recipes.map((r) => ({ ...r, aliases: [] }))));
 	const shown = $derived(query.trim() ? index.search(query, 50).map((r) => r.item) : recipes);
+	// Masonry: two columns filled alternately, so order still reads left to right, top to bottom,
+	// and a long name only makes its own column taller.
+	const columns = $derived([0, 1].map((c) => shown.filter((_, i) => i % 2 === c)));
 </script>
 
 <div class="top">
@@ -49,24 +54,34 @@
 {:else if !shown.length}
 	<p class="muted">{nl.recipes.noMatch}</p>
 {:else}
-	<ul class="grid">
-		{#each shown as recipe (recipe.id)}
-			<li>
-				<a class="tile" href={resolve('/recipes/[id]', { id: String(recipe.id) })}>
-					<span class="tag">
-						{[
-							nl.recipes.count(recipe.ingredientCount),
-							recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
-							recipe.linked ? nl.recipes.linked : null
-						]
-							.filter(Boolean)
-							.join(' · ')}
-					</span>
-					{recipe.name}
-				</a>
-			</li>
+	<div class="grid">
+		{#each columns as column, c (c)}
+			<ul>
+				{#each column as recipe (recipe.id)}
+					{@const icon = recipeIcon(recipe)}
+					<li>
+						<a
+							class="tile"
+							style:--tile={iconColours(icon).tile}
+							href={resolve('/recipes/[id]', { id: String(recipe.id) })}
+						>
+							<RecipeIcon {icon} size={28} />
+							<span class="tag">
+								{[
+									nl.recipes.count(recipe.ingredientCount),
+									recipe.minutes ? nl.shared.minutes(recipe.minutes) : null,
+									recipe.linked ? nl.recipes.linked : null
+								]
+									.filter(Boolean)
+									.join(' · ')}
+							</span>
+							{recipe.name}
+						</a>
+					</li>
+				{/each}
+			</ul>
 		{/each}
-	</ul>
+	</div>
 {/if}
 
 <style>
@@ -107,16 +122,16 @@
 		height: var(--touch);
 		padding: 0 14px;
 		border-radius: var(--radius);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 14px;
 		font-weight: 600;
 		text-decoration: none;
 	}
 
 	.new:hover {
-		color: #fff;
-		background: var(--c-primary-dark);
+		color: var(--c-on-fill);
+		background: var(--c-primary-fill-hover);
 	}
 
 	.search {
@@ -143,24 +158,29 @@
 	}
 
 	.grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 8px;
+	}
+
+	.grid ul {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
 	}
 
 	.tile {
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		gap: 4px;
-		min-height: 68px;
-		padding: 10px 12px;
-		border-radius: var(--radius);
-		border: 1px solid var(--c-border);
-		background: var(--c-surface);
+		gap: 6px;
+		min-height: var(--touch);
+		padding: 12px;
+		border-radius: var(--radius-lg);
+		background: var(--tile);
 		color: var(--c-ink);
 		font-size: 15px;
 		font-weight: 500;
@@ -172,7 +192,7 @@
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--c-muted);
+		color: var(--c-muted-strong);
 	}
 
 	.muted {

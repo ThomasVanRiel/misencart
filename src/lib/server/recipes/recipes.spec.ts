@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Mutation } from '../../mutations';
+import { parseMutation, type Mutation } from '../../mutations';
 import { parseRecipeInput, type RecipeInput } from '../../recipes';
 import { migrateDb, openDb, type Db } from '../db/client';
 import { entrySources, events, items, lists, mealChecks, meals } from '../db/schema';
@@ -75,6 +75,35 @@ describe('recipes', () => {
 		const r = getRecipe(db, id)!;
 		expect(r.name).toBe('Curry');
 		expect(r.ingredients.map((i) => i.name)).toEqual(['Kippendijen', 'Uien']);
+	});
+
+	it('keeps an optional icon pick, logged, and drops back to automatic with null', () => {
+		const a = saveRecipe(db, actor, curry);
+		expect(listRecipes(db)[0].icon).toBeNull();
+		run({ type: 'set_recipe_icon', recipeId: a, icon: 'flame' });
+		run({ type: 'set_recipe_icon', recipeId: a, icon: 'flame' }); // no change, no event
+		expect(listRecipes(db)[0].icon).toBe('flame');
+		expect(getRecipe(db, a)?.icon).toBe('flame');
+		run({ type: 'set_recipe_icon', recipeId: a, icon: null });
+		expect(listRecipes(db)[0].icon).toBeNull();
+		const logged = db.select().from(events).where(eq(events.type, 'recipe_icon_set')).all();
+		expect(logged.map((e) => e.payload)).toEqual([
+			{ recipeId: a, icon: 'flame', from: null },
+			{ recipeId: a, icon: null, from: 'flame' }
+		]);
+		// saving the recipe again keeps the pick
+		run({ type: 'set_recipe_icon', recipeId: a, icon: 'soup' });
+		saveRecipe(db, actor, { ...curry, id: a });
+		expect(listRecipes(db)[0].icon).toBe('soup');
+	});
+
+	it('refuses unknown icons and recipes', () => {
+		expect(() => run({ type: 'set_recipe_icon', recipeId: 999, icon: 'soup' })).toThrow();
+		const raw = { id: 'abcdefgh', type: 'set_recipe_icon', recipeId: 1 };
+		expect(parseMutation({ ...raw, icon: 'rocket' })).toBe('invalid icon');
+		expect(parseMutation({ ...raw, icon: undefined })).toBe('invalid icon');
+		expect(parseMutation({ ...raw, icon: null })).toEqual({ ...raw, icon: null });
+		expect(parseMutation({ ...raw, icon: 'soup' })).toEqual({ ...raw, icon: 'soup' });
 	});
 
 	it('archives (history is kept) and lists active recipes with counts', () => {

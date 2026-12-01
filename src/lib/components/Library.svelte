@@ -8,6 +8,8 @@
 	import { libraryDrag, type Dragged } from '#lib/client/drag.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import { nl } from '#lib/i18n/nl.ts';
+	import { recipeIcon, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
+	import RecipeIcon from './RecipeIcon.svelte';
 	import { parseInput } from '#lib/parse.ts';
 	import { confidentMatch, createIndex } from '#lib/search.ts';
 	import type { CatalogItem, RecipeSummary } from '#lib/types.ts';
@@ -104,7 +106,13 @@
 			.join(' · ');
 </script>
 
-{#snippet row(dragged: Dragged, tag: string, onadd: () => void, addLabel: string)}
+{#snippet row(
+	dragged: Dragged,
+	tag: string,
+	onadd: () => void,
+	addLabel: string,
+	icon?: RecipeIconKey
+)}
 	<li
 		class="lib"
 		class:dragging={libraryDrag.item?.kind === dragged.kind && libraryDrag.item.id === dragged.id}
@@ -112,6 +120,7 @@
 		ondragstart={(e) => libraryDrag.start(e, dragged)}
 		ondragend={() => libraryDrag.end()}
 	>
+		{#if icon}<RecipeIcon {icon} size={22} />{/if}
 		<span class="name">
 			<span class="tag">{tag}</span>
 			<span>{dragged.name}</span>
@@ -125,7 +134,8 @@
 		{ kind: 'recipe', id: r.id, name: r.name },
 		recipeTag(r),
 		() => onplan(r.id),
-		nl.desk.planRecipe(r.name)
+		nl.desk.planRecipe(r.name),
+		recipeIcon(r)
 	)}
 {/snippet}
 

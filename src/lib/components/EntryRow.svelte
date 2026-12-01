@@ -134,8 +134,8 @@
 		align-items: center;
 		justify-content: flex-end;
 		padding-right: 18px;
-		background: var(--c-warn);
-		color: #fff;
+		background: var(--c-warn-fill);
+		color: var(--c-on-fill);
 		font-weight: 600;
 		opacity: 0;
 		pointer-events: none;

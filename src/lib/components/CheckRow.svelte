@@ -74,12 +74,12 @@
 		width: 24px;
 		height: 24px;
 		border-radius: 12px;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 	}
 
 	.on.warn {
-		background: var(--c-warn);
+		background: var(--c-warn-fill);
 	}
 
 	.off {

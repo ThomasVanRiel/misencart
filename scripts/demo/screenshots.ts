@@ -29,7 +29,9 @@ for (let i = 0; ; i++) {
 	await new Promise((r) => setTimeout(r, 100));
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(
+	process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
+);
 const context = await browser.newContext({
 	baseURL: BASE,
 	viewport: { width: 390, height: 844 },

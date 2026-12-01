@@ -25,7 +25,7 @@
 		height: var(--touch);
 		border-radius: 22px;
 		background: var(--c-primary-tint);
-		border: 1px solid #cfe2d6;
+		border: 1px solid var(--c-primary-border);
 		color: var(--c-primary-dark);
 		font-size: 17px;
 		font-weight: 600;
@@ -33,7 +33,7 @@
 	}
 
 	.account:hover {
-		background: #e2efe6;
+		background: var(--c-primary-tint-strong);
 		color: var(--c-primary-dark);
 	}
 </style>

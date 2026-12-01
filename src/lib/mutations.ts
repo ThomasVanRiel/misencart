@@ -4,6 +4,7 @@
  */
 import { isQty, type Qty } from './quantity';
 import { isIsoDate } from './week';
+import { isRecipeIcon, type RecipeIcon } from './recipe-icons';
 
 export type PickKind = 'prefix' | 'word' | 'substring' | 'typo' | 'subsequence' | 'suggested';
 const PICK_KINDS: readonly string[] = [
@@ -51,6 +52,8 @@ export type Mutation =
 	| { id: string; type: 'remove_meal'; mealId: number }
 	/** give a free-text meal a recipe ("Pizza-avond" → Pizza margherita) */
 	| { id: string; type: 'link_meal_recipe'; mealId: number; recipeId: number }
+	/** the family's own icon for a recipe; null = back to the one from its name */
+	| { id: string; type: 'set_recipe_icon'; recipeId: number; icon: RecipeIcon | null }
 	// "Producten opruimen"
 	| { id: string; type: 'rename_item'; itemId: number; name: string }
 	| { id: string; type: 'add_alias'; itemId: number; alias: string }
@@ -218,6 +221,10 @@ export function parseMutation(raw: unknown): Mutation | string {
 			if (!isId(raw.mealId)) return 'invalid mealId';
 			if (!isId(raw.recipeId)) return 'invalid recipeId';
 			return { id, type: 'link_meal_recipe', mealId: raw.mealId, recipeId: raw.recipeId };
+		case 'set_recipe_icon':
+			if (!isId(raw.recipeId)) return 'invalid recipeId';
+			if (raw.icon !== null && !isRecipeIcon(raw.icon)) return 'invalid icon';
+			return { id, type: 'set_recipe_icon', recipeId: raw.recipeId, icon: raw.icon };
 		case 'mark_meal':
 			if (!isId(raw.mealId)) return 'invalid mealId';
 			if (raw.status !== 'planned' && raw.status !== 'made' && raw.status !== 'skipped')
