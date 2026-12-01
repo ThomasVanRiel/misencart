@@ -13,6 +13,8 @@ export interface CookRecipe {
 	minutes: number | null;
 	instructions: string | null;
 	originalText: string | null;
+	/** linked to a recipe another family shares (read-only here) */
+	linked: boolean;
 	lines: CookLine[];
 }
 

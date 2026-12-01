@@ -4,7 +4,10 @@ import { MAX_NAME_LENGTH } from '../../../mutations';
 import { parseQtyText } from '../../../parse';
 import { MAX_INGREDIENTS, MAX_INSTRUCTIONS, parseRecipeInput } from '../../../recipes';
 import { importRecipe, MAX_IMPORT_TEXT } from '../../import/import';
-import { getRecipe, listRecipes, saveRecipe } from '../../recipes/recipes';
+import { servingsFactor, stepSections, type CookRecipe } from '../../../cooking';
+import { scaleQty } from '../../../quantity';
+import { getCookRecipe } from '../../recipes/cook';
+import { listRecipes, saveRecipe } from '../../recipes/recipes';
 import { amountText } from '../format';
 import { F, RF, tool, ToolError } from '../tool';
 
@@ -30,46 +33,74 @@ const listRecipesTool = tool({
 	}
 });
 
+interface RecipeLineOut {
+	product?: string;
+	amount?: string | null;
+	sub_recipe?: string;
+	sub_recipe_id?: number;
+	multiplier?: number;
+	optional?: true;
+	ingredients?: RecipeLineOut[];
+}
+
+/** Lines with amounts times `factor`; sub-recipes carry their own lines, scaled by their factor. */
+function recipeLines(recipe: CookRecipe, factor: number): RecipeLineOut[] {
+	return recipe.lines.map((l) =>
+		l.kind === 'item'
+			? {
+					product: l.name,
+					amount: amountText(scaleQty(l.qty, factor)),
+					optional: l.optional || undefined
+				}
+			: {
+					sub_recipe: l.name,
+					sub_recipe_id: l.id,
+					multiplier: l.multiplier,
+					optional: l.optional || undefined,
+					ingredients: l.recipe ? recipeLines(l.recipe, factor * l.multiplier) : undefined
+				}
+	);
+}
+
 const getRecipeTool = tool({
 	name: 'get_recipe',
 	scopes: RF,
 	title: 'Get a recipe',
-	description:
-		'One recipe: ingredients with amounts (and sub-recipes such as a sauce, with a multiplier), servings, time and instructions.',
+	description: [
+		'One recipe: ingredients with amounts, servings, time and instructions. Sub-recipes (such as a sauce) come with their multiplier and their own ingredients.',
+		'`steps` is the method split into numbered steps as the app shows them when cooking, sub-recipes first. Pass `servings` to get every amount for that many servings (the recipe itself is not changed).'
+	].join('\n\n'),
 	input: {
 		recipe_id: z.number().int().positive(),
+		servings: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'Scale the amounts to this many servings; ignored when the recipe has no serving count'
+			),
 		include_original_text: z
 			.boolean()
 			.default(false)
 			.describe('Also return the pasted original text, if kept')
 	},
 	write: false,
-	run(ctx, { recipe_id, include_original_text }) {
-		const r = getRecipe(ctx.db, recipe_id);
+	run(ctx, { recipe_id, servings, include_original_text }) {
+		const r = getCookRecipe(ctx.db, recipe_id);
 		if (!r) throw new ToolError('recipe not found');
-		const lines = [
-			...r.ingredients.map((i) => ({
-				position: i.position,
-				product: i.name,
-				amount: amountText(i.qty),
-				optional: i.optional || undefined
-			})),
-			...r.components.map((c) => ({
-				position: c.position,
-				sub_recipe: c.name,
-				sub_recipe_id: c.recipeId,
-				multiplier: c.multiplier,
-				optional: c.optional || undefined
-			}))
-		].sort((a, b) => a.position - b.position);
+		const factor = servingsFactor(r.servings, servings ?? null);
 		return {
 			recipe_id: r.id,
 			name: r.name,
 			servings: r.servings,
+			scaled_to_servings: factor !== 1 ? servings : undefined,
 			minutes: r.minutes,
-			shared_from_other_family: r.linkedPublicId !== null || undefined,
-			ingredients: lines.map((l) => ({ ...l, position: undefined })),
+			shared_from_other_family: r.linked || undefined,
+			ingredients: recipeLines(r, factor),
 			instructions: r.instructions,
+			steps: stepSections(r).map((s) => ({ recipe: s.name, steps: s.steps })),
 			original_text: include_original_text ? r.originalText : undefined
 		};
 	}

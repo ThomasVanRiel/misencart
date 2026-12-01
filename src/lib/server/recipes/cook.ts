@@ -48,6 +48,7 @@ export function getCookRecipe(db: Db | Tx, id: number): CookRecipe | null {
 			minutes: r.minutes,
 			instructions: r.instructions,
 			originalText: r.originalText,
+			linked: r.linkedPublicId !== null,
 			lines: lines.map((l) => l.line)
 		};
 	};

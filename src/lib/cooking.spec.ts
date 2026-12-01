@@ -154,6 +154,7 @@ describe('stepSections', () => {
 		minutes: null,
 		instructions,
 		originalText: null,
+		linked: false,
 		lines
 	});
 	const sub = (r: CookRecipe | null, id = r?.id ?? 0) =>

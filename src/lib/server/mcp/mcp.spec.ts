@@ -329,6 +329,43 @@ describe('week tools', () => {
 });
 
 describe('recipe tools', () => {
+	it('returns sub-recipes with their ingredients, steps, and amounts for other servings', async () => {
+		const actor = { memberId: lies };
+		const sauce = saveRecipe(db, actor, {
+			name: 'Saus',
+			servings: 4,
+			instructions: 'Laat 5 min indikken.',
+			ingredients: [{ item: { name: 'Melk' }, qty: [{ value: 500, unit: 'ml' }], optional: false }]
+		});
+		const dish = saveRecipe(db, actor, {
+			name: 'Schotel',
+			servings: 4,
+			instructions: '1. Alles in een schaal.\n2. Bak 20 min.',
+			ingredients: [
+				{ recipe: { id: sauce }, multiplier: 1, optional: false },
+				{ item: { name: 'Kaas' }, qty: [{ value: 200, unit: 'g' }], optional: true }
+			]
+		});
+		const recipe = await call('get_recipe', { recipe_id: dish, servings: 6 });
+		expect(recipe).toMatchObject({ servings: 4, scaled_to_servings: 6 });
+		expect(recipe.ingredients).toEqual([
+			{
+				sub_recipe: 'Saus',
+				sub_recipe_id: sauce,
+				multiplier: 1,
+				ingredients: [{ product: 'Melk', amount: '750 ml' }]
+			},
+			{ product: 'Kaas', amount: '300 g', optional: true }
+		]);
+		expect(recipe.steps).toEqual([
+			{ recipe: 'Saus', steps: ['Laat 5 min indikken.'] },
+			{ recipe: 'Schotel', steps: ['Alles in een schaal.', 'Bak 20 min.'] }
+		]);
+		const plain = await call('get_recipe', { recipe_id: dish });
+		expect(plain.scaled_to_servings).toBeUndefined();
+		expect(plain.ingredients[1].amount).toBe('200 g');
+	});
+
 	it('imports pasted text without saving, then saves the confirmed lines and learns names', async () => {
 		const text = 'Pancakes\n\nIngredients\n- 200 g flour\n- 2 eggs\n\nInstructions\nMix and bake.';
 		const imported = await call('import_recipe', { text });

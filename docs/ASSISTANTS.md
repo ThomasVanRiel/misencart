@@ -8,6 +8,7 @@ Things to try:
 - "Wat staat er nog op de wekelijkse lijst?"
 - "Woensdag eten we lasagne." / "Plan vier avondmaaltijden die we al even niet gemaakt hebben."
 - "Importeer dit recept: …" (pasted text)
+- "Hoe maak ik de lasagne voor 9 personen? Geef de stappen."
 - "Vervalt er iets? Moet er een maaltijd verschuiven?"
 
 How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
@@ -27,7 +28,7 @@ Nothing is connected until a family member creates a connection. The server neve
 
 | Choice in the app | Scope | Can |
 |---|---|---|
-| Alleen lezen | `read` | Read the list, regulars, week, expiry dates, recipes, what still needs checking |
+| Alleen lezen | `read` | Read the list, regulars, week, expiry dates, recipes (with steps, and amounts for any number of servings), what still needs checking |
 | Lezen en toevoegen | `add` | Read the list, add products, plan meals. Good for voice assistants and a kitchen tablet |
 | Alles | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, importing and saving recipes |
 
