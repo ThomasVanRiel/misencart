@@ -4,9 +4,10 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="text-scale" content="scale" />
-		<meta name="theme-color" content="#F6F7F5" />
+		<meta name="theme-color" content="#EEF5F0" />
 		<script>
 			// Light or dark before the first paint: this device's pick (Instellingen), else the system's.
+			// The bar above the page takes the gingham band's colour (--c-gingham in app.css).
 			// Same rule as src/lib/client/theme.ts, which runs it again when the pick changes.
 			(function () {
 				var system = matchMedia('(prefers-color-scheme: dark)');
@@ -18,7 +19,7 @@
 					var dark = pick === 'dark' || (pick !== 'light' && system.matches);
 					document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 					var meta = document.querySelector('meta[name="theme-color"]');
-					if (meta) meta.setAttribute('content', dark ? '#161514' : '#F6F7F5');
+					if (meta) meta.setAttribute('content', dark ? '#1F2A22' : '#EEF5F0');
 				}
 				apply();
 				system.addEventListener('change', apply);

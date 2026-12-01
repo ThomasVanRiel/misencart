@@ -6,7 +6,8 @@
 export type ThemePick = 'auto' | 'light' | 'dark';
 
 const KEY = 'misencart:theme';
-const GROUND = { light: '#F6F7F5', dark: '#161514' };
+/** the bar above the page continues the gingham band (--c-gingham in app.css) */
+const GINGHAM = { light: '#EEF5F0', dark: '#1F2A22' };
 
 export function getTheme(): ThemePick {
 	try {
@@ -24,7 +25,7 @@ export function applyTheme(pick: ThemePick = getTheme()): void {
 	document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute('content', dark ? GROUND.dark : GROUND.light);
+		?.setAttribute('content', dark ? GINGHAM.dark : GINGHAM.light);
 }
 
 export function setTheme(pick: ThemePick): void {

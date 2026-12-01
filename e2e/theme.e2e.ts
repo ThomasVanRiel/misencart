@@ -28,7 +28,7 @@ test('Weergave overrides the system setting on this device', async ({ page }) =>
 	expect(await theme(page)).toBe('dark');
 	await page.goto('/');
 	expect(await theme(page)).toBe('dark');
-	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#161514');
+	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1F2A22');
 
 	// back to Automatisch: follows the system again, live
 	await page.goto('/settings');
