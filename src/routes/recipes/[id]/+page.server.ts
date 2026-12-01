@@ -5,9 +5,11 @@ import { getSystem } from '#lib/server/db/index.ts';
 import { meals } from '#lib/server/db/schema.ts';
 import { getCatalog } from '#lib/server/list/queries.ts';
 import { getCookRecipe } from '#lib/server/recipes/cook.ts';
+import { recipeHistory } from '#lib/server/recipes/history.ts';
 import { getRecipe, listRecipes, usedIn } from '#lib/server/recipes/recipes.ts';
 import { getPublic, shareState } from '#lib/server/sharing/public.ts';
 import { syncFamily } from '#lib/server/sharing/sync.ts';
+import { toIsoDate } from '#lib/week.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params, locals, url }) => {
@@ -35,6 +37,7 @@ export const load: PageServerLoad = ({ params, locals, url }) => {
 			share: null,
 			linked: null,
 			usedIn: [],
+			history: null,
 			forMeal
 		};
 	}
@@ -54,6 +57,7 @@ export const load: PageServerLoad = ({ params, locals, url }) => {
 			? { publicId: recipe.linkedPublicId, author: original?.author ?? null }
 			: null,
 		usedIn: usedIn(db, recipe.id),
+		history: recipeHistory(db, recipe.id, toIsoDate(new Date())),
 		forMeal: null
 	};
 };

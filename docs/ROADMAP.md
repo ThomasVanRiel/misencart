@@ -119,6 +119,24 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] Shared recipes (`/public/[id]`) use the same viewer as the family's recipes, with list/menu planning
 - [x] Recipe tiles in two masonry columns; bottom sheets close by dragging down (no pull-to-refresh behind them)
 
+### M14 · Recipe structure
+Everything here is derived on screen from what's already stored (lines, sub-recipes, method), like the rest of `src/lib/cooking.ts`: pure functions, no schema change, nothing logged, nothing extra to type.
+- [ ] Ingredients per step: find each line's product name and aliases (all languages) in the step text; show matched lines as chips with the scaled amount, in the viewer and cooking mode. No match = no chip, never a wrong blocker
+- [ ] Sub-recipe references in steps ("de saus", "the bechamel") linked to the sub-recipe where the name matches
+- [ ] _Mise en place_: before the steps, ingredients grouped by the first step that uses them, with prep words pulled out (snipperen, in blokjes, raspen; nl/en/fr in `words/`); unmatched lines in a last group
+- [ ] Waiting steps: durations with a passive verb (sudderen, in de oven, laten rusten, marineren; nl/en/fr) marked as hands-off time
+- [ ] Timeline: one vertical lane per sub-recipe joining the main recipe where it's first used; waiting steps dashed; one-lane recipes show only the waits. Horizontal on large screens
+- [ ] Estimated total time from the critical path; offered as the recipe's `minutes` when empty (never overwrites what someone typed)
+- [ ] Unit tests for matching (plural/diminutive, compounds, aliases, no false hits on short names), sub-recipe joins and the critical path; screenshots + SCREENS.md
+
+### M15 · Recipe memory and inspiration (needs design first)
+Quiet hints from the family's own history, never a feed or a score; every hint dismissable, none required. Open questions in the design notes before building.
+- [x] Recipe history on the recipe page: made ×N, last made, usual weekday (`learning/habit.ts`), next planned day; also in MCP `get_recipe`
+- [x] _Volgende keer_: an optional family note (`set_recipe_note` mutation + event), shown at the top of the recipe; offered under the method and when the last step is ticked off in cooking mode; also on linked recipes, never shared
+- [x] Recepten tab: sort on often picked / name / time / last made (per device; not a filter); `last_made` in MCP `list_recipes`
+- [ ] Ingredient overlap in the week: a perishable product bought for one meal that another recipe also uses
+- [ ] Better "Al even niet gemaakt": seasonal and rhythm-aware (what this family makes in this month, on this weekday)
+
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.

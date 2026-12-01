@@ -835,7 +835,31 @@ export const nl = {
 		linked: 'gedeeld',
 		filters: 'Filters',
 		/** the filter button; with n filters on, "Filters · 2" */
-		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters')
+		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters'),
+		sort: 'Sorteren',
+		sortBy: {
+			usual: 'Vaak gekozen',
+			name: 'Naam (A–Z)',
+			time: 'Snelst klaar',
+			lastMade: 'Laatst gemaakt'
+		},
+		neverMade: 'nog niet gemaakt',
+		/** the recipe page: what the week menu remembers */
+		madeTimes: (n: number) => `${n}× gemaakt`,
+		lastMade: (when: string) => `laatst ${when}`,
+		usualDay: (day: string) => `meestal op ${day}`,
+		planned: (day: string) => `op het menu: ${day}`,
+		/** "Volgende keer": the family's own note on a recipe */
+		note: 'Volgende keer',
+		noteAdd: 'Notitie voor de volgende keer',
+		notePlaceholder: 'Bv. minder zout, 10 min langer in de oven',
+		noteBy: (name: string | null, when: string) => (name ? `${name}, ${when}` : when),
+		noteEdit: 'Notitie aanpassen',
+		noteSave: 'Bewaren',
+		noteCancel: 'Annuleren',
+		noteClear: 'Wissen',
+		noteHint: 'Alleen voor jullie gezin, ook bij een gedeeld recept.',
+		notePrompt: 'Klaar! Iets om te onthouden voor de volgende keer?'
 	},
 
 	/** large screen (M7) */

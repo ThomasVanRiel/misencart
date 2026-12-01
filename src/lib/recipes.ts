@@ -23,6 +23,39 @@ export const isRecipeLine = (line: IngredientInput): line is RecipeLineInput => 
 /** Choices of the recipe time filter ("Hoogstens 30 min"), in minutes. */
 export const TIME_FILTERS = [15, 30, 45, 60, 90] as const;
 
+/** Orders of the Recepten tab; `usual` keeps the server's (often picked first, then name). */
+export const RECIPE_SORTS = ['usual', 'name', 'time', 'lastMade'] as const;
+export type RecipeSort = (typeof RECIPE_SORTS)[number];
+export const isRecipeSort = (v: unknown): v is RecipeSort =>
+	(RECIPE_SORTS as readonly unknown[]).includes(v);
+
+interface Sortable {
+	name: string;
+	minutes: number | null;
+	lastMade: string | null;
+}
+
+/**
+ * Recipes in the chosen order, ties by name: `name` A–Z, `time` quickest first, `lastMade` most
+ * recent first. Recipes without a time or never made go last. `usual` keeps the given order.
+ */
+export function sortRecipes<T extends Sortable>(
+	recipes: T[],
+	sort: RecipeSort,
+	locale: string
+): T[] {
+	if (sort === 'usual') return recipes;
+	const byName = (a: T, b: T) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' });
+	const missingLast = <V>(a: V | null, b: V | null, cmp: (x: V, y: V) => number) =>
+		a === null ? (b === null ? 0 : 1) : b === null ? -1 : cmp(a, b);
+	const cmp = {
+		name: () => 0,
+		time: (a: T, b: T) => missingLast(a.minutes, b.minutes, (x, y) => x - y),
+		lastMade: (a: T, b: T) => missingLast(a.lastMade, b.lastMade, (x, y) => y.localeCompare(x))
+	}[sort];
+	return [...recipes].sort((a, b) => cmp(a, b) || byName(a, b));
+}
+
 /** Shared with every family and on the public page; `author` is free text ("door Lies"). */
 export interface ShareInput {
 	author: string | null;

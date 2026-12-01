@@ -825,7 +825,31 @@ export const en: Messages = {
 		count: (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`),
 		linked: 'shared',
 		filters: 'Filters',
-		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters')
+		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters'),
+		sort: 'Sort',
+		sortBy: {
+			usual: 'Often picked',
+			name: 'Name (A–Z)',
+			time: 'Quickest first',
+			lastMade: 'Last made'
+		},
+		neverMade: 'not made yet',
+		/** the recipe page: what the week menu remembers */
+		madeTimes: (n: number) => `made ${n}×`,
+		lastMade: (when: string) => `last made ${when}`,
+		usualDay: (day: string) => `usually on ${day}`,
+		planned: (day: string) => `on the menu: ${day}`,
+		/** "Volgende keer": the family's own note on a recipe */
+		note: 'Next time',
+		noteAdd: 'Note for next time',
+		notePlaceholder: 'E.g. less salt, 10 min longer in the oven',
+		noteBy: (name: string | null, when: string) => (name ? `${name}, ${when}` : when),
+		noteEdit: 'Edit note',
+		noteSave: 'Save',
+		noteCancel: 'Cancel',
+		noteClear: 'Clear',
+		noteHint: 'Only for your family, also on a shared recipe.',
+		notePrompt: 'Done! Anything to remember for next time?'
 	},
 
 	desk: {

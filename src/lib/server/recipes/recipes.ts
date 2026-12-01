@@ -57,6 +57,8 @@ export interface RecipeSummary {
 	/** meals planned from it in the last 8 weeks (search ranking) */
 	freq: number;
 	lastAddedAt: string | null;
+	/** the last day it was marked made, if ever (sorting) */
+	lastMade: string | null;
 }
 
 /** Create or update a recipe; new product names are created as products. Returns its id. */
@@ -253,6 +255,30 @@ export function setRecipeIcon(tx: Tx, actor: Actor, recipeId: number, icon: Reci
 	logEvent(tx, actor, 'recipe_icon_set', { payload: { recipeId, icon, from: recipe.icon } });
 }
 
+/**
+ * "Volgende keer": the family's note on a recipe, also on a linked (read-only) one. Empty clears
+ * it. Never part of what's shared.
+ */
+export function setRecipeNote(tx: Tx, actor: Actor, recipeId: number, note: string | null) {
+	const recipe = tx
+		.select({ note: recipes.note })
+		.from(recipes)
+		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
+		.get();
+	if (!recipe) throw new MutationError(404, 'recipe not found');
+	const text = note?.trim() || null;
+	if (recipe.note === text) return;
+	tx.update(recipes)
+		.set({
+			note: text,
+			noteBy: text ? actor.memberId : null,
+			noteAt: text ? new Date().toISOString() : null
+		})
+		.where(eq(recipes.id, recipeId))
+		.run();
+	logEvent(tx, actor, 'recipe_note_set', { payload: { recipeId, note: text, from: recipe.note } });
+}
+
 export function archiveRecipe(db: Db, actor: Actor, id: number): void {
 	db.transaction((tx) => {
 		const changed = tx
@@ -331,7 +357,10 @@ export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 			freq,
 			lastAddedAt: sql<
 				string | null
-			>`(select max(m.created_at) from meals m where m.recipe_id = "recipes"."id")`
+			>`(select max(m.created_at) from meals m where m.recipe_id = "recipes"."id")`,
+			lastMade: sql<
+				string | null
+			>`(select max(m.date) from meals m where m.recipe_id = "recipes"."id" and m.status = 'made')`
 		})
 		.from(recipes)
 		.where(isNull(recipes.archivedAt))

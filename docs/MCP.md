@@ -82,7 +82,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | tool | scope | backed by |
 |---|---|---|
 | `list_recipes` | r f | `listRecipes` |
-| `get_recipe` | r f | `getCookRecipe` (sub-recipes expanded with their ingredients) + `stepSections` (the method as steps, as the viewer shows it); optional `servings` scales every amount, the recipe is not changed |
+| `get_recipe` | r f | `getCookRecipe` (sub-recipes expanded with their ingredients) + `stepSections` (the method as steps, as the viewer shows it); optional `servings` scales every amount, the recipe is not changed; `history` (times made, last made, usual weekday, next planned) and the family's `note_next_time` |
 | `import_recipe` | f | `importRecipe` (pasted text) → the Bekend / Nieuw / Kies view; **does not save** |
 | `save_recipe` | f | `saveRecipe`: new recipes only (no editing, no sub-recipes); lines are a `product_id` or a name, and `source` + `english` from `import_recipe` teach aliases as in the app |
 

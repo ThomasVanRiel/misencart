@@ -65,6 +65,8 @@ export interface RecipeSummary {
 	linked: boolean;
 	freq: number;
 	lastAddedAt: string | null;
+	/** the last day it was marked made, if ever (sorting) */
+	lastMade: string | null;
 }
 
 export interface PendingCheck {

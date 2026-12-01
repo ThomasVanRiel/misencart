@@ -39,7 +39,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 |---|---|---|
 | `items` | id, name, normalized_name, created_at, archived_at | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. |
 | `item_aliases` | id, item_id, alias, normalized_alias, source (`user`\|`import`\|`search`), created_at | "onions", "ui", "koriander" typo variants. Learned from search picks and import confirmations. |
-| `recipes` | id, name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, created_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
+| `recipes` | id, name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, note, note_by, note_at, created_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Volgende keer* note (with who wrote it and when); also settable on a linked recipe, never shared. `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
 | `recipe_components` | id, recipe_id, component_id, multiplier, optional, position | Sub-recipes. `position` shares the numbering with `recipe_ingredients`. No loops, at most 5 levels deep. |
 
@@ -77,7 +77,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_recipe_linked` (a free-text meal got a recipe), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_recipe_linked` (a free-text meal got a recipe), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`.
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
@@ -143,6 +143,10 @@ Planned (M8): the most frequent list in the last 10 additions as the default lis
 ### Week rollover
 
 Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At rollover, `planned` meals from past days move to a "Nog te maken" group in the new week (their ingredient decisions and expiries are kept). Expiries linked to made/skipped meals are deleted.
+
+### Recipe history
+
+Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/history.ts`), from `meals`: times made (status `made`), the last day made, the next day it's planned (today or later). *Meestal op vrijdag* (`usualWeekday`, `learning/habit.ts`): of the days it was made in the last 365 days, at least 3, one weekday holding ≥ 50 % and no tie at the top; otherwise nothing is shown. The Recepten tab sorts on the last day made.
 
 ### Expiry warnings
 

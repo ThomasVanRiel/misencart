@@ -78,6 +78,11 @@
 		noSteps?: string;
 		/** at the end, before the buttons under the recipe (the page's own markup) */
 		children?: Snippet;
+		/**
+		 * The family's "Volgende keer" note: rendered under the title (`top`) and under the method
+		 * (`end`); `finished` once every step is ticked off in cooking mode.
+		 */
+		note?: Snippet<[{ place: 'top' | 'end'; finished: boolean }]>;
 	}
 
 	let {
@@ -95,7 +100,8 @@
 		danger = null,
 		usedIn = [],
 		noSteps = t.cook.noSteps,
-		children
+		children,
+		note
 	}: Props = $props();
 
 	let servings = $state<number | null>(untrack(() => recipe.servings));
@@ -115,6 +121,7 @@
 	const sections = $derived(stepSections(recipe));
 	const stepKeys = $derived(sections.flatMap((s) => s.steps.map((_, i) => `${s.recipeId}.${i}`)));
 	const current = $derived(stepKeys.find((k) => !done.has(k)) ?? null);
+	const finished = $derived(cooking && stepKeys.length > 0 && current === null);
 	const progress = $derived(got.size + done.size + timers.length > 0);
 	const changedServings = $derived(
 		recipe.servings ? servings !== recipe.servings : factorPick !== 1
@@ -421,6 +428,8 @@
 		</div>
 	{/if}
 
+	{@render note?.({ place: 'top', finished })}
+
 	{#if !cooking}
 		<div class="actions">
 			<button type="button" class="primary" onclick={() => (cooking = true)}>
@@ -561,6 +570,8 @@
 			{#if noSteps}<p class="empty">{noSteps}</p>{/if}
 		{/each}
 	</section>
+
+	{@render note?.({ place: 'end', finished })}
 
 	{#if recipe.originalText}
 		<details>

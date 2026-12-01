@@ -7,13 +7,17 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
+	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import IconPicker from '#lib/components/IconPicker.svelte';
 	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
+	import RecipeNote from '#lib/components/RecipeNote.svelte';
 	import RecipeViewer from '#lib/components/RecipeViewer.svelte';
 	import type { CookRecipe } from '#lib/cooking.ts';
+	import { relativeTime } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
-	import type { IsoDate } from '#lib/week.ts';
+	import { newMutationId } from '#lib/mutations.ts';
+	import { dayMonth, dayShort, fromIsoDate, type IsoDate } from '#lib/week.ts';
 	import type { PageData } from './$types';
 
 	let { data, onedit }: { data: PageData; onedit: () => void } = $props();
@@ -21,6 +25,39 @@
 	// The page only shows this when the recipe exists.
 	const recipe = $derived(data.cook as CookRecipe);
 	const id = $derived(recipe.id);
+
+	/** "7× gemaakt · laatst 3 weken geleden · meestal op vrijdag · op het menu: do 3/12" */
+	const pastMeals = $derived.by(() => {
+		const h = data.history;
+		if (!h) return [];
+		return [
+			h.made ? t.recipes.madeTimes(h.made) : null,
+			h.lastMade ? t.recipes.lastMade(relativeTime(fromIsoDate(h.lastMade).toISOString())) : null,
+			h.usualDay !== null ? t.recipes.usualDay(t.dates.dayLong[h.usualDay]) : null,
+			h.nextPlanned
+				? t.recipes.planned(`${dayShort(h.nextPlanned)} ${dayMonth(h.nextPlanned)}`)
+				: null
+		].filter((bit): bit is string => !!bit);
+	});
+
+	// local until the next load: a saved note shows right away, also offline (the outbox sends it)
+	let noteEdit: { text: string; by: string | null; at: string } | null | undefined = $state();
+	const savedNote = $derived(noteEdit !== undefined ? noteEdit : (data.history?.note ?? null));
+
+	async function saveNote(text: string | null) {
+		const before = noteEdit;
+		noteEdit = text ? { text, by: data.me, at: new Date().toISOString() } : null;
+		const [result] = await sync.send({
+			id: newMutationId(),
+			type: 'set_recipe_note',
+			recipeId: id,
+			note: text
+		});
+		if (result && !result.ok) {
+			noteEdit = before;
+			toasts.show(t.common.failed);
+		}
+	}
 
 	async function makeCopy() {
 		const res = await fetch(`/api/recipes/${id}/unlink`, { method: 'POST' }).catch(() => null);
@@ -72,7 +109,7 @@
 	subHref={(sub) => resolve('/recipes/[id]', { id: String(sub) })}
 	onedit={data.linked ? undefined : onedit}
 	{icon}
-	meta={data.share ? [t.cook.shared] : []}
+	meta={[...(data.share ? [t.cook.shared] : []), ...pastMeals]}
 	notice={data.linked
 		? {
 				title: t.recipe.linkedBy(data.linked.author),
@@ -95,7 +132,15 @@
 		href: resolve('/recipes/[id]', { id: String(u.id) })
 	}))}
 	noSteps={data.linked ? '' : t.cook.noSteps}
-/>
+>
+	{#snippet note({ place, finished })}
+		{#if place === 'top'}
+			<RecipeNote note={savedNote} mode="show" onsave={saveNote} />
+		{:else if !savedNote}
+			<RecipeNote note={savedNote} mode={finished ? 'prompt' : 'add'} onsave={saveNote} />
+		{/if}
+	{/snippet}
+</RecipeViewer>
 
 <PlanDaySheet
 	open={page.state.sheet === 'planDay'}

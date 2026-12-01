@@ -119,6 +119,10 @@ export const recipes = sqliteTable('recipes', {
 	icon: text('icon'),
 	/** a linked recipe's icon as its author picked it; shown when the family picked none */
 	linkedIcon: text('linked_icon'),
+	/** "Volgende keer": the family's own note, shown when the recipe is opened; never shared */
+	note: text('note'),
+	noteBy: integer('note_by').references(() => members.id),
+	noteAt: text('note_at'),
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')
@@ -378,6 +382,7 @@ export const EVENT_TYPES = [
 	'recipe_unlinked',
 	'recipe_synced',
 	'recipe_icon_set',
+	'recipe_note_set',
 	'trip_started',
 	'trip_ended',
 	'card_saved',

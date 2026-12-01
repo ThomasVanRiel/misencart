@@ -1,14 +1,23 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { useApp } from '#lib/client/view.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import RecipeSearch from '#lib/components/RecipeSearch.svelte';
 	import RecipeTiles from '#lib/components/RecipeTiles.svelte';
+	import { relativeTime } from '#lib/format.ts';
 	import { normalizeName } from '#lib/normalize.ts';
 	import { recipeIcon } from '#lib/recipe-icons.ts';
-	import { TIME_FILTERS } from '#lib/recipes.ts';
+	import {
+		isRecipeSort,
+		RECIPE_SORTS,
+		sortRecipes,
+		TIME_FILTERS,
+		type RecipeSort
+	} from '#lib/recipes.ts';
 	import { createIndex } from '#lib/search.ts';
+	import { fromIsoDate } from '#lib/week.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,6 +26,27 @@
 	let query = $state('');
 	let ingredient = $state('');
 	let max = $state('');
+	/** per device, like a remembered tab: not a filter, so "Wis filters" leaves it */
+	let sort = $state<RecipeSort>('usual');
+	const SORT_KEY = 'misencart:recipe-sort';
+
+	onMount(() => {
+		try {
+			const saved = localStorage.getItem(SORT_KEY);
+			if (isRecipeSort(saved)) sort = saved;
+		} catch {
+			// storage unavailable: the usual order
+		}
+	});
+
+	function pickSort(next: RecipeSort) {
+		sort = next;
+		try {
+			localStorage.setItem(SORT_KEY, next);
+		} catch {
+			// not remembered on this device
+		}
+	}
 
 	const index = $derived(createIndex(recipes.map((r) => ({ ...r, aliases: [] }))));
 	const searched = $derived(query.trim() ? index.search(query, 50).map((r) => r.item) : recipes);
@@ -33,7 +63,7 @@
 		);
 	});
 	const shown = $derived(
-		searched.filter(
+		sortRecipes(searched, sort, t.intl).filter(
 			(r) =>
 				(!ingredientIds || r.itemIds.some((id) => ingredientIds.has(id))) &&
 				(!max || (r.minutes !== null && r.minutes <= Number(max)))
@@ -50,6 +80,11 @@
 			tag: [
 				t.recipes.count(recipe.ingredientCount),
 				recipe.minutes ? t.shared.minutes(recipe.minutes) : null,
+				sort === 'lastMade'
+					? recipe.lastMade
+						? relativeTime(fromIsoDate(recipe.lastMade).toISOString())
+						: t.recipes.neverMade
+					: null,
 				recipe.linked ? t.recipes.linked : null
 			]
 				.filter(Boolean)
@@ -84,6 +119,14 @@
 				<option value="">{t.shared.anyTime}</option>
 				{#each TIME_FILTERS as minutes (minutes)}
 					<option value={String(minutes)}>{t.shared.maxMinutes(minutes)}</option>
+				{/each}
+			</select>
+		</label>
+		<label class="field wide">
+			<span>{t.recipes.sort}</span>
+			<select value={sort} onchange={(e) => pickSort(e.currentTarget.value as RecipeSort)}>
+				{#each RECIPE_SORTS as option (option)}
+					<option value={option}>{t.recipes.sortBy[option]}</option>
 				{/each}
 			</select>
 		</label>

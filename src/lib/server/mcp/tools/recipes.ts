@@ -7,6 +7,7 @@ import { importRecipe, MAX_IMPORT_TEXT } from '../../import/import';
 import { servingsFactor, stepSections, type CookRecipe } from '../../../cooking';
 import { scaleQty } from '../../../quantity';
 import { getCookRecipe } from '../../recipes/cook';
+import { recipeHistory } from '../../recipes/history';
 import { listRecipes, saveRecipe } from '../../recipes/recipes';
 import { amountText } from '../format';
 import { F, RF, tool, ToolError } from '../tool';
@@ -16,7 +17,7 @@ const listRecipesTool = tool({
 	scopes: RF,
 	title: 'List recipes',
 	description:
-		"The family's recipes, most used first: id, name, number of ingredients, total time in minutes, and whether it is a shared recipe from another family (read-only).",
+		"The family's recipes, most used first: id, name, number of ingredients, total time in minutes, the last day it was made, and whether it is a shared recipe from another family (read-only).",
 	input: {},
 	write: false,
 	run(ctx) {
@@ -27,7 +28,8 @@ const listRecipesTool = tool({
 				ingredients: r.ingredientCount,
 				minutes: r.minutes ?? undefined,
 				shared_from_other_family: r.linked || undefined,
-				last_planned: r.lastAddedAt ?? undefined
+				last_planned: r.lastAddedAt ?? undefined,
+				last_made: r.lastMade ?? undefined
 			}))
 		};
 	}
@@ -68,7 +70,8 @@ const getRecipeTool = tool({
 	title: 'Get a recipe',
 	description: [
 		'One recipe: ingredients with amounts, servings, time and instructions. Sub-recipes (such as a sauce) come with their multiplier and their own ingredients.',
-		'`steps` is the method split into numbered steps as the app shows them when cooking, sub-recipes first. Pass `servings` to get every amount for that many servings (the recipe itself is not changed).'
+		'`steps` is the method split into numbered steps as the app shows them when cooking, sub-recipes first. Pass `servings` to get every amount for that many servings (the recipe itself is not changed).',
+		'`history` is what the week menu remembers: times made, the last day, the usual weekday (0 = Sunday) if there is a clear one, and the next day it is planned. `note_next_time` is the family\'s own "Volgende keer" note ("minder zout"): mention it when helping someone cook.'
 	].join('\n\n'),
 	input: {
 		recipe_id: z.number().int().positive(),
@@ -91,6 +94,7 @@ const getRecipeTool = tool({
 		const r = getCookRecipe(ctx.db, recipe_id);
 		if (!r) throw new ToolError('recipe not found');
 		const factor = servingsFactor(r.servings, servings ?? null);
+		const h = recipeHistory(ctx.db, r.id, ctx.today());
 		return {
 			recipe_id: r.id,
 			name: r.name,
@@ -101,7 +105,14 @@ const getRecipeTool = tool({
 			ingredients: recipeLines(r, factor),
 			instructions: r.instructions,
 			steps: stepSections(r).map((s) => ({ recipe: s.name, steps: s.steps })),
-			original_text: include_original_text ? r.originalText : undefined
+			original_text: include_original_text ? r.originalText : undefined,
+			history: {
+				made: h.made,
+				last_made: h.lastMade ?? undefined,
+				usual_weekday: h.usualDay ?? undefined,
+				next_planned: h.nextPlanned ?? undefined
+			},
+			note_next_time: h.note ? { text: h.note.text, by: h.note.by, at: h.note.at } : undefined
 		};
 	}
 });

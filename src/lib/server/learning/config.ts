@@ -74,3 +74,10 @@ export const SUGGEST_MAX = 5;
 export const USUAL_WINDOW = 10;
 /** ...bought with that amount at least this often. */
 export const USUAL_MIN_COUNT = 2;
+
+/** Recipe history: "meestal op vrijdag" looks at the dates it was made in the last HABIT_DAYS... */
+export const HABIT_DAYS = 365;
+/** ...needs at least this many of them... */
+export const HABIT_MIN_MADE = 3;
+/** ...and one weekday holding at least this share. */
+export const HABIT_SHARE = 0.5;
