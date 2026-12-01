@@ -52,6 +52,19 @@ export function structureStatuses(db: Db): Map<number, StructureStatus> {
 }
 
 /**
+ * A linked recipe takes its author's structure: checked again against this family's lines
+ * (same order as the shared lines, so refs carry over) and fingerprinted for them. Anything
+ * that doesn't fit is dropped rather than stored half.
+ */
+export function adoptStructure(tx: Tx, recipeId: number, raw: unknown): void {
+	const r = getRecipe(tx, recipeId, true);
+	if (!r) return;
+	const checked = raw ? validateStructure(raw, ownLines(r), currentSource(r)) : null;
+	const structure = checked && typeof checked !== 'string' ? checked : null;
+	tx.update(recipes).set({ structure }).where(eq(recipes.id, recipeId)).run();
+}
+
+/**
  * Store (or with null, remove) a recipe's structure after checking it against the recipe's
  * current lines. Not on a recipe linked from another family: that one follows its author.
  */

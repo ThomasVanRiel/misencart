@@ -17,6 +17,8 @@ import { getRecipe, saveRecipeTx } from '../recipes/recipes';
 import { MAX_RECIPE_DEPTH } from '../recipes/flatten';
 import type { SystemDb } from '../system/households';
 import { households, publicRecipeLines, publicRecipes, type PublicRecipe } from '../system/schema';
+import { adoptStructure, structureStatus } from '../recipes/structure';
+import { readStructure } from '../../structure';
 
 export interface PublicLine {
 	kind: 'item' | 'recipe';
@@ -120,6 +122,8 @@ export function publishRecipe(
 		minutes: recipe.minutes,
 		instructions: recipe.instructions,
 		icon: isRecipeIcon(recipe.icon) ? recipe.icon : null,
+		// only a structure that still fits the recipe; refs follow the lines' order
+		structure: structureStatus(recipe) === 'current' ? recipe.structure : null,
 		updatedAt: at,
 		removedAt: null
 	};
@@ -415,7 +419,7 @@ export function getPublicCook(system: SystemDb, id: number): CookRecipe | null {
 			instructions: row.instructions,
 			originalText: null,
 			linked: false,
-			structure: null,
+			structure: readStructure(row.structure),
 			structureStale: false,
 			lines: lines.map((l): CookLine => {
 				if (!l.componentId)
@@ -569,6 +573,7 @@ function ensureLinked(
 		},
 		{ linked: { publicId, version: pub.updatedAt, icon: isRecipeIcon(pub.icon) ? pub.icon : null } }
 	);
+	adoptStructure(tx, id, pub.structure);
 	// remember the shared name on lines matched by id too
 	for (const imp of imports) {
 		tx.update(recipeIngredients)

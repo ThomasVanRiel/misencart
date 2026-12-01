@@ -11,6 +11,7 @@ import { recipeHistory } from '../../recipes/history';
 import { setRecipeStructure, structureStatus, structureStatuses } from '../../recipes/structure';
 import { lineRef, STRUCTURE_LIMITS as SL } from '../../../structure';
 import { getRecipe, listRecipes, saveRecipe } from '../../recipes/recipes';
+import { republishIfShared } from '../../sharing/public';
 import { amountText } from '../format';
 import { F, RF, tool, ToolError } from '../tool';
 
@@ -325,6 +326,8 @@ const setRecipeStructureTool = tool({
 				}))
 			}
 		);
+		// a shared recipe's structure is part of what other families see
+		if (ctx.system) republishIfShared(ctx.system, ctx.db, ctx.actor, ctx.householdId, recipe_id);
 		const r = getRecipe(ctx.db, recipe_id);
 		return saved
 			? {

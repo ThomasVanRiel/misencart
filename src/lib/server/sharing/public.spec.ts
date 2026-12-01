@@ -7,7 +7,9 @@ import { seed } from '../db/seed';
 import { applyMutation } from '../list/mutations';
 import { mergeItems } from '../products/products';
 import { getCheckView } from '../recipes/check';
+import { getCookRecipe } from '../recipes/cook';
 import { archiveRecipe, getRecipe, listRecipes, saveRecipe } from '../recipes/recipes';
+import { setRecipeStructure } from '../recipes/structure';
 import { openSystemDb, setHouseholdDisabled, type SystemDb } from '../system/households';
 import { households } from '../system/schema';
 import {
@@ -355,5 +357,59 @@ describe('linking', () => {
 		b.transaction((tx) => unlinkRecipe(tx, actor, id));
 		expect(b.select().from(recipes).where(eq(recipes.id, id)).get()!.linkedPublicId).toBeNull();
 		expect(saveRecipe(b, actor, { ...bolognese, id })).toBe(id);
+	});
+});
+
+describe('structure on shared recipes (M14)', () => {
+	const structure = {
+		parts: [
+			{ id: 'saus', name: 'Saus', recipe: 'L1', steps: [] },
+			{
+				id: 'af',
+				name: 'Afwerken',
+				steps: [
+					{ id: 'lagen', text: 'Leg laagjes.', uses: [{ ref: 'L1' }, { ref: 'L2' }], minutes: 10 }
+				]
+			}
+		]
+	};
+
+	it('travels with the recipe, fits the linking family, and stops when it is stale', () => {
+		const bolo = saveRecipe(a, actor, bolognese);
+		const las = saveRecipe(a, actor, lasagne(bolo));
+		setRecipeStructure(a, actor, las, structure);
+		const publicId = publish(las);
+
+		// the public page and the linking family both get it
+		expect(getPublicCook(system, publicId)?.structure?.parts.map((p) => p.id)).toEqual([
+			'saus',
+			'af'
+		]);
+		const linked = linkPublic(system, b, actor, bId, publicId);
+		const copy = getCookRecipe(b, linked)!;
+		expect(copy.structure?.parts[1].steps[0].uses).toEqual([{ ref: 'L1' }, { ref: 'L2' }]);
+		expect(copy.structureStale).toBe(false);
+
+		// a linked recipe can't be restructured here
+		expect(() => setRecipeStructure(b, actor, linked, structure)).toThrow(/read-only/);
+
+		// the author edits the method: the structure is stale, so it isn't shared any more
+		const r = getRecipe(a, las)!;
+		saveRecipe(a, actor, { ...lasagne(bolo), id: las, instructions: 'Nieuwe bereiding.' });
+		expect(r.structure).not.toBeNull();
+		publish(las);
+		expect(getPublicCook(system, publicId)?.structure).toBeNull();
+		syncLinked(system, b, bId);
+		expect(getCookRecipe(b, linked)?.structure).toBeNull();
+	});
+
+	it('is kept by "Eigen kopie maken"', () => {
+		const bolo = saveRecipe(a, actor, bolognese);
+		const las = saveRecipe(a, actor, lasagne(bolo));
+		setRecipeStructure(a, actor, las, structure);
+		const linked = linkPublic(system, b, actor, bId, publish(las));
+		b.transaction((tx) => unlinkRecipe(tx, actor, linked));
+		expect(getCookRecipe(b, linked)?.structure?.parts).toHaveLength(2);
+		expect(setRecipeStructure(b, actor, linked, null)).toBeNull();
 	});
 });

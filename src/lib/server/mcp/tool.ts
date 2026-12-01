@@ -12,6 +12,7 @@ import { publish } from '../bus';
 import type { Db } from '../db/client';
 import { lists, type ApiTokenScope, type ListKind } from '../db/schema';
 import type { LlmConfig } from '../import/llm';
+import type { SystemDb } from '../system/households';
 import { applyMutation, MutationError, type Actor } from '../list/mutations';
 
 export interface McpContext {
@@ -23,6 +24,8 @@ export interface McpContext {
 	today: () => IsoDate;
 	/** the optional recipe-translation LLM, as configured for the app */
 	llm?: LlmConfig;
+	/** the system database, to republish a shared recipe after a change (absent in tests) */
+	system?: SystemDb;
 }
 
 /** A tool's failure the agent should see (bad id, nothing found). */

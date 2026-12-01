@@ -165,6 +165,7 @@ Not learned and not derived: an assistant writes it through MCP `set_recipe_stru
 - **Steps** (at most 80): text in the recipe's language, `uses` (line refs "L1"… with an optional prep such as "fijn gesneden"), `minutes`, `handsOff` (waiting), `after` (step or part ids; null = after the previous step of its part, [] = can start right away). Ids are unique; `after` may not form a loop.
 - **Stale**: `source` is a fingerprint of which product or sub-recipe each line is, plus the method (not amounts or servings). When the recipe changes, the structure is kept but reported stale (`get_recipe` `structure_status`, `CookRecipe.structureStale`).
 - It never changes the ingredients: the list, the check screen and `recipe_flat` ignore it.
+- **Shared recipes** carry a current structure (`public_recipes.structure`; a stale one isn't shared). Shared lines keep the recipe's line order, so refs carry over; on link and sync the copy's structure is checked against the family's lines (`adoptStructure`) and dropped if it doesn't fit. A linked recipe can't be restructured; _Eigen kopie maken_ keeps it.
 
 ### Recipe history
 

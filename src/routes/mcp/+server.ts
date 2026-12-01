@@ -1,5 +1,6 @@
 import { TRANSLATE_API_KEY, TRANSLATE_API_URL, TRANSLATE_MODEL } from '$app/env/private';
 import { forMcp } from '#lib/server/auth/api.ts';
+import { getSystem } from '#lib/server/db/index.ts';
 import { handleMcpRequest } from '#lib/server/mcp/server.ts';
 import { toIsoDate } from '#lib/week.ts';
 import type { RequestHandler } from './$types';
@@ -13,6 +14,7 @@ export const POST: RequestHandler = ({ request, locals }) => {
 			householdId,
 			actor,
 			scope: token.scope,
+			system: getSystem(),
 			// "today" in the household's time zone (TZ env var in docker-compose.yml)
 			today: () => toIsoDate(new Date()),
 			llm: TRANSLATE_API_URL
