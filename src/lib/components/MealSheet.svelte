@@ -270,8 +270,8 @@
 
 	.chips button[aria-pressed='true'] {
 		border-color: var(--c-ink);
-		background: var(--c-ink);
-		color: #fff;
+		background: var(--c-inverse);
+		color: var(--c-on-inverse);
 	}
 
 	.hint {

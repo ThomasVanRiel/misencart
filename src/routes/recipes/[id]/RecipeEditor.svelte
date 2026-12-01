@@ -494,8 +494,8 @@
 		padding: 0 18px;
 		border: 0;
 		border-radius: 10px;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 14px;
 		font-weight: 600;
 		cursor: pointer;
@@ -705,7 +705,7 @@
 	}
 
 	.sw.on {
-		background: var(--c-primary);
+		background: var(--c-primary-fill);
 	}
 
 	.sw.on span {

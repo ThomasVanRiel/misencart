@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { displayName, normalizeName } from '../../normalize';
 import { isRecipeLine, type RecipeInput } from '../../recipes';
 import type { Qty } from '../../quantity';
+import type { RecipeIcon } from '../../recipe-icons';
 import type { Db } from '../db/client';
 import {
 	itemAliases,
@@ -23,6 +24,8 @@ export interface RecipeDetail {
 	instructions: string | null;
 	originalText: string | null;
 	minutes: number | null;
+	/** the family's own icon pick; null = from the name */
+	icon: string | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
 	ingredients: { itemId: number; name: string; qty: Qty; optional: boolean; position: number }[];
@@ -41,6 +44,8 @@ export interface RecipeSummary {
 	name: string;
 	ingredientCount: number;
 	minutes: number | null;
+	/** the family's own icon pick; null = from the name (`recipeIcon`) */
+	icon: string | null;
 	/** linked to a recipe another family shared */
 	linked: boolean;
 	/** meals planned from it in the last 8 weeks (search ranking) */
@@ -225,6 +230,19 @@ export function usedIn(db: Reader, id: number): { id: number; name: string }[] {
 		.all();
 }
 
+/** "Icoon": the family's pick for this recipe, also for a linked (read-only) one; null = automatic. */
+export function setRecipeIcon(tx: Tx, actor: Actor, recipeId: number, icon: RecipeIcon | null) {
+	const recipe = tx
+		.select({ icon: recipes.icon })
+		.from(recipes)
+		.where(and(eq(recipes.id, recipeId), isNull(recipes.archivedAt)))
+		.get();
+	if (!recipe) throw new MutationError(404, 'recipe not found');
+	if (recipe.icon === icon) return;
+	tx.update(recipes).set({ icon }).where(eq(recipes.id, recipeId)).run();
+	logEvent(tx, actor, 'recipe_icon_set', { payload: { recipeId, icon, from: recipe.icon } });
+}
+
 export function archiveRecipe(db: Db, actor: Actor, id: number): void {
 	db.transaction((tx) => {
 		const changed = tx
@@ -277,6 +295,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		instructions: recipe.instructions,
 		originalText: recipe.originalText,
 		minutes: recipe.minutes,
+		icon: recipe.icon,
 		linkedPublicId: recipe.linkedPublicId,
 		ingredients,
 		components
@@ -291,6 +310,7 @@ export function listRecipes(db: Db, now = new Date()): RecipeSummary[] {
 			name: recipes.name,
 			ingredientCount: sql<number>`(select count(*) from recipe_flat rf where rf.recipe_id = "recipes"."id")`,
 			minutes: recipes.minutes,
+			icon: recipes.icon,
 			linked: sql<boolean>`"recipes"."linked_public_id" is not null`,
 			freq: sql<number>`(select count(*) from meals m where m.recipe_id = "recipes"."id" and m.created_at >= ${since})`,
 			lastAddedAt: sql<

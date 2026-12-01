@@ -105,6 +105,6 @@
 	}
 
 	.link:hover {
-		color: #fff;
+		color: var(--c-on-fill);
 	}
 </style>

@@ -488,8 +488,8 @@
 		margin: 10px 14px 14px;
 		border: 0;
 		border-radius: var(--radius);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 15px;
 		font-weight: 600;
 		cursor: pointer;
@@ -537,9 +537,9 @@
 	}
 
 	.f[aria-pressed='true'] {
-		background: var(--c-ink);
+		background: var(--c-inverse);
 		border-color: var(--c-ink);
-		color: #fff;
+		color: var(--c-on-inverse);
 	}
 
 	.actions {

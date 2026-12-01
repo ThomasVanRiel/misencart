@@ -115,6 +115,8 @@ export const recipes = sqliteTable('recipes', {
 	linkedPublicId: integer('linked_public_id'),
 	/** `public_recipes.updated_at` of the version the lines were matched from */
 	linkedVersion: text('linked_version'),
+	/** optional icon the family picked (`RECIPE_ICONS`); null = chosen from the name */
+	icon: text('icon'),
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')
@@ -373,6 +375,7 @@ export const EVENT_TYPES = [
 	'recipe_linked',
 	'recipe_unlinked',
 	'recipe_synced',
+	'recipe_icon_set',
 	'trip_started',
 	'trip_ended',
 	'card_saved',

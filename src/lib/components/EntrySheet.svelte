@@ -157,8 +157,8 @@
 
 	.primary {
 		border: 0;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 	}
 
 	.secondary {

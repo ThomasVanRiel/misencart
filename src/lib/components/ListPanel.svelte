@@ -253,7 +253,7 @@
 		background: var(--c-warn-tint);
 		border: 1px solid var(--c-warn-border);
 		font-size: 13px;
-		color: #6b4a33;
+		color: var(--c-warn-ink);
 		box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
 	}
 
@@ -281,7 +281,7 @@
 	}
 
 	.primary.small:hover {
-		color: #fff;
+		color: var(--c-on-fill);
 	}
 
 	.secondary.small {
@@ -298,8 +298,8 @@
 		height: 52px;
 		border: 0;
 		border-radius: var(--radius-lg);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 16px;
 		font-weight: 600;
 		cursor: pointer;
@@ -364,7 +364,7 @@
 		flex-direction: column;
 		gap: 1px;
 		font-size: 12px;
-		color: #6b4a33;
+		color: var(--c-warn-ink);
 	}
 
 	.banner-text b {

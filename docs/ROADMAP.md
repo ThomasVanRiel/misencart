@@ -107,6 +107,13 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] _Op het menu zetten_ from a recipe (pick a day); _Op de lijst zetten_ is undone by going back from Nakijken
 - [x] MCP `get_recipe`: sub-recipes with their ingredients, the method as `steps`, optional `servings` to scale
 
+### M13 · Visual refresh
+- [x] Headings in Gloock (Inter stays for everything else); a slim gingham band with a scalloped hem on the main screens
+- [x] Dark mode ("Charcoal") following the device setting; colours only through tokens, green fills unchanged, green text lighter
+- [x] Week: round day badges; tap one (small + on its rim) to add a meal to that day; dashed badge on empty days; "Zichtbaar voor het gezin" removed
+- [x] Recipe icons (Lucide) on a colour dot: chosen from the name by Dutch keywords (`src/lib/recipe-icons.ts`), optional pick per recipe on its page (`set_recipe_icon` mutation + event); shown on the week, recipe tiles (coloured by the icon's family) and the desk library
+- [x] Recipe tiles in two masonry columns; bottom sheets close by dragging down (no pull-to-refresh behind them)
+
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.

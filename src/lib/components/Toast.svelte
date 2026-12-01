@@ -43,8 +43,8 @@
 		min-height: 48px;
 		padding: 4px 6px 4px 16px;
 		border-radius: var(--radius);
-		background: var(--c-ink);
-		color: #fff;
+		background: var(--c-inverse);
+		color: var(--c-on-inverse);
 		font-size: 14px;
 		box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
 		animation: rise 160ms ease-out;
@@ -60,7 +60,7 @@
 		border: 0;
 		border-radius: 8px;
 		background: none;
-		color: #9fd8b4;
+		color: var(--c-on-inverse-accent);
 		font-weight: 600;
 		cursor: pointer;
 	}

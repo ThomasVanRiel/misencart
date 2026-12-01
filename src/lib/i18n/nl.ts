@@ -2,6 +2,8 @@
  * All UI strings (Dutch, Flemish usage). Components import from here; no inline copy.
  * Functions are used where a string depends on a value.
  */
+import type { RecipeIcon } from '../recipe-icons';
+
 export const nl = {
 	appName: 'MiseEnCart',
 
@@ -524,6 +526,32 @@ export const nl = {
 		linkedBy: (author: string | null) =>
 			author ? `Gedeeld door ${author}` : 'Gedeeld door een ander gezin',
 		linkedHint: 'Volgt het origineel: wijzigingen van de auteur komen vanzelf mee.',
+		iconPick: 'Icoon kiezen',
+		iconAuto: 'Automatisch',
+		iconAutoHint: 'Kiest er een bij de naam.',
+		iconNames: {
+			utensils: 'Bestek',
+			soup: 'Soep of curry',
+			salad: 'Salade',
+			'leafy-green': 'Groenten',
+			carrot: 'Wortel of pompoen',
+			wheat: 'Pasta, rijst of granen',
+			pizza: 'Pizza',
+			sandwich: 'Broodje, wrap of taco',
+			hamburger: 'Burger',
+			beef: 'Vlees',
+			ham: 'Hesp, spek of worst',
+			drumstick: 'Kip',
+			fish: 'Vis',
+			shrimp: 'Scampi of mosselen',
+			egg: 'Ei of pannenkoek',
+			'cooking-pot': 'Stoofpot',
+			croissant: 'Ontbijt',
+			'cake-slice': 'Taart of dessert',
+			'ice-cream-bowl': 'IJs',
+			milk: 'Saus',
+			flame: 'Barbecue'
+		} satisfies Record<RecipeIcon, string>,
 		linkedGone: 'Dit recept wordt niet meer gedeeld.',
 		copy: 'Eigen kopie maken',
 		copyHint: 'Daarna kan je het aanpassen; het volgt het origineel niet meer.',
@@ -652,7 +680,6 @@ export const nl = {
 	week: {
 		title: 'Deze week',
 		heading: (week: number, range: string) => `Week ${week} · ${range}`,
-		visibleToFamily: 'Zichtbaar voor het gezin',
 		days: 'Dagen van de week',
 		today: 'Vandaag',
 		addMeal: '+ Maaltijd toevoegen',

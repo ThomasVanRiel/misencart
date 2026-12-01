@@ -354,7 +354,7 @@
 	}
 
 	li.ask {
-		background: #fdf7f2;
+		background: var(--c-warn-soft);
 	}
 
 	.line {
@@ -397,13 +397,13 @@
 	}
 
 	.st.known {
-		background: #e4f0e8;
+		background: var(--c-primary-tint-strong);
 		color: var(--c-primary-dark);
 	}
 
 	.st.new {
-		background: #e8ecf7;
-		color: #2c4a8c;
+		background: var(--c-info-tint);
+		color: var(--c-info);
 	}
 
 	.st.choose {
@@ -478,8 +478,8 @@
 		height: 52px;
 		border: 0;
 		border-radius: var(--radius-lg);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 16px;
 		font-weight: 600;
 		cursor: pointer;

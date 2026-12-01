@@ -73,7 +73,7 @@
 	.brand {
 		font-family: var(--font-heading);
 		font-size: 20px;
-		font-weight: 700;
+		font-weight: 400;
 	}
 
 	nav {
@@ -152,15 +152,15 @@
 		padding: 0 16px 0 12px;
 		border: 0;
 		border-radius: 22px;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 14px;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
 	.add:hover {
-		background: var(--c-primary-dark);
+		background: var(--c-primary-fill-hover);
 	}
 
 	.add svg {

@@ -319,8 +319,8 @@
 		height: var(--touch);
 		border: 0;
 		border-radius: 22px;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		cursor: pointer;
 	}
 
@@ -348,14 +348,14 @@
 	.bar {
 		height: 6px;
 		border-radius: 3px;
-		background: #e0e4e1;
+		background: var(--c-track);
 		overflow: hidden;
 	}
 
 	.bar div {
 		height: 100%;
 		border-radius: 3px;
-		background: var(--c-primary);
+		background: var(--c-primary-fill);
 		transition: width 200ms;
 	}
 
@@ -435,13 +435,13 @@
 	}
 
 	.done {
-		background: var(--c-ink);
-		color: #fff;
+		background: var(--c-inverse);
+		color: var(--c-on-inverse);
 	}
 
 	.primary {
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 	}
 
 	.offline {

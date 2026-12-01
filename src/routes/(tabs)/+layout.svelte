@@ -13,6 +13,7 @@
 	import AddSheet from '#lib/components/AddSheet.svelte';
 	import CheckPanel from '#lib/components/CheckPanel.svelte';
 	import DeskHeader from '#lib/components/DeskHeader.svelte';
+	import Gingham from '#lib/components/Gingham.svelte';
 	import KeysSheet from '#lib/components/KeysSheet.svelte';
 	import SidePanel from '#lib/components/SidePanel.svelte';
 	import EntrySheet from '#lib/components/EntrySheet.svelte';
@@ -265,6 +266,7 @@
 <svelte:window onkeydown={shortcuts} />
 
 {#if !shopping}
+	<Gingham />
 	<DeskHeader
 		onadd={openAdd}
 		onkeys={() => void pushState('', { sheet: 'keys' })}
@@ -337,7 +339,7 @@
 		min-height: 100dvh;
 		max-width: 560px;
 		margin: 0 auto;
-		padding: 20px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 76px);
+		padding: 18px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 76px);
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -371,8 +373,8 @@
 		height: 52px;
 		border: 0;
 		border-radius: var(--radius-lg);
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 		font-size: 16px;
 		font-weight: 600;
 		cursor: pointer;

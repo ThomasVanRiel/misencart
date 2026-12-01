@@ -12,6 +12,7 @@
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
+	import IconPicker from '#lib/components/IconPicker.svelte';
 	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import {
 		FACTORS,
@@ -415,7 +416,12 @@
 	</div>
 
 	<header>
-		<h1>{recipe.name}</h1>
+		<div class="title-row">
+			<h1>{recipe.name}</h1>
+			{#if data.recipe}
+				<IconPicker recipeId={data.recipe.id} name={data.recipe.name} icon={data.recipe.icon} />
+			{/if}
+		</div>
 		<p class="meta">
 			{#if recipe.minutes}<span>{nl.cook.minutes(recipe.minutes)}</span>{/if}
 			{#if data.share}<span>{nl.cook.shared}</span>{/if}
@@ -671,8 +677,17 @@
 	}
 
 	header h1 {
-		font-size: 28px;
+		flex: 1;
+		min-width: 0;
+		font-size: 30px;
 		line-height: 1.15;
+	}
+
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 10px 12px;
 	}
 
 	.meta {
@@ -732,8 +747,8 @@
 
 	.primary {
 		border: 0;
-		background: var(--c-primary);
-		color: #fff;
+		background: var(--c-primary-fill);
+		color: var(--c-on-fill);
 	}
 
 	.secondary {
@@ -884,7 +899,7 @@
 
 	.ing.got .check {
 		border-color: var(--c-primary);
-		background: var(--c-primary)
+		background: var(--c-primary-fill)
 			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")
 			center / 14px no-repeat;
 	}
@@ -1157,12 +1172,12 @@
 	}
 
 	.timer.rang {
-		background: var(--c-warn);
-		color: #fff;
+		background: var(--c-warn-fill);
+		color: var(--c-on-fill);
 	}
 
 	.timer.rang .clock {
-		color: #fff;
+		color: var(--c-on-fill);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

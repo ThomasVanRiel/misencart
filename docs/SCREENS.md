@@ -4,10 +4,12 @@ What each screen does, as built. UI copy is Dutch; screenshots are in [`screensh
 
 ## Visual style
 
-- Fonts: **Bricolage Grotesque** 700 for headings, **Inter** 400/500/600 for everything else.
-- Colours: ground `#F6F7F5`, surface `#FFFFFF`, ink `#1B1F1D`, muted text `#5E6662`, borders `#E6E9E6` / `#D5DAD6`, primary green `#2F7D4F` (dark `#21603B`, tint `#EEF5F0`), warning orange `#9A4414` (tint `#FBEFE6`, border `#EBCDB8`).
+- Fonts: **Gloock** for page titles (h1), **Inter** 400/500/600 for everything else, section headings included.
+- Colours: ground `#F6F7F5`, surface `#FFFFFF`, ink `#1B1F1D`, muted text `#5E6662`, borders `#E6E9E6` / `#D5DAD6`, primary green `#2F7D4F` (dark `#21603B`, tint `#EEF5F0`), warning orange `#9A4414` (tint `#FBEFE6`, border `#EBCDB8`). Components use the tokens in `src/app.css` only.
+- Dark mode ("Charcoal") follows the device: ground `#161514`, surface `#211F1D`, ink `#ECE9E6`, muted `#A5A09B`; green text turns lighter (`#7CCF9C`), green buttons keep `#2F7D4F` with white text.
+- A slim gingham band (green checks, scalloped hem) runs along the top of Week, Lijst and Recepten; not in shop mode or on pushed pages.
 - Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
-- Icons: simple stroke SVGs. No emoji.
+- Icons: simple stroke SVGs. Recipes and meals get a food icon from [Lucide](https://lucide.dev) (ISC) over a soft colour dot, set slightly off-centre; the icon comes from the name (Dutch keywords, `src/lib/recipe-icons.ts`) unless the family picked one. No emoji.
 - Text contrast ≥ 4.5:1.
 - Designed for 390×844. From 1100 px wide the app gets a top bar and a three-column week (see [Groot scherm](#groot-scherm)); other pages stay a single column with more room.
 
@@ -20,6 +22,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - The Week tab shows an orange dot when meals are waiting to be checked.
 - _In de winkel_ is full screen without tabs.
 - Pushed pages (recipe, paste, check, settings pages) have a back link; the back gesture closes the top sheet first.
+- Bottom sheets close with their close button, a tap on the scrim, Escape, or by dragging them down (from the handle, or anywhere while the sheet is scrolled to the top). Behind an open sheet the page doesn't pull-to-refresh.
 
 ## Lijst
 
@@ -55,8 +58,8 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <img src="screenshots/week.png" alt="Deze week" width="240" align="right">
 
-- Header: "Week 49 · 30 nov – 6 dec", "Zichtbaar voor het gezin".
-- Seven day rows. Each meal shows its title, an optional second line (the most urgent expiry, or a warning), who added it (if not you), "9 ingr." or "nakijken", and a drag handle. Empty days: "+ Maaltijd toevoegen" (a recipe or free text such as "Pizza-avond").
+- Header: "Week 49 · 30 nov – 6 dec".
+- Seven day rows, each with a round day badge (filled green for today). Tap the badge (it has a small + on its rim) to add a meal to that day; an empty day has a dashed badge and "+ Maaltijd toevoegen". Each meal shows its icon and title, an optional second line (the most urgent expiry, or a warning), who added it (if not you), "9 ingr." or "nakijken", and a drag handle. Empty days: "+ Maaltijd toevoegen" (a recipe or free text such as "Pizza-avond").
 - Today's and past meals show **✓ / ✕** (made / not made). Nothing moves automatically during the week.
 - Drag a meal (long-press on a phone) to another day; meals on the same day stack.
 - "Nog te maken": meals from last week that weren't marked.
@@ -113,7 +116,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 <img src="screenshots/recipes.png" alt="Recepten" width="240" align="right">
 
 - "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", search.
-- Tiles: "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
+- Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
 
 <br clear="right">
 
@@ -123,7 +126,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
 
-- "‹ Terug", _Bewerken_; the name, "1 u 30", "Gedeeld met iedereen".
+- "‹ Terug", _Bewerken_; the name with its icon, "1 u 30", "Gedeeld met iedereen". Tap the icon to pick another one or _Automatisch_ (from the name); optional, also on linked recipes.
 - _Koken_ (primary), _Op de lijst zetten_ (a one-off: opens Nakijken; going back from there, by the link or the back gesture, takes it off again, so nothing changes until you confirm) and _Op het menu zetten_ (a sheet with the next 14 days; the meal lands on that day and its ingredients wait on Nakijken like any planned meal; the toast offers _Nakijken_).
 - **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.
 - **Ingrediënten**, "Tik wat je klaarzet": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1,5" at 9 porties); the chevron folds one, ↗ opens it.
