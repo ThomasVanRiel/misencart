@@ -24,6 +24,19 @@ test('the app and the API require signing in', async ({ page, request }) => {
 	expect((await request.get('/health')).status()).toBe(200);
 });
 
+test('the welcome page explains the app without signing in', async ({ page }) => {
+	await page.goto('/login');
+	await page.getByRole('link', { name: 'Wat is MiseEnCart?' }).click();
+	await expect(page).toHaveURL(/\/welcome$/);
+	await expect(page.getByRole('heading', { name: 'Boodschappen, samen geregeld.' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Android (Chrome)' })).toBeVisible();
+	await expect(
+		page.getByText(/Vraag een uitnodiging aan wie je deze pagina stuurde/)
+	).toBeVisible();
+	await page.getByRole('link', { name: 'Al een gezin? Aanmelden' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+});
+
 test('signs in with the PIN, picks a name, and shows it on the list', async ({ page }) => {
 	await page.goto('/login');
 	await page.getByLabel('Naam van je gezin').fill(FAMILY.toLowerCase());

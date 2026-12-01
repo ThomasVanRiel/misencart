@@ -245,7 +245,10 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 - `/login`: "Naam van je gezin" and "Gezinscode". Wrong codes are rate-limited per IP.
 - `/who` ("Wie ben je?"): pick a name or add yourself. Once per phone.
-- `/setup`: the first family on a fresh server (with the setup code from the server log), or a family invited with a one-time link: family name, family code (twice), your name.
+- `/setup`: the first family on a fresh server (with the setup code from the server log), or a family invited with a one-time link: family name, family code (twice), your name. An invitation link first shows the welcome content below, with "Maak je gezin aan" jumping to the form; only submitting the form uses up the invitation.
+- `/welcome` ("Wat is MiseEnCart?", linked from `/login`, no session needed): what the app is, for people without a family yet. Plan the week (no AI), how it learns (regulars, shop mode, recipes), the optional assistant with an example chat, and how to put the app on the home screen on iOS and Android. Ends with "Vraag een uitnodiging aan wie je deze pagina stuurde": there is no open sign-up. Its screenshots live in `static/welcome/` and are rewritten by `npm run screenshots`.
+
+<img src="screenshots/welcome.png" alt="The welcome page" width="260">
 
 ## Beheer (`/admin`)
 

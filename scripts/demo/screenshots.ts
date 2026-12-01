@@ -7,6 +7,8 @@ import { DEMO, DEMO_DIR } from './demo';
 const PORT = 4174;
 const BASE = `http://localhost:${PORT}`;
 const OUT = 'docs/screenshots';
+/** Screenshots the welcome page (/welcome, invitation links) shows; served from static/. */
+const WELCOME = new Set(['list', 'week', 'check', 'shop', 'recipe-cook']);
 const env = { ...process.env, DATA_DIR: DEMO_DIR, TZ: 'Europe/Brussels' };
 
 const seeded = spawnSync('npx', ['tsx', 'scripts/demo/seed.ts'], { env, stdio: 'inherit' });
@@ -50,7 +52,14 @@ async function shot(name: string, target: Page = page) {
 	await target.waitForTimeout(300);
 	await target.screenshot({ path: `${OUT}/${name}.png` });
 	console.log(`${OUT}/${name}.png`);
+	if (WELCOME.has(name)) {
+		await target.screenshot({ path: `static/welcome/${name}.jpg`, type: 'jpeg', quality: 80 });
+	}
 }
+
+// What an invited family sees first (also /welcome)
+await page.goto('/welcome');
+await shot('welcome');
 
 // sign in as Lies
 await page.goto('/login');

@@ -193,7 +193,7 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 
 1. Open `/admin` and tap **Uitnodiging maken**.
 2. Copy the link and send it (it works once and for 14 days).
-3. Your friend opens it on their phone and chooses their own family name, family code and name, just like you did. The page tells them, honestly, that the server owner can in principle see their data, and links to the source code.
+3. Your friend opens it on their phone. It first explains what the app is and how to put it on the home screen (the same page as `/welcome`, which you can also send to people before inviting them), then they choose their own family name, family code and name, just like you did. The page tells them, honestly, that the server owner can in principle see their data, and links to the source code.
 4. They share their family name and code with their household; everyone signs in on `https://boodschappen.example.com`.
 
 **What you can do in `/admin`:**

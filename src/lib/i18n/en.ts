@@ -723,6 +723,79 @@ export const en: Messages = {
 		browse: 'Shared recipes ›'
 	},
 
+	welcome: {
+		title: 'Groceries, sorted together.',
+		intro: 'One shared list, a week menu and all your recipes, live on every phone in the family.',
+		createFamily: 'Create your family',
+		noAi: 'No AI',
+		planTitle: 'Plan your week, buy only what’s missing.',
+		steps: [
+			[
+				'Plan.',
+				'Put recipes on a day; anyone in the family can. It suggests what you haven’t made in a while.'
+			],
+			[
+				'Check.',
+				'All ingredients merged. What you usually still have at home is already unticked, with the reason.'
+			],
+			['Adjust.', 'Chicken about to expire? It suggests moving that meal.']
+		],
+		weekAlt: 'The week menu',
+		checkAlt: 'Checking ingredients',
+		learnTitle: 'It learns how you shop.',
+		learnIntro: 'Nothing to set up: you just type names.',
+		staplesTitle: 'Regulars',
+		staplesText:
+			'What you buy often is ready as a button. One tap and it’s on the list, in your usual amount.',
+		staplesAlt: 'Regulars as buttons on the list',
+		shopTitle: 'In the shop',
+		shopText:
+			'In the order you walk. The screen stays on, it works without signal and shows your loyalty card.',
+		shopAlt: 'Shopping: ticking off in the order you walk',
+		recipesTitle: 'Recipes in one tap',
+		recipesText: 'On the list, on the menu, or straight to cooking with steps and timers.',
+		recipesAlt: 'Cooking with steps and a timer',
+		aiBadge: 'Optional · with AI',
+		aiTitle: 'Or just ask.',
+		aiIntro:
+			'A built-in connection (MCP) lets Claude or another assistant help out, with much more than “put milk on the list”:',
+		aiPoints: [
+			'Planning the week around what’s about to expire',
+			'Moving meals',
+			'Writing out, importing and structuring recipes',
+			'Walking you through a recipe step by step'
+		],
+		aiTrust:
+			'You decide what’s in the cupboard: an assistant never puts a meal’s ingredients on the list by itself.',
+		chatLabel: 'Example conversation with an assistant',
+		chat: [
+			'Plan next week. Use the chicken thighs that expire on Friday, and Wednesday has to be quick.',
+			'Monday chicken curry, so the thighs are used up. Wednesday pasta puttanesca. Thursday lasagne: you haven’t made it in six weeks. Put it on the menu like this?',
+			'Great. Swap Monday and Wednesday.',
+			'It’s on the menu and everyone sees it right away. You check the ingredients yourself in the app.'
+		],
+		installTitle: 'Put the app on your home screen',
+		installIntro:
+			'Then it opens like a regular app, without an address bar. Nothing to download from an app store.',
+		ios: 'iPhone and iPad (Safari)',
+		iosSteps: [
+			'Open this page in Safari.',
+			'Tap the share button: the square with an arrow pointing up. Don’t see it? Tap ··· first.',
+			'Choose “Add to Home Screen”. Not there? Scroll down or tap “More”.',
+			'Tap “Add”.'
+		],
+		android: 'Android (Chrome)',
+		androidSteps: [
+			'Open this page in Chrome.',
+			'Tap ⋮ in the top right.',
+			'Choose “Add to Home screen” or “Install app”.',
+			'Tap “Install”.'
+		],
+		inviteHint: 'Want to join? Ask whoever sent you this page for an invitation.',
+		haveFamily: 'Already have a family? Sign in',
+		whatIsThis: 'What is MiseEnCart?'
+	},
+
 	auth: {
 		loginTitle: 'Welcome back',
 		loginIntro:

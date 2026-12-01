@@ -744,6 +744,81 @@ export const fr: Messages = {
 		browse: 'Recettes partagées ›'
 	},
 
+	welcome: {
+		title: 'Les courses, organisées ensemble.',
+		intro:
+			'Une liste partagée, un menu de la semaine et toutes vos recettes, en direct sur chaque téléphone de la famille.',
+		createFamily: 'Créer votre famille',
+		noAi: 'Sans IA',
+		planTitle: 'Planifiez la semaine, n’achetez que ce qui manque.',
+		steps: [
+			[
+				'Planifier.',
+				'Placez des recettes sur un jour ; toute la famille peut le faire. L’app propose ce que vous n’avez plus fait depuis longtemps.'
+			],
+			[
+				'Vérifier.',
+				'Tous les ingrédients regroupés. Ce que vous avez d’habitude encore à la maison est déjà décoché, avec la raison.'
+			],
+			['Ajuster.', 'Le poulet arrive à expiration ? L’app propose de déplacer ce repas.']
+		],
+		weekAlt: 'Le menu de la semaine',
+		checkAlt: 'Vérifier les ingrédients',
+		learnTitle: 'Elle apprend comment vous faites vos courses.',
+		learnIntro: 'Rien à configurer : vous tapez simplement des noms.',
+		staplesTitle: 'Produits habituels',
+		staplesText:
+			'Ce que vous achetez souvent est prêt sous forme de bouton. Un tap et c’est sur la liste, dans votre quantité habituelle.',
+		staplesAlt: 'Produits habituels en boutons sur la liste',
+		shopTitle: 'Au magasin',
+		shopText:
+			'Dans l’ordre de votre parcours. L’écran reste allumé, ça marche sans réseau et ça affiche votre carte de fidélité.',
+		shopAlt: 'Faire les courses : cocher dans l’ordre de votre parcours',
+		recipesTitle: 'Des recettes en un tap',
+		recipesText: 'Sur la liste, au menu, ou directement en cuisine avec étapes et minuteurs.',
+		recipesAlt: 'Cuisiner avec étapes et minuteur',
+		aiBadge: 'En option · avec l’IA',
+		aiTitle: 'Ou demandez, tout simplement.',
+		aiIntro:
+			'Une connexion intégrée (MCP) permet à Claude ou à un autre assistant de vous aider, bien au-delà de « mets du lait sur la liste » :',
+		aiPoints: [
+			'Planifier la semaine selon ce qui va expirer',
+			'Déplacer des repas',
+			'Rédiger, importer et structurer des recettes',
+			'Vous guider pas à pas dans une recette'
+		],
+		aiTrust:
+			'C’est vous qui savez ce qu’il y a dans l’armoire : un assistant ne met jamais lui-même les ingrédients d’un repas sur la liste.',
+		chatLabel: 'Exemple de conversation avec un assistant',
+		chat: [
+			'Planifie la semaine prochaine. Utilise les hauts de cuisse qui expirent vendredi, et mercredi il faut faire vite.',
+			'Lundi curry de poulet, comme ça les hauts de cuisse sont utilisés. Mercredi pâtes puttanesca. Jeudi lasagnes : vous n’en avez plus fait depuis six semaines. Je mets ça au menu ?',
+			'Parfait. Inverse lundi et mercredi.',
+			'C’est au menu et tout le monde le voit tout de suite. Les ingrédients, vous les vérifiez vous-même dans l’app.'
+		],
+		installTitle: 'Mettez l’app sur votre écran d’accueil',
+		installIntro:
+			'Elle s’ouvre alors comme une vraie app, sans barre d’adresse. Rien à télécharger dans un store.',
+		ios: 'iPhone et iPad (Safari)',
+		iosSteps: [
+			'Ouvrez cette page dans Safari.',
+			'Touchez le bouton de partage : le carré avec une flèche vers le haut. Vous ne le voyez pas ? Touchez d’abord ···.',
+			'Choisissez « Sur l’écran d’accueil ». Pas dans la liste ? Faites défiler ou touchez « Plus ».',
+			'Touchez « Ajouter ».'
+		],
+		android: 'Android (Chrome)',
+		androidSteps: [
+			'Ouvrez cette page dans Chrome.',
+			'Touchez ⋮ en haut à droite.',
+			'Choisissez « Ajouter à l’écran d’accueil » ou « Installer l’application ».',
+			'Touchez « Installer ».'
+		],
+		inviteHint:
+			'Envie de participer ? Demandez une invitation à la personne qui vous a envoyé cette page.',
+		haveFamily: 'Déjà une famille ? Se connecter',
+		whatIsThis: 'C’est quoi, MiseEnCart ?'
+	},
+
 	auth: {
 		loginTitle: 'Bon retour',
 		loginIntro:

@@ -30,7 +30,14 @@ test('the admin invites a friend; their family is separate', async ({ page, brow
 	});
 	const friend = await friendCtx.newPage();
 	await friend.goto(link);
-	await expect(friend.getByRole('heading', { name: 'Welkom!' })).toBeVisible();
+	// first what this is, then the form; reading doesn't use up the invitation
+	await expect(
+		friend.getByRole('heading', { name: 'Boodschappen, samen geregeld.' })
+	).toBeVisible();
+	await expect(friend.getByRole('heading', { name: 'Zet de app op je beginscherm' })).toBeVisible();
+	await friend.reload();
+	await friend.getByRole('link', { name: 'Maak je gezin aan' }).click();
+	await expect(friend.getByRole('heading', { name: 'Welkom!' })).toBeInViewport();
 	// honest about what the server owner can see
 	await expect(friend.getByText('Eerlijk is eerlijk')).toBeVisible();
 	await expect(

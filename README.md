@@ -97,7 +97,7 @@ docker compose up -d --build
 docker compose logs misencart | grep "setup code"
 ```
 
-Open `/setup` with that code to create your family (a family name, a family code everyone in the house uses to sign in, and your name), and `/admin` to set the admin password you need to invite other families. On a phone, choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app.
+Open `/setup` with that code to create your family (a family name, a family code everyone in the house uses to sign in, and your name), and `/admin` to set the admin password you need to invite other families. On a phone, choose "Zet op beginscherm" / "Add to Home Screen" to install it as an app; `/welcome` (also shown above every invitation) explains the app to newcomers and has the steps for iOS and Android.
 
 [docs/HOSTING.md](docs/HOSTING.md) walks through nginx + certbot, inviting friends, updating, backups and troubleshooting. [docs/ASSISTANTS.md](docs/ASSISTANTS.md) shows how to connect Claude, Home Assistant or Siri.
 

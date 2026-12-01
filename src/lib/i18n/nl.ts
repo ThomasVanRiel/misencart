@@ -730,6 +730,79 @@ export const nl = {
 		browse: 'Gedeelde recepten ›'
 	},
 
+	welcome: {
+		title: 'Boodschappen, samen geregeld.',
+		intro: 'Eén gedeelde lijst, een weekmenu en al je recepten, live op elke gsm van het gezin.',
+		createFamily: 'Maak je gezin aan',
+		noAi: 'Zonder AI',
+		planTitle: 'Plan je week, koop enkel wat ontbreekt.',
+		steps: [
+			[
+				'Plan.',
+				'Zet recepten op een dag; iedereen in het gezin kan. Ze stelt voor wat je al lang niet maakte.'
+			],
+			[
+				'Nakijken.',
+				'Alle ingrediënten samengevoegd. Wat je meestal nog in huis hebt, is al uitgevinkt, met de reden erbij.'
+			],
+			['Bijsturen.', 'Vervalt de kip binnenkort? Ze stelt voor om die maaltijd te verschuiven.']
+		],
+		weekAlt: 'Het weekmenu',
+		checkAlt: 'Ingrediënten nakijken',
+		learnTitle: 'Ze leert hoe jij winkelt.',
+		learnIntro: 'Niets in te stellen: je typt gewoon namen.',
+		staplesTitle: 'Vaste producten',
+		staplesText:
+			'Wat je vaak koopt, staat klaar als knopje. Eén tik en het staat erop, met je gewone hoeveelheid.',
+		staplesAlt: 'Vaste producten als knopjes op de lijst',
+		shopTitle: 'In de winkel',
+		shopText:
+			'In de volgorde van je ronde. Het scherm blijft aan, het werkt zonder bereik en toont je klantenkaart.',
+		shopAlt: 'Winkelen: afvinken in de volgorde van je ronde',
+		recipesTitle: 'Recepten in één tik',
+		recipesText: 'Op de lijst, op het menu, of meteen koken met stappen en timers.',
+		recipesAlt: 'Koken met stappen en een timer',
+		aiBadge: 'Optioneel · met AI',
+		aiTitle: 'Of vraag het gewoon.',
+		aiIntro:
+			'Een ingebouwde koppeling (MCP) laat Claude of een andere assistent meewerken, met veel meer dan „zet melk op de lijst”:',
+		aiPoints: [
+			'De week plannen rond wat bijna vervalt',
+			'Maaltijden verschuiven',
+			'Recepten uitschrijven, importeren en structureren',
+			'Je stap voor stap door een recept loodsen'
+		],
+		aiTrust:
+			'Jij beslist wat er in de kast staat: een assistent zet nooit zelf de ingrediënten van een maaltijd op de lijst.',
+		chatLabel: 'Voorbeeldgesprek met een assistent',
+		chat: [
+			'Plan volgende week. Gebruik de kippendijen die vrijdag vervallen, en woensdag moet het snel gaan.',
+			'Maandag kipcurry, dan zijn de kippendijen op. Woensdag pasta puttanesca. Donderdag lasagne: die maakten jullie al zes weken niet. Zo op het menu?',
+			'Top. Wissel maandag en woensdag.',
+			'Staat op het menu, iedereen ziet het meteen. De ingrediënten kijk je zelf na in de app.'
+		],
+		installTitle: 'Zet de app op je beginscherm',
+		installIntro:
+			'Dan opent ze als een gewone app, zonder adresbalk. Je hoeft niets te downloaden uit een winkel.',
+		ios: 'iPhone en iPad (Safari)',
+		iosSteps: [
+			'Open deze pagina in Safari.',
+			'Tik op de deelknop: het vierkantje met een pijl omhoog. Zie je die niet, tik dan eerst op ···.',
+			'Kies „Zet op beginscherm”. Staat het er niet bij, scroll dan naar onder of tik op „Meer”.',
+			'Tik op „Voeg toe”.'
+		],
+		android: 'Android (Chrome)',
+		androidSteps: [
+			'Open deze pagina in Chrome.',
+			'Tik op ⋮ rechtsboven.',
+			'Kies „Toevoegen aan startscherm” of „App installeren”.',
+			'Tik op „Installeren”.'
+		],
+		inviteHint: 'Wil je meedoen? Vraag een uitnodiging aan wie je deze pagina stuurde.',
+		haveFamily: 'Al een gezin? Aanmelden',
+		whatIsThis: 'Wat is MiseEnCart?'
+	},
+
 	auth: {
 		loginTitle: 'Welkom terug',
 		loginIntro:
