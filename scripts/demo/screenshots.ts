@@ -110,8 +110,22 @@ await shot('check');
 await page.goto('/recipes');
 await shot('recipes');
 await page.locator('a.tile', { hasText: 'Lasagne' }).click();
-await page.getByLabel('Naam', { exact: true }).waitFor();
+await page.getByRole('button', { name: 'Bewerken' }).waitFor();
 await shot('recipe');
+// cooking: an ingredient set out, the first steps done, a timer running
+await page.getByRole('button', { name: 'Koken' }).click();
+await page.getByRole('button', { name: /Lasagnevellen/ }).click();
+await page.getByRole('button', { name: 'Bolognese: Stap 1 klaar' }).click();
+await page.getByRole('button', { name: 'Timer van een uur starten' }).click();
+await page.locator('.step.current').scrollIntoViewIfNeeded();
+await page.evaluate(() => window.scrollBy(0, 120));
+await shot('recipe-cook');
+await page.getByRole('button', { name: 'Klaar met koken' }).click();
+await page.getByRole('button', { name: 'Opnieuw beginnen' }).click();
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('button', { name: 'Bewerken' }).click();
+await page.getByLabel('Naam', { exact: true }).waitFor();
+await shot('recipe-edit');
 
 // Recept plakken
 await page.goto('/recipes/import');

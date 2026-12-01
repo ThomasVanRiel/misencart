@@ -64,7 +64,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - "Al even niet gemaakt": chips of recipes with weeks since last made; tap to plan on the first free day.
 - "Houdbaar": products with a date that aren't tied to a meal.
 - Primary button when something needs checking: "Lasagne: 14 nakijken".
-- Tapping a meal opens its sheet: move to a day, Gepland / Gemaakt / Niet gemaakt, _Houdbaarheid_ (a date per ingredient, plus "+ Product met datum" for anything else this meal uses, also on a free-text meal: "Pizza-avond: mozzarella tot do"), _Recept openen_, _Van het menu halen_.
+- Tapping a meal opens its sheet: move to a day, Gepland / Gemaakt / Niet gemaakt, _Houdbaarheid_ (a date per ingredient, plus "+ Product met datum" for anything else this meal uses, also on a free-text meal: "Pizza-avond: mozzarella tot do"), _Recept openen_ and _Koken_ (the recipe in cooking mode), _Van het menu halen_.
 - A free-text meal's sheet offers _Recept kiezen_ (one of your recipes; the meal keeps its day and who added it) and _Maak er een recept van_ (a new recipe with the meal's title, linked when saved). Its ingredients then wait on _Nakijken_ like any new meal.
 
 <br clear="right">
@@ -117,16 +117,40 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <br clear="right">
 
+## Recept
+
+<img src="screenshots/recipe.png" alt="Recept" width="240" align="right">
+
+Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (below) over it, and back or _Bewaren_ returns here.
+
+- "‹ Terug", _Bewerken_; the name, "1 u 30", "Gedeeld met iedereen".
+- _Koken_ (primary) and _Op de lijst zetten_.
+- **Porties** stepper: amounts follow for this screen only; the recipe keeps its own count ("Terug naar 6"). A recipe without a count gets ×½ … ×6.
+- **Ingrediënten**, "Tik wat je klaarzet": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1,5" at 9 porties); the chevron folds one, ↗ opens it.
+- **Bereiding**: the method as numbered steps, split from what was typed or pasted (numbered or bulleted lines, otherwise one step per line or per sentence). Sub-recipes' methods come first, each under its own name. Tap the number to mark a step done. Durations in a step ("5 min", "10-15 minuten", "een kwartier", "1 u 30") are buttons that start a timer.
+- _Originele tekst_ (pasted recipes), "Gebruikt in: Lasagne", and _Opnieuw beginnen_ once something is ticked off.
+
+<br clear="right">
+
+<img src="screenshots/recipe-cook.png" alt="Koken" width="240" align="right">
+
+**Koken** keeps the screen on ("Scherm blijft aan"), shows larger text, highlights the first step that isn't done and scrolls to the next one when you tick it. _Klaar met koken_ goes back to reading.
+
+**Timers** stack in a bar at the bottom: "Bolognese · stap 2 · 0:59:12", × to stop. When one ends the phone vibrates, beeps and the row turns orange with "Klaar!". What's ticked off, the servings and running timers are kept in this browser tab only (they survive a reload); nothing is logged or shared.
+
+<br clear="right">
+
 ## Recept bewerken
 
-<img src="screenshots/recipe.png" alt="Recept bewerken" width="240" align="right">
+<img src="screenshots/recipe-edit.png" alt="Recept bewerken" width="240" align="right">
 
+- "‹ Terug" (back to the recipe without saving), _Bewaren_.
 - Name; servings stepper and optional time in minutes.
 - Ingredient rows: amount, product, **optioneel** switch, remove. "+ Ingrediënt toevoegen · typ "2 uien"" uses the same fuzzy add; recipes show up too and become sub-recipe rows with a factor (×1, ×½) instead of an amount. Loops are refused.
 - "Bereiding & originele tekst" opens the instructions and the pasted original.
 - **Delen met iedereen** with an explanation, an optional "Naam bij het recept" (pre-filled with the member's name) and, once shared, "Bekijk op de receptenpagina ›".
 - "Gebruikt in: Lasagne" when other recipes use this one. "Recept verwijderen" archives it (history is kept).
-- A linked recipe (shared by another family) opens read-only: "Gedeeld door Lies · Volgt het origineel", _Op de lijst zetten_, _Eigen kopie maken_, _Uit mijn recepten halen_.
+- A linked recipe (shared by another family) has no _Bewerken_: the recipe screen shows "Gedeeld door Lies · Volgt het origineel", with _Eigen kopie maken_ and _Uit mijn recepten halen_ at the bottom.
 
 <br clear="right">
 

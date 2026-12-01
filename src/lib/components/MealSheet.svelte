@@ -183,9 +183,19 @@
 			{/if}
 
 			{#if meal.recipeId}
-				<a class="secondary" href={resolve('/recipes/[id]', { id: String(meal.recipeId) })}>
-					{nl.week.mealSheet.recipe}
-				</a>
+				<div class="recipe-links">
+					<a class="secondary" href={resolve('/recipes/[id]', { id: String(meal.recipeId) })}>
+						{nl.week.mealSheet.recipe}
+					</a>
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string -->
+					<a
+						class="secondary cook"
+						href={`${resolve('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
+					>
+						{nl.week.mealSheet.cook}
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				</div>
 			{/if}
 			<button type="button" class="remove" onclick={onremove}>{nl.week.mealSheet.remove}</button>
 		</div>

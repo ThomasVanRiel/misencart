@@ -96,6 +96,15 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] *Nakijken*: all / none toggle per group (Te kopen, Wellicht in huis, Al op de lijst)
 - [x] MCP tool `link_meal_recipe` (scope `full`)
 
+### M12 · Recipe viewer and cooking
+- [x] Opening a recipe shows it to read; _Bewerken_ opens the editor over it (shallow routing; back or _Bewaren_ returns)
+- [x] Servings stepper that scales every amount on screen only (×½ … ×6 without a serving count)
+- [x] Sub-recipes expanded in place with their scaled factor; fold one, or open it
+- [x] Method split into numbered steps (`src/lib/cooking.ts`); sub-recipes' methods first; tap to mark done; tap an ingredient while gathering
+- [x] Timers from durations in a step (min/uur/seconden, ranges, "een kwartier", English units); vibrate + beep when done
+- [x] Cooking mode: Wake Lock, larger text, current step highlighted; progress kept in the tab (sessionStorage), never logged
+- [x] _Koken_ from a meal on the week
+
 ## Ideas (not planned yet)
 
 - **Kitchen device** (an `add`-scope token from M10 covers the access part): a dedicated always-on screen (old tablet/phone, e-ink, or a small display) in the kitchen that only adds items to the list. Likely a restricted session type: add-only, no member picker, maybe a simplified big-button UI.

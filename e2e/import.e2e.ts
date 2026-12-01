@@ -40,9 +40,9 @@ test('imports a pasted English recipe and learns the English names', async ({ pa
 	await page.getByRole('button', { name: 'Recept bewaren · 4 ingrediënten' }).click();
 
 	// lands on the recipe, original text kept
-	await expect(page.getByLabel('Naam')).toHaveValue(name);
-	await expect(page.getByRole('textbox', { name: 'Hoeveelheid Rijst' })).toHaveValue('200 g');
-	await page.getByText('Bereiding & originele tekst').click();
+	await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Rijst/ })).toContainText('200 g');
+	await page.getByText('Originele tekst').click();
 	await expect(page.getByText('- 1 cup basmati rice')).toBeVisible();
 
 	// next time "onions" is known

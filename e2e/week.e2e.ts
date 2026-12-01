@@ -93,6 +93,14 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toContainText(
 		`${ingredient.toLowerCase()} tot`
 	);
+
+	// cook it: the recipe opens in cooking mode, back returns to the week
+	await page.getByRole('button', { name: `${recipe}: details` }).click();
+	await page.getByRole('dialog', { name: recipe }).getByRole('link', { name: 'Koken' }).click();
+	await expect(page.getByRole('heading', { name: recipe, level: 1 })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Klaar met koken' })).toBeVisible();
+	await page.getByRole('link', { name: '‹ Terug' }).click();
+	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toBeVisible();
 });
 
 test('moves a meal to another day via its sheet', async ({ page }) => {

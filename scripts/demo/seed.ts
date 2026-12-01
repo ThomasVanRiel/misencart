@@ -209,7 +209,8 @@ function recipes(db: Db, actor: Actor) {
 			['Bloem', q(50, 'g')],
 			['Melk', q(500, 'ml')],
 			['Nootmuskaat', [], true]
-		])
+		]),
+		'Smelt de boter en roer de bloem erdoor; laat 2 min garen. Giet de melk er al roerend bij en laat 5 min indikken. Kruid met nootmuskaat.'
 	);
 	const id = {
 		bolognese,
@@ -231,7 +232,12 @@ function recipes(db: Db, actor: Actor) {
 			name: 'Lasagne',
 			servings: 6,
 			minutes: 90,
-			instructions: null,
+			instructions: [
+				'1. Verwarm de oven voor op 200 °C.',
+				'2. Leg in een ovenschaal laagjes bolognese, lasagnevellen en bechamel; eindig met bechamel.',
+				'3. Strooi de kaas erover en bak 40 minuten tot goudbruin.',
+				'4. Laat 10 min rusten voor je aansnijdt.'
+			].join('\n'),
 			ingredients: [
 				{ recipe: { id: bolognese }, multiplier: 1, optional: false },
 				{ recipe: { id: bechamel }, multiplier: 1, optional: false },

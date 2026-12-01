@@ -528,7 +528,40 @@ export const nl = {
 		copy: 'Eigen kopie maken',
 		copyHint: 'Daarna kan je het aanpassen; het volgt het origineel niet meer.',
 		copied: 'Nu je eigen recept',
-		removeLinked: 'Uit mijn recepten halen'
+		removeLinked: 'Uit mijn recepten halen',
+		cancel: '‹ Terug'
+	},
+
+	cook: {
+		back: '‹ Terug',
+		edit: 'Bewerken',
+		start: 'Koken',
+		stop: 'Klaar met koken',
+		awake: 'Scherm blijft aan',
+		servings: 'Porties',
+		amount: 'Hoeveelheid',
+		fewer: 'Minder',
+		more: 'Meer',
+		servingsCount: (n: number) => (n === 1 ? '1 portie' : `${n} porties`),
+		resetServings: (n: number) => `Terug naar ${n}`,
+		resetFactor: 'Terug naar ×1',
+		ingredients: 'Ingrediënten',
+		gatherHint: 'Tik wat je klaarzet',
+		gathered: (name: string) => `${name} klaargezet`,
+		showSub: (name: string) => `Ingrediënten van ${name}`,
+		openSub: (name: string) => `${name} openen`,
+		steps: 'Bereiding',
+		noSteps: 'Nog geen bereiding. Je kan ze toevoegen via Bewerken.',
+		stepDone: (n: number) => `Stap ${n} klaar`,
+		startTimer: (text: string) => `Timer van ${text} starten`,
+		timerLabel: (name: string, step: number) => `${name} · stap ${step}`,
+		timerDone: 'Klaar!',
+		timerRang: (label: string) => `Timer klaar: ${label}`,
+		stopTimer: (label: string) => `Timer ${label} stoppen`,
+		restart: 'Opnieuw beginnen',
+		shared: 'Gedeeld met iedereen',
+		minutes: (n: number) =>
+			n >= 60 ? `${Math.floor(n / 60)} u${n % 60 ? ` ${n % 60}` : ''}` : `${n} min`
 	},
 
 	shared: {
@@ -674,6 +707,7 @@ export const nl = {
 			status: 'Status',
 			planned: 'Gepland',
 			recipe: 'Recept openen',
+			cook: 'Koken',
 			noRecipe:
 				'Nog zonder recept. Met een recept kijk je de ingrediënten na en komen ze op de lijst.',
 			chooseRecipe: 'Recept kiezen',

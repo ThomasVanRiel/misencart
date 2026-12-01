@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const unique = (base: string) => `${base}${Math.random().toString(36).slice(2, 7)}`;
 
-async function createRecipe(page: Page, name: string, lines: string[]) {
+async function createRecipe(page: Page, name: string, lines: string[], method?: string) {
 	await page.goto('/recipes');
 	await page.getByRole('link', { name: 'Nieuw recept' }).click();
 	await page.getByLabel('Naam').fill(name);
@@ -10,6 +10,10 @@ async function createRecipe(page: Page, name: string, lines: string[]) {
 	for (const line of lines) {
 		await adder.fill(line);
 		await adder.press('Enter');
+	}
+	if (method) {
+		await page.getByText('Bereiding & originele tekst').click();
+		await page.getByRole('textbox', { name: 'Bereiding', exact: true }).fill(method);
 	}
 	await page.getByRole('button', { name: 'Bewaren' }).click();
 	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
@@ -23,15 +27,18 @@ test('creates a recipe, adds it, checks the ingredients and lists them with the 
 	const herb = unique('Korian');
 	await createRecipe(page, recipe, [`600 g ${meat}`, `1 bosje ${herb}`, '300 g rijst']);
 
-	// mark the herb optional
+	// mark the herb optional; saving returns to the recipe
 	await page.getByRole('link', { name: new RegExp(recipe) }).click();
+	await page.getByRole('button', { name: 'Bewerken' }).click();
 	await page
 		.getByRole('switch', { name: `${herb[0].toUpperCase()}${herb.slice(1)} is optioneel` })
 		.click();
 	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('button', { name: 'Bewerken' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Korian/ })).toContainText('optioneel');
 
 	// add the recipe from the add sheet
-	await page.getByRole('link', { name: 'Lijst' }).click();
+	await page.goto('/');
 	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Toevoegen' });
 	await sheet.getByRole('textbox').fill(recipe.toLowerCase());
@@ -91,6 +98,7 @@ test('deletes a recipe', async ({ page }) => {
 	const recipe = unique('Weg');
 	await createRecipe(page, recipe, ['1 citroen']);
 	await page.getByRole('link', { name: new RegExp(recipe) }).click();
+	await page.getByRole('button', { name: 'Bewerken' }).click();
 	page.once('dialog', (d) => void d.accept());
 	await page.getByRole('button', { name: 'Recept verwijderen' }).click();
 	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
@@ -125,4 +133,70 @@ test('products already on the list can be shared instead of added', async ({ pag
 	const entry = page.getByRole('button', { name: `${Veg} bewerken` });
 	await expect(entry).toContainText('×1');
 	await expect(entry).toContainText(recipe);
+});
+
+test('reads a recipe: servings, sub-recipes, steps and timers', async ({ page }) => {
+	const sauce = unique('Saus');
+	const milk = unique('Melkje');
+	const cheese = unique('Kaasje');
+	const dish = unique('Schotel');
+	const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+	await createRecipe(page, sauce, [`500 ml ${milk}`], 'Laat de saus 5 min indikken.');
+	await createRecipe(
+		page,
+		dish,
+		[sauce, `200 g ${cheese}`],
+		'1. Alles in een schaal.\n2. Bak 20 min.'
+	);
+
+	await page.getByRole('link', { name: new RegExp(dish) }).click();
+	await expect(page.getByRole('heading', { name: cap(dish), level: 1 })).toBeVisible();
+	// the sub-recipe is expanded in place
+	const sauceToggle = page.getByRole('button', { name: `Ingrediënten van ${cap(sauce)}` });
+	await expect(sauceToggle).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByRole('button', { name: new RegExp(cap(milk)) })).toContainText('500 ml');
+
+	// six servings instead of four: everything scales, the recipe itself doesn't change
+	await page.getByRole('button', { name: 'Meer', exact: true }).click();
+	await page.getByRole('button', { name: 'Meer', exact: true }).click();
+	await expect(page.getByRole('button', { name: new RegExp(cap(cheese)) })).toContainText('300 g');
+	await expect(page.getByRole('button', { name: new RegExp(cap(milk)) })).toContainText('750 ml');
+	await expect(sauceToggle).toContainText('×1,5');
+
+	// gather an ingredient, collapse the sauce
+	const cheeseRow = page.getByRole('button', { name: new RegExp(cap(cheese)) });
+	await cheeseRow.click();
+	await expect(cheeseRow).toHaveAttribute('aria-pressed', 'true');
+	await sauceToggle.click();
+	await expect(page.getByRole('button', { name: new RegExp(cap(milk)) })).toBeHidden();
+
+	// steps: the sauce's method first, then the dish
+	await expect(page.getByRole('heading', { name: cap(sauce), level: 3 })).toBeVisible();
+	await page.getByRole('button', { name: `${cap(sauce)}: Stap 1 klaar` }).click();
+	await expect(page.getByRole('button', { name: `${cap(sauce)}: Stap 1 klaar` })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await page.getByRole('button', { name: 'Timer van 20 min starten' }).click();
+	const timers = page.getByRole('region', { name: 'Timers' });
+	await expect(timers).toContainText(`${cap(dish)} · stap 2`);
+	await expect(timers).toContainText(/19:5\d|20:00/);
+
+	// progress survives a reload in this tab
+	await page.reload();
+	await expect(page.getByRole('button', { name: new RegExp(cap(cheese)) })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(page.getByRole('region', { name: 'Timers' })).toBeVisible();
+	await page.getByRole('button', { name: `Timer ${cap(dish)} · stap 2 stoppen` }).click();
+	await expect(page.getByRole('region', { name: 'Timers' })).toBeHidden();
+
+	// cooking mode, and back to reading
+	await page.getByRole('button', { name: 'Koken' }).click();
+	await expect(page.getByRole('button', { name: 'Klaar met koken' })).toBeVisible();
+	await page.getByRole('button', { name: 'Klaar met koken' }).click();
+	await expect(page.getByRole('button', { name: 'Bewerken' })).toBeVisible();
+	await page.getByRole('button', { name: 'Opnieuw beginnen' }).click();
+	await expect(cheeseRow).toHaveAttribute('aria-pressed', 'false');
 });

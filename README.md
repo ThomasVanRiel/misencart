@@ -29,7 +29,8 @@ UI language: Dutch (Flemish). Code and docs: English. Translations may follow.
 1. **Plan.** On _Week_, put recipes (or "Pizza-avond") on days. Anyone in the family can, and the app suggests what you haven't made in a while.
 2. **Check.** _Nakijken_ merges all new meals into one list of products: **Te kopen** is ticked, **Wellicht in huis** is not ("8 van de laatste 9 keer overgeslagen"). Tick only what has run out.
 3. **Collect.** During the week everyone adds what they notice, from the round **+** anywhere in the app. Adding something that's already there raises the amount instead of duplicating it.
-4. **Shop.** _Start met winkelen_ shows the whole list in the order you walk, with new products first ("Nog geen plek"). Tick as you go, swipe left for _Niet gekocht_ (with an optional reason). Whatever isn't bought stays on the list for next time.
+4. **Cook.** Open a meal's recipe from the week: amounts for the servings you need, sub-recipes spelled out, numbered steps, timers from the text ("20 min") and the screen stays on.
+5. **Shop.** _Start met winkelen_ shows the whole list in the order you walk, with new products first ("Nog geen plek"). Tick as you go, swipe left for _Niet gekocht_ (with an optional reason). Whatever isn't bought stays on the list for next time.
 
 The more you use it, the better the order, the suggestions and the search get. See [DESIGN.md](docs/DESIGN.md) for what it learns and how.
 
@@ -38,7 +39,7 @@ The more you use it, the better the order, the suggestions and the search get. S
 <table>
 <tr>
 <td align="center" width="25%"><img src="docs/screenshots/add.png" alt="Quick add: 'kpdj' finds Kippendijen, already on the list" width="190"><br><sub><b>Toevoegen</b> · typos and shortcuts</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/recipe.png" alt="Recipe editor: a lasagne made of two sub-recipes, an optional ingredient and sharing switched on" width="190"><br><sub><b>Recept</b> · sub-recipes, optional lines</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/recipe-cook.png" alt="Cooking a lasagne: the bolognese's first step done, the second highlighted with a one-hour timer running" width="190"><br><sub><b>Koken</b> · steps and timers</sub></td>
 <td align="center" width="25%"><img src="docs/screenshots/import.png" alt="A pasted English recipe mapped to Dutch products, with two lines to choose" width="190"><br><sub><b>Recept plakken</b> · English → your products</sub></td>
 <td align="center" width="25%"><img src="docs/screenshots/shop-expiry.png" alt="Ticking a product in the shop offers an optional use-by date" width="190"><br><sub><b>Houdbaar tot?</b> · optional, one tap</sub></td>
 </tr>

@@ -61,6 +61,8 @@ New items appear at the top of the shop list ("Nog geen plek") until they've bee
 
 Recipes are presets: a name, a serving count, an optional time and ingredient lines ("600 g kippendijen"). Each line can be marked *optioneel*. You can type a recipe, or **paste one** (usually English): lines are parsed, translated and matched to your products. You confirm anything it isn't sure about. The original text is kept for cooking.
 
+**Cooking.** Opening a recipe shows it to read, not a form: pick the number of servings and every amount follows (on screen only), sub-recipes are spelled out in place, and the method is split into numbered steps. *Koken* keeps the screen on; tap a step when it's done, tap "20 min" in a step to start a timer. What you tick off stays on that phone; it isn't stock and it isn't logged.
+
 **Sub-recipes.** A line can be another recipe: lasagne = bolognese ×1 + bechamel ×1 + lasagnevellen. Type the recipe's name where you add ingredients. The check screen expands everything into products (scaled, merged with the rest); change the bolognese and every recipe using it follows.
 
 **Shared recipes.** A family can switch on *Delen met iedereen* for a recipe. Every family on the server can then add it to their recipes and put it on their list, and it appears on a **public page** (`/public`, no sign-in needed) that can be filtered on name, author, ingredient and time. The author is a free-text name (pre-filled with the member's name); the family name is never shown. A family that adds a shared recipe gets a read-only copy matched to its own products, which follows the author's changes. If the author stops sharing, it quietly becomes the family's own recipe; *Eigen kopie maken* does that on purpose, to edit it.
