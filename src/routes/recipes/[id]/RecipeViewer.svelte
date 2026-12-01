@@ -19,6 +19,7 @@
 		servingsFactor,
 		stepParts,
 		stepSections,
+		type CookLine,
 		type CookRecipe
 	} from '#lib/cooking.ts';
 	import { qtyToText } from '#lib/format.ts';
@@ -139,6 +140,10 @@
 	const factorText = (f: number) => `×${formatNumber(f)}`;
 
 	// ---------------------------------------------------------------- ticking off
+
+	/** Ticks follow the product or sub-recipe, not its position, so editing the recipe can't move them. */
+	const lineKey = (path: string, line: CookLine) =>
+		line.kind === 'item' ? `${path}.i${line.itemId}` : `${path}.r${line.id}`;
 
 	function toggle(set: SvelteSet<string>, key: string) {
 		if (!set.delete(key)) set.add(key);
@@ -284,7 +289,7 @@
 
 {#snippet lines(of: CookRecipe, f: number, path: string, depth: number)}
 	{#each of.lines as line, i (`${path}.${i}`)}
-		{@const key = `${path}.${i}`}
+		{@const key = lineKey(path, line)}
 		{#if line.kind === 'item'}
 			{@const amount = qtyToText(lineQty(line.qty, f))}
 			<li>
@@ -564,7 +569,7 @@
 </main>
 
 {#if timers.length}
-	<div class="timers" role="region" aria-label="Timers">
+	<div class="timers" role="region" aria-label={nl.cook.timers}>
 		{#each timers as timer (timer.id)}
 			{@const left = (timer.endsAt - now) / 1000}
 			<div class="timer" class:rang={left <= 0}>

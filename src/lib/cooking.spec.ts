@@ -79,6 +79,18 @@ describe('splitSteps', () => {
 			'Bak de kip goudbruin. Ca. 10 min.',
 			'Dan de saus erbij.'
 		]);
+		expect(splitSteps('Bak 5 min. Ongeveer 2 min. Draai om.')).toEqual([
+			'Bak 5 min. Ongeveer 2 min.',
+			'Draai om.'
+		]);
+	});
+
+	it('keeps short sentences that are steps of their own', () => {
+		expect(splitSteps('Snijd de ui. Bak 10 min. Klaar.')).toEqual([
+			'Snijd de ui.',
+			'Bak 10 min.',
+			'Klaar.'
+		]);
 	});
 });
 
@@ -108,6 +120,21 @@ describe('findDurations', () => {
 		expect(secs('Stoof 1 u 30 min')).toEqual([5400]);
 	});
 
+	it('reads fractions and compact hours', () => {
+		expect(secs('Laat 1/2 uur rusten')).toEqual([1800]);
+		expect(secs('Laat 1 1/2 uur garen')).toEqual([5400]);
+		expect(secs('Bak 3/4 uur')).toEqual([2700]);
+		expect(secs('Gaar in 1u30.')).toEqual([5400]);
+		expect(secs('Rest 2h15')).toEqual([8100]);
+		expect(secs('Bak 1u')).toEqual([3600]);
+	});
+
+	it('reads diminutives', () => {
+		expect(secs('ca. 3-4 minuutjes')).toEqual([180]);
+		expect(secs('Nog een uurtje: 1 uurtje rusten')).toEqual([3600]);
+		expect(secs('10 secondjes roeren')).toEqual([10]);
+	});
+
 	it('reads words', () => {
 		expect(secs('Laat een kwartier rusten')).toEqual([900]);
 		expect(secs('Laat een half uur rusten')).toEqual([1800]);
@@ -121,6 +148,8 @@ describe('findDurations', () => {
 		expect(secs('Verwarm de oven op 180 °C')).toEqual([]);
 		expect(secs('Doe er 3 minuscule stukjes bij')).toEqual([]);
 		expect(secs('Bewaar tot 3 dagen')).toEqual([]);
+		expect(secs('Bewaar 2 uien')).toEqual([]);
+		expect(secs('Neem 1/2 ui')).toEqual([]);
 	});
 
 	it('finds several in order with their positions', () => {

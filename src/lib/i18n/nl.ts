@@ -556,6 +556,7 @@ export const nl = {
 		startTimer: (text: string) => `Timer van ${text} starten`,
 		timerLabel: (name: string, step: number) => `${name} · stap ${step}`,
 		timerDone: 'Klaar!',
+		timers: 'Timers',
 		timerRang: (label: string) => `Timer klaar: ${label}`,
 		stopTimer: (label: string) => `Timer ${label} stoppen`,
 		restart: 'Opnieuw beginnen',

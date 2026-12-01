@@ -75,15 +75,35 @@ export function splitSteps(text: string | null | undefined): string[] {
 	return sentences(filled[0]);
 }
 
+/** a sentence split after one of these ("ca. 10 min") wasn't a sentence end */
+const ABBREVIATION =
+	/(?:^|[^\p{L}])(?:ca|bv|bijv|ong|evt|resp|nl|vb|o\.a|approx|e\.g|i\.e|etc)\.$/iu;
+const QUALIFIER = /(?:^|[^\p{L}])(?:ca|circa|ong|ongeveer|approx|about)\.?(?![\p{L}])|±/giu;
+
+/** Only a duration, maybe with "ca." or "ongeveer": it belongs to the sentence before. */
+function isDurationOnly(sentence: string): boolean {
+	let rest = sentence;
+	for (const d of findDurations(sentence).reverse())
+		rest = rest.slice(0, d.start) + rest.slice(d.end);
+	return rest !== sentence && !/\p{L}/u.test(rest.replace(QUALIFIER, ''));
+}
+
 function sentences(paragraph: string): string[] {
 	const out: string[] = [];
+	let carry = '';
 	for (const part of paragraph.split(SENTENCE)) {
-		const s = part.trim();
+		const s = `${carry}${part.trim()}`;
+		carry = '';
 		if (!s) continue;
+		if (ABBREVIATION.test(s)) {
+			carry = `${s} `;
+			continue;
+		}
 		// "Ca. 10 min." must not become its own step
-		if (out.length && s.length < 12) out[out.length - 1] += ` ${s}`;
+		if (out.length && isDurationOnly(s)) out[out.length - 1] += ` ${s}`;
 		else out.push(s);
 	}
+	if (carry.trim()) out.push(carry.trim());
 	return out;
 }
 
@@ -122,13 +142,16 @@ export interface Duration {
 	seconds: number;
 }
 
-const NUM = String.raw`(\d+(?:[.,]\d+)?(?:\s?½)?|½)`;
+/** "1 1/2", "1/2", "1,5", "1½", "½" */
+const NUM = String.raw`((?:\d+\s+)?\d+\s?\/\s?\d+|\d+(?:[.,]\d+)?(?:\s?½)?|½)`;
 const RANGE_SEP = String.raw`\s*(?:-|–|—|à|tot|to|or|of)\s*`;
-const UNIT = String.raw`(seconden|seconde|seconds?|secs?|sec|minuten|minuut|minutes?|mins?|uren|uur|hours?|hrs?|u|h)`;
+const MINUTES = String.raw`minuutjes?|minuten|minuut|minutes?|mins?`;
+const UNIT = String.raw`(secondjes?|seconden|seconde|seconds?|secs?|sec|${MINUTES}|uurtjes?|uren|uur|hours?|hrs?|u|h)`;
 const NOT_LETTER = String.raw`(?![\p{L}])`;
 const NUMERIC = new RegExp(
-	String.raw`(?<![\p{L}\d.,])${NUM}(?:${RANGE_SEP}${NUM})?\s*${UNIT}${NOT_LETTER}` +
-		String.raw`(?:\s*(?:en\s+|and\s+)?(\d{1,2})\s*(minuten|minuut|minutes?|mins?)${NOT_LETTER})?`,
+	String.raw`(?<![\p{L}\d.,/])${NUM}(?:${RANGE_SEP}${NUM})?\s*${UNIT}` +
+		// "1u30" / "1h30", or "1 uur en 15 minuten", "1 u 30 min"
+		String.raw`(?:(?<=[uh])(\d{2})(?![\p{L}\d])|${NOT_LETTER}(?:\s*(?:en\s+|and\s+)?(\d{1,2})\s*(?:${MINUTES})${NOT_LETTER})?)`,
 	'giu'
 );
 const WORDS: [RegExp, number][] = [
@@ -143,6 +166,11 @@ const WORDS_ANY = new RegExp(
 );
 
 function toNumber(text: string): number {
+	const fraction = /^(?:(\d+)\s+)?(\d+)\s?\/\s?(\d+)$/.exec(text.trim());
+	if (fraction) {
+		const [, whole, top, bottom] = fraction;
+		return Number(bottom) ? Number(whole ?? 0) + Number(top) / Number(bottom) : 0;
+	}
 	const half = text.includes('½') ? 0.5 : 0;
 	const digits = text.replace('½', '').trim().replace(',', '.');
 	return (digits ? Number(digits) : 0) + half;
@@ -159,9 +187,9 @@ function unitSeconds(unit: string): number {
 export function findDurations(step: string): Duration[] {
 	const found: Duration[] = [];
 	for (const m of step.matchAll(NUMERIC)) {
-		const [text, from, , unit, extraMin] = m;
+		const [text, from, , unit, compactMin, extraMin] = m;
 		let seconds = toNumber(from) * unitSeconds(unit);
-		if (extraMin) seconds += Number(extraMin) * 60;
+		if (extraMin ?? compactMin) seconds += Number(extraMin ?? compactMin) * 60;
 		if (seconds > 0 && seconds <= 86_400)
 			found.push({
 				start: m.index,

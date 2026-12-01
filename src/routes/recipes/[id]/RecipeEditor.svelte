@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -221,8 +221,8 @@
 			return;
 		}
 		if (initial) {
-			// back to the viewer, with the saved recipe
-			await invalidateAll();
+			// reload with the editor still open (state kept), then back closes it onto the saved recipe
+			await refreshAll();
 			history.back();
 			return;
 		}

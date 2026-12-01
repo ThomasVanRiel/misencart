@@ -24,9 +24,9 @@ declare global {
 			mealId?: number;
 			/** for sheet = 'addMeal': the day ("YYYY-MM-DD") */
 			date?: string;
-			/** for sheet = 'check' (large screen side panel): the /check page's data */
 			/** recipe page: the editor is open over the viewer (back closes it) */
 			editing?: boolean;
+			/** for sheet = 'check' (large screen side panel): the /check page's data */
 			check?: {
 				listId: number;
 				check: import('#lib/server/recipes/check.ts').CheckView;
