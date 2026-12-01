@@ -15,6 +15,8 @@ services:
       # Optional fixed code for the first-run setup page; otherwise a random one is logged.
       SETUP_CODE: ${SETUP_CODE:-}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # UI language for devices that haven't picked one in Settings: nl, en, fr or auto (browser)
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-nl}
       # Household time zone: decides what "today" is on the week menu
       TZ: ${TZ:-Europe/Brussels}
     ports:

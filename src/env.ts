@@ -27,6 +27,16 @@ export const variables = defineEnvVars({
 		description: 'Model name sent to TRANSLATE_API_URL.',
 		schema: (value) => value || undefined
 	},
+	DEFAULT_LANGUAGE: {
+		description:
+			'UI language for devices that have not picked one in Settings: nl (default), en or fr; "auto" follows the browser\'s language.',
+		schema: (value) => {
+			const v = (value || 'nl').toLowerCase();
+			if (!['nl', 'en', 'fr', 'auto'].includes(v))
+				throw new Error('DEFAULT_LANGUAGE must be nl, en, fr or auto');
+			return v as 'nl' | 'en' | 'fr' | 'auto';
+		}
+	},
 	SETUP_CODE: {
 		description:
 			'Optional fixed setup code for choosing the household PIN on first run. If unset, a random code is printed to the server log.',

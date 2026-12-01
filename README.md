@@ -24,7 +24,7 @@ And you can just ask: MiseEnCart has a built-in [MCP](https://modelcontextprotoc
 - **AI optional, data at home.** Everything works without any AI. The only optional call translates unknown ingredient names in a pasted recipe. One container with SQLite, nightly backups built in, and every learned value can be rebuilt from an event log. Nothing leaves your server unless you connect an assistant yourself.
 - **Room for friends.** Host other families on the same server: invite-only, each with its own database. Families can share recipes with each other and on a public recipe page.
 
-UI language: Dutch (Flemish), English or French, per device (Instellingen → Taal; by default the browser's language). Code and docs: English.
+UI language: Dutch (Flemish), English or French, per device (Instellingen → Taal; by default the server's `DEFAULT_LANGUAGE`, Dutch unless set, or `auto` for the browser's language). Code and docs: English.
 
 ## A week with MiseEnCart
 

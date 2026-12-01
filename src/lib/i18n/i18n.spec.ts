@@ -2,6 +2,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { currentLocale, messages, pickLocale, setLocaleSource, t, type Locale } from './index.ts';
 
 describe('pickLocale', () => {
+	it('uses the server default over the browser, but not over the device pick', () => {
+		expect(pickLocale(undefined, 'en-US,en;q=0.9', 'nl')).toBe('nl');
+		expect(pickLocale(undefined, null, 'fr')).toBe('fr');
+		expect(pickLocale('en', 'fr', 'nl')).toBe('en');
+		expect(pickLocale(undefined, 'en-US', 'auto')).toBe('en');
+	});
+
 	it('prefers the cookie', () => {
 		expect(pickLocale('fr', 'en-US,en;q=0.9')).toBe('fr');
 	});

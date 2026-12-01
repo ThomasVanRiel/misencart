@@ -31,6 +31,7 @@ Settings in `.env`:
 | `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
+| `DEFAULT_LANGUAGE` | UI language for devices that haven't picked one in Instellingen → Taal: `nl` (default), `en`, `fr`, or `auto` for the browser's language. |
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |

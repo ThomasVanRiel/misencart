@@ -36,9 +36,17 @@ export function isLocale(value: unknown): value is Locale {
 	return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
-/** The cookie's pick, else the first supported language in Accept-Language, else Dutch. */
-export function pickLocale(cookie: string | undefined, acceptLanguage: string | null): Locale {
+/**
+ * The device's pick (cookie), else the server's default language; with the default "auto", the
+ * first supported language in Accept-Language, else Dutch.
+ */
+export function pickLocale(
+	cookie: string | undefined,
+	acceptLanguage: string | null,
+	serverDefault: Locale | 'auto' = 'auto'
+): Locale {
 	if (isLocale(cookie)) return cookie;
+	if (serverDefault !== 'auto') return serverDefault;
 	const wanted = (acceptLanguage ?? '')
 		.split(',')
 		.map((part, i) => {

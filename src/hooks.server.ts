@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
-import { BACKUP_KEEP, DATA_DIR, SETUP_CODE } from '$app/env/private';
+import { BACKUP_KEEP, DATA_DIR, DEFAULT_LANGUAGE, SETUP_CODE } from '$app/env/private';
 import { scheduleBackups } from '#lib/server/db/backup.ts';
 import { parseSessionCookie, setSessionCookie } from '#lib/server/auth/cookies.ts';
 import {
@@ -90,14 +90,19 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 }
 
 /**
- * Every request runs in the device's language (cookie, else Accept-Language), which `t` reads;
+ * Every request runs in the device's language (cookie, else the server's DEFAULT_LANGUAGE, which
+ * may be "auto" for Accept-Language), which `t` reads;
  * pages carry it in <html lang> for the browser. Agents and voice assistants get Dutch, the
  * language of the family's product names.
  */
 export const handle: Handle = ({ event, resolve }) => {
 	const locale = TOKEN_PATHS.has(event.url.pathname)
 		? DEFAULT_LOCALE
-		: pickLocale(event.cookies.get(LOCALE_COOKIE), event.request.headers.get('accept-language'));
+		: pickLocale(
+				event.cookies.get(LOCALE_COOKIE),
+				event.request.headers.get('accept-language'),
+				DEFAULT_LANGUAGE
+			);
 	event.locals.locale = locale;
 	return withLocale(locale, () =>
 		handleRequest({
