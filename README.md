@@ -4,6 +4,8 @@ _Mise en place, but for your cart: everything ready before you shop._
 
 A self-hosted shopping list for a household, mobile first. Recipes act as presets, the whole family shares one live list, and the app quietly learns how you shop. It is deliberately **not** a pantry or stock-management app: you only ever type names.
 
+And you can just ask: MiseEnCart has a built-in [MCP](https://modelcontextprotocol.io) server, so Claude or any other assistant can read the list, add things, plan the week and walk you through a recipe. [See below.](#ask-your-assistant)
+
 <table>
 <tr>
 <td align="center" width="25%"><img src="docs/screenshots/list.png" alt="The shared list in walking order, with regulars as chips and a banner for a meal still to check" width="190"><br><sub><b>Lijst</b> · in the order you walk</sub></td>
@@ -17,8 +19,8 @@ A self-hosted shopping list for a household, mobile first. Recipes act as preset
 
 - **It learns how you shop.** The order you walk through your shop (a separate order for the bulk store), what's usually still in the cupboard, your regulars and usual amounts, and your typos, nicknames and English names for products. Nothing to set up: there are no categories, aisles or units to maintain.
 - **Plan the week, buy only what's missing.** Put recipes on days; the check screen merges every meal's ingredients and already unticks what you usually have, with the reason. Recipes can contain recipes (lasagne = bolognese + bechamel), English recipes can be pasted and are mapped to your own products, and an optional use-by date nudges you to move a meal ("Tacos naar maandag?").
+- **Talk to it.** A built-in [MCP](https://modelcontextprotocol.io) server lets Claude (claude.ai, the apps, Claude Code) or any other assistant read the list, add things, plan meals and import recipes, and a small endpoint takes "zet melk op de lijst" from Home Assistant or Siri. A person always decides what's in the cupboard: assistants never put a meal's ingredients on the list.
 - **One live list, built for the shop floor.** Every phone updates instantly. Adding forgives typos and shortcuts ("kpdj" finds Kippendijen), takes amounts and whole pasted lists. Shop mode keeps the screen on, keeps working without signal and shows your loyalty card at the till.
-- **Talk to it.** A built-in [MCP](https://modelcontextprotocol.io) server lets Claude (claude.ai, the apps, Claude Code) or any other assistant read the list, add things and plan meals, and a small endpoint takes "zet melk op de lijst" from Home Assistant or Siri. A person always decides what's in the cupboard: assistants never put a meal's ingredients on the list.
 - **AI optional, data at home.** Everything works without any AI. The only optional call translates unknown ingredient names in a pasted recipe. One container with SQLite, nightly backups built in, and every learned value can be rebuilt from an event log. Nothing leaves your server unless you connect an assistant yourself.
 - **Room for friends.** Host other families on the same server: invite-only, each with its own database. Families can share recipes with each other and on a public recipe page.
 
@@ -34,6 +36,30 @@ UI language: Dutch (Flemish), English or French, per device (Instellingen → Ta
 
 The more you use it, the better the order, the suggestions and the search get. See [DESIGN.md](docs/DESIGN.md) for what it learns and how.
 
+## Ask your assistant
+
+<img src="docs/screenshots/connections.png" alt="Connections for assistants: one key per assistant, who it acts as, revocable" width="190" align="right">
+
+Connect Claude (claude.ai, the desktop and mobile apps, Claude Code) or any MCP client to `https://your-server/mcp`, and it can read and change the family's list, week menu and recipes:
+
+- _"Zet melk, 2 uien en koffie op de lijst."_
+- _"Wat staat er nog op de wekelijkse lijst?"_
+- _"Plan vier avondmaaltijden die we al even niet gemaakt hebben."_
+- _"Importeer dit recept: …"_ (pasted text, also in English)
+- _"Hoe maak ik de lasagne voor 9 personen? Geef de stappen."_
+- _"Vervalt er iets? Moet er een maaltijd verschuiven?"_
+
+In claude.ai it's **Settings → Connectors → Add custom connector** with that URL; you approve it in MiseEnCart, nothing to copy. Other clients get a key from **Instellingen → Koppelingen**, which shows a ready-to-paste `claude mcp add` line.
+
+- **It acts as one family member**, chosen when you connect it, and what it changes shows up live on every phone.
+- **You choose what it may do:** only read, read and add (good for a kitchen tablet or voice), or everything.
+- **It only adds what you name.** Planning a meal never puts its ingredients on the list; someone in the house still checks the cupboard on _Nakijken_. Near-matches come back as a question ("Tomaat of Tomaten?") instead of a duplicate product.
+- **Off until you connect it.** The server only answers; nothing leaves it until a family member creates a connection, and revoking works immediately.
+
+No MCP? `POST /api/add` takes plain text ("melk, brood") from Home Assistant, a Siri Shortcut or a script and answers with a sentence to read out. [docs/ASSISTANTS.md](docs/ASSISTANTS.md) has every client, the scopes and the privacy details.
+
+<br clear="right">
+
 ## More screens
 
 <table>
@@ -46,7 +72,7 @@ The more you use it, the better the order, the suggestions and the search get. S
 <tr>
 <td align="center"><img src="docs/screenshots/card.png" alt="After shopping: the loyalty card as a barcode" width="190"><br><sub><b>Klaar met winkelen</b> · your card at the till</sub></td>
 <td align="center"><img src="docs/screenshots/public.png" alt="Shared recipes from families on the server, filterable" width="190"><br><sub><b>Gedeelde recepten</b> · public page</sub></td>
-<td align="center"><img src="docs/screenshots/connections.png" alt="Connections for assistants: one key per assistant, revocable" width="190"><br><sub><b>Koppelingen</b> · assistants, per key</sub></td>
+<td align="center"><img src="docs/screenshots/recipes.png" alt="The recipe library with ingredient counts and cooking times" width="190"><br><sub><b>Recepten</b> · your library</sub></td>
 <td align="center"><img src="docs/screenshots/products.png" alt="Tidying products: a likely duplicate to merge, and every product with how it's used" width="190"><br><sub><b>Producten opruimen</b> · merge, rename</sub></td>
 </tr>
 </table>
