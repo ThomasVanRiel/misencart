@@ -2,7 +2,13 @@
 import { z } from 'zod';
 import { MAX_NAME_LENGTH } from '../../../mutations';
 import { parseQtyText } from '../../../parse';
-import { MAX_INGREDIENTS, MAX_INSTRUCTIONS, parseRecipeInput } from '../../../recipes';
+import {
+	MAX_INGREDIENTS,
+	MAX_INSTRUCTIONS,
+	MAX_MINUTES,
+	MAX_MULTIPLIER,
+	parseRecipeInput
+} from '../../../recipes';
 import { importRecipe, MAX_IMPORT_TEXT } from '../../import/import';
 import { servingsFactor, stepSections, type CookRecipe } from '../../../cooking';
 import { scaleQty } from '../../../quantity';
@@ -10,9 +16,10 @@ import { getCookRecipe } from '../../recipes/cook';
 import { recipeHistory } from '../../recipes/history';
 import { setRecipeStructure, structureStatus, structureStatuses } from '../../recipes/structure';
 import { lineRef, STRUCTURE_LIMITS as SL } from '../../../structure';
-import { getRecipe, listRecipes, saveRecipe } from '../../recipes/recipes';
-import { republishIfShared } from '../../sharing/public';
+import { archiveRecipe, getRecipe, listRecipes, saveRecipe, usedIn } from '../../recipes/recipes';
+import { republishIfShared, unpublishRecipe } from '../../sharing/public';
 import { amountText } from '../format';
+import { MutationError } from '../../list/mutations';
 import { F, RF, tool, ToolError } from '../tool';
 
 const listRecipesTool = tool({
@@ -171,51 +178,86 @@ const importRecipeTool = tool({
 	}
 });
 
+/** One ingredient line, as save_recipe and update_recipe take it. */
+const ingredientLine = z.object({
+	product_id: z.number().int().positive().optional(),
+	product: z.string().min(1).max(MAX_NAME_LENGTH).optional(),
+	amount: z.string().max(60).optional().describe('"2", "600 g", "1 blik"'),
+	sub_recipe_id: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe('Instead of a product: another recipe used as a sub-recipe (bolognese in lasagne)'),
+	multiplier: z
+		.number()
+		.positive()
+		.max(MAX_MULTIPLIER)
+		.optional()
+		.describe('For a sub-recipe: how many batches (1, 0.5); default 1'),
+	optional: z.boolean().default(false),
+	source: z.string().max(300).optional().describe('The pasted line, from import_recipe'),
+	english: z.string().max(MAX_NAME_LENGTH).optional().describe('From import_recipe')
+});
+
+const INGREDIENTS_HELP =
+	'Each ingredient is an existing product (product_id, or its exact name), a new product name (Dutch), or a sub-recipe (sub_recipe_id with a multiplier). Pass source and english from import_recipe: the app then learns those names, so the next import matches by itself.';
+
+function toIngredients(lines: z.infer<typeof ingredientLine>[]) {
+	const imports: { index: number; source: string; english: string }[] = [];
+	const ingredients = lines.map((ing, index) => {
+		if (ing.sub_recipe_id)
+			return {
+				recipe: { id: ing.sub_recipe_id },
+				multiplier: ing.multiplier ?? 1,
+				optional: ing.optional
+			};
+		const qty = parseQtyText(ing.amount ?? '');
+		if (!qty) throw new ToolError(`can't read the amount "${ing.amount}"`);
+		if (!ing.product_id && !ing.product)
+			throw new ToolError('each ingredient needs product, product_id or sub_recipe_id');
+		if (ing.source && ing.english)
+			imports.push({ index, source: ing.source, english: ing.english });
+		return {
+			item: ing.product_id ? { id: ing.product_id } : { name: ing.product! },
+			qty,
+			optional: ing.optional
+		};
+	});
+	return { ingredients, imports };
+}
+
+/** Tool-friendly errors for saving and archiving. */
+function recipeError(e: unknown): never {
+	if (e instanceof MutationError) {
+		if (e.message === 'linked recipe')
+			throw new ToolError(
+				'this recipe is shared by another family and read-only here; the family can make their own copy in the app ("Eigen kopie maken")'
+			);
+		throw new ToolError(e.message);
+	}
+	throw e;
+}
+
 const saveRecipeTool = tool({
 	name: 'save_recipe',
 	scopes: F,
 	title: 'Save a new recipe',
-	description:
-		"Save a new recipe, usually after import_recipe and the user's confirmation. Each ingredient is an existing product (product_id, or its exact name) or a new product name (Dutch). Pass source and english from import_recipe: the app then learns those names, so the next import matches by itself. Saving a recipe does not plan it or add anything to the list.",
+	description: `Save a new recipe, usually after import_recipe and the user's confirmation. ${INGREDIENTS_HELP} Saving a recipe does not plan it or add anything to the list. To change an existing recipe, use update_recipe.`,
 	input: {
 		name: z.string().min(1).max(MAX_NAME_LENGTH),
 		servings: z.number().int().min(1).max(100).optional(),
-		minutes: z.number().int().positive().max(10_080).optional().describe('Total time'),
+		minutes: z.number().int().positive().max(MAX_MINUTES).optional().describe('Total time'),
 		instructions: z.string().max(MAX_INSTRUCTIONS).optional(),
 		original_text: z
 			.string()
 			.max(MAX_INSTRUCTIONS * 2)
 			.optional(),
-		ingredients: z
-			.array(
-				z.object({
-					product_id: z.number().int().positive().optional(),
-					product: z.string().min(1).max(MAX_NAME_LENGTH).optional(),
-					amount: z.string().max(60).optional().describe('"2", "600 g", "1 blik"'),
-					optional: z.boolean().default(false),
-					source: z.string().max(300).optional().describe('The pasted line, from import_recipe'),
-					english: z.string().max(MAX_NAME_LENGTH).optional().describe('From import_recipe')
-				})
-			)
-			.min(1)
-			.max(MAX_INGREDIENTS)
+		ingredients: z.array(ingredientLine).min(1).max(MAX_INGREDIENTS)
 	},
 	write: true,
 	run(ctx, args) {
-		const imports: { index: number; source: string; english: string }[] = [];
-		const ingredients = args.ingredients.map((ing, index) => {
-			const qty = parseQtyText(ing.amount ?? '');
-			if (!qty) throw new ToolError(`can't read the amount "${ing.amount}"`);
-			if (!ing.product_id && !ing.product)
-				throw new ToolError('each ingredient needs product or product_id');
-			if (ing.source && ing.english)
-				imports.push({ index, source: ing.source, english: ing.english });
-			return {
-				item: ing.product_id ? { id: ing.product_id } : { name: ing.product! },
-				qty,
-				optional: ing.optional
-			};
-		});
+		const { ingredients, imports } = toIngredients(args.ingredients);
 		const input = parseRecipeInput({
 			name: args.name,
 			servings: args.servings ?? null,
@@ -226,12 +268,105 @@ const saveRecipeTool = tool({
 			imports
 		});
 		if (typeof input === 'string') throw new ToolError(input);
-		const id = saveRecipe(ctx.db, ctx.actor, input);
+		let id: number;
+		try {
+			id = saveRecipe(ctx.db, ctx.actor, input);
+		} catch (e) {
+			recipeError(e);
+		}
 		return {
 			recipe_id: id,
 			name: input.name,
 			ingredients: ingredients.length,
 			note: 'Saved, not planned. To put it on the menu, call add_meal with this recipe_id.'
+		};
+	}
+});
+
+const updateRecipeTool = tool({
+	name: 'update_recipe',
+	scopes: F,
+	title: 'Change a recipe',
+	description: [
+		'Change an existing recipe: only the fields you pass change. `ingredients`, when given, replaces the whole list (get_recipe first and send every line you keep); leave it out to keep the lines as they are. Pass null to clear servings, minutes or instructions.',
+		INGREDIENTS_HELP,
+		'Show the user what changes and get their OK first. Meals already planned use the new version. If the recipe was structured, its structure becomes stale (structure_status) when lines or method change: offer to structure it again. A shared recipe is updated for other families too. Not possible on a recipe another family shares (read-only).'
+	].join('\n\n'),
+	input: {
+		recipe_id: z.number().int().positive(),
+		name: z.string().min(1).max(MAX_NAME_LENGTH).optional(),
+		servings: z.number().int().min(1).max(100).nullable().optional(),
+		minutes: z.number().int().positive().max(MAX_MINUTES).nullable().optional(),
+		instructions: z.string().max(MAX_INSTRUCTIONS).nullable().optional(),
+		ingredients: z.array(ingredientLine).min(1).max(MAX_INGREDIENTS).optional()
+	},
+	write: true,
+	run(ctx, args) {
+		const current = getRecipe(ctx.db, args.recipe_id);
+		if (!current) throw new ToolError('recipe not found');
+		if (current.linkedPublicId !== null) recipeError(new MutationError(409, 'linked recipe'));
+		const kept = [
+			...current.ingredients.map((i) => ({
+				position: i.position,
+				line: { item: { id: i.itemId }, qty: i.qty, optional: i.optional }
+			})),
+			...current.components.map((c) => ({
+				position: c.position,
+				line: { recipe: { id: c.recipeId }, multiplier: c.multiplier, optional: c.optional }
+			}))
+		]
+			.sort((a, b) => a.position - b.position)
+			.map((l) => l.line);
+		const given = args.ingredients ? toIngredients(args.ingredients) : null;
+		const input = parseRecipeInput({
+			id: current.id,
+			name: args.name ?? current.name,
+			servings: args.servings === undefined ? current.servings : args.servings,
+			minutes: args.minutes === undefined ? current.minutes : args.minutes,
+			instructions: args.instructions === undefined ? current.instructions : args.instructions,
+			ingredients: given?.ingredients ?? kept,
+			imports: given?.imports ?? []
+		});
+		if (typeof input === 'string') throw new ToolError(input);
+		try {
+			saveRecipe(ctx.db, ctx.actor, input);
+		} catch (e) {
+			recipeError(e);
+		}
+		if (ctx.system) republishIfShared(ctx.system, ctx.db, ctx.actor, ctx.householdId, current.id);
+		const after = getRecipe(ctx.db, current.id)!;
+		return {
+			recipe_id: current.id,
+			name: after.name,
+			ingredients: after.ingredients.length + after.components.length,
+			structure_status: structureStatus(after),
+			note: 'Saved.'
+		};
+	}
+});
+
+const deleteRecipeTool = tool({
+	name: 'delete_recipe',
+	scopes: F,
+	title: 'Remove a recipe',
+	description:
+		'Remove a recipe from the family\'s recipes, like "Recept verwijderen" in the app: it disappears from the recipe list and suggestions, stops being shared, but meals already made keep their history and recipes that use it as a sub-recipe keep working. Only after the user clearly asked for it. On a recipe another family shares, this takes it out of this family\'s recipes (the original stays).',
+	input: { recipe_id: z.number().int().positive() },
+	write: true,
+	run(ctx, { recipe_id }) {
+		const r = getRecipe(ctx.db, recipe_id);
+		if (!r) throw new ToolError('recipe not found');
+		const users = usedIn(ctx.db, recipe_id);
+		archiveRecipe(ctx.db, ctx.actor, recipe_id);
+		if (ctx.system) unpublishRecipe(ctx.system, ctx.db, ctx.actor, ctx.householdId, recipe_id);
+		return {
+			recipe_id,
+			name: r.name,
+			removed: true,
+			still_used_in: users.length ? users.map((u) => u.name) : undefined,
+			note: users.length
+				? 'Removed from the recipe list; the recipes that use it as a sub-recipe still include it.'
+				: 'Removed.'
 		};
 	}
 });
@@ -346,5 +481,7 @@ export const recipeTools = [
 	getRecipeTool,
 	importRecipeTool,
 	saveRecipeTool,
+	updateRecipeTool,
+	deleteRecipeTool,
 	setRecipeStructureTool
 ];

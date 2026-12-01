@@ -84,7 +84,9 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `list_recipes` | r f | `listRecipes` |
 | `get_recipe` | r f | `getCookRecipe` (sub-recipes expanded with their ingredients) + `stepSections` (the method as steps, as the viewer shows it); optional `servings` scales every amount, the recipe is not changed; `history` (times made, last made, usual weekday, next planned) and the family's `note_next_time` |
 | `import_recipe` | f | `importRecipe` (pasted text) → the Bekend / Nieuw / Kies view; **does not save** |
-| `save_recipe` | f | `saveRecipe`: new recipes only (no editing, no sub-recipes); lines are a `product_id` or a name, and `source` + `english` from `import_recipe` teach aliases as in the app |
+| `save_recipe` | f | `saveRecipe`: a new recipe; lines are a `product_id`, a name, or a `sub_recipe_id` with a `multiplier`, and `source` + `english` from `import_recipe` teach aliases as in the app |
+| `update_recipe` | f | `saveRecipe` on an existing recipe: only the fields passed change (`null` clears servings, minutes or instructions); `ingredients`, when given, replaces every line, otherwise the lines stay. Refused on linked recipes; republishes a shared one; reports `structure_status` (stale after a change to lines or method) |
+| `delete_recipe` | f | `archiveRecipe` + `unpublishRecipe`, like _Recept verwijderen_: history stays, recipes using it as a sub-recipe keep working (`still_used_in`); on a linked recipe it only leaves this family's recipes |
 | `set_recipe_structure` | f | `setRecipeStructure` (M14): parts and steps referring to the recipe's lines by `ref` ("L1" from `get_recipe`), checked by `validateStructure` (`src/lib/structure.ts`); `null` removes it; refused on linked recipes. Never touches ingredients or the list |
 
 ### Idempotency

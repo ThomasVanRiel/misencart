@@ -18,6 +18,7 @@ How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 - It acts as **one family member**, chosen when you connect it; what it adds shows "Door Lies" like anything else, live on every phone.
 - It only puts on the list **what you name**. Planning a meal never adds the meal's ingredients: the meal waits on _Week_ with "nakijken", like a meal someone planned in the app, until someone in the house goes through the check screen. Only you know what's in the cupboard.
 - When a name is close to an existing product, it asks ("Tomaat of Tomaten?") instead of creating a near-duplicate.
+- With a full-access key it can also **save, change and remove recipes** ("zet de oventijd van de lasagne op 45 minuten", "verwijder de oude pannenkoekenrecepten"), after showing you what it will do. Removing works like _Recept verwijderen_ in the app: meals already made keep their history. Recipes another family shares stay read-only.
 - It can't sign in to the app, see other families, or reach anything except `/mcp` and `/api/add`.
 - It can **structure a recipe** for you (optional): "Structureer de lasagne", or the prompt _Recept structureren_ ("alle" for every recipe without an up-to-date structure). It splits the method into parts and steps, links each step to the ingredients it uses, and marks durations and waiting time. The recipe then gets _Zoals geschreven / Gestructureerd_ next to _Bereiding_, with a timeline and _Intussen_ hints. It never changes the ingredients or what goes on the list; edit the recipe and the structure is marked as outdated until you ask again.
 

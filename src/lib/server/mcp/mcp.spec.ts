@@ -12,6 +12,7 @@ import {
 	listEntries,
 	meals,
 	members,
+	recipes,
 	type ApiTokenScope
 } from '../db/schema';
 import { seed } from '../db/seed';
@@ -698,5 +699,120 @@ describe('recipe structure (M14)', () => {
 		expect((await call('set_recipe_structure', { recipe_id: 999, structure })).error).toMatch(
 			/not found/
 		);
+	});
+});
+
+describe('editing and removing recipes', () => {
+	const soup = () =>
+		call('save_recipe', {
+			name: 'Tomatensoep',
+			servings: 4,
+			instructions: 'Kook alles.',
+			ingredients: [
+				{ product: 'Tomaten', amount: '6' },
+				{ product: 'Uien', amount: '1' }
+			]
+		}) as Promise<{ recipe_id: number }>;
+
+	it('changes only the fields given, keeps the lines, and replaces them when asked', async () => {
+		const { recipe_id } = await soup();
+		published = 0;
+		const renamed = await call('update_recipe', {
+			recipe_id,
+			name: 'Tomatensoep met balletjes',
+			minutes: 40
+		});
+		expect(renamed).toMatchObject({ name: 'Tomatensoep met balletjes', ingredients: 2 });
+		expect(published).toBe(1);
+		let r = getRecipe(db, recipe_id)!;
+		expect(r).toMatchObject({ servings: 4, minutes: 40, instructions: 'Kook alles.' });
+		expect(r.ingredients.map((i) => i.name)).toEqual(['Tomaten', 'Uien']);
+
+		const balls = await call('save_recipe', {
+			name: 'Balletjes',
+			ingredients: [{ product: 'Gehakt', amount: '300 g' }]
+		});
+		await call('update_recipe', {
+			recipe_id,
+			instructions: null,
+			ingredients: [
+				{ product: 'Tomaten', amount: '8' },
+				{ sub_recipe_id: balls.recipe_id, multiplier: 0.5 }
+			]
+		});
+		r = getRecipe(db, recipe_id)!;
+		expect(r.instructions).toBeNull();
+		expect(r.ingredients.map((i) => [i.name, i.qty])).toEqual([
+			['Tomaten', [{ value: 8, unit: null }]]
+		]);
+		expect(r.components).toMatchObject([{ recipeId: balls.recipe_id, multiplier: 0.5 }]);
+	});
+
+	it('reports a structure as stale after a change', async () => {
+		const { recipe_id } = await soup();
+		await call('set_recipe_structure', {
+			recipe_id,
+			structure: {
+				parts: [
+					{
+						id: 'p',
+						name: 'Soep',
+						steps: [{ id: 's', text: 'Kook alles.', uses: [{ ref: 'L1' }] }]
+					}
+				]
+			}
+		});
+		expect((await call('update_recipe', { recipe_id, servings: 6 })).structure_status).toBe(
+			'current'
+		);
+		expect(
+			(await call('update_recipe', { recipe_id, instructions: 'Kook alles 20 min.' }))
+				.structure_status
+		).toBe('stale');
+	});
+
+	it('refuses recipes shared by another family, unknown recipes, loops and read-only keys', async () => {
+		const { recipe_id } = await soup();
+		db.update(recipes).set({ linkedPublicId: 77 }).where(eq(recipes.id, recipe_id)).run();
+		expect((await call('update_recipe', { recipe_id, name: 'X' })).error).toMatch(/read-only/);
+		expect((await call('update_recipe', { recipe_id: 999, name: 'X' })).error).toMatch(/not found/);
+		const other = await soup();
+		expect(
+			(
+				await call('update_recipe', {
+					recipe_id: other.recipe_id,
+					ingredients: [{ sub_recipe_id: other.recipe_id }]
+				})
+			).error
+		).toMatch(/loop/);
+		expect((await call('update_recipe', { recipe_id, name: 'X' }, 'read')).error).toMatch(
+			/not available/
+		);
+		expect((await call('delete_recipe', { recipe_id }, 'read')).error).toMatch(/not available/);
+	});
+
+	it('removes a recipe, says where it is still used, and keeps those working', async () => {
+		const balls = await call('save_recipe', {
+			name: 'Balletjes',
+			ingredients: [{ product: 'Gehakt', amount: '300 g' }]
+		});
+		const soupId = (
+			await call('save_recipe', {
+				name: 'Soep',
+				ingredients: [{ sub_recipe_id: balls.recipe_id }, { product: 'Tomaten', amount: '6' }]
+			})
+		).recipe_id;
+		const removed = await call('delete_recipe', { recipe_id: balls.recipe_id });
+		expect(removed).toMatchObject({ removed: true, still_used_in: ['Soep'] });
+		expect((await call('list_recipes')).recipes.map((r: { name: string }) => r.name)).toEqual([
+			'Soep'
+		]);
+		const soup = await call('get_recipe', { recipe_id: soupId });
+		expect(soup.ingredients[0]).toMatchObject({ sub_recipe: 'Balletjes' });
+		expect((await call('delete_recipe', { recipe_id: balls.recipe_id })).error).toMatch(
+			/not found/
+		);
+		const logged = db.select().from(events).where(eq(events.type, 'recipe_archived')).all();
+		expect(logged).toHaveLength(1);
 	});
 });
