@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { setStructuredDefault, structuredDefault } from '#lib/client/structured.ts';
 	import { getTheme, setTheme, type ThemePick } from '#lib/client/theme.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import {
@@ -21,7 +22,11 @@
 		['dark', t.settings.themeDark]
 	];
 	let theme = $state<ThemePick>('auto');
-	onMount(() => (theme = getTheme()));
+	let structured = $state(false);
+	onMount(() => {
+		theme = getTheme();
+		structured = structuredDefault();
+	});
 
 	function pickTheme(pick: ThemePick) {
 		theme = pick;
@@ -84,6 +89,21 @@
 					{/each}
 				</div>
 			</div>
+			<button
+				type="button"
+				class="row switch-row"
+				role="switch"
+				aria-checked={structured}
+				onclick={() => {
+					structured = !structured;
+					setStructuredDefault(structured);
+				}}
+			>
+				<span class="t">
+					{t.settings.structuredDefault}<span class="s">{t.settings.structuredDefaultHint}</span>
+				</span>
+				<span class="switch" aria-hidden="true"></span>
+			</button>
 		</div>
 	</section>
 
@@ -216,6 +236,47 @@
 		color: var(--c-ink);
 		font-weight: 600;
 		box-shadow: 0 0 0 1px var(--c-border-strong);
+	}
+
+	.switch-row {
+		width: 100%;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.switch {
+		flex: none;
+		position: relative;
+		width: 44px;
+		height: 26px;
+		margin-left: auto;
+		border-radius: 13px;
+		background: var(--c-border-strong);
+		transition: background 0.15s;
+	}
+
+	.switch::after {
+		content: '';
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: var(--c-surface);
+		transition: transform 0.15s;
+	}
+
+	.switch-row[aria-checked='true'] .switch {
+		background: var(--c-primary-fill);
+	}
+
+	.switch-row[aria-checked='true'] .switch::after {
+		transform: translateX(18px);
 	}
 
 	.go {

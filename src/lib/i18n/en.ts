@@ -200,6 +200,8 @@ export const en: Messages = {
 		themeAuto: 'Automatic',
 		themeLight: 'Light',
 		themeDark: 'Dark',
+		structuredDefault: 'Show the method structured',
+		structuredDefaultHint: 'For recipes your assistant structured',
 		family: 'Family',
 		cards: 'Loyalty cards',
 		cardsHint: 'Your card for the checkout',
@@ -640,6 +642,13 @@ export const en: Messages = {
 	cook: {
 		back: '‹ Back',
 		edit: 'Edit',
+		/** M14: the method as written or as structured by an assistant */
+		variant: 'Show method',
+		written: 'As written',
+		structured: 'Structured',
+		structureStale: 'This structure belongs to an older version of the recipe.',
+		handsOff: 'Waiting',
+		otherIngredients: 'Other',
 		start: 'Cook',
 		stop: 'Done cooking',
 		awake: 'Screen stays on',

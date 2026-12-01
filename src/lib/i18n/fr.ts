@@ -216,6 +216,8 @@ export const fr: Messages = {
 		themeAuto: 'Automatique',
 		themeLight: 'Clair',
 		themeDark: 'Sombre',
+		structuredDefault: 'Afficher la préparation structurée',
+		structuredDefaultHint: 'Pour les recettes structurées par ton assistant',
 		family: 'Famille',
 		cards: 'Cartes de fidélité',
 		cardsHint: 'Votre carte pour la caisse',
@@ -660,6 +662,13 @@ export const fr: Messages = {
 	cook: {
 		back: '‹ Retour',
 		edit: 'Modifier',
+		/** M14: the method as written or as structured by an assistant */
+		variant: 'Afficher la préparation',
+		written: 'Telle qu’écrite',
+		structured: 'Structurée',
+		structureStale: 'Cette structure correspond à une ancienne version de la recette.',
+		handsOff: 'Attente',
+		otherIngredients: 'Autres',
 		start: 'Cuisiner',
 		stop: 'Fini de cuisiner',
 		awake: 'L’écran reste allumé',

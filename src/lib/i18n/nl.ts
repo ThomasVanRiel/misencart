@@ -202,6 +202,8 @@ export const nl = {
 		themeAuto: 'Automatisch',
 		themeLight: 'Licht',
 		themeDark: 'Donker',
+		structuredDefault: 'Bereiding gestructureerd tonen',
+		structuredDefaultHint: 'Bij recepten met een structuur van je assistent',
 		family: 'Gezin',
 		cards: 'Klantenkaarten',
 		cardsHint: 'Je kaart voor aan de kassa',
@@ -645,6 +647,13 @@ export const nl = {
 	cook: {
 		back: '‹ Terug',
 		edit: 'Bewerken',
+		/** M14: the method as written or as structured by an assistant */
+		variant: 'Bereiding tonen',
+		written: 'Zoals geschreven',
+		structured: 'Gestructureerd',
+		structureStale: 'Deze structuur hoort bij een oudere versie van het recept.',
+		handsOff: 'Wachten',
+		otherIngredients: 'Overige',
 		start: 'Koken',
 		stop: 'Klaar met koken',
 		awake: 'Scherm blijft aan',

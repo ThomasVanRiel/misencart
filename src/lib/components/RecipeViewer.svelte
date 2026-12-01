@@ -25,14 +25,19 @@
 		formatClock,
 		lineQty,
 		servingsFactor,
+		findDurations,
 		stepParts,
 		stepSections,
 		type CookLine,
 		type CookRecipe
 	} from '#lib/cooking.ts';
+	import { structuredDefault } from '#lib/client/structured.ts';
 	import { qtyToText } from '#lib/format.ts';
+	import { ingredientGroups, structuredSections, type StructuredStep } from '#lib/structured.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { formatNumber } from '#lib/quantity.ts';
+
+	type Variant = 'written' | 'structured';
 
 	interface Timer {
 		id: number;
@@ -44,6 +49,8 @@
 	}
 
 	interface Saved {
+		/** M14: which method is shown; kept while this recipe is open in the tab */
+		variant?: Variant;
 		servings: number | null;
 		factor: number;
 		got: string[];
@@ -119,7 +126,21 @@
 
 	const factor = $derived(recipe.servings ? servingsFactor(recipe.servings, servings) : factorPick);
 	const sections = $derived(stepSections(recipe));
-	const stepKeys = $derived(sections.flatMap((s) => s.steps.map((_, i) => `${s.recipeId}.${i}`)));
+
+	// M14: "Zoals geschreven" or "Gestructureerd" (only when the recipe has a structure). The
+	// device setting picks the default; a stale structure opens as written.
+	const hasStructure = $derived(!!recipe.structure);
+	let variantPick = $state<Variant | null>(null);
+	let variantDefault = $state<Variant>('written');
+	const variant = $derived<Variant>(hasStructure ? (variantPick ?? variantDefault) : 'written');
+	const structured = $derived(variant === 'structured' ? structuredSections(recipe, factor) : []);
+	const groups = $derived(variant === 'structured' ? ingredientGroups(recipe) : []);
+
+	const stepKeys = $derived(
+		variant === 'structured'
+			? structured.flatMap((s) => s.steps.map((st) => st.key))
+			: sections.flatMap((s) => s.steps.map((_, i) => `${s.recipeId}.${i}`))
+	);
 	const current = $derived(stepKeys.find((k) => !done.has(k)) ?? null);
 	const finished = $derived(cooking && stepKeys.length > 0 && current === null);
 	const progress = $derived(got.size + done.size + timers.length > 0);
@@ -130,10 +151,12 @@
 	// ---------------------------------------------------------- keep progress in this tab
 
 	onMount(() => {
+		if (structuredDefault() && !recipe.structureStale) variantDefault = 'structured';
 		try {
 			const raw = sessionStorage.getItem(storageKey);
 			if (raw) {
 				const saved = JSON.parse(raw) as Saved;
+				if (saved.variant) variantPick = saved.variant;
 				servings = saved.servings ?? servings;
 				factorPick = saved.factor || 1;
 				for (const k of saved.got) got.add(k);
@@ -149,6 +172,7 @@
 
 	$effect(() => {
 		const saved: Saved = {
+			variant: variantPick ?? undefined,
 			servings,
 			factor: factorPick,
 			got: [...got],
@@ -311,86 +335,194 @@
 
 {#snippet lines(of: CookRecipe, f: number, path: string, depth: number)}
 	{#each of.lines as line, i (`${path}.${i}`)}
-		{@const key = lineKey(path, line)}
-		{#if line.kind === 'item'}
-			{@const amount = qtyToText(lineQty(line.qty, f))}
-			<li>
+		{@render lineRow(line, f, path, depth, null)}
+	{/each}
+{/snippet}
+
+{#snippet lineRow(line: CookLine, f: number, path: string, depth: number, prep: string | null)}
+	{@const key = lineKey(path, line)}
+	{#if line.kind === 'item'}
+		{@const amount = qtyToText(lineQty(line.qty, f))}
+		<li>
+			<button
+				type="button"
+				class="ing"
+				class:got={got.has(key)}
+				aria-pressed={got.has(key)}
+				onclick={() => toggle(got, key)}
+			>
+				<span class="check" aria-hidden="true"></span>
+				<span class="amt">{amount}</span>
+				<span class="nm">
+					{line.name}
+					{#if line.optional}<small>{t.recipe.optional}</small>{/if}
+					{#if prep}<small class="prep">{prep}</small>{/if}
+				</span>
+			</button>
+		</li>
+	{:else}
+		{@const open = !collapsed.has(key)}
+		<li class="sub" class:nested={depth > 0}>
+			<div class="sub-head">
 				<button
 					type="button"
-					class="ing"
-					class:got={got.has(key)}
-					aria-pressed={got.has(key)}
-					onclick={() => toggle(got, key)}
+					class="sub-toggle"
+					aria-expanded={line.recipe ? open : undefined}
+					aria-label={t.cook.showSub(line.name)}
+					disabled={!line.recipe}
+					onclick={() => toggle(collapsed, key)}
 				>
-					<span class="check" aria-hidden="true"></span>
-					<span class="amt">{amount}</span>
+					<svg
+						class="chev"
+						class:open={open && line.recipe}
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.4"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M9 6l6 6-6 6" />
+					</svg>
+					<span class="amt">{factorText(f * line.multiplier)}</span>
 					<span class="nm">
 						{line.name}
-						{#if line.optional}<small>{t.recipe.optional}</small>{/if}
+						<small>
+							{t.recipe.isRecipe}{#if line.optional}
+								· {t.recipe.optional}{/if}
+						</small>
 					</span>
 				</button>
-			</li>
-		{:else}
-			{@const open = !collapsed.has(key)}
-			<li class="sub" class:nested={depth > 0}>
-				<div class="sub-head">
-					<button
-						type="button"
-						class="sub-toggle"
-						aria-expanded={line.recipe ? open : undefined}
-						aria-label={t.cook.showSub(line.name)}
-						disabled={!line.recipe}
-						onclick={() => toggle(collapsed, key)}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
+				<a class="open-sub" href={subHref(line.id)} aria-label={t.cook.openSub(line.name)}>
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
 					>
-						<svg
-							class="chev"
-							class:open={open && line.recipe}
-							width="14"
-							height="14"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.4"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M9 6l6 6-6 6" />
-						</svg>
-						<span class="amt">{factorText(f * line.multiplier)}</span>
-						<span class="nm">
-							{line.name}
-							<small>
-								{t.recipe.isRecipe}{#if line.optional}
-									· {t.recipe.optional}{/if}
-							</small>
-						</span>
-					</button>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- pages pass resolved hrefs -->
-					<a class="open-sub" href={subHref(line.id)} aria-label={t.cook.openSub(line.name)}>
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M7 17L17 7M9 7h8v8" />
-						</svg>
-					</a>
-				</div>
-				{#if line.recipe && open}
-					<ul>
-						{@render lines(line.recipe, f * line.multiplier, key, depth + 1)}
-					</ul>
+						<path d="M7 17L17 7M9 7h8v8" />
+					</svg>
+				</a>
+			</div>
+			{#if line.recipe && open}
+				<ul>
+					{@render lines(line.recipe, f * line.multiplier, key, depth + 1)}
+				</ul>
+			{/if}
+		</li>
+	{/if}
+{/snippet}
+
+{#snippet stepRow(
+	key: string,
+	i: number,
+	name: string,
+	multi: boolean,
+	text: string,
+	st: StructuredStep | null
+)}
+	<li
+		id="step-{key}"
+		class="step"
+		class:done={done.has(key)}
+		class:current={cooking && key === current}
+	>
+		<button
+			type="button"
+			class="num"
+			aria-pressed={done.has(key)}
+			aria-label={multi ? `${name}: ${t.cook.stepDone(i + 1)}` : t.cook.stepDone(i + 1)}
+			onclick={() => toggleStep(key)}
+		>
+			<span class="dot">
+				{#if done.has(key)}
+					<svg
+						width="26"
+						height="26"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M5 12.5l4.5 4.5L19 7" />
+					</svg>
+				{:else}
+					{i + 1}
 				{/if}
-			</li>
-		{/if}
-	{/each}
+			</span>
+		</button>
+		<div class="body">
+			<p>
+				{#if st?.handsOff}<span class="wait">{t.cook.handsOff}</span>{/if}
+				{#each stepParts(text) as part, j (j)}
+					{#if 'duration' in part}
+						<button
+							type="button"
+							class="timer-chip"
+							aria-label={t.cook.startTimer(part.text)}
+							onclick={() => startTimer(t.cook.timerLabel(name, i + 1), part.duration.seconds)}
+						>
+							<svg
+								width="14"
+								height="14"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.2"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M10 2h4" />
+							</svg>{part.text}
+						</button>
+					{:else}{part.text}{/if}
+				{/each}
+			</p>
+			{#if st && (st.uses.length || (st.minutes && !findDurations(text).length))}
+				<div class="uses">
+					{#if st.minutes && !findDurations(text).length}
+						<button
+							type="button"
+							class="timer-chip"
+							aria-label={t.cook.startTimer(t.cook.minutes(st.minutes))}
+							onclick={() => startTimer(t.cook.timerLabel(name, i + 1), st.minutes! * 60)}
+						>
+							<svg
+								width="14"
+								height="14"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.2"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M10 2h4" />
+							</svg>{t.cook.minutes(st.minutes)}
+						</button>
+					{/if}
+					{#each st.uses as use, u (u)}
+						<span class="use" class:sub={use.recipe}>
+							{#if use.qty}<b>{qtyToText(use.qty)}</b>{/if}
+							{use.name}{#if use.prep}<small>{use.prep}</small>{/if}
+						</span>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	</li>
 {/snippet}
 
 <main class:cooking class:with-timers={timers.length > 0}>
@@ -486,7 +618,16 @@
 			<h2 id="ingredients-title">{t.cook.ingredients}</h2>
 			<span>{t.cook.gatherHint}</span>
 		</div>
-		{#if recipe.lines.length}
+		{#if recipe.lines.length && variant === 'structured'}
+			{#each groups as group (group.key)}
+				{#if groups.length > 1}<h3 class="group">{group.name ?? t.cook.otherIngredients}</h3>{/if}
+				<ul class="box">
+					{#each group.lines as l (l.index)}
+						{@render lineRow(l.line, factor, 'r', 0, l.prep)}
+					{/each}
+				</ul>
+			{/each}
+		{:else if recipe.lines.length}
 			<ul class="box">
 				{@render lines(recipe, factor, 'r', 0)}
 			</ul>
@@ -496,79 +637,46 @@
 	</section>
 
 	<section aria-labelledby="steps-title">
-		<h2 id="steps-title">{t.cook.steps}</h2>
-		{#each sections as section (section.recipeId)}
-			{#if sections.length > 1}<h3>{section.name}</h3>{/if}
-			<ol class="steps">
-				{#each section.steps as step, i (i)}
-					{@const key = `${section.recipeId}.${i}`}
-					<li
-						id="step-{key}"
-						class="step"
-						class:done={done.has(key)}
-						class:current={cooking && key === current}
-					>
+		<div class="head method-head">
+			<h2 id="steps-title">{t.cook.steps}</h2>
+			{#if hasStructure}
+				<div class="variant" role="radiogroup" aria-label={t.cook.variant}>
+					{#each [['written', t.cook.written], ['structured', t.cook.structured]] as const as [value, label] (value)}
 						<button
 							type="button"
-							class="num"
-							aria-pressed={done.has(key)}
-							aria-label={sections.length > 1
-								? `${section.name}: ${t.cook.stepDone(i + 1)}`
-								: t.cook.stepDone(i + 1)}
-							onclick={() => toggleStep(key)}
+							role="radio"
+							aria-checked={variant === value}
+							onclick={() => (variantPick = value)}
 						>
-							<span class="dot">
-								{#if done.has(key)}
-									<svg
-										width="26"
-										height="26"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="3"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										aria-hidden="true"
-									>
-										<path d="M5 12.5l4.5 4.5L19 7" />
-									</svg>
-								{:else}
-									{i + 1}
-								{/if}
-							</span>
+							{label}
 						</button>
-						<p>
-							{#each stepParts(step) as part, j (j)}
-								{#if 'duration' in part}
-									<button
-										type="button"
-										class="timer-chip"
-										aria-label={t.cook.startTimer(part.text)}
-										onclick={() =>
-											startTimer(t.cook.timerLabel(section.name, i + 1), part.duration.seconds)}
-									>
-										<svg
-											width="14"
-											height="14"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="2.2"
-											stroke-linecap="round"
-											aria-hidden="true"
-										>
-											<circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M10 2h4" />
-										</svg>{part.text}
-									</button>
-								{:else}{part.text}{/if}
-							{/each}
-						</p>
-					</li>
-				{/each}
-			</ol>
+					{/each}
+				</div>
+			{/if}
+		</div>
+		{#if variant === 'structured'}
+			{#if recipe.structureStale}<p class="stale">{t.cook.structureStale}</p>{/if}
+			{#each structured as section (section.key)}
+				{#if structured.length > 1}<h3>{section.name}</h3>{/if}
+				<ol class="steps">
+					{#each section.steps as st, i (st.key)}
+						{@render stepRow(st.key, i, section.name, structured.length > 1, st.text, st)}
+					{/each}
+				</ol>
+			{/each}
 		{:else}
-			{#if noSteps}<p class="empty">{noSteps}</p>{/if}
-		{/each}
+			{#each sections as section (section.recipeId)}
+				{#if sections.length > 1}<h3>{section.name}</h3>{/if}
+				<ol class="steps">
+					{#each section.steps as step, i (i)}
+						{@const key = `${section.recipeId}.${i}`}
+						{@render stepRow(key, i, section.name, sections.length > 1, step, null)}
+					{/each}
+				</ol>
+			{:else}
+				{#if noSteps}<p class="empty">{noSteps}</p>{/if}
+			{/each}
+		{/if}
 	</section>
 
 	{@render note?.({ place: 'end', finished })}
@@ -988,6 +1096,11 @@
 		border-radius: var(--radius);
 	}
 
+	.step .body {
+		flex: 1;
+		min-width: 0;
+	}
+
 	.step p {
 		margin: 0;
 		font-size: 16px;
@@ -1041,6 +1154,103 @@
 	}
 
 	/* fits inside the line (no taller than the text), so pills on adjacent lines can't touch */
+	/* M14: the method's two variants */
+	.method-head {
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.variant {
+		display: flex;
+		padding: 2px;
+		border-radius: 12px;
+		background: var(--c-ground);
+		border: 1px solid var(--c-border);
+	}
+
+	.variant button {
+		min-height: 40px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 10px;
+		background: none;
+		color: var(--c-muted-strong);
+		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.variant button[aria-checked='true'] {
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-weight: 600;
+		box-shadow: 0 0 0 1px var(--c-border-strong);
+	}
+
+	.stale {
+		margin: 0;
+		padding: 10px 12px;
+		border-radius: var(--radius);
+		background: var(--c-warn-tint);
+		color: var(--c-warn-ink);
+		font-size: 13px;
+	}
+
+	h3.group {
+		margin: 4px 0 -4px;
+		font-size: 13px;
+		color: var(--c-muted-strong);
+	}
+
+	.nm small.prep {
+		font-style: italic;
+	}
+
+	.wait {
+		display: inline-block;
+		margin-right: 6px;
+		padding: 0 6px;
+		border-radius: 6px;
+		background: var(--c-ground);
+		border: 1px dashed var(--c-border-strong);
+		color: var(--c-muted-strong);
+		font-size: 0.8em;
+		font-weight: 600;
+		vertical-align: 1px;
+	}
+
+	.uses {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 6px;
+	}
+
+	.use {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 4px;
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: var(--c-surface);
+		border: 1px solid var(--c-border);
+		font-size: 13px;
+	}
+
+	.use.sub {
+		border-style: dashed;
+	}
+
+	.use small {
+		color: var(--c-muted);
+		font-style: italic;
+	}
+
+	.uses .timer-chip {
+		font-size: 13px;
+	}
+
 	.timer-chip {
 		position: relative;
 		display: inline;

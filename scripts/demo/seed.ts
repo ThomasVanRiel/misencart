@@ -21,6 +21,7 @@ import { recompute } from '../../src/lib/server/learning/recompute';
 import { applyMutation, type Actor } from '../../src/lib/server/list/mutations';
 import { getCheckView } from '../../src/lib/server/recipes/check';
 import { saveRecipe } from '../../src/lib/server/recipes/recipes';
+import { setRecipeStructure } from '../../src/lib/server/recipes/structure';
 import { publishRecipe } from '../../src/lib/server/sharing/public';
 import { setAdminHash } from '../../src/lib/server/system/admin';
 import {
@@ -563,6 +564,9 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		})
 	);
 
+	// M14: the lasagne and its sub-recipes as an assistant would structure them
+	asOf(db, sundayBefore, () => structureDemo(db, tom, r));
+
 	// Instellingen: a loyalty card and two assistants.
 	saveCard(db, lies, { name: 'Supermarkt', code: '2710045218831', format: 'ean13' });
 	createToken(db, lies, household.id, { label: 'Claude', memberId: lies.memberId!, scope: 'full' });
@@ -648,3 +652,100 @@ async function main() {
 }
 
 await main();
+
+/** What `set_recipe_structure` would get from an assistant for the demo lasagne. */
+function structureDemo(
+	db: Db,
+	actor: Actor,
+	r: { lasagne: number; bolognese: number; bechamel: number }
+) {
+	const step = (
+		id: string,
+		text: string,
+		uses: [string, string?][],
+		minutes: number | null,
+		handsOff = false,
+		after: string[] | null = null
+	) => ({
+		id,
+		text,
+		uses: uses.map(([ref, prep]) => (prep ? { ref, prep } : { ref })),
+		minutes,
+		handsOff,
+		after
+	});
+	// Bolognese: L1 Gehakt, L2 Uien, L3 Look, L4 Passata, L5 Tomatenpuree, L6 Wortelen, L7 Olijfolie
+	setRecipeStructure(db, actor, r.bolognese, {
+		parts: [
+			{
+				id: 'saus',
+				name: 'Saus',
+				recipe: null,
+				steps: [
+					step(
+						'snijden',
+						'Snijd ui, look en wortel fijn.',
+						[
+							['L2', 'fijn gesneden'],
+							['L3', 'fijn gesneden'],
+							['L6', 'fijn gesneden']
+						],
+						8
+					),
+					step('stoven', 'Stoof ze zacht in de olijfolie.', [['L7'], ['L2'], ['L3'], ['L6']], 7),
+					step('gehakt', 'Bak het gehakt rul.', [['L1']], 6),
+					step('tomaat', 'Doe de passata en de puree erbij.', [['L4'], ['L5']], 2),
+					step('pruttelen', 'Laat een uur zacht pruttelen.', [], 60, true)
+				]
+			}
+		]
+	});
+	// Bechamel: L1 Boter, L2 Bloem, L3 Melk, L4 Nootmuskaat
+	setRecipeStructure(db, actor, r.bechamel, {
+		parts: [
+			{
+				id: 'bechamel',
+				name: 'Bechamel',
+				recipe: null,
+				steps: [
+					step(
+						'roux',
+						'Smelt de boter en roer de bloem erdoor; laat 2 min garen.',
+						[['L1'], ['L2']],
+						3
+					),
+					step('melk', 'Giet de melk er al roerend bij en laat 5 min indikken.', [['L3']], 6),
+					step('kruiden', 'Kruid met nootmuskaat.', [['L4', 'geraspt']], 1)
+				]
+			}
+		]
+	});
+	// Lasagne: L1 Bolognese, L2 Bechamel, L3 Lasagnevellen, L4 Geraspte kaas, L5 Courgette
+	setRecipeStructure(db, actor, r.lasagne, {
+		parts: [
+			{ id: 'bolognese', name: 'Bolognese', recipe: 'L1', steps: [] },
+			{ id: 'bechamel', name: 'Bechamel', recipe: 'L2', steps: [] },
+			{
+				id: 'afwerken',
+				name: 'Afwerken',
+				recipe: null,
+				steps: [
+					step('oven', 'Verwarm de oven voor op 200 °C.', [], 15, true, ['bolognese']),
+					step(
+						'lagen',
+						'Leg in een ovenschaal laagjes bolognese, lasagnevellen en bechamel; eindig met bechamel.',
+						[['L1'], ['L3'], ['L5', 'in plakjes'], ['L2']],
+						10,
+						false,
+						['bolognese', 'bechamel']
+					),
+					step('bakken', 'Strooi de kaas erover en bak tot goudbruin.', [['L4']], 40, true, [
+						'lagen',
+						'oven'
+					]),
+					step('rusten', 'Laat rusten voor je aansnijdt.', [], 10, true)
+				]
+			}
+		]
+	});
+}
