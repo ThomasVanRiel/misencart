@@ -17,7 +17,8 @@
 		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
 </script>
 
-<nav aria-label={t.nav.label}>
+<!-- data-tabbar: swiping up from here opens Toevoegen (the tabs layout) -->
+<nav aria-label={t.nav.label} data-tabbar>
 	<a
 		href={resolve('/(tabs)/week')}
 		aria-current={isCurrent(resolve('/(tabs)/week')) ? 'page' : undefined}

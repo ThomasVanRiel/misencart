@@ -118,6 +118,7 @@ Setup: [ASSISTANTS.md](ASSISTANTS.md); design and tool list: [MCP.md](MCP.md).
 - [x] More recipe icons (47: noodles/rice, broccoli, beans, cheese, sweets… plus custom pasta, sauce, tomato, potato, fries, mushroom, pepper, onion), grouped in the picker; dish words win in compounds
 - [x] Shared recipes (`/public/[id]`) use the same viewer as the family's recipes, with list/menu planning
 - [x] Recipe tiles in two masonry columns; bottom sheets close by dragging down (no pull-to-refresh behind them)
+- [x] Swipe left/right between Week, Lijst and Recepten; swipe up from the tab bar opens _Toevoegen_ (`src/lib/gestures.ts`); rows that swipe, drag handles, sideways scrolling, fields, sheets and the screen edges keep their own gestures
 
 ### M14 · Recipe structure
 Everything here is derived on screen from what's already stored (lines, sub-recipes, method), like the rest of `src/lib/cooking.ts`: pure functions, no schema change, nothing logged, nothing extra to type.

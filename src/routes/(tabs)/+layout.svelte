@@ -19,6 +19,7 @@
 	import EntrySheet from '#lib/components/EntrySheet.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
+	import { classifySwipe, swipeTarget, type Touch as SwipeTouch } from '#lib/gestures.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import { applyPending } from '#lib/optimistic.ts';
@@ -243,6 +244,60 @@
 		};
 	});
 
+	// ------------------------------------------------- swipes between tabs, up to add
+
+	const TABS = ['/(tabs)/week', '/(tabs)', '/(tabs)/recipes'] as const;
+	let swipeStart: (SwipeTouch & { tabBar: boolean }) | null = null;
+
+	/** Something under the finger that handles its own sideways moves, or text being typed. */
+	function ownsGesture(target: EventTarget | null): boolean {
+		if (!(target instanceof Element)) return true;
+		if (
+			target.closest('input, textarea, select, [contenteditable="true"], dialog, [data-no-swipe]')
+		)
+			return true;
+		for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
+			const style = getComputedStyle(el);
+			// swipeable rows (pan-y) and drag handles (none) take the horizontal move
+			if (style.touchAction !== 'auto' && style.touchAction !== 'manipulation') return true;
+			if (/(auto|scroll)/.test(style.overflowX) && el.scrollWidth > el.clientWidth) return true;
+		}
+		return false;
+	}
+
+	function touchStart(event: TouchEvent) {
+		swipeStart = null;
+		if (event.touches.length !== 1 || shopping || wide.current || page.state.sheet) return;
+		if (ownsGesture(event.target)) return;
+		const touch = event.touches[0];
+		swipeStart = {
+			x: touch.clientX,
+			y: touch.clientY,
+			at: event.timeStamp,
+			tabBar: event.target instanceof Element && !!event.target.closest('[data-tabbar]')
+		};
+	}
+
+	function touchEnd(event: TouchEvent) {
+		const start = swipeStart;
+		swipeStart = null;
+		if (!start || event.touches.length || page.state.sheet) return;
+		if (window.getSelection()?.toString()) return;
+		const touch = event.changedTouches[0];
+		const swipe = classifySwipe(
+			start,
+			{ x: touch.clientX, y: touch.clientY, at: event.timeStamp },
+			window.innerWidth,
+			start.tabBar
+		);
+		if (swipe === 'up') openAdd();
+		else if (swipe) {
+			const current = TABS.find((id) => id === page.route.id);
+			const next = current && swipeTarget(TABS, current, swipe);
+			if (next) void goto(resolve(next));
+		}
+	}
+
 	async function startShopping(listId: number) {
 		const [result] = await send({ id: newMutationId(), type: 'start_trip', listId });
 		if (result?.ok) await goto(resolve('/(tabs)/shop'));
@@ -263,7 +318,12 @@
 	});
 </script>
 
-<svelte:window onkeydown={shortcuts} />
+<svelte:window
+	onkeydown={shortcuts}
+	ontouchstart={touchStart}
+	ontouchend={touchEnd}
+	ontouchcancel={() => (swipeStart = null)}
+/>
 
 <!-- The top chrome and main share one screen-high column, so a short page doesn't scroll. -->
 <div class="page">
