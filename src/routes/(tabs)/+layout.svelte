@@ -265,23 +265,26 @@
 
 <svelte:window onkeydown={shortcuts} />
 
-{#if !shopping}
-	<Gingham />
-	<DeskHeader
-		onadd={openAdd}
-		onkeys={() => void pushState('', { sheet: 'keys' })}
-		listCount={weeklyCount}
-		weekNeedsCheck={!!view.pendingCheck}
-	/>
-{/if}
-{#if !sync.online && !shopping}
-	<p class="offline" role="status">{nl.common.offline}</p>
-{/if}
+<!-- The top chrome and main share one screen-high column, so a short page doesn't scroll. -->
+<div class="page">
+	{#if !shopping}
+		<Gingham />
+		<DeskHeader
+			onadd={openAdd}
+			onkeys={() => void pushState('', { sheet: 'keys' })}
+			listCount={weeklyCount}
+			weekNeedsCheck={!!view.pendingCheck}
+		/>
+	{/if}
+	{#if !sync.online && !shopping}
+		<p class="offline" role="status">{nl.common.offline}</p>
+	{/if}
 
-<!-- One wrapper either way: switching branches would re-mount the page during navigation. -->
-<main class:full={shopping} class:desk={page.route.id === '/(tabs)/week'}>
-	{@render children()}
-</main>
+	<!-- One wrapper either way: switching branches would re-mount the page during navigation. -->
+	<main class:full={shopping} class:desk={page.route.id === '/(tabs)/week'}>
+		{@render children()}
+	</main>
+</div>
 
 <Toast />
 {#if !shopping}
@@ -335,8 +338,15 @@
 {/if}
 
 <style>
-	main {
+	.page {
+		display: flex;
+		flex-direction: column;
 		min-height: 100dvh;
+	}
+
+	main {
+		flex: 1;
+		width: 100%;
 		max-width: 560px;
 		margin: 0 auto;
 		padding: 18px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 76px);
