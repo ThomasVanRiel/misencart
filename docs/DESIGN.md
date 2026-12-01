@@ -28,7 +28,7 @@ Grocery and pantry apps that do inventory, expiry tracking and stock levels exis
 ### The weekly routine
 
 1. **Plan** (tab *Week*). Drop recipes onto days. The app suggests meals you haven't made in a while. The menu is visible to the whole family and anyone can edit it; each meal shows who added it.
-2. **Check ingredients** (*Nakijken*). The ingredients of all new meals are merged into one list (2 onions + 2 onions = 4 onions). They're split into **"Te kopen"** (ticked) and **"Wellicht in huis"** (unticked): things you usually skip, like rice or spices. Tick only what has run out. Optional ingredients start unticked.
+2. **Check ingredients** (*Nakijken*). The ingredients of all new meals are merged into one list (2 onions + 2 onions = 4 onions). They're split into **"Te kopen"** (ticked) and **"Wellicht in huis"** (unticked): things you usually skip, like rice or spices. Tick only what has run out. Optional ingredients start unticked. "Wellicht in huis" is learned per product from these decisions, so recipes don't need to say what's in the cupboard: *optioneel* on a recipe line means the dish works without it, not "we probably have it".
 3. **The list** (*Lijst*) is always open. Recipe ingredients land there, next to whatever the family added during the week. Every line shows who added it and which meal it's for.
 4. **Shop** (*In de winkel*). Big tap targets, screen stays on, the whole list sorted in **the order you walk through your shop**. Tick as you go. Swipe left for **"Niet gekocht"** (with an optional reason: sold out, too pricey, not needed). Anything not bought stays on the list. *Klaar met winkelen* shows your loyalty cards as barcodes for the till.
 
