@@ -5,7 +5,7 @@
  */
 import { lineQty, stepSections, type CookLine, type CookRecipe } from './cooking';
 import type { Qty } from './quantity';
-import { lineRef, type RecipeStructure } from './structure';
+import { dependencies, lineRef, type RecipeStructure } from './structure';
 
 export interface StepUse {
 	name: string;
@@ -26,6 +26,8 @@ export interface StructuredStep {
 	minutes: number | null;
 	handsOff: boolean;
 	uses: StepUse[];
+	/** keys of the steps this one waits for */
+	deps: string[];
 }
 
 export interface StructuredSection {
@@ -42,36 +44,20 @@ export const usableStructure = (r: CookRecipe, allowStale = true): RecipeStructu
 
 /**
  * Sections in reading order. Parts as the structure lists them; a sub-recipe part becomes that
- * sub-recipe's own sections (structured when it has a structure, else written steps).
+ * sub-recipe's own sections (structured when it has a structure, else written steps). Every
+ * step carries the keys of the steps it waits for (`deps`), across parts and sub-recipes.
  */
 export function structuredSections(root: CookRecipe, factor: number): StructuredSection[] {
 	const out: StructuredSection[] = [];
 	const seen = new Set<number>();
 
-	const walk = (recipe: CookRecipe, f: number, label: string | null) => {
-		if (seen.has(recipe.id)) return;
+	/** Adds a recipe's sections; returns the keys of its last steps (what a parent waits for). */
+	const walk = (recipe: CookRecipe, f: number, label: string | null): string[] => {
+		if (seen.has(recipe.id)) return [];
 		seen.add(recipe.id);
 		const structure = usableStructure(recipe);
-		if (!structure) {
-			for (const s of stepSections(recipe)) {
-				if (seen.has(s.recipeId) && s.recipeId !== recipe.id) continue;
-				out.push({
-					key: `w${s.recipeId}`,
-					name: s.name,
-					written: true,
-					steps: s.steps.map((text, i) => ({
-						key: `${s.recipeId}.${i}`,
-						id: null,
-						text,
-						minutes: null,
-						handsOff: false,
-						uses: []
-					}))
-				});
-				seen.add(s.recipeId);
-			}
-			return;
-		}
+		if (!structure) return writtenSections(recipe);
+
 		const lines = new Map(recipe.lines.map((l, i) => [lineRef(i), l]));
 		const mentioned = new Set<string>();
 		const use = (ref: string, prep: string | undefined): StepUse | null => {
@@ -87,33 +73,79 @@ export function structuredSections(root: CookRecipe, factor: number): Structured
 				recipe: line.kind === 'recipe'
 			};
 		};
+		const key = (id: string) => `${recipe.id}:${id}`;
+		/** sub-recipe part id → that sub-recipe's last steps */
+		const subEnds = new Map<string, string[]>();
+		const own: StructuredStep[] = [];
 		const several = structure.parts.length > 1;
 		for (const part of structure.parts) {
 			if (part.recipe) {
 				const line = lines.get(part.recipe);
-				if (line?.kind === 'recipe' && line.recipe)
-					walk(line.recipe, f * line.multiplier, line.recipe.name);
+				subEnds.set(
+					part.id,
+					line?.kind === 'recipe' && line.recipe
+						? walk(line.recipe, f * line.multiplier, line.recipe.name)
+						: []
+				);
 				continue;
 			}
+			const steps = part.steps.map((st) => ({
+				key: key(st.id),
+				id: st.id,
+				text: st.text,
+				minutes: st.minutes,
+				handsOff: st.handsOff,
+				uses: st.uses.map((u) => use(u.ref, u.prep)).filter((u): u is StepUse => !!u),
+				deps: []
+			}));
+			own.push(...steps);
 			out.push({
 				key: `${recipe.id}:${part.id}`,
 				name: label && several ? `${label} · ${part.name}` : (label ?? part.name),
 				written: false,
-				steps: part.steps.map((s) => ({
-					key: `${recipe.id}:${s.id}`,
-					id: s.id,
-					text: s.text,
-					minutes: s.minutes,
-					handsOff: s.handsOff,
-					uses: s.uses.map((u) => use(u.ref, u.prep)).filter((u): u is StepUse => !!u)
-				}))
+				steps
 			});
 		}
 		// sub-recipes the structure didn't give a part of their own: their method still counts
+		const loose: string[] = [];
 		for (const line of recipe.lines) {
 			if (line.kind === 'recipe' && line.recipe && !seen.has(line.id))
-				walk(line.recipe, f * line.multiplier, line.recipe.name);
+				loose.push(...walk(line.recipe, f * line.multiplier, line.recipe.name));
 		}
+
+		const graph = dependencies(structure.parts);
+		const resolve = (id: string) => subEnds.get(id) ?? [key(id)];
+		const waitedOn = new Set<string>();
+		for (const step of own) {
+			step.deps = (graph.get(step.id!) ?? []).flatMap(resolve);
+			for (const d of step.deps) waitedOn.add(d);
+		}
+		const candidates = [...own.map((st) => st.key), ...[...subEnds.values()].flat(), ...loose];
+		return candidates.filter((k) => !waitedOn.has(k));
+	};
+
+	/** A recipe without a structure: its written method, sub-recipes first, each in order. */
+	const writtenSections = (recipe: CookRecipe): string[] => {
+		const ends: string[] = [];
+		for (const sec of stepSections(recipe)) {
+			if (seen.has(sec.recipeId) && sec.recipeId !== recipe.id) continue;
+			seen.add(sec.recipeId);
+			const ownSection = sec.recipeId === recipe.id;
+			const steps = sec.steps.map((text, i) => ({
+				key: `${sec.recipeId}.${i}`,
+				id: null,
+				text,
+				minutes: null,
+				handsOff: false,
+				uses: [],
+				// in order; the recipe's own method waits for its sub-recipes
+				deps: i > 0 ? [`${sec.recipeId}.${i - 1}`] : ownSection ? [...ends] : []
+			}));
+			out.push({ key: `w${sec.recipeId}`, name: sec.name, written: true, steps });
+			if (ownSection) ends.length = 0;
+			if (steps.length) ends.push(steps[steps.length - 1].key);
+		}
+		return ends;
 	};
 
 	walk(root, factor, null);

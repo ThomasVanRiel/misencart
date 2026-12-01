@@ -32,6 +32,8 @@
 		type CookRecipe
 	} from '#lib/cooking.ts';
 	import { structuredDefault } from '#lib/client/structured.ts';
+	import Timeline from '#lib/components/Timeline.svelte';
+	import { meanwhile, schedule } from '#lib/schedule.ts';
 	import { qtyToText } from '#lib/format.ts';
 	import { ingredientGroups, structuredSections, type StructuredStep } from '#lib/structured.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -135,6 +137,19 @@
 	const variant = $derived<Variant>(hasStructure ? (variantPick ?? variantDefault) : 'written');
 	const structured = $derived(variant === 'structured' ? structuredSections(recipe, factor) : []);
 	const groups = $derived(variant === 'structured' ? ingredientGroups(recipe) : []);
+	/** one cook's plan: the estimate, the timeline and "Intussen" */
+	const plan = $derived(variant === 'structured' ? schedule(structured) : null);
+	const showTimeline = $derived(
+		!!plan?.total &&
+			(structured.length > 1 || structured.some((s) => s.steps.some((st) => st.handsOff)))
+	);
+
+	function goToStep(key: string) {
+		document.getElementById(`step-${key}`)?.scrollIntoView({
+			block: 'center',
+			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+		});
+	}
 
 	const stepKeys = $derived(
 		variant === 'structured'
@@ -521,6 +536,20 @@
 					{/each}
 				</div>
 			{/if}
+			{#if st && plan && !done.has(key)}
+				{@const other = meanwhile(structured, plan, key, done)}
+				{#if other}
+					<button
+						type="button"
+						class="meanwhile"
+						aria-label={t.cook.meanwhileGo(other.section)}
+						onclick={() => goToStep(other.key)}
+					>
+						<b>{t.cook.meanwhile}</b>
+						<span>{other.section}: {other.step.text}</span>
+					</button>
+				{/if}
+			{/if}
 		</div>
 	</li>
 {/snippet}
@@ -543,7 +572,8 @@
 			{@render icon?.()}
 		</div>
 		<p class="meta">
-			{#if recipe.minutes}<span>{t.cook.minutes(recipe.minutes)}</span>{/if}
+			{#if recipe.minutes}<span>{t.cook.minutes(recipe.minutes)}</span>
+			{:else if plan?.total}<span>{t.cook.estimate(t.cook.minutes(plan.total))}</span>{/if}
 			{#each meta as bit (bit)}<span>{bit}</span>{/each}
 			{#if cooking && awake}<span class="awake">{t.cook.awake}</span>{/if}
 		</p>
@@ -656,6 +686,7 @@
 		</div>
 		{#if variant === 'structured'}
 			{#if recipe.structureStale}<p class="stale">{t.cook.structureStale}</p>{/if}
+			{#if plan && showTimeline}<Timeline sections={structured} {plan} />{/if}
 			{#each structured as section (section.key)}
 				{#if structured.length > 1}<h3>{section.name}</h3>{/if}
 				<ol class="steps">
@@ -1245,6 +1276,31 @@
 	.use small {
 		color: var(--c-muted);
 		font-style: italic;
+	}
+
+	.meanwhile {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		width: 100%;
+		min-height: var(--touch);
+		margin-top: 8px;
+		padding: 8px 12px;
+		border: 1px solid var(--c-primary-border);
+		border-radius: var(--radius);
+		background: var(--c-primary-tint);
+		color: var(--c-ink);
+		font-size: 14px;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.meanwhile b {
+		font-size: 12px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--c-primary-dark);
 	}
 
 	.uses .timer-chip {
