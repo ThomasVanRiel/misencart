@@ -1,7 +1,7 @@
 /* Design tokens from docs/SCREENS.md */
-/* Light is the default; Charcoal (dark) follows the device setting, see the block below. */
+/* Light is the default; Charcoal (dark) is the block below. */
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
 	--font-heading: 'Gloock', Georgia, serif;
 	--font-body: 'Inter', system-ui, sans-serif;
 
@@ -57,47 +57,51 @@
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Charcoal: warm neutral greys; green text gets lighter, green fills stay put. */
-@media (prefers-color-scheme: dark) {
-	:root {
-		--c-ground: #161514;
-		--c-surface: #211f1d;
-		--c-ink: #ece9e6;
-		--c-muted: #a5a09b;
-		--c-muted-strong: #c2bdb8;
-		--c-border: #2e2b28;
-		--c-border-strong: #3b3733;
-		--c-control: #77716b;
-		--c-handle: #4a4540;
-		--c-scrim: rgb(0 0 0 / 0.66);
-		--c-track: #3b3733;
+/*
+ * Charcoal: warm neutral greys; green text gets lighter, green fills stay put.
+ * data-theme is set before first paint (app.html): the device's pick in Instellingen, else the
+ * system setting.
+ */
+:root[data-theme='dark'] {
+	color-scheme: dark;
 
-		--c-primary: #7ccf9c;
-		--c-primary-dark: #9fdcb6;
-		--c-primary-tint: #1f2a22;
-		--c-primary-tint-strong: #263429;
-		--c-primary-border: #2f4436;
-		--c-primary-fill: #2f7d4f;
-		--c-primary-fill-hover: #358a58;
+	--c-ground: #161514;
+	--c-surface: #211f1d;
+	--c-ink: #ece9e6;
+	--c-muted: #a5a09b;
+	--c-muted-strong: #c2bdb8;
+	--c-border: #2e2b28;
+	--c-border-strong: #3b3733;
+	--c-control: #77716b;
+	--c-handle: #4a4540;
+	--c-scrim: rgb(0 0 0 / 0.66);
+	--c-track: #3b3733;
 
-		--c-warn: #f2a878;
-		--c-warn-fill: #a64a1a;
-		--c-warn-tint: #2c201a;
-		--c-warn-soft: #262019;
-		--c-warn-border: #5a3b28;
-		--c-warn-dot: #e07a3c;
-		--c-warn-ink: #e0bfa3;
+	--c-primary: #7ccf9c;
+	--c-primary-dark: #9fdcb6;
+	--c-primary-tint: #1f2a22;
+	--c-primary-tint-strong: #263429;
+	--c-primary-border: #2f4436;
+	--c-primary-fill: #2f7d4f;
+	--c-primary-fill-hover: #358a58;
 
-		--c-info: #a9bff0;
-		--c-info-tint: #232a3a;
+	--c-warn: #f2a878;
+	--c-warn-fill: #a64a1a;
+	--c-warn-tint: #2c201a;
+	--c-warn-soft: #262019;
+	--c-warn-border: #5a3b28;
+	--c-warn-dot: #e07a3c;
+	--c-warn-ink: #e0bfa3;
 
-		--c-inverse: #ece9e6;
-		--c-on-inverse: #161514;
-		--c-on-inverse-accent: #21603b;
+	--c-info: #a9bff0;
+	--c-info-tint: #232a3a;
 
-		--c-gingham: #1f2a22;
-		--c-gingham-check: rgb(124 207 156 / 0.14);
-	}
+	--c-inverse: #ece9e6;
+	--c-on-inverse: #161514;
+	--c-on-inverse-accent: #21603b;
+
+	--c-gingham: #1f2a22;
+	--c-gingham-check: rgb(124 207 156 / 0.14);
 }
 
 *,

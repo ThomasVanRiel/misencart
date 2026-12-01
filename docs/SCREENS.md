@@ -6,7 +6,7 @@ What each screen does, as built. UI copy is Dutch; screenshots are in [`screensh
 
 - Fonts: **Gloock** for page titles (h1), **Inter** 400/500/600 for everything else, section headings included.
 - Colours: ground `#F6F7F5`, surface `#FFFFFF`, ink `#1B1F1D`, muted text `#5E6662`, borders `#E6E9E6` / `#D5DAD6`, primary green `#2F7D4F` (dark `#21603B`, tint `#EEF5F0`), warning orange `#9A4414` (tint `#FBEFE6`, border `#EBCDB8`). Components use the tokens in `src/app.css` only.
-- Dark mode ("Charcoal") follows the device: ground `#161514`, surface `#211F1D`, ink `#ECE9E6`, muted `#A5A09B`; green text turns lighter (`#7CCF9C`), green buttons keep `#2F7D4F` with white text.
+- Dark mode ("Charcoal") follows the device unless _Weergave_ in Instellingen says _Licht_ or _Donker_ (per device): ground `#161514`, surface `#211F1D`, ink `#ECE9E6`, muted `#A5A09B`; green text turns lighter (`#7CCF9C`), green buttons keep `#2F7D4F` with white text.
 - A slim gingham band (green checks, scalloped hem) runs along the top of Week, Lijst and Recepten; not in shop mode or on pushed pages.
 - Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
 - Icons: simple stroke SVGs. Recipes and meals get a food icon from [Lucide](https://lucide.dev) (ISC) over a soft colour dot, set slightly off-centre; the icon comes from the name (Dutch keywords, `src/lib/recipe-icons.ts`) unless the family picked one. No emoji.
@@ -199,7 +199,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 ## Instellingen
 
-- "Dit toestel · Je bent Lies · Wijzigen", the family's name.
+- "Dit toestel · Je bent Lies · Wijzigen" and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); the family's name.
 - Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
 - "Afmelden op dit toestel".
 

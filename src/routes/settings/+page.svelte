@@ -1,10 +1,25 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { getTheme, setTheme, type ThemePick } from '#lib/client/theme.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import { nl } from '#lib/i18n/nl.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const themes: [ThemePick, string][] = [
+		['auto', nl.settings.themeAuto],
+		['light', nl.settings.themeLight],
+		['dark', nl.settings.themeDark]
+	];
+	let theme = $state<ThemePick>('auto');
+	onMount(() => (theme = getTheme()));
+
+	function pickTheme(pick: ThemePick) {
+		theme = pick;
+		setTheme(pick);
+	}
 </script>
 
 <svelte:head><title>{nl.settings.title}</title></svelte:head>
@@ -15,10 +30,27 @@
 
 	<section>
 		<h2>{nl.settings.device}</h2>
-		<a class="row" href={resolve('/who')}>
-			<span class="t">{nl.settings.youAre(data.me ?? '')}</span>
-			<span class="go">{nl.settings.change} ›</span>
-		</a>
+		<div class="box">
+			<a class="row" href={resolve('/who')}>
+				<span class="t">{nl.settings.youAre(data.me ?? '')}</span>
+				<span class="go">{nl.settings.change} ›</span>
+			</a>
+			<div class="row static theme">
+				<span class="t" id="theme-label">{nl.settings.theme}</span>
+				<div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+					{#each themes as [value, label] (value)}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={theme === value}
+							onclick={() => pickTheme(value)}
+						>
+							{label}
+						</button>
+					{/each}
+				</div>
+			</div>
+		</div>
 	</section>
 
 	<section>
@@ -79,8 +111,7 @@
 		letter-spacing: 0.05em;
 	}
 
-	.box,
-	section > .row {
+	.box {
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
 		border-radius: var(--radius-lg);
@@ -117,6 +148,40 @@
 	.s {
 		font-size: 12px;
 		color: var(--c-muted);
+	}
+
+	/* on a narrow phone the choice wraps under its label */
+	.row.theme {
+		flex-wrap: wrap;
+		row-gap: 4px;
+	}
+
+	.segmented {
+		display: flex;
+		margin-left: auto;
+		padding: 2px;
+		border-radius: 12px;
+		background: var(--c-ground);
+		border: 1px solid var(--c-border);
+	}
+
+	.segmented button {
+		min-height: 40px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 10px;
+		background: none;
+		color: var(--c-muted-strong);
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.segmented button[aria-checked='true'] {
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-weight: 600;
+		box-shadow: 0 0 0 1px var(--c-border-strong);
 	}
 
 	.go {
