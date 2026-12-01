@@ -4,7 +4,10 @@
  * A quantity is a list of parts so different units can coexist ("600 g + 1 pak").
  * An empty list means "unspecified": someone needs it, no amount given.
  * A part with `unit: null` is a plain count (also used for "st"/stuks).
+ * Units are stored as these codes; on screen they are in the device's language (`unitLabel`), and
+ * the parsers read the words of every language (src/lib/i18n/words/).
  */
+import { t } from './i18n/index.ts';
 
 export const UNITS = [
 	'g',
@@ -72,19 +75,36 @@ export function isUnspecified(qty: Qty): boolean {
 	return qty.length === 0;
 }
 
-const numberFormat = new Intl.NumberFormat('nl-BE', { maximumFractionDigits: 2 });
+const numberFormats = new Map<string, Intl.NumberFormat>();
 
+/**
+ * "1,5" or "1.5" by the device's language. No thousands separator: amounts are edited as text
+ * and read back, and "1.000 g" would read as one gram.
+ */
 export function formatNumber(n: number): string {
-	return numberFormat.format(n);
+	let format = numberFormats.get(t.intl);
+	if (!format) {
+		format = new Intl.NumberFormat(t.intl, { maximumFractionDigits: 2, useGrouping: false });
+		numberFormats.set(t.intl, format);
+	}
+	return format.format(n);
+}
+
+/** "el" / "tbsp" / "c. à s.", "pak" / "packs" / "paquets" */
+export function unitLabel(unit: Unit, value: number): string {
+	const [one, more] = t.units[unit];
+	return value > 1 ? more : one;
+}
+
+/** "600 g", "2 cans"; a plain count is just the number. */
+export function formatPart(part: QtyPart): string {
+	const n = formatNumber(part.value);
+	return part.unit === null ? n : `${n} ${unitLabel(part.unit, part.value)}`;
 }
 
 /** "×4", "600 g", "600 g + 1 pak"; empty string when unspecified. */
 export function formatQty(qty: Qty): string {
-	return qty
-		.map((p) =>
-			p.unit === null ? `×${formatNumber(p.value)}` : `${formatNumber(p.value)} ${p.unit}`
-		)
-		.join(' + ');
+	return qty.map((p) => (p.unit === null ? `×${formatPart(p)}` : formatPart(p))).join(' + ');
 }
 
 /** Runtime validation for quantities coming from clients or JSON columns. */

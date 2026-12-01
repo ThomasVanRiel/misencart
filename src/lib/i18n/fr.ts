@@ -26,6 +26,24 @@ export const fr: Messages = {
 		failed: 'Cela n’a pas fonctionné. Réessayez.'
 	},
 
+	/** number formatting (Intl) */
+	intl: 'fr-BE',
+
+	/** how a unit looks on screen: [one, more]. Must be among its words in words/fr.ts. */
+	units: {
+		g: ['g', 'g'],
+		kg: ['kg', 'kg'],
+		ml: ['ml', 'ml'],
+		l: ['l', 'l'],
+		el: ['c. à s.', 'c. à s.'],
+		tl: ['c. à c.', 'c. à c.'],
+		bosje: ['botte', 'bottes'],
+		blik: ['boîte', 'boîtes'],
+		pot: ['pot', 'pots'],
+		pak: ['paquet', 'paquets'],
+		zak: ['sachet', 'sachets']
+	},
+
 	dates: {
 		dayShort: ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'],
 		dayLong: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],

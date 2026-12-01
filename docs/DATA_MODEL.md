@@ -43,7 +43,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
 | `recipe_components` | id, recipe_id, component_id, multiplier, optional, position | Sub-recipes. `position` shares the numbering with `recipe_ingredients`. No loops, at most 5 levels deep. |
 
-Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `blik`, `pot`, `pak`, `zak`, or `null` for a count of pieces (`src/lib/quantity.ts`). Imperial units are converted at import (cup → g/ml using a small table per ingredient type).
+Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `blik`, `pot`, `pak`, `zak`, or `null` for a count of pieces (`src/lib/quantity.ts`). These codes are what is stored; they never change with the language. On screen a unit is shown in the device's language (`units` in `src/lib/i18n/{nl,en,fr}.ts`: `el` is "tbsp" or "c. à s."). The parsers (add sheet, recipe import, step timers) read the words of every language at once (`src/lib/i18n/words/`), so nothing needs configuring per server: "2 blikjes", "2 cans" and "2 boîtes" are all `{value: 2, unit: 'blik'}`. A word must mean the same in every language that has it (`words.spec.ts`), and every on-screen label must be one of its unit's words, so an amount shown can be edited and read back. Imperial units are converted at import (cup → g/ml using a small table per ingredient type).
 
 ### Lists
 

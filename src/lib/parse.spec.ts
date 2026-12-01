@@ -27,6 +27,25 @@ describe('parseLine', () => {
 		expect(parseLine(input)).toEqual({ name, qty });
 	});
 
+	it.each([
+		['2 cans of chickpeas', 'chickpeas', [{ value: 2, unit: 'blik' }]],
+		['1 tbsp honey', 'honey', [{ value: 1, unit: 'el' }]],
+		['3 bags crisps', 'crisps', [{ value: 3, unit: 'zak' }]],
+		['2 boîtes de tomates', 'tomates', [{ value: 2, unit: 'blik' }]],
+		["1 boîte d'ananas", 'ananas', [{ value: 1, unit: 'blik' }]],
+		['1 boîte d’ananas', 'ananas', [{ value: 1, unit: 'blik' }]],
+		['2 c. à s. sucre', 'sucre', [{ value: 2, unit: 'el' }]],
+		['1 paquet de beurre', 'beurre', [{ value: 1, unit: 'pak' }]],
+		['lait 2 l', 'lait', [{ value: 2, unit: 'l' }]],
+		['4 pièces poivron', 'poivron', [{ value: 4, unit: null }]]
+	])('English and French: %s', (input, name, qty) => {
+		expect(parseLine(input)).toEqual({ name, qty });
+	});
+
+	it('keeps "de" in a name without a unit', () => {
+		expect(parseLine('2 de tomaten')?.name).toBe('de tomaten');
+	});
+
 	it('does not read a unit out of a word ("2 gehakt" is 2 × gehakt)', () => {
 		expect(parseLine('2 gehakt')).toEqual({ name: 'gehakt', qty: [{ value: 2, unit: null }] });
 	});

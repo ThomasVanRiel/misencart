@@ -32,6 +32,25 @@ describe('parseIngredient', () => {
 		expect(p(line)).toMatchObject({ name, qty, approximate });
 	});
 
+	it.each([
+		['2 oignons, émincés', 'oignons', [{ value: 2, unit: null }], false],
+		['400 g de farine', 'farine', [{ value: 400, unit: 'g' }], false],
+		['2 c. à s. de sucre', 'sucre', [{ value: 2, unit: 'el' }], false],
+		['1 boîte de tomates concassées', 'tomates concassées', [{ value: 1, unit: 'blik' }], false],
+		['20 cl de crème', 'crème', [{ value: 200, unit: 'ml' }], false],
+		['une pincée de sel', 'sel', [], false],
+		['une botte de persil', 'persil', [{ value: 1, unit: 'bosje' }], false],
+		['3 gousses d’ail', 'ail', [{ value: 3, unit: null }], false],
+		['deux œufs', 'œufs', [{ value: 2, unit: null }], false],
+		['2 à 3 carottes', 'carottes', [{ value: 3, unit: null }], false],
+		['500 g gehakt', 'gehakt', [{ value: 500, unit: 'g' }], false],
+		['2 eetlepels olijfolie', 'olijfolie', [{ value: 2, unit: 'el' }], false],
+		['een snuifje zout', 'zout', [], false],
+		['2 teentjes look, geperst', 'look', [{ value: 2, unit: null }], false]
+	])('French and Dutch: %s', (line, name, qty, approximate) => {
+		expect(p(line)).toMatchObject({ name, qty, approximate });
+	});
+
 	it('flags optional ingredients', () => {
 		expect(p('fresh chilli, to serve (optional)')).toMatchObject({
 			name: 'chilli',
@@ -83,6 +102,15 @@ Method
 			'400ml can coconut milk'
 		]);
 		expect(r.instructions).toBe('1. Fry the onions.\n2. Add the chicken.');
+	});
+
+	it('reads French headers', () => {
+		const r = splitRecipe(
+			'Quiche\n\nIngrédients :\n- 3 œufs\n- 20 cl de crème\n\nPréparation\nBattre les œufs.'
+		);
+		expect(r.name).toBe('Quiche');
+		expect(r.ingredientLines).toEqual(['3 œufs', '20 cl de crème']);
+		expect(r.instructions).toBe('Battre les œufs.');
 	});
 
 	it('guesses without headers', () => {

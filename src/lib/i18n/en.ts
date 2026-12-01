@@ -25,6 +25,24 @@ export const en: Messages = {
 		failed: "That didn't work. Please try again."
 	},
 
+	/** number formatting (Intl) */
+	intl: 'en-GB',
+
+	/** how a unit looks on screen: [one, more]. Must be among its words in words/en.ts. */
+	units: {
+		g: ['g', 'g'],
+		kg: ['kg', 'kg'],
+		ml: ['ml', 'ml'],
+		l: ['l', 'l'],
+		el: ['tbsp', 'tbsp'],
+		tl: ['tsp', 'tsp'],
+		bosje: ['bunch', 'bunches'],
+		blik: ['can', 'cans'],
+		pot: ['jar', 'jars'],
+		pak: ['pack', 'packs'],
+		zak: ['bag', 'bags']
+	},
+
 	dates: {
 		dayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 		dayLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],

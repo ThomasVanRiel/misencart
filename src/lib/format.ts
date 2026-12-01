@@ -1,5 +1,5 @@
 import { t } from './i18n/index.ts';
-import { formatNumber, type Qty } from './quantity';
+import { formatPart, type Qty } from './quantity';
 
 const DAY = 86_400_000;
 
@@ -17,9 +17,7 @@ export function relativeTime(iso: string, now = new Date()): string {
 
 /** Quantity as editable text: "2", "600 g + 1 pak". */
 export function qtyToText(qty: Qty): string {
-	return qty
-		.map((p) => (p.unit ? `${formatNumber(p.value)} ${p.unit}` : formatNumber(p.value)))
-		.join(' + ');
+	return qty.map(formatPart).join(' + ');
 }
 
 /** Split a name into highlighted and plain segments. */

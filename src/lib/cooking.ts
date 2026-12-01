@@ -3,6 +3,7 @@
  * into steps, durations in a step ("20 min laten sudderen") turned into timers, and amounts
  * scaled to the servings on screen. Pure functions; nothing here is stored.
  */
+import { ALL_WORDS, alternation, NOT_LETTER_AFTER, type Words } from './i18n/words/index.ts';
 import { scaleQty, type Qty } from './quantity';
 
 /** A recipe as the viewer shows it: sub-recipes carry their own lines, recursively. */
@@ -144,26 +145,6 @@ export interface Duration {
 
 /** "1 1/2", "1/2", "1,5", "1½", "½" */
 const NUM = String.raw`((?:\d+\s+)?\d+\s?\/\s?\d+|\d+(?:[.,]\d+)?(?:\s?½)?|½)`;
-const RANGE_SEP = String.raw`\s*(?:-|–|—|à|tot|to|or|of)\s*`;
-const MINUTES = String.raw`minuutjes?|minuten|minuut|minutes?|mins?`;
-const UNIT = String.raw`(secondjes?|seconden|seconde|seconds?|secs?|sec|${MINUTES}|uurtjes?|uren|uur|hours?|hrs?|u|h)`;
-const NOT_LETTER = String.raw`(?![\p{L}])`;
-const NUMERIC = new RegExp(
-	String.raw`(?<![\p{L}\d.,/])${NUM}(?:${RANGE_SEP}${NUM})?\s*${UNIT}` +
-		// "1u30" / "1h30", or "1 uur en 15 minuten", "1 u 30 min"
-		String.raw`(?:(?<=[uh])(\d{2})(?![\p{L}\d])|${NOT_LETTER}(?:\s*(?:en\s+|and\s+)?(\d{1,2})\s*(?:${MINUTES})${NOT_LETTER})?)`,
-	'giu'
-);
-const WORDS: [RegExp, number][] = [
-	[/anderhalf uur/iu, 90 * 60],
-	[/(?:een )?half(?:\s?uur| an hour)/iu, 30 * 60],
-	[/(?:een )?kwartier|(?:a )?quarter of an hour/iu, 15 * 60],
-	[/(?:een|één) uur|an hour|one hour/iu, 60 * 60]
-];
-const WORDS_ANY = new RegExp(
-	String.raw`(?<![\p{L}])(?:${WORDS.map(([re]) => re.source).join('|')})${NOT_LETTER}`,
-	'giu'
-);
 
 function toNumber(text: string): number {
 	const fraction = /^(?:(\d+)\s+)?(\d+)\s?\/\s?(\d+)$/.exec(text.trim());
@@ -176,35 +157,66 @@ function toNumber(text: string): number {
 	return (digits ? Number(digits) : 0) + half;
 }
 
-function unitSeconds(unit: string): number {
-	const u = unit.toLowerCase();
-	if (u.startsWith('s')) return 1;
-	if (u.startsWith('m')) return 60;
-	return 3600;
+const normal = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').replace(/’/g, "'");
+
+/**
+ * Finds durations in a step with the given words (seconds, minutes, hours, "een kwartier").
+ * `findDurations` below reads every language.
+ */
+export function makeDurationFinder(words: Words): (step: string) => Duration[] {
+	const { seconds, minutes, hours, phrases } = words.durations;
+	const unitSeconds = new Map<string, number>([
+		...seconds.map((w) => [w, 1] as const),
+		...minutes.map((w) => [w, 60] as const),
+		...hours.map((w) => [w, 3600] as const)
+	]);
+	const phraseSeconds = new Map(phrases.map(([w, n]) => [normal(w), n]));
+	// hour words of one letter ("u", "h") may be followed by minutes without a space: "1u30"
+	const compactHours = hours.filter((w) => w.length === 1).join('');
+
+	const RANGE_SEP = String.raw`\s*(?:-|–|—|(?:${alternation(words.rangeWords)})${NOT_LETTER_AFTER})\s*`;
+	const MINUTES = alternation(minutes);
+	const UNIT = `(${alternation([...unitSeconds.keys()])})`;
+	const COMPACT = compactHours
+		? String.raw`(?<=[${compactHours}])(\d{2})(?![\p{L}\d])|`
+		: String.raw`(?!)()|`;
+	const NUMERIC = new RegExp(
+		String.raw`(?<![\p{L}\d.,/])${NUM}(?:${RANGE_SEP}${NUM})?\s*${UNIT}` +
+			// "1u30" / "1h30", or "1 uur en 15 minuten", "1 u 30 min"
+			String.raw`(?:${COMPACT}${NOT_LETTER_AFTER}(?:\s*(?:(?:${alternation(words.and)})\s+)?(\d{1,2})\s*(?:${MINUTES})${NOT_LETTER_AFTER})?)`,
+		'giu'
+	);
+	const PHRASES = new RegExp(
+		String.raw`(?<![\p{L}])(?:${alternation(phrases.map(([w]) => w))})${NOT_LETTER_AFTER}`,
+		'giu'
+	);
+
+	return (step) => {
+		const found: Duration[] = [];
+		for (const m of step.matchAll(NUMERIC)) {
+			const [text, from, , unit, compactMin, extraMin] = m;
+			let total = toNumber(from) * (unitSeconds.get(unit.toLowerCase()) ?? 0);
+			if (extraMin ?? compactMin) total += Number(extraMin ?? compactMin) * 60;
+			if (total > 0 && total <= 86_400)
+				found.push({
+					start: m.index,
+					end: m.index + text.length,
+					text,
+					seconds: Math.round(total)
+				});
+		}
+		for (const m of step.matchAll(PHRASES)) {
+			const total = phraseSeconds.get(normal(m[0]));
+			if (total)
+				found.push({ start: m.index, end: m.index + m[0].length, text: m[0], seconds: total });
+		}
+		found.sort((a, b) => a.start - b.start || b.end - a.end);
+		return found.filter((d, i) => !found.slice(0, i).some((e) => d.start < e.end));
+	};
 }
 
 /** Durations in a step, in order, without overlaps. Longer than a day is not a timer. */
-export function findDurations(step: string): Duration[] {
-	const found: Duration[] = [];
-	for (const m of step.matchAll(NUMERIC)) {
-		const [text, from, , unit, compactMin, extraMin] = m;
-		let seconds = toNumber(from) * unitSeconds(unit);
-		if (extraMin ?? compactMin) seconds += Number(extraMin ?? compactMin) * 60;
-		if (seconds > 0 && seconds <= 86_400)
-			found.push({
-				start: m.index,
-				end: m.index + text.length,
-				text,
-				seconds: Math.round(seconds)
-			});
-	}
-	for (const m of step.matchAll(WORDS_ANY)) {
-		const seconds = WORDS.find(([re]) => re.test(m[0]))![1];
-		found.push({ start: m.index, end: m.index + m[0].length, text: m[0], seconds });
-	}
-	found.sort((a, b) => a.start - b.start || b.end - a.end);
-	return found.filter((d, i) => !found.slice(0, i).some((e) => d.start < e.end));
-}
+export const findDurations = makeDurationFinder(ALL_WORDS);
 
 /** Split a step into plain text and durations, for rendering timer buttons inline. */
 export function stepParts(

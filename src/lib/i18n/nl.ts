@@ -3,6 +3,7 @@
  * shape (`Messages`). Components import `t` from ./index.ts, which picks the device's language;
  * no inline copy. Functions are used where a string depends on a value.
  */
+import type { Unit } from '../quantity';
 import type { IconGroup, RecipeIcon } from '../recipe-icons';
 
 export const nl = {
@@ -23,6 +24,24 @@ export const nl = {
 		offline: 'Geen verbinding · je wijzigingen worden bewaard',
 		failed: 'Dat lukte niet. Probeer het opnieuw.'
 	},
+
+	/** number formatting (Intl) */
+	intl: 'nl-BE',
+
+	/** how a unit looks on screen: [one, more]. Must be among its words in words/nl.ts. */
+	units: {
+		g: ['g', 'g'],
+		kg: ['kg', 'kg'],
+		ml: ['ml', 'ml'],
+		l: ['l', 'l'],
+		el: ['el', 'el'],
+		tl: ['tl', 'tl'],
+		bosje: ['bosje', 'bosjes'],
+		blik: ['blik', 'blik'],
+		pot: ['pot', 'pot'],
+		pak: ['pak', 'pak'],
+		zak: ['zak', 'zak']
+	} satisfies Record<Unit, readonly [string, string]>,
 
 	dates: {
 		/** Sunday first, like Date.getDay() */

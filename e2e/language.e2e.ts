@@ -16,8 +16,11 @@ test.describe('a browser that asks for English', () => {
 		);
 
 		// French: rendered by the server and hydrated, also on the next page
-		await group.getByRole('radio', { name: 'Français' }).click();
-		await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
+		// a click before hydration does nothing; try again until the page reloads in French
+		await expect(async () => {
+			await group.getByRole('radio', { name: 'Français' }).click();
+			await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible({ timeout: 1000 });
+		}).toPass();
 		await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
 		await page.goto('/week');
 		await expect(page.getByRole('heading', { name: 'Cette semaine' })).toBeVisible();

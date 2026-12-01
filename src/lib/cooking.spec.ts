@@ -143,6 +143,17 @@ describe('findDurations', () => {
 		expect(secs('Leave for half an hour')).toEqual([1800]);
 	});
 
+	it('reads French', () => {
+		expect(secs('Cuire 20 minutes')).toEqual([1200]);
+		expect(secs('Laisser reposer 2 heures')).toEqual([7200]);
+		expect(secs('Cuire 1 heure et 15 minutes')).toEqual([4500]);
+		expect(secs('Cuire 10 à 12 min')).toEqual([600]);
+		expect(secs('Cuire 1h30')).toEqual([5400]);
+		expect(secs('Laisser mijoter une demi-heure')).toEqual([1800]);
+		expect(secs("Laisser reposer un quart d'heure")).toEqual([900]);
+		expect(secs('Cuire une heure et demie')).toEqual([5400]);
+	});
+
 	it('ignores amounts, temperatures and words that start like a unit', () => {
 		expect(secs('Snijd 2 uien en 200 g kaas')).toEqual([]);
 		expect(secs('Verwarm de oven op 180 °C')).toEqual([]);
