@@ -26,6 +26,7 @@
 		dayMonth,
 		dayShort,
 		daysBetween,
+		isoWeek,
 		planDay,
 		weekRange,
 		type IsoDate
@@ -403,7 +404,7 @@
 		{#each days as day (day.date)}
 			{@const isToday = day.date === data.week.today}
 			{@const past = day.date <= data.week.today}
-			{@const nextMonday = day.date === addDays(data.week.monday, 7)}
+			{@const weeksAhead = daysBetween(data.week.monday, day.date) / 7}
 			<li
 				data-day={day.date}
 				class:over={(drag && drag.over === day.date) || libraryDrag.isOver({ day: day.date })}
@@ -414,7 +415,11 @@
 					if (item) void addMeal(day.date, { recipeId: item.id });
 				}}
 			>
-				{#if nextMonday}<p class="next-week-label">{t.week.nextWeek}</p>{/if}
+				{#if weeksAhead === 1}
+					<p class="next-week-label">{t.week.nextWeek}</p>
+				{:else if weeksAhead > 1 && Number.isInteger(weeksAhead)}
+					<p class="next-week-label">{t.week.laterWeek(isoWeek(day.date))}</p>
+				{/if}
 				{#each day.meals as meal, i (meal.id)}
 					{@render mealRow(
 						meal,

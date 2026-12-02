@@ -90,7 +90,14 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 
 export function getWeekView(db: Reader, today: IsoDate): WeekView {
 	const monday = mondayOf(today);
-	const lastDay = addDays(monday, 13); // at most next week's Sunday
+	// meals already planned further ahead stay visible, however far
+	const lastPlanned = db
+		.select({ date: sql<IsoDate | null>`max(${meals.date})` })
+		.from(meals)
+		.where(gte(meals.date, today))
+		.get()?.date;
+	const nextSunday = addDays(monday, 13);
+	const lastDay = lastPlanned && lastPlanned > nextSunday ? lastPlanned : nextSunday;
 	const inWeek = withExpiries(
 		db,
 		mealRows(db, and(gte(meals.date, monday), lte(meals.date, lastDay)))
@@ -102,6 +109,9 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 
 	const day = (date: IsoDate) => ({ date, meals: inWeek.filter((m) => m.date === date) });
 	const days = Array.from({ length: 7 }, (_, i) => day(addDays(monday, i)));
+	// a meal planned later than this week: show every day up to it
+	const lastMeal = inWeek.at(-1)?.date;
+	while (lastMeal && days.at(-1)!.date < lastMeal) days.push(day(addDays(monday, days.length)));
 	// every day from today on has a meal: show the next day too, into next week
 	while (days.length < 14 && days.every((d) => d.date < today || d.meals.length)) {
 		days.push(day(addDays(monday, days.length)));

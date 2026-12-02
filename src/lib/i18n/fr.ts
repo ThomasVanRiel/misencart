@@ -875,6 +875,8 @@ export const fr: Messages = {
 		addMeal: '+ Ajouter un repas',
 		addMealTo: (day: string) => `Ajouter un repas ${day}`,
 		nextWeek: 'Semaine prochaine',
+		/** a later week on the menu */
+		laterWeek: (week: number) => `Semaine ${week}`,
 		carryOver: 'Encore à faire',
 		carryOverHint: 'Pas coché la semaine passée. Glissez vers un jour ou cochez.',
 		made: 'Fait',

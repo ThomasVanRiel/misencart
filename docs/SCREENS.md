@@ -61,7 +61,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 - Header: "Week 49 · 30 nov – 6 dec".
 - Seven day rows, each with a round day badge (filled green for today). Tap the badge (it has a small + on its rim) to add a meal to that day; an empty day has a dashed badge and "+ Maaltijd toevoegen". Each meal shows its icon and title, an optional second line (the most urgent expiry, or a warning), who added it (if not you), "9 ingr." or "nakijken", and a drag handle. Empty days: "+ Maaltijd toevoegen" (a recipe or free text such as "Pizza-avond").
-- When every day from today to Sunday has a meal, the week runs on into next week under "Volgende week", one day at a time: there is always a free day to plan on (up to next Sunday). Empty days before today don't count.
+- When every day from today to Sunday has a meal, the week runs on into next week under "Volgende week", one day at a time: there is always a free day to plan on (up to next Sunday). Empty days before today don't count. Meals planned further ahead stay visible: the week runs on up to the last one, with each later week under "Week n".
 - Today's and past meals show **✓ / ✕** (made / not made). Nothing moves automatically during the week.
 - Drag a meal (long-press on a phone) to another day; meals on the same day stack.
 - "Nog te maken": meals from last week that weren't marked.

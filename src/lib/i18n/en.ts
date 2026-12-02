@@ -850,6 +850,8 @@ export const en: Messages = {
 		addMeal: '+ Add meal',
 		addMealTo: (day: string) => `Add a meal on ${day}`,
 		nextWeek: 'Next week',
+		/** a later week on the menu */
+		laterWeek: (week: number) => `Week ${week}`,
 		carryOver: 'Still to make',
 		carryOverHint: 'Not ticked off last week. Drag to a day or tick off.',
 		made: 'Made',

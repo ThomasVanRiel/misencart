@@ -858,6 +858,8 @@ export const nl = {
 		addMeal: '+ Maaltijd toevoegen',
 		addMealTo: (day: string) => `Maaltijd toevoegen op ${day}`,
 		nextWeek: 'Volgende week',
+		/** a later week on the menu */
+		laterWeek: (week: number) => `Week ${week}`,
 		carryOver: 'Nog te maken',
 		carryOverHint: 'Vorige week niet afgevinkt. Sleep naar een dag of vink af.',
 		made: 'Gemaakt',
