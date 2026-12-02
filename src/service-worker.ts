@@ -10,6 +10,7 @@
 import { assets, immutable } from '$app/manifest';
 import { version } from '$app/env';
 import { self } from '$app/service-worker';
+import { canonicalPath } from '#lib/paths.ts';
 
 const SHELL = `shell-${version}`;
 const PAGES = 'pages-v1';
@@ -61,7 +62,7 @@ self.addEventListener('fetch', (event) => {
 	const { request } = event;
 	if (request.method !== 'GET') return;
 	const url = new URL(request.url);
-	if (url.origin !== self.location.origin || NETWORK_ONLY.test(url.pathname)) return;
+	if (url.origin !== self.location.origin || NETWORK_ONLY.test(canonicalPath(url.pathname))) return;
 
 	if (PRECACHE.includes(url.pathname)) {
 		event.respondWith(

@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { goto, pushState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
 	import { sharePublicLink } from '#lib/client/share.ts';
@@ -82,7 +82,7 @@
 			return;
 		}
 		toasts.show(t.recipe.deleted(recipe.name));
-		await goto(resolve('/(tabs)/recipes'));
+		await goto(href('/(tabs)/recipes'));
 	}
 
 	function planOn(date: IsoDate) {
@@ -112,11 +112,11 @@
 	{recipe}
 	storageKey="misencart:cook:{id}"
 	back={{
-		href: resolve('/(tabs)/recipes'),
+		href: href('/(tabs)/recipes'),
 		parents: ['(tabs)', '/recipes/[id]', '/public/[slug]'],
 		label: t.cook.back
 	}}
-	subHref={(sub) => resolve('/recipes/[id]', { id: String(sub) })}
+	subHref={(sub) => href('/recipes/[id]', { id: String(sub) })}
 	onedit={data.linked ? undefined : onedit}
 	{icon}
 	{rating}
@@ -126,7 +126,7 @@
 				title: t.recipe.linkedBy(data.linked.author),
 				text: t.recipe.linkedHint,
 				link: {
-					href: resolve('/public/[slug]', { slug: data.linked.slug }),
+					href: href('/public/[slug]', { slug: data.linked.slug }),
 					label: t.recipe.shareView
 				}
 			}
@@ -150,7 +150,7 @@
 	danger={data.linked ? { label: t.recipe.removeLinked, onclick: removeLinked } : null}
 	usedIn={data.usedIn.map((u) => ({
 		...u,
-		href: resolve('/recipes/[id]', { id: String(u.id) })
+		href: href('/recipes/[id]', { id: String(u.id) })
 	}))}
 	noSteps={data.linked ? '' : t.cook.noSteps}
 >

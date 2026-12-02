@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Barcode from '#lib/components/Barcode.svelte';
@@ -47,7 +47,7 @@
 
 <main>
 	<div class="top">
-		<a href={resolve('/(tabs)')} class="back">{t.cards.back}</a>
+		<a href={href('/(tabs)')} class="back">{t.cards.back}</a>
 		{#if data.cards.length}
 			<button type="button" class="link" onclick={() => ((editing = !editing), (form = null))}>
 				{editing ? t.cards.done : t.cards.edit}
@@ -138,7 +138,7 @@
 	{/if}
 
 	{#if finished !== null}
-		<a class="primary" href={resolve('/(tabs)')}>{t.cards.toList}</a>
+		<a class="primary" href={href('/(tabs)')}>{t.cards.toList}</a>
 	{/if}
 </main>
 

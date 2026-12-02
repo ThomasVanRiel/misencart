@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import Gingham from '#lib/components/Gingham.svelte';
 	import RecipeSearch from '#lib/components/RecipeSearch.svelte';
@@ -14,7 +14,7 @@
 	const tiles = $derived(
 		data.recipes.map((recipe) => ({
 			key: recipe.id,
-			href: resolve('/public/[slug]', { slug: recipe.slug }),
+			href: href('/public/[slug]', { slug: recipe.slug }),
 			icon: recipeIcon(recipe),
 			name: recipe.name,
 			tag: [
@@ -36,7 +36,7 @@
 <Gingham />
 <main>
 	{#if data.signedIn}
-		<a class="back" href={resolve('/(tabs)/recipes')}>{t.shared.back}</a>
+		<a class="back" href={href('/(tabs)/recipes')}>{t.shared.back}</a>
 	{/if}
 	<div class="top">
 		<h1>{t.shared.title}</h1>
@@ -75,7 +75,7 @@
 					</select>
 				</label>
 				<div class="actions">
-					{#if active}<a class="secondary" href={resolve('/public')}>{t.shared.clear}</a>{/if}
+					{#if active}<a class="secondary" href={href('/public')}>{t.shared.clear}</a>{/if}
 					<button class="primary">{t.shared.filter}</button>
 				</div>
 			</RecipeSearch>

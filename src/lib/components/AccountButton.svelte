@@ -1,6 +1,6 @@
 <!-- Top-right round button with the member's initial: who this phone is, and the way to settings. -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
@@ -11,7 +11,7 @@
 	const initial = $derived((name ?? '?').trim().charAt(0).toLocaleUpperCase('nl') || '?');
 </script>
 
-<a class="account" href={resolve('/settings')} aria-label={t.settings.open(name ?? '')}>
+<a class="account" href={href('/settings')} aria-label={t.settings.open(name ?? '')}>
 	<span aria-hidden="true">{initial}</span>
 </a>
 

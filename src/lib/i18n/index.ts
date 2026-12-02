@@ -18,8 +18,9 @@ type Widen<T> = T extends string
 			: T;
 export type Messages = Widen<typeof nl>;
 
-export const LOCALES = ['nl', 'en', 'fr'] as const;
-export type Locale = (typeof LOCALES)[number];
+import { LOCALES, type Locale } from './locales.ts';
+
+export { LOCALES, type Locale };
 export const DEFAULT_LOCALE: Locale = 'nl';
 /** device preference; absent = the browser's language */
 export const LOCALE_COOKIE = 'misencart_lang';

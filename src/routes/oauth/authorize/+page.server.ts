@@ -4,6 +4,8 @@
  */
 import { fail, redirect } from '@sveltejs/kit';
 import { setNextCookie } from '#lib/server/auth/cookies.ts';
+import { currentLocale } from '#lib/i18n/index.ts';
+import { localizePath } from '#lib/paths.ts';
 import { listMembers } from '#lib/server/auth/members.ts';
 import {
 	authorizeTarget,
@@ -62,7 +64,7 @@ function signedIn(locals: App.Locals, cookies: Parameters<PageServerLoad>[0]['co
 	}
 	if (!session.memberId) {
 		setNextCookie(cookies, url.pathname + url.search);
-		redirect(303, '/who');
+		redirect(303, localizePath('/who', currentLocale()));
 	}
 	return { memberId: session.memberId, household, db };
 }

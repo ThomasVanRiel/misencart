@@ -37,3 +37,26 @@ test.describe('a browser that asks for English', () => {
 		await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
 	});
 });
+
+test('URLs are in the device language, and every language opens', async ({ page }) => {
+	// a Dutch device writes Dutch links
+	await page.goto('/');
+	await page
+		.getByRole('navigation', { name: 'Hoofdmenu' })
+		.getByRole('link', { name: 'Recepten' })
+		.click();
+	await expect(page).toHaveURL(/\/recepten$/);
+
+	// a French link, as shared from a French phone: opens in Dutch, with the right tab current
+	await page.goto('/recettes');
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+	await expect(
+		page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Recepten' })
+	).toHaveAttribute('aria-current', 'page');
+
+	// and the English paths from before keep working
+	await page.goto('/settings');
+	await expect(page.getByRole('heading', { name: 'Instellingen' })).toBeVisible();
+	await page.goto('/semaine');
+	await expect(page.getByRole('heading', { name: 'Deze week' })).toBeVisible();
+});

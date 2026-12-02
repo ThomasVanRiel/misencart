@@ -52,7 +52,7 @@ test('a recipe with a sub-recipe, shared and filterable on the public page', asy
 	await expect(visitor.getByText('Meld je aan om dit recept')).toBeVisible();
 	const publicPath = new URL(visitor.url()).pathname;
 	// the URL is the name in kebab case, and the page offers the link for the installed app
-	expect(publicPath).toBe(`/public/${dish.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+	expect(publicPath).toBe(`/gedeeld/${dish.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
 	await expect(visitor.getByRole('button', { name: 'Link delen' })).toBeVisible();
 	await anon.close();
 

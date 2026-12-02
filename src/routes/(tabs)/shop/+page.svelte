@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -103,7 +103,7 @@
 		const [result] = await sync.send({ id: newMutationId(), type: 'end_trip', tripId: trip.id });
 		if (result?.ok) {
 			// straight to the loyalty cards for the checkout
-			await goto(resolve(`/cards?klaar=${inCart}`));
+			await goto(href(`/cards?klaar=${inCart}`));
 		} else toasts.show(t.common.failed);
 	}
 
@@ -136,9 +136,9 @@
 <div class="page">
 	<header>
 		<div class="top">
-			<a href={resolve('/(tabs)')} class="back">{t.shop.back}</a>
+			<a href={href('/(tabs)')} class="back">{t.shop.back}</a>
 			{#if awake}<span class="awake">{t.shop.awake}</span>{/if}
-			<a class="cards" href={resolve('/cards')}>{t.cards.open}</a>
+			<a class="cards" href={href('/cards')}>{t.cards.open}</a>
 			<button type="button" class="add" aria-label={t.shop.add} onclick={app.openAdd}>
 				<svg
 					width="22"

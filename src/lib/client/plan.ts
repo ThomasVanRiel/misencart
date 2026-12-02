@@ -3,7 +3,7 @@
  * pages behave alike.
  */
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
+import { href } from '#lib/href.ts';
 import { sync } from '#lib/client/sync.svelte.ts';
 import { toasts } from '#lib/client/toast.svelte.ts';
 import { t } from '#lib/i18n/index.ts';
@@ -18,7 +18,7 @@ export async function planAndCheck(recipeId: number): Promise<void> {
 	const [result] = await sync.send({ id: newMutationId(), type: 'plan_meal', recipeId });
 	if (result?.ok && 'mealId' in result.result) {
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved route + query string
-		await goto(`${resolve('/check')}?undo=${result.result.mealId}`);
+		await goto(`${href('/check')}?undo=${result.result.mealId}`);
 	} else toasts.show(t.common.failed);
 }
 
@@ -39,6 +39,6 @@ export async function planOnDay(
 	}
 	const message = t.week.planned(recipe.name, dayLong(date));
 	if (recipe.hasIngredients)
-		toasts.show(message, { label: t.week.checkNow, run: () => void goto(resolve('/check')) });
+		toasts.show(message, { label: t.week.checkNow, run: () => void goto(href('/check')) });
 	else toasts.show(message);
 }

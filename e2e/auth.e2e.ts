@@ -27,7 +27,7 @@ test('the app and the API require signing in', async ({ page, request }) => {
 test('the welcome page explains the app without signing in', async ({ page }) => {
 	await page.goto('/login');
 	await page.getByRole('link', { name: 'Wat is MiseEnCart?' }).click();
-	await expect(page).toHaveURL(/\/welcome$/);
+	await expect(page).toHaveURL(/\/welkom$/);
 	await expect(page.getByRole('heading', { name: 'Boodschappen, samen geregeld.' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Android (Chrome)' })).toBeVisible();
 	await expect(

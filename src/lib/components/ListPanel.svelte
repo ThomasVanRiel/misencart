@@ -4,7 +4,7 @@
 	products and recipes can be dropped on it from the library.
 -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { libraryDrag } from '#lib/client/drag.svelte.ts';
 	import { ui } from '#lib/client/ui.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
@@ -68,7 +68,7 @@
 </div>
 
 {#if pending && !desk}
-	<a class="banner" href={resolve('/check')} onclick={app.checkLink}>
+	<a class="banner" href={href('/check')} onclick={app.checkLink}>
 		<span class="banner-text">
 			<b>
 				{pending.meals.length === 1
@@ -171,7 +171,7 @@
 				<b>{t.list.reminderTitle(pending.items)}</b>
 				<span>{t.list.reminderText}</span>
 				<div class="reminder-actions">
-					<a class="primary small" href={resolve('/check')} onclick={app.checkLink}>
+					<a class="primary small" href={href('/check')} onclick={app.checkLink}>
 						{t.list.reminderCheck}
 					</a>
 					<button

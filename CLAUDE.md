@@ -74,6 +74,6 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 
 - Kit config lives in `vite.config.ts` (no `svelte.config.js`); env vars are declared in `src/env.ts` and imported from `$app/env/private` / `$app/env/public`.
 - There is no `$lib` alias: use the `#lib/*` subpath import **with the file extension** (`#lib/i18n/index.ts`, `#lib/server/db/index.ts`).
-- `resolve()` from `$app/paths` takes route ids, including groups: `resolve('/(tabs)/week')`.
+- Links and `goto()` use `href()` from `#lib/href.ts`: `resolve()` from `$app/paths` (route ids, including groups: `href('/(tabs)/week')`) in the device's language (`/recepten`, `/recettes`; table in `src/lib/paths.ts`, mapped back by `reroute` in `src/hooks.ts`). A new page gets its words in all three languages there.
 - Code under `scripts/` and `src/lib/server/db/client.ts` must not import `$app/*` (runs under `tsx`/Vitest).
 - npm 12 blocks install scripts unless listed in `allowScripts` in `package.json`.

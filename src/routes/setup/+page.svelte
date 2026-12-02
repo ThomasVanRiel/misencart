@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import AuthPage from '#lib/components/AuthPage.svelte';
 	import Gingham from '#lib/components/Gingham.svelte';
 	import Welcome from '#lib/components/Welcome.svelte';
@@ -30,7 +30,7 @@
 	>
 		{#if data.kind === 'none'}
 			<p class="error" role="alert">{t.auth.inviteInvalid}</p>
-			<a class="primary link" href={resolve('/login')}>{t.auth.login}</a>
+			<a class="primary link" href={href('/login')}>{t.auth.login}</a>
 		{:else}
 			{#if invite}
 				<aside class="honest">

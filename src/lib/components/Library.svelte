@@ -4,7 +4,7 @@
 	add sheet: Enter puts the top product (or a new one, or every line of a pasted list) on the list.
 -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { libraryDrag, type Dragged } from '#lib/client/drag.svelte.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -202,8 +202,8 @@
 {/if}
 
 <div class="foot">
-	<a href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
-	<a href={resolve('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
+	<a href={href('/recipes/import')}>{t.add.pasteRecipe}</a>
+	<a href={href('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
 </div>
 
 <style>

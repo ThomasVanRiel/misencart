@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { beforeNavigate, goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -29,7 +29,7 @@
 
 	function done() {
 		confirmed = true;
-		void goto(resolve('/(tabs)'));
+		void goto(href('/(tabs)'));
 	}
 </script>
 
@@ -39,13 +39,13 @@
 	<CheckPanel check={data.check} listId={data.listId} ondone={done}>
 		{#snippet back()}
 			<BackLink
-				href={resolve('/(tabs)')}
+				href={href('/(tabs)')}
 				parents={['(tabs)', '/recipes/[id]', '/public/[slug]']}
 				label={t.check.back}
 			/>
 		{/snippet}
 		{#snippet nothing()}
-			<a class="primary" href={resolve('/(tabs)')}>{t.check.toList}</a>
+			<a class="primary" href={href('/(tabs)')}>{t.check.toList}</a>
 		{/snippet}
 	</CheckPanel>
 </main>

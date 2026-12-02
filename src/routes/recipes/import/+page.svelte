@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Toast from '#lib/components/Toast.svelte';
 	import { qtyToText } from '#lib/format.ts';
@@ -101,14 +101,14 @@
 		if (!res?.ok) return toasts.show(t.common.failed);
 		const { id } = (await res.json()) as { id: number };
 		toasts.show(t.import.saved(input.name));
-		await goto(resolve('/recipes/[id]', { id: String(id) }));
+		await goto(href('/recipes/[id]', { id: String(id) }));
 	}
 </script>
 
 <svelte:head><title>{view ? t.import.reviewTitle : t.import.title}</title></svelte:head>
 
 <main>
-	<a href={resolve('/(tabs)/recipes')} class="back">{t.import.back}</a>
+	<a href={href('/(tabs)/recipes')} class="back">{t.import.back}</a>
 
 	{#if !view}
 		<h1>{t.import.title}</h1>

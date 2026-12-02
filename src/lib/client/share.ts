@@ -1,12 +1,13 @@
 import { toasts } from './toast.svelte.ts';
-import { t } from '#lib/i18n/index.ts';
+import { currentLocale, t } from '#lib/i18n/index.ts';
+import { localizePath } from '#lib/paths.ts';
 
 /**
  * Share a shared recipe's public link: the share sheet where there is one (phones; the installed
  * app shows no address bar), else the clipboard.
  */
 export async function sharePublicLink(slug: string, title: string): Promise<void> {
-	const url = new URL(`/public/${slug}`, location.origin).href;
+	const url = new URL(localizePath(`/public/${slug}`, currentLocale()), location.origin).href;
 	if (navigator.share) {
 		try {
 			await navigator.share({ title, url });

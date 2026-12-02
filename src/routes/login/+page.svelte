@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import AuthPage from '#lib/components/AuthPage.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
@@ -38,7 +38,7 @@
 		</label>
 		<button class="primary">{t.auth.login}</button>
 	</form>
-	<a class="more" href={resolve('/welcome')}>{t.welcome.whatIsThis}</a>
+	<a class="more" href={href('/welcome')}>{t.welcome.whatIsThis}</a>
 </AuthPage>
 
 <style>

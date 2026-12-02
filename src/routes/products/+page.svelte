@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { pushState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -121,7 +121,7 @@
 
 <main>
 	<!-- reached from Instellingen, or from the top bar on a large screen -->
-	<BackLink href={resolve('/settings')} parents={['/settings', '(tabs)']} label={t.products.back} />
+	<BackLink href={href('/settings')} parents={['/settings', '(tabs)']} label={t.products.back} />
 	<h1>{t.products.title}</h1>
 	<p class="muted">{t.products.intro}</p>
 

@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto, refreshAll } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { qtyToText } from '#lib/format.ts';
@@ -217,7 +217,7 @@
 				mealId: forMeal.id,
 				recipeId: id
 			});
-			await goto(resolve('/(tabs)/week'));
+			await goto(href('/(tabs)/week'));
 			return;
 		}
 		if (initial) {
@@ -226,7 +226,7 @@
 			history.back();
 			return;
 		}
-		await goto(resolve('/(tabs)/recipes'));
+		await goto(href('/(tabs)/recipes'));
 	}
 
 	async function remove() {
@@ -237,7 +237,7 @@
 			return;
 		}
 		toasts.show(t.recipe.deleted(initial.name));
-		await goto(resolve('/(tabs)/recipes'));
+		await goto(href('/(tabs)/recipes'));
 	}
 </script>
 
@@ -264,7 +264,7 @@
 			{t.recipe.usedIn}:
 			{#each data.usedIn as parent, i (parent.id)}
 				{#if i},
-				{/if}<a href={resolve('/recipes/[id]', { id: String(parent.id) })}>{parent.name}</a>
+				{/if}<a href={href('/recipes/[id]', { id: String(parent.id) })}>{parent.name}</a>
 			{/each}
 		</p>
 	{/if}
@@ -277,7 +277,7 @@
 				{t.recipe.cancel}
 			</button>
 		{:else}
-			<a href={resolve('/(tabs)/recipes')} class="back">{t.recipe.back}</a>
+			<a href={href('/(tabs)/recipes')} class="back">{t.recipe.back}</a>
 		{/if}
 		<button type="button" class="save" disabled={saving} onclick={save}>{t.recipe.save}</button>
 	</div>
@@ -446,7 +446,7 @@
 			{#if rows.some((r) => r.recipe)}<p class="hint">{t.recipe.shareSubs}</p>{/if}
 		{/if}
 		{#if initialShare}
-			<a href={resolve('/public/[slug]', { slug: initialShare.slug })}>
+			<a href={href('/public/[slug]', { slug: initialShare.slug })}>
 				{t.recipe.shareView}
 			</a>
 		{/if}

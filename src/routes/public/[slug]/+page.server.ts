@@ -8,9 +8,9 @@ import type { CookRecipe } from '#lib/cooking.ts';
 import type { PageServerLoad } from './$types';
 
 /**
- * One shared recipe, readable without signing in. Old links (/public/<id>, or a slug from before
- * a rename) redirect to the current slug: permanently for ids, temporarily for slugs, since a
- * rename back would otherwise loop in the browser's cache.
+ * One shared recipe, readable without signing in (/public, /gedeeld or /partage). Old links
+ * (/public/<id>, or a slug from before a rename) redirect to the current slug: permanently for
+ * ids, temporarily for slugs, since a rename back would otherwise loop in the browser's cache.
  */
 export const load: PageServerLoad = ({ params, locals, url }) => {
 	const found = findBySlug(getSystem(), params.slug);
@@ -20,7 +20,9 @@ export const load: PageServerLoad = ({ params, locals, url }) => {
 	if (!recipe) error(404);
 	if (recipe.slug !== params.slug) {
 		const numeric = /^\d+$/.test(params.slug);
-		redirect(numeric ? 301 : 307, `/public/${recipe.slug}${url.search}`);
+		// keep the visitor's word for /public (/gedeeld, /partage)
+		const prefix = url.pathname.split('/')[1];
+		redirect(numeric ? 301 : 307, `/${prefix}/${recipe.slug}${url.search}`);
 	}
 	const { session, household, db } = locals;
 	const signedIn = !!(session?.memberId && household && db);

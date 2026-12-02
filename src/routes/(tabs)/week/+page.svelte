@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { libraryDrag } from '#lib/client/drag.svelte.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -547,7 +547,7 @@
 
 	{#if pending}
 		<div class="cta">
-			<a class="primary" href={resolve('/check')} onclick={app.checkLink}>
+			<a class="primary" href={href('/check')} onclick={app.checkLink}>
 				{pending.meals.length === 1
 					? t.week.checkOne(pending.meals[0].title, pending.items)
 					: t.week.checkMany(pending.items)}

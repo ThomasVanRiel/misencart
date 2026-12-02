@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
+	import { canonicalPath } from '#lib/paths.ts';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n/index.ts';
 
@@ -13,15 +14,19 @@
 
 	let { onadd, listCount = 0, weekNeedsCheck = false }: Props = $props();
 
-	const isCurrent = (href: string) =>
-		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
+	/** also when the address is in another language ("/recettes" on a Dutch device) */
+	const isCurrent = (link: string) => {
+		const here = canonicalPath(page.url.pathname);
+		const target = canonicalPath(link);
+		return target === '/' ? here === '/' : here.startsWith(target);
+	};
 </script>
 
 <!-- data-tabbar: swiping up from here opens Toevoegen (the tabs layout) -->
 <nav aria-label={t.nav.label} data-tabbar>
 	<a
-		href={resolve('/(tabs)/week')}
-		aria-current={isCurrent(resolve('/(tabs)/week')) ? 'page' : undefined}
+		href={href('/(tabs)/week')}
+		aria-current={isCurrent(href('/(tabs)/week')) ? 'page' : undefined}
 	>
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" />
@@ -31,7 +36,7 @@
 			<span class="dot" role="img" aria-label={t.nav.mealsToCheck}></span>
 		{/if}
 	</a>
-	<a href={resolve('/(tabs)')} aria-current={isCurrent(resolve('/(tabs)')) ? 'page' : undefined}>
+	<a href={href('/(tabs)')} aria-current={isCurrent(href('/(tabs)')) ? 'page' : undefined}>
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle
 				cx="4.5"
@@ -42,8 +47,8 @@
 		{listCount > 0 ? t.nav.listWithCount(listCount) : t.nav.list}
 	</a>
 	<a
-		href={resolve('/(tabs)/recipes')}
-		aria-current={isCurrent(resolve('/(tabs)/recipes')) ? 'page' : undefined}
+		href={href('/(tabs)/recipes')}
+		aria-current={isCurrent(href('/(tabs)/recipes')) ? 'page' : undefined}
 	>
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M5 17a3 3 0 013-3h11" />

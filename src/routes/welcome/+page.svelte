@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import Gingham from '#lib/components/Gingham.svelte';
 	import Welcome from '#lib/components/Welcome.svelte';
 	import { t } from '#lib/i18n/index.ts';
@@ -14,7 +14,7 @@
 <Welcome />
 <footer>
 	<p>{t.welcome.inviteHint}</p>
-	<a href={resolve('/login')}>{t.welcome.haveFamily}</a>
+	<a href={href('/login')}>{t.welcome.haveFamily}</a>
 </footer>
 
 <style>

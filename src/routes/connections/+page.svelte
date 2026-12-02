@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Toast from '#lib/components/Toast.svelte';
@@ -34,7 +34,7 @@
 <svelte:head><title>{t.connections.title}</title></svelte:head>
 
 <main>
-	<BackLink href={resolve('/settings')} parents={['/settings']} label={t.connections.back} />
+	<BackLink href={href('/settings')} parents={['/settings']} label={t.connections.back} />
 	<h1>{t.connections.title}</h1>
 	<p class="muted">{t.connections.intro}</p>
 

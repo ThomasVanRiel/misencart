@@ -4,7 +4,7 @@
 	Picking a recipe plans it as a one-off meal and opens the check screen.
 -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { relativeTime, segments } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { parseInput } from '#lib/parse.ts';
@@ -311,8 +311,8 @@
 	</div>
 
 	<div class="actions">
-		<a class="secondary" href={resolve('/recipes/[id]', { id: 'new' })}>{t.add.newRecipe}</a>
-		<a class="secondary" href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
+		<a class="secondary" href={href('/recipes/[id]', { id: 'new' })}>{t.add.newRecipe}</a>
+		<a class="secondary" href={href('/recipes/import')}>{t.add.pasteRecipe}</a>
 	</div>
 </Sheet>
 

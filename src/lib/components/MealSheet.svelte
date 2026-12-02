@@ -3,7 +3,7 @@
 	give a free-text meal a recipe, remove.
 -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import type { MealView } from '#lib/types.ts';
 	import { dayLong, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
@@ -102,11 +102,8 @@
 						<button type="button" class="secondary" onclick={onchooserecipe}>
 							{t.week.mealSheet.chooseRecipe}
 						</button>
-						<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string (resolve() can't type a query on a dynamic route) -->
-						<a
-							class="secondary"
-							href={`${resolve('/recipes/[id]', { id: 'new' })}?meal=${meal.id}`}
-						>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string (href() can't type a query on a dynamic route) -->
+						<a class="secondary" href={`${href('/recipes/[id]', { id: 'new' })}?meal=${meal.id}`}>
 							{t.week.mealSheet.makeRecipe}
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -184,13 +181,13 @@
 
 			{#if meal.recipeId}
 				<div class="recipe-links">
-					<a class="secondary" href={resolve('/recipes/[id]', { id: String(meal.recipeId) })}>
+					<a class="secondary" href={href('/recipes/[id]', { id: String(meal.recipeId) })}>
 						{t.week.mealSheet.recipe}
 					</a>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string -->
 					<a
 						class="secondary cook"
-						href={`${resolve('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
+						href={`${href('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
 					>
 						{t.week.mealSheet.cook}
 					</a>

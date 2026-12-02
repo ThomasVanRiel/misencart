@@ -6,7 +6,8 @@ import { createSession, getPinHash } from '#lib/server/auth/sessions.ts';
 import { dbFor, getSystem } from '#lib/server/db/index.ts';
 import { formString } from '#lib/server/form.ts';
 import { findHouseholdByName, listHouseholds } from '#lib/server/system/households.ts';
-import { t } from '#lib/i18n/index.ts';
+import { currentLocale, t } from '#lib/i18n/index.ts';
+import { localizePath } from '#lib/paths.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Compared against for unknown family names, so timing doesn't reveal which families exist. */
@@ -60,6 +61,6 @@ export const actions: Actions = {
 			createSession(db, null, request.headers.get('user-agent'))
 		);
 		setFamilyCookie(cookies, household.name);
-		redirect(303, '/who');
+		redirect(303, localizePath('/who', currentLocale()));
 	}
 };

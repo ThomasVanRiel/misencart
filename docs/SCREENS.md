@@ -23,6 +23,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - _In de winkel_ is full screen without tabs.
 - Pushed pages (recipe, paste, check, settings pages) have a back link; the back gesture closes the top sheet first.
 - **Swipes** (phone): left/right moves between Week, Lijst and Recepten (none past the ends); swiping up from the tab bar opens _Toevoegen_. Rows that swipe themselves, drag handles, sideways-scrolling areas, fields, open sheets and touches at the very screen edge (the system back gesture) keep their own gestures.
+- **URLs are in the device's language**: `/recepten/12`, `/recipes/12`, `/recettes/12` (also _Wie ben je_, _Nakijken_, _Producten_, _Kaarten_, _Instellingen_, _Koppelingen_, _Welkom_ and _Gedeeld_; the table is `src/lib/paths.ts`). Every language's URL opens on every device, in that device's language, so a link shared from a phone in another language works as it is; the English ones from before keep working. `/login`, `/setup`, `/admin`, `/api`, `/mcp` and `/oauth` stay as they are, and so do recipe names in shared links.
 - Bottom sheets close with their close button, a tap on the scrim, Escape, or by dragging them down (from the handle, or anywhere while the sheet is scrolled to the top). Behind an open sheet the page doesn't pull-to-refresh.
 
 ## Lijst
@@ -192,7 +193,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 - The same search box and _Filters_ button as Recepten (a plain GET form). The folded card holds Met ingrediënt, Door (authors), Tijd and the buttons _Wis filters_ (when filtered) and _Filteren_; a link with filters on opens with the card shown.
 - The same tiles as Recepten, with the author's icon and colour: "7 ingrediënten · 1 u · door Lies" and the name. Never the family's name.
 - Detail: the same viewer as the family's recipes (Recept, above): the author's icon, "door Lies", servings, sub-recipes expanded, steps with timers and _Koken_, also without signing in (progress kept in the tab). Signed in: _Op de lijst zetten_ (links it, plans it, opens Nakijken; going back from there takes the meal off again, the recipe stays in your recipes), _Op het menu zetten_ (links it, plans it on a day) and _Toevoegen aan mijn recepten_ (or _Openen bij mijn recepten_). Signed out: a note to sign in. For everyone: _Link delen_ (the phone's share sheet, else copied, since the installed app shows no address bar).
-- URL: `/public/<name-in-kebab-case>` (`/public/pasta-pesto`; a clash gets the author's name, then a number). Old links (a slug from before a rename, or `/public/<id>`) redirect.
+- URL: `/public/<name-in-kebab-case>`, or `/gedeeld/…` / `/partage/…` (`/gedeeld/pasta-pesto`; the share link is in the sharer's language; a clash gets the author's name, then a number). Old links (a slug from before a rename, or `/public/<id>`) redirect.
 
 <br clear="right">
 

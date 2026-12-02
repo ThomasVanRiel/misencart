@@ -1,6 +1,7 @@
 <!-- Large-screen top bar: the tab bar's links in a row, the shortcut hint, the add button. -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
+	import { canonicalPath } from '#lib/paths.ts';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n/index.ts';
 
@@ -13,17 +14,21 @@
 
 	let { onadd, onkeys, listCount = 0, weekNeedsCheck = false }: Props = $props();
 
-	const isCurrent = (href: string) =>
-		href === resolve('/(tabs)') ? page.url.pathname === href : page.url.pathname.startsWith(href);
+	/** also when the address is in another language ("/recettes" on a Dutch device) */
+	const isCurrent = (link: string) => {
+		const here = canonicalPath(page.url.pathname);
+		const target = canonicalPath(link);
+		return target === '/' ? here === '/' : here.startsWith(target);
+	};
 	const links = $derived([
-		{ href: resolve('/(tabs)/week'), label: t.nav.week, dot: weekNeedsCheck },
+		{ href: href('/(tabs)/week'), label: t.nav.week, dot: weekNeedsCheck },
 		{
-			href: resolve('/(tabs)'),
+			href: href('/(tabs)'),
 			label: listCount > 0 ? t.nav.listWithCount(listCount) : t.nav.list,
 			dot: false
 		},
-		{ href: resolve('/(tabs)/recipes'), label: t.nav.recipes, dot: false },
-		{ href: resolve('/products'), label: t.desk.tidy, dot: false }
+		{ href: href('/(tabs)/recipes'), label: t.nav.recipes, dot: false },
+		{ href: href('/products'), label: t.desk.tidy, dot: false }
 	]);
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { useApp } from '#lib/client/view.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
@@ -76,7 +76,7 @@
 	const tiles = $derived(
 		shown.map((recipe) => ({
 			key: recipe.id,
-			href: resolve('/recipes/[id]', { id: String(recipe.id) }),
+			href: href('/recipes/[id]', { id: String(recipe.id) }),
 			icon: recipeIcon(recipe),
 			name: recipe.name,
 			stars: recipe.stars,
@@ -101,10 +101,10 @@
 	<AccountButton name={data.me} />
 </div>
 <div class="top-actions">
-	<a class="paste" href={resolve('/recipes/import')}>{t.add.pasteRecipe}</a>
-	<a class="new" href={resolve('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
+	<a class="paste" href={href('/recipes/import')}>{t.add.pasteRecipe}</a>
+	<a class="new" href={href('/recipes/[id]', { id: 'new' })}>{t.recipes.new}</a>
 </div>
-<a class="browse" href={resolve('/public')}>{t.shared.browse}</a>
+<a class="browse" href={href('/public')}>{t.shared.browse}</a>
 
 {#if recipes.length}
 	<RecipeSearch bind:value={query} placeholder={t.recipes.search} {active}>

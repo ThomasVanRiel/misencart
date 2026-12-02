@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { setStructuredDefault, structuredDefault } from '#lib/client/structured.ts';
 	import { getTheme, setTheme, type ThemePick } from '#lib/client/theme.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -48,13 +48,13 @@
 <svelte:head><title>{t.settings.title}</title></svelte:head>
 
 <main>
-	<BackLink href={resolve('/(tabs)')} parents={['(tabs)']} toMain label={t.settings.back} />
+	<BackLink href={href('/(tabs)')} parents={['(tabs)']} toMain label={t.settings.back} />
 	<h1>{t.settings.title}</h1>
 
 	<section>
 		<h2>{t.settings.device}</h2>
 		<div class="box">
-			<a class="row" href={resolve('/who')}>
+			<a class="row" href={href('/who')}>
 				<span class="t">{t.settings.youAre(data.me ?? '')}</span>
 				<span class="go">{t.settings.change} ›</span>
 			</a>
@@ -111,17 +111,17 @@
 		<h2>{t.settings.family}</h2>
 		<div class="box">
 			<div class="row static"><span class="t"><b>{data.family}</b></span></div>
-			<a class="row" href={resolve('/products')}>
+			<a class="row" href={href('/products')}>
 				<span class="t">
 					{t.settings.products}<span class="s">{t.settings.productsHint}</span>
 				</span>
 				<span class="go">›</span>
 			</a>
-			<a class="row" href={resolve('/cards')}>
+			<a class="row" href={href('/cards')}>
 				<span class="t">{t.settings.cards}<span class="s">{t.settings.cardsHint}</span></span>
 				<span class="go">›</span>
 			</a>
-			<a class="row" href={resolve('/connections')}>
+			<a class="row" href={href('/connections')}>
 				<span class="t">
 					{t.settings.connections}<span class="s">{t.settings.connectionsHint}</span>
 				</span>

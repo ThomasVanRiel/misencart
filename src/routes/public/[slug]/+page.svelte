@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { goto, pushState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
 	import { sharePublicLink } from '#lib/client/share.ts';
@@ -37,7 +37,7 @@
 		const id = await link();
 		if (!id) return toasts.show(t.common.failed);
 		toasts.show(t.shared.added(r.name));
-		await goto(resolve('/recipes/[id]', { id: String(id) }));
+		await goto(href('/recipes/[id]', { id: String(id) }));
 	}
 
 	/** Going back from Nakijken takes the meal off again (the recipe stays linked). */
@@ -82,7 +82,7 @@
 				? [
 						{
 							label: t.shared.open,
-							onclick: () => void goto(resolve('/recipes/[id]', { id: String(data.mine) }))
+							onclick: () => void goto(href('/recipes/[id]', { id: String(data.mine) }))
 						}
 					]
 				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }]),
@@ -107,8 +107,8 @@
 	<RecipeViewer
 		recipe={data.cook}
 		storageKey="misencart:cook:public:{data.cook.id}"
-		back={{ href: resolve('/public'), parents: ['/public'], label: `‹ ${t.shared.title}` }}
-		subHref={(sub: number) => resolve('/public/[slug]', { slug: subSlug(sub) })}
+		back={{ href: href('/public'), parents: ['/public'], label: `‹ ${t.shared.title}` }}
+		subHref={(sub: number) => href('/public/[slug]', { slug: subSlug(sub) })}
 		{icon}
 		meta={r.author ? [t.shared.by(r.author)] : []}
 		{actions}
@@ -118,7 +118,7 @@
 		{#if !data.signedIn}
 			<p class="login">
 				{t.shared.login}
-				<a href={resolve('/login')}>{t.shared.loginLink}</a>
+				<a href={href('/login')}>{t.shared.loginLink}</a>
 			</p>
 		{/if}
 	</RecipeViewer>

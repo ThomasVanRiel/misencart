@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, goto, preloadData, pushState, replaceState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { rememberMain } from '#lib/client/back.ts';
 	import { refreshList } from '#lib/client/refresh.ts';
@@ -130,7 +130,7 @@
 	async function openCheck() {
 		const replace = page.state.sheet === 'add';
 		if (wide.current) {
-			const loaded = await preloadData(resolve('/check'));
+			const loaded = await preloadData(href('/check'));
 			if (loaded.type === 'loaded' && loaded.status === 200) {
 				const state = { sheet: 'check' as const, check: loaded.data as App.PageState['check'] };
 				if (replace) void replaceState('', state);
@@ -138,7 +138,7 @@
 				return;
 			}
 		}
-		await goto(resolve('/check'), { replaceState: replace });
+		await goto(href('/check'), { replaceState: replace });
 	}
 
 	/** For links to /check: open the side panel instead when there's room. */
@@ -160,9 +160,9 @@
 				else openAdd();
 			},
 			t: openAdd,
-			w: () => void goto(resolve('/(tabs)/week')),
-			l: () => void goto(resolve('/(tabs)')),
-			r: () => void goto(resolve('/(tabs)/recipes')),
+			w: () => void goto(href('/(tabs)/week')),
+			l: () => void goto(href('/(tabs)')),
+			r: () => void goto(href('/(tabs)/recipes')),
 			k: () => void openCheck(),
 			'?': () => void pushState('', { sheet: 'keys' })
 		};
@@ -294,13 +294,13 @@
 		else if (swipe) {
 			const current = TABS.find((id) => id === page.route.id);
 			const next = current && swipeTarget(TABS, current, swipe);
-			if (next) void goto(resolve(next));
+			if (next) void goto(href(next));
 		}
 	}
 
 	async function startShopping(listId: number) {
 		const [result] = await send({ id: newMutationId(), type: 'start_trip', listId });
-		if (result?.ok) await goto(resolve('/(tabs)/shop'));
+		if (result?.ok) await goto(href('/(tabs)/shop'));
 	}
 
 	provideApp({
