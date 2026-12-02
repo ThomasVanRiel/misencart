@@ -137,6 +137,26 @@ test('drags a meal to another day', async ({ page }) => {
 	await expect(monday).toContainText(title);
 });
 
+test("drags today's meal to a later day, next to ✓ and ✕", async ({ page }) => {
+	const title = unique('Vandaag');
+	await page.goto('/week');
+	await addMeal(page, todayName, title);
+	await expect(
+		page.getByRole('button', { name: new RegExp(`${title}.*gemaakt`) }).first()
+	).toBeVisible();
+	const handle = page.getByRole('button', { name: `${title} verslepen` });
+	// the last row is always after today (the week runs on when every day is planned)
+	const last = page.locator('li[data-day]').last();
+	await last.scrollIntoViewIfNeeded();
+	const from = (await handle.boundingBox())!;
+	const to = (await last.boundingBox())!;
+	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(from.x + from.width / 2, to.y + to.height / 2, { steps: 12 });
+	await page.mouse.up();
+	await expect(last).toContainText(title);
+});
+
 test('lists perishables by date, also products outside any recipe', async ({ page }) => {
 	const name = unique('Tiramisu');
 	await page.goto('/week');

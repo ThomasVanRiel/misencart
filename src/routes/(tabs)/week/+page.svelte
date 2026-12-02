@@ -353,7 +353,7 @@
 				</button>
 			</span>
 		{/if}
-		{#if meal.status === 'planned' && (!past || meal.date! < data.week.monday)}
+		{#if meal.status === 'planned' && (meal.date! >= data.week.today || meal.date! < data.week.monday)}
 			<button
 				type="button"
 				class="handle"
