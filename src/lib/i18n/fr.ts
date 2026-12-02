@@ -38,10 +38,12 @@ export const fr: Messages = {
 		el: ['c. à s.', 'c. à s.'],
 		tl: ['c. à c.', 'c. à c.'],
 		bosje: ['botte', 'bottes'],
+		handvol: ['poignée', 'poignées'],
 		blik: ['boîte', 'boîtes'],
 		pot: ['pot', 'pots'],
 		pak: ['paquet', 'paquets'],
-		zak: ['sachet', 'sachets']
+		zak: ['sachet', 'sachets'],
+		bakje: ['barquette', 'barquettes']
 	},
 
 	dates: {

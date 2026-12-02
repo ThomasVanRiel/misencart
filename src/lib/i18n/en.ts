@@ -37,10 +37,12 @@ export const en: Messages = {
 		el: ['tbsp', 'tbsp'],
 		tl: ['tsp', 'tsp'],
 		bosje: ['bunch', 'bunches'],
+		handvol: ['handful', 'handfuls'],
 		blik: ['can', 'cans'],
 		pot: ['jar', 'jars'],
 		pak: ['pack', 'packs'],
-		zak: ['bag', 'bags']
+		zak: ['bag', 'bags'],
+		bakje: ['tub', 'tubs']
 	},
 
 	dates: {

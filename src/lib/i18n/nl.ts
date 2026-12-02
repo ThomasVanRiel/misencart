@@ -37,10 +37,12 @@ export const nl = {
 		el: ['el', 'el'],
 		tl: ['tl', 'tl'],
 		bosje: ['bosje', 'bosjes'],
+		handvol: ['handvol', 'handvol'],
 		blik: ['blik', 'blik'],
 		pot: ['pot', 'pot'],
 		pak: ['pak', 'pak'],
-		zak: ['zak', 'zak']
+		zak: ['zak', 'zak'],
+		bakje: ['bakje', 'bakjes']
 	} satisfies Record<Unit, readonly [string, string]>,
 
 	dates: {

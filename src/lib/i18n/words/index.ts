@@ -36,7 +36,7 @@ export interface Words {
 	cups: string[];
 	/** "a pinch of salt": no amount */
 	pinches: string[];
-	/** "a bunch of coriander": one bosje */
+	/** "a bunch of coriander", "a handful of olives": one of the unit the word belongs to */
 	bunches: string[];
 	/** between an amount and the product: "of", "van", "de", "d'" */
 	of: string[];

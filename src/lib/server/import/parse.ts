@@ -11,7 +11,7 @@ import {
 	NOT_LETTER_BEFORE,
 	type Words
 } from '../../i18n/words/index.ts';
-import type { Qty, Unit } from '../../quantity';
+import { UNITS, type Qty, type Unit } from '../../quantity';
 import { translate } from './dictionary';
 
 export interface ParsedRecipe {
@@ -148,7 +148,7 @@ export function makeRecipeParser(words: Words): RecipeParser {
 		'iu'
 	);
 	const BUNCH = new RegExp(
-		String.raw`^(?:(?:${alt(ONE)})\s+)?(?:(?:${alt(words.sizes)})\s+)?(?:${alt(words.bunches)})${NOT_LETTER_AFTER}\s*${OF}?`,
+		String.raw`^(?:(?:${alt(ONE)})\s+)?(?:(?:${alt(words.sizes)})\s+)?(${alt(words.bunches)})${NOT_LETTER_AFTER}\s*${OF}?`,
 		'iu'
 	);
 	const NUMBER_WORD = new RegExp(
@@ -276,7 +276,9 @@ export function makeRecipeParser(words: Words): RecipeParser {
 		if (pinch) text = text.slice(pinch[0].length);
 		const bunch = pinch ? null : BUNCH.exec(text);
 		if (bunch) {
-			qty = [{ value: 1, unit: 'bosje' }];
+			const said = bunch[1].toLowerCase();
+			const unit = UNITS.find((u) => words.units[u].includes(said)) ?? 'bosje';
+			qty = [{ value: 1, unit }];
 			text = text.slice(bunch[0].length);
 		}
 

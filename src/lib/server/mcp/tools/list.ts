@@ -293,7 +293,7 @@ const setAmount = tool({
 	scopes: F,
 	title: 'Change an amount',
 	description:
-		'Set the amount of an entry: "2", "600 g", "1 pak", "600 g + 1 pak", or "" for no amount. Units: g, kg, ml, l, el, tl, bosje, blik, pot, pak, zak.',
+		'Set the amount of an entry: "2", "600 g", "1 pak", "600 g + 1 pak", or "" for no amount. Units: g, kg, ml, l, el, tl, bosje, handvol, blik, pot, pak, zak, bakje.',
 	input: { entry_id: entryId, amount: z.string().max(60) },
 	write: true,
 	run(ctx, { entry_id, amount }) {

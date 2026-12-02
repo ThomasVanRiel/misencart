@@ -9,11 +9,13 @@ export const en: Words = {
 		l: ['l', 'liter', 'liters', 'litre', 'litres'],
 		el: ['tbsp', 'tbsps', 'tbs', 'tablespoon', 'tablespoons'],
 		tl: ['tsp', 'tsps', 'teaspoon', 'teaspoons'],
-		bosje: ['bunch', 'bunches', 'handful', 'handfuls'],
+		bosje: ['bunch', 'bunches'],
+		handvol: ['handful', 'handfuls'],
 		blik: ['can', 'cans', 'tin', 'tins'],
 		pot: ['jar', 'jars'],
 		pak: ['pack', 'packs', 'packet', 'packets', 'package', 'packages'],
-		zak: ['bag', 'bags']
+		zak: ['bag', 'bags'],
+		bakje: ['tub', 'tubs', 'punnet', 'punnets']
 	},
 	pieces: [
 		'piece',

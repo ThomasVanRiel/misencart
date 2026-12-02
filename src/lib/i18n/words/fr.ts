@@ -17,11 +17,13 @@ export const fr: Words = {
 			'cuil. à soupe'
 		],
 		tl: ['c. à c.', 'c.à.c.', 'càc', 'cc', 'cuillère à café', 'cuillères à café', 'cuil. à café'],
-		bosje: ['botte', 'bottes', 'bouquet', 'bouquets', 'poignée', 'poignées'],
+		bosje: ['botte', 'bottes', 'bouquet', 'bouquets'],
+		handvol: ['poignée', 'poignées'],
 		blik: ['boîte', 'boîtes', 'boite', 'boites', 'conserve', 'conserves'],
 		pot: ['pot', 'pots', 'bocal', 'bocaux'],
 		pak: ['paquet', 'paquets'],
-		zak: ['sachet', 'sachets', 'sac', 'sacs']
+		zak: ['sachet', 'sachets', 'sac', 'sacs'],
+		bakje: ['barquette', 'barquettes']
 	},
 	pieces: [
 		'pièce',

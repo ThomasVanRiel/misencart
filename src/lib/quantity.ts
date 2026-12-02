@@ -17,10 +17,12 @@ export const UNITS = [
 	'el',
 	'tl',
 	'bosje',
+	'handvol',
 	'blik',
 	'pot',
 	'pak',
-	'zak'
+	'zak',
+	'bakje'
 ] as const;
 export type Unit = (typeof UNITS)[number];
 
