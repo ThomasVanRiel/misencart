@@ -31,7 +31,7 @@ Settings in `.env`:
 | `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
-| `DEFAULT_LANGUAGE` | UI language for devices that haven't picked one in Instellingen → Taal: `nl` (default), `en`, `fr`, or `auto` for the browser's language. |
+| `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, Dutch if that's not Dutch, English or French. `nl`, `en` or `fr`: that language for everyone. See [Languages](#languages). |
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |
@@ -209,6 +209,52 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 
 Be honest with friends: whoever runs the server can technically read the families' data. The data isn't encrypted per family.
 
+## Languages
+
+The app speaks Dutch (Flemish), English and French. **Each phone has its own language**, not each family or server: one family can have a phone in Dutch and one in French.
+
+**Which language a phone gets:**
+
+1. The language picked on that phone in **Instellingen → Taal**, if any. The phone remembers it.
+2. Otherwise `DEFAULT_LANGUAGE` from `.env`:
+
+| `DEFAULT_LANGUAGE` | A phone that hasn't picked a language gets |
+|---|---|
+| `auto` (default) | The browser's language when it's Dutch, English or French; Dutch otherwise. |
+| `nl`, `en` or `fr` | That language, whatever the browser says. |
+
+To change it, edit `.env` and run `docker compose up -d`. Phones that picked a language in Instellingen keep it.
+
+> Installed before `auto` became the default? Your `.env` probably still says `DEFAULT_LANGUAGE=nl`, which keeps everyone in Dutch until they pick another language. Change it to `auto` if you want phones to follow their browser.
+
+**Addresses are translated too, and every language works everywhere.** The app writes links in the phone's language. Every language's address opens on every server and every phone, whatever `DEFAULT_LANGUAGE` says. A link opens in the reader's own language, so a Dutch phone can share a link with a French one. The English addresses from before keep working (bookmarks, phones with the app on their home screen, links already sent).
+
+| Page | Dutch | English | French |
+|---|---|---|---|
+| List (start page) | `/` | `/` | `/` |
+| Week menu | `/week` | `/week` | `/semaine` |
+| Shop | `/winkel` | `/shop` | `/magasin` |
+| Recipes | `/recepten` | `/recipes` | `/recettes` |
+| Paste a recipe | `/recepten/importeren` | `/recipes/import` | `/recettes/importer` |
+| Check ingredients | `/nakijken` | `/check` | `/verifier` |
+| Products | `/producten` | `/products` | `/produits` |
+| Loyalty cards | `/kaarten` | `/cards` | `/cartes` |
+| Settings | `/instellingen` | `/settings` | `/reglages` |
+| Connections | `/koppelingen` | `/connections` | `/connexions` |
+| Who are you? | `/wie` | `/who` | `/qui` |
+| Shared recipes (public) | `/gedeeld` | `/public` | `/partage` |
+| Welcome page (public) | `/welkom` | `/welcome` | `/bienvenue` |
+
+Nothing to set up in nginx for this: the `location /` block in section 4 covers every address.
+
+**Never translated:**
+
+- `/login`, `/setup`, `/admin`, `/api/…`, `/mcp`, `/oauth/…` and `/health`: assistants, OAuth clients and your proxy rely on them, so they are the same in every language.
+- Product and recipe names, including the recipe name in a shared link (`/gedeeld/pasta-pesto`, `/partage/pasta-pesto`): they stay as the family typed them.
+- Assistants (MCP, `/api/add`) always answer in Dutch.
+
+Typing and pasting work in every language on every phone, whatever language the screen is in: "2 blikjes", "2 cans" and "2 boîtes" are the same amount.
+
 ## Upgrading from a single-family install
 
 Versions before multi-family hosting kept everything in `/data/misencart.db`. On the first start of a newer version:
@@ -273,5 +319,7 @@ Then open `/admin` with the new setup code and choose a new password. Families a
 **"Te veel foute pogingen".** Wait 15 minutes (or an hour after many failures from different addresses). Restarting the app also clears the counters.
 
 **Forms fail with "Cross-site POST form submissions are forbidden".** `ORIGIN` in `.env` doesn't match the address in the browser exactly (`https://`, no trailing slash, same host). Fix it and `docker compose up -d`.
+
+**The app is in the wrong language.** On that phone: Instellingen → Taal (Settings → Language, Réglages → Langue). For phones that haven't picked one, see `DEFAULT_LANGUAGE` under [Languages](#languages).
 
 **Other phones see changes late.** nginx is buffering `/api/stream`; check the `location = /api/stream` block from section 4.
