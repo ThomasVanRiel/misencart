@@ -15,7 +15,7 @@
 		name: string;
 		/** "4 ingrediënten · 30 min" */
 		tag: string;
-		/** the family's 1–5 stars, shown top left */
+		/** the family's 1–5 stars, shown top right */
 		stars?: number | null;
 	}
 
@@ -31,12 +31,14 @@
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers resolve -->
 					<a class="tile" style:--tile={iconColours(tile.icon).tile} href={tile.href}>
-						{#if tile.stars}
-							<span class="stars" role="img" aria-label={t.recipes.starsLabel(tile.stars)}>
-								{'★'.repeat(tile.stars)}
-							</span>
-						{/if}
-						<RecipeIcon icon={tile.icon} size={28} />
+						<span class="top">
+							<RecipeIcon icon={tile.icon} size={28} />
+							{#if tile.stars}
+								<span class="stars" role="img" aria-label={t.recipes.starsLabel(tile.stars)}>
+									{'★'.repeat(tile.stars)}
+								</span>
+							{/if}
+						</span>
 						{#if tile.tag}<span class="tag">{tile.tag}</span>{/if}
 						{tile.name}
 					</a>
@@ -75,6 +77,13 @@
 		font-size: 15px;
 		font-weight: 500;
 		text-decoration: none;
+	}
+
+	.top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 8px;
 	}
 
 	.stars {

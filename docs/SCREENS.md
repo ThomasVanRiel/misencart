@@ -120,7 +120,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 - "Recept plakken", "Nieuw recept", "Gedeelde recepten ›", then the search box with a _Filters_ button beside it. The filters (Met ingrediënt: a product name or synonym, sub-recipes included; Tijd: at most 15–90 min; Sterren: at least 1–5 stars, unrated recipes drop out; _Wis filters_) stay folded away until that button is tapped; it reads "Filters · 1" and turns green while some are on. They filter as you type.
 - _Sorteren_ in the same panel: Vaak gekozen (default), Naam (A–Z), Snelst klaar, Laatst gemaakt (adds "3 dagen geleden" / "nog niet gemaakt" to the tiles), Meeste sterren (unrated last). Remembered per device; not a filter, so _Wis filters_ leaves it.
-- Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the family's stars top left (only when rated), the icon, "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
+- Tiles in two masonry columns (filled alternately, so the order still reads left to right; each tile is as tall as its name), tinted by the recipe icon's colour family: the icon with the family's stars to its right (only when rated), "9 ingrediënten · 35 min" and the name; "gedeeld" on recipes linked from another family.
 
 <br clear="right">
 
