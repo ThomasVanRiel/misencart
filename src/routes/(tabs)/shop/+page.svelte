@@ -170,7 +170,9 @@
 				<div style:width="{((total - left) / total) * 100}%"></div>
 			</div>
 			<p class="stats">
-				{t.shop.inCart(inCart)}{#if skipped}&nbsp;· {t.shop.notBought(skipped)}{/if}
+				{skipped
+					? `${t.shop.inCart(inCart)} · ${t.shop.notBought(skipped)}`
+					: t.shop.inCart(inCart)}
 			</p>
 		{/if}
 	</header>

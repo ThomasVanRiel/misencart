@@ -52,7 +52,7 @@ Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `handvol`, `blik`, `pot`, `pak
 |---|---|---|
 | `lists` | id, kind (`weekly`\|`bulk`), name | Two rows, seeded. Each has its own walking order. |
 | `list_entries` | id, list_id, item_id, qty (JSON), status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
-| `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". |
+| `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". Removing a meal clears its meal_id here (the entry stays, shown by who added it). |
 
 Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units can coexist; `[]` means no amount given. Merging: same unit → add; different units → keep both ("600 g + 1 pak"); no unit + no unit → add counts; an unspecified amount leaves the other side unchanged (two people adding "melk" gives one entry, "Door Lies, Tom"). See `src/lib/quantity.ts`.
 
@@ -60,7 +60,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 
 | Table | Columns | Notes |
 |---|---|---|
-| `meals` | id, date (nullable), position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. `date` null = a one-off recipe added from the add sheet (straight to checking, not on the week menu). |
+| `meals` | id, date (nullable), position, recipe_id (nullable), title, multiplier, added_by, status (`planned`\|`made`\|`skipped`), status_at, created_at | Free-text meals allowed ("Pizza-avond", "Restjes"). `position` orders meals within a day. `date` null = a one-off recipe added from the add sheet (straight to checking, not on the week menu). `id` is AUTOINCREMENT: entry sources and events keep meal ids, so a removed meal's id is never handed to a new one. |
 | `meal_checks` | id, meal_id, item_id, decision (`buy`\|`have`), decided_by, decided_at | Result of the check screen. A meal is "checked" once it has a decision for each ingredient. |
 | `expiries` | id, item_id, entry_id (nullable), meal_id (nullable), date, kind (`use_by`\|`best_before`), created_by, created_at | Optional; one active date per product (the latest set wins). `meal_id`: dated from that meal's sheet; a product dated for a meal counts for it even if it isn't in the recipe (or the meal is free text). Cleared when a meal using it is made/skipped and no other planned meal needs the product, or when the date is before the current week. Removing a meal keeps its dates, with `meal_id` cleared. |
 

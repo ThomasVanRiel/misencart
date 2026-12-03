@@ -40,9 +40,13 @@
 				<span class="t">
 					<b>{f.name}</b>
 					<span class="s">
-						{t.admin.since(date(f.createdAt))}{#if f.members !== null}
-							· {t.admin.members(f.members)}{/if}{#if f.disabled}
-							· {t.admin.disabled}{/if}
+						{[
+							t.admin.since(date(f.createdAt)),
+							f.members !== null ? t.admin.members(f.members) : '',
+							f.disabled ? t.admin.disabled : ''
+						]
+							.filter(Boolean)
+							.join(' · ')}
 					</span>
 				</span>
 				<button

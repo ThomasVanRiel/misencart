@@ -25,5 +25,15 @@ export function openDb(file: string) {
 export type Db = ReturnType<typeof openDb>;
 
 export function migrateDb(db: Db, migrationsFolder = MIGRATIONS_FOLDER): void {
-	migrate(db, { migrationsFolder });
+	// Migrations run in one transaction, where PRAGMA foreign_keys is a no-op: a table rebuild
+	// (DROP TABLE) would cascade-delete rows that reference it. Switch FKs off around it instead.
+	const sqlite = db.$client;
+	sqlite.pragma('foreign_keys = OFF');
+	try {
+		migrate(db, { migrationsFolder });
+		const broken = sqlite.pragma('foreign_key_check') as unknown[];
+		if (broken.length) console.warn('foreign key check after migrating:', broken);
+	} finally {
+		sqlite.pragma('foreign_keys = ON');
+	}
 }

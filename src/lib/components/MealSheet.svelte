@@ -56,8 +56,12 @@
 				<div>
 					<h1 id="meal-sheet-title">{meal.title}</h1>
 					<p class="sub">
-						{meal.date ? dayLong(meal.date) : ''}{#if meal.addedBy}
-							· {t.week.mealSheet.addedBy(meal.addedBy)}{/if}
+						{[
+							meal.date ? dayLong(meal.date) : '',
+							meal.addedBy ? t.week.mealSheet.addedBy(meal.addedBy) : ''
+						]
+							.filter(Boolean)
+							.join(' · ')}
 					</p>
 				</div>
 				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>

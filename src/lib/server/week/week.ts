@@ -2,7 +2,16 @@ import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'dri
 import { addDays, isoWeek, mondayOf, type IsoDate } from '../../week';
 import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
-import { expiries, items, mealChecks, meals, members, recipeFlat, recipes } from '../db/schema';
+import {
+	entrySources,
+	expiries,
+	items,
+	mealChecks,
+	meals,
+	members,
+	recipeFlat,
+	recipes
+} from '../db/schema';
 import { activeExpiries, clearExpiriesForMeal, mealExpiry, suggestMove } from './expiry';
 import { isFresh } from '../learning/categories';
 import { leftoverHint, type Bought, type Candidate } from '../learning/overlap';
@@ -355,6 +364,8 @@ export function removeMeal(tx: Tx, actor: Actor, mealId: number) {
 	if (!meal) return;
 	tx.delete(mealChecks).where(eq(mealChecks.mealId, mealId)).run();
 	tx.update(expiries).set({ mealId: null }).where(eq(expiries.mealId, mealId)).run();
+	// entries it put on the list stay, now as added by whoever added them
+	tx.update(entrySources).set({ mealId: null }).where(eq(entrySources.mealId, mealId)).run();
 	tx.delete(meals).where(eq(meals.id, mealId)).run();
 	logEvent(tx, actor, 'meal_marked', {
 		mealId,

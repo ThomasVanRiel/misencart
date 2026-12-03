@@ -6,6 +6,7 @@ import { migrateDb, openDb, type Db } from '../db/client';
 import { events, items, lists, meals, members, recipes } from '../db/schema';
 import { seed } from '../db/seed';
 import { applyMutation } from '../list/mutations';
+import { getListView } from '../list/queries';
 import { getCheckView, pendingCheckSummary } from '../recipes/check';
 import { saveRecipe } from '../recipes/recipes';
 import { getWeekView } from './week';
@@ -138,6 +139,27 @@ describe('week view', () => {
 		run({ type: 'remove_meal', mealId: id });
 		expect(getWeekView(db, TODAY).days[2].meals).toEqual([]);
 		expect(getCheckView(db, weekly).meals).toEqual([]);
+	});
+
+	it('unlinks list entries from a removed meal; the next meal does not take them over', () => {
+		const id = plan({ recipeId: curry, date: TODAY });
+		const kip = db.select().from(items).where(eq(items.name, 'Kippendijen')).get()!.id;
+		run(
+			{
+				type: 'check',
+				listId: weekly,
+				mealIds: [id],
+				decisions: [{ itemId: kip, decision: 'buy' }]
+			},
+			lies
+		);
+		run({ type: 'remove_meal', mealId: id });
+		const next = plan({ title: 'Taart', date: TODAY });
+		expect(next).not.toBe(id);
+		const entry = getListView(db).entries.find((e) => e.itemId === kip)!;
+		expect(entry.meals).toEqual([]);
+		expect(entry.mealIds).toEqual([]);
+		expect(entry.addedBy).toEqual(['Lies']);
 	});
 
 	it('feeds planned recipes into the check screen and the pending summary', () => {

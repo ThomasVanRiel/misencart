@@ -211,7 +211,8 @@ export const MEAL_STATUSES = ['planned', 'made', 'skipped'] as const;
 export const meals = sqliteTable(
 	'meals',
 	{
-		id: integer('id').primaryKey(),
+		/** AUTOINCREMENT: ids are never reused, since entry_sources and events keep them */
+		id: integer('id').primaryKey({ autoIncrement: true }),
 		date: text('date'),
 		position: integer('position').notNull().default(0),
 		recipeId: integer('recipe_id').references(() => recipes.id),

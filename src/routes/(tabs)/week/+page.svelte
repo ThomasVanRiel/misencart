@@ -304,8 +304,9 @@
 			{#if isToday || sub(meal).text}
 				{@const info = sub(meal)}
 				<span class="sub" class:warn={info.warn}>
-					{#if isToday}<b>{t.week.today}</b>{/if}{#if isToday && info.text}&nbsp;·
-					{/if}{info.text}
+					{#if isToday}<b>{t.week.today}</b>{/if}{isToday && info.text
+						? ` · ${info.text}`
+						: info.text}
 				</span>
 			{/if}
 		</button>

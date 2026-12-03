@@ -409,8 +409,7 @@
 					<span class="nm">
 						{line.name}
 						<small>
-							{t.recipe.isRecipe}{#if line.optional}
-								· {t.recipe.optional}{/if}
+							{line.optional ? `${t.recipe.isRecipe} · ${t.recipe.optional}` : t.recipe.isRecipe}
 						</small>
 					</span>
 				</button>
