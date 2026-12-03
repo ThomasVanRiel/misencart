@@ -5,7 +5,10 @@ import {
 	finalTicks,
 	isBatchTrip,
 	learnTrip,
+	borrowPositions,
 	observe,
+	shopFit,
+	suggestShop,
 	type OrderStats,
 	type Tick
 } from './order';
@@ -114,5 +117,98 @@ describe('estimatePosition', () => {
 	it('defaults to the middle', () => {
 		expect(estimatePosition('Graanrepen', [])).toBe(0.6); // "graanreep" stem: snacks
 		expect(estimatePosition('Xyzzy', [])).toBe(0.5);
+	});
+});
+
+/** stats with these items placed at evenly spread positions, in this order */
+const shopOrder = (ids: number[]): OrderStats =>
+	new Map(ids.map((id, i) => [id, { pos: i / (ids.length - 1), weight: 3, gap: 0 }]));
+/** a walk ticking these items two minutes apart */
+const walkOf = (ids: number[]) => trip(...ids.map((id, i): [number, number] => [id, i * 2]));
+const ten = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+describe('borrowPositions', () => {
+	it('uses the other shop as it is when nothing is shared', () => {
+		expect(
+			borrowPositions(
+				new Map(),
+				new Map([
+					[1, 0.2],
+					[2, 0.8]
+				])
+			)
+		).toEqual(
+			new Map([
+				[1, 0.2],
+				[2, 0.8]
+			])
+		);
+	});
+
+	it('maps between the nearest shared products', () => {
+		// shared: 1 (0.0 → 0.2) and 2 (1.0 → 0.6); 3 sits halfway in the other shop
+		const target = new Map([
+			[1, 0.2],
+			[2, 0.6]
+		]);
+		const source = new Map([
+			[1, 0],
+			[2, 1],
+			[3, 0.5]
+		]);
+		expect(borrowPositions(target, source)).toEqual(new Map([[3, 0.4]]));
+	});
+
+	it('shifts products beyond the shared ones, within 0..1', () => {
+		const target = new Map([[1, 0.5]]);
+		const source = new Map([
+			[1, 0.4],
+			[2, 0.1],
+			[3, 0.95]
+		]);
+		const result = borrowPositions(target, source);
+		expect(result.get(2)).toBeCloseTo(0.2);
+		expect(result.get(3)).toBe(1);
+		expect(result.has(1)).toBe(false);
+	});
+});
+
+describe('shopFit', () => {
+	it('is 1 for the same order and −1 for the reverse', () => {
+		expect(shopFit(walkOf(ten), shopOrder(ten))).toBeCloseTo(1);
+		expect(shopFit(walkOf([...ten].reverse()), shopOrder(ten))).toBeCloseTo(-1);
+	});
+
+	it('needs enough products both have placed', () => {
+		expect(shopFit(walkOf(ten), shopOrder([1, 2, 3, 4, 5, 6, 7]))).toBeNull();
+		expect(shopFit(walkOf([1, 2, 3, 4, 5, 6, 7]), shopOrder(ten))).toBeNull();
+	});
+});
+
+describe('suggestShop', () => {
+	const usual = shopOrder(ten);
+	const other = { id: 7, stats: shopOrder([...ten].reverse()) };
+
+	it('names the shop the walk fits when the chosen one fits badly', () => {
+		expect(suggestShop(walkOf([...ten].reverse()), usual, [other])).toBe(7);
+	});
+
+	it('stays quiet when the chosen shop fits', () => {
+		expect(suggestShop(walkOf(ten), usual, [other])).toBeNull();
+	});
+
+	it('stays quiet when no other shop fits clearly better', () => {
+		// a shuffled walk: neither shop's order
+		const shuffled = [3, 8, 1, 10, 5, 2, 7, 4, 9, 6];
+		expect(suggestShop(walkOf(shuffled), usual, [other])).toBeNull();
+	});
+
+	it('ignores batch-ticked trips', () => {
+		const batch = trip(...[...ten].reverse().map((id, i): [number, number] => [id, i * 0.01]));
+		expect(suggestShop(batch, usual, [other])).toBeNull();
+	});
+
+	it('cannot judge a shop it knows too little of', () => {
+		expect(suggestShop(walkOf([...ten].reverse()), shopOrder([1, 2, 3]), [other])).toBeNull();
 	});
 });

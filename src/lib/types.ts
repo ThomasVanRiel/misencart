@@ -10,6 +10,16 @@ export interface ListSummary {
 	id: number;
 	kind: ListKind;
 	openCount: number;
+	/** the shop its next (or open) trip is in: decides the walking order shown */
+	shopId: number | null;
+}
+
+/** A shop with its own walking order. Unnamed: a list's original shop ("Gewone winkel"). */
+export interface ShopSummary {
+	id: number;
+	name: string | null;
+	/** set on a list's own unnamed shop, which is only offered on that list */
+	homeListId: number | null;
 }
 
 export interface EntryView {
@@ -81,7 +91,9 @@ export interface ListView {
 	version: number;
 	lists: ListSummary[];
 	/** shopping trips in progress */
-	trips: { id: number; listId: number; startedAt: string }[];
+	trips: { id: number; listId: number; shopId: number | null; startedAt: string }[];
+	/** every shop in use; a list offers the named ones and its own (`shopOptions`) */
+	shops: ShopSummary[];
 	entries: EntryView[];
 	catalog: CatalogItem[];
 	recipes: RecipeSummary[];

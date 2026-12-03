@@ -3,8 +3,8 @@ import { applyPending, type ViewState } from './optimistic';
 
 const view: ViewState = {
 	lists: [
-		{ id: 1, kind: 'weekly', openCount: 1 },
-		{ id: 2, kind: 'bulk', openCount: 0 }
+		{ id: 1, kind: 'weekly', openCount: 1, shopId: 1 },
+		{ id: 2, kind: 'bulk', openCount: 0, shopId: 2 }
 	],
 	entries: [
 		{

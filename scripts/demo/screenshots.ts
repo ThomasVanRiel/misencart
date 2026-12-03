@@ -191,6 +191,11 @@ await page
 	.catch(() => {});
 await page.evaluate(() => window.scrollTo(0, 0));
 await shot('shop');
+// which shop: each has its own walking order
+await page.getByRole('button', { name: /^Winkel: / }).click();
+await page.getByRole('dialog', { name: 'In welke winkel?' }).waitFor();
+await shot('shop-shops');
+await page.goBack();
 // ticking a product dated before offers its date (optional)
 await page.getByRole('button', { name: 'Kippendijen afvinken' }).click();
 await shot('shop-expiry');

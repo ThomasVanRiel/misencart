@@ -13,6 +13,7 @@ import {
 	mealChecks,
 	recipeIngredients
 } from '../db/schema';
+import { currentShopId } from '../shops/shops';
 import { logEvent, mergeInto, MutationError, type Actor, type Tx } from '../list/mutations';
 import { rebuildFlat } from '../recipes/recipes';
 
@@ -222,7 +223,7 @@ export function mergeItems(tx: Tx, actor: Actor, fromId: number, intoId: number)
 		const own = tx
 			.select()
 			.from(itemStats)
-			.where(and(eq(itemStats.itemId, intoId), eq(itemStats.listId, stat.listId)))
+			.where(and(eq(itemStats.itemId, intoId), eq(itemStats.shopId, stat.shopId)))
 			.get();
 		if (!own)
 			tx.insert(itemStats)
@@ -281,22 +282,25 @@ export function archiveItem(tx: Tx, actor: Actor, itemId: number): void {
 	logEvent(tx, actor, 'item_archived', { itemId });
 }
 
-/** Placed products of a list in walking order. */
+/** Placed products in the walking order of a list's current shop. */
 export function walkingOrder(db: Reader, listId: number): { itemId: number; pos: number }[] {
+	const shopId = currentShopId(db, listId);
+	if (!shopId) return [];
 	return db
 		.select({ itemId: itemStats.itemId, pos: itemStats.orderPos })
 		.from(itemStats)
 		.innerJoin(items, eq(items.id, itemStats.itemId))
 		.where(
-			and(eq(itemStats.listId, listId), isNull(items.archivedAt), sql`${itemStats.orderWeight} > 0`)
+			and(eq(itemStats.shopId, shopId), isNull(items.archivedAt), sql`${itemStats.orderWeight} > 0`)
 		)
 		.orderBy(itemStats.orderPos)
 		.all();
 }
 
 /**
- * Move a product one place earlier (-1) or later (+1) in the walking order by swapping positions
- * with its neighbour. Logged as events, so a recompute keeps the correction.
+ * Move a product one place earlier (-1) or later (+1) in the walking order of the list's current
+ * shop by swapping positions with its neighbour. Logged as events, so a recompute keeps the
+ * correction.
  */
 export function nudgeOrder(
 	tx: Tx,
@@ -305,6 +309,7 @@ export function nudgeOrder(
 	listId: number,
 	direction: -1 | 1
 ): void {
+	const shopId = currentShopId(tx, listId);
 	const order = walkingOrder(tx, listId);
 	const i = order.findIndex((o) => o.itemId === itemId);
 	if (i < 0) throw new MutationError(409, 'not placed yet');
@@ -320,8 +325,8 @@ export function nudgeOrder(
 	] as const) {
 		tx.update(itemStats)
 			.set({ orderPos: pos, updatedAt: new Date().toISOString() })
-			.where(and(eq(itemStats.itemId, id), eq(itemStats.listId, listId)))
+			.where(and(eq(itemStats.itemId, id), eq(itemStats.shopId, shopId!)))
 			.run();
-		logEvent(tx, actor, 'order_nudged', { itemId: id, listId, payload: { pos } });
+		logEvent(tx, actor, 'order_nudged', { itemId: id, listId, payload: { pos, shopId } });
 	}
 }

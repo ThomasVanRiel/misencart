@@ -30,7 +30,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <img src="screenshots/list.png" alt="Lijst" width="240" align="right">
 
-- Tabs: "Wekelijks · 22" / "Grote inkoop · 3". Each list has its own walking order.
+- Tabs: "Wekelijks · 22" / "Grote inkoop · 3". Each list is shown in the walking order of the shop it's in.
 - Banner when meals wait for checking: "Tom voegde Lasagne toe · nog 14 ingrediënten na te kijken · Nakijken ›".
 - Add bar ("Product of recept toevoegen…") opens the add sheet.
 - "Vaste producten die nog niet op de lijst staan": dashed chips (+ Bananen). One tap adds it with its usual amount.
@@ -95,6 +95,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 <img src="screenshots/shop.png" alt="In de winkel" width="240" align="right">
 
 - Header: back to Lijst, _Kaarten_, **+** (add without leaving), "nog 21 van 24", progress bar, "3 in de kar · 1 niet gekocht". The screen stays on (Wake Lock).
+- The shop: a quiet "Andere winkel?" link while the list has one shop; once there are more, a chip with the shop's name ("📍 Delhaize ▾"). Either opens _In welke winkel?_: the shops (✓ on the current one, a pencil to rename), "+ Andere winkel" (name the shop you're in and, the first time, optionally your usual one; prefilled from your only loyalty card). Switching reorders what's left; ticks so far count for the new shop. A new shop borrows its order from your usual one.
 - "Nog geen plek · vink aan waar je ze vindt" first; then the **whole list** in walking order, with gaps.
 - Tap a row to tick: it stays in place, struck through. Tap again to untick.
 - Swipe left → **Niet gekocht** (stays on the list), optional reason chips: Uitverkocht / Te duur / Niet nodig, plus Ongedaan.
@@ -104,14 +105,16 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 <br clear="right">
 
-<img src="screenshots/shop-expiry.png" alt="Optional date after ticking" width="240">
+<img src="screenshots/shop-expiry.png" alt="Optional date after ticking" width="240"> <img src="screenshots/shop-shops.png" alt="In welke winkel? Each shop has its own walking order" width="240">
 
 ## Klaar met winkelen / Klantenkaarten
 
 <img src="screenshots/card.png" alt="Klaar met winkelen" width="240" align="right">
 
 - After a trip: "4 producten gekocht. Toon je kaart aan de kassa." and the family's loyalty cards as barcodes.
-- _Bewerken_ / "+ Kaart toevoegen": name, number and format (EAN-13, Code 128 or QR). Also under Instellingen → Klantenkaarten and the _Kaarten_ link in shop mode.
+- When the order you ticked fits another shop much better: "**Was je in Delhaize?** De volgorde waarin je afvinkte, past beter bij die winkel." with _Ja_ / _Nee_, asked once. _Ja_ moves the trip and relearns both shops.
+- A card linked to another shop than the trip's is folded ("Delhaize Plus tonen"); showing it moves the trip to that shop (toast with _Ongedaan_).
+- _Bewerken_ / "+ Kaart toevoegen": name, number, format (EAN-13, Code 128 or QR) and, once shops have names, an optional _Winkel_. Also under Instellingen → Klantenkaarten and the _Kaarten_ link in shop mode.
 
 <br clear="right">
 
@@ -227,7 +230,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 - "Mogelijk dubbel": likely duplicates with _Samenvoegen_ / _Niet dubbel_. Merging keeps the most used name, the other stays findable as an other name, and the history of both counts on.
 - Search and every product with how it's used ("5× toegevoegd · in 1 recept · op de lijst").
-- A product opens a sheet: name, _Andere namen_ (add/remove), _Is hetzelfde als…_ (merge), _Plek in de winkel_ per list with _Eerder_ / _Later_, _Product verwijderen_ (not while it's on the list or in a recipe).
+- A product opens a sheet: name, _Andere namen_ (add/remove), _Is hetzelfde als…_ (merge), _Plek in de winkel_ per list (in the shop that list is in) with _Eerder_ / _Later_, _Product verwijderen_ (not while it's on the list or in a recipe).
 
 <br clear="right">
 

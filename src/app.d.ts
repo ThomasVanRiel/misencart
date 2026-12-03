@@ -22,6 +22,8 @@ declare global {
 				| 'product'
 				| 'check'
 				| 'keys'
+				/** shop mode: which shop */
+				| 'shop'
 				/** recipe viewer: pick a day to put it on the menu */
 				| 'planDay';
 			/** for sheet = 'perishable': the product being edited (absent = adding) */

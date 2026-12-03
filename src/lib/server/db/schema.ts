@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
 	index,
+	type AnySQLiteColumn,
 	integer,
 	primaryKey,
 	real,
@@ -18,7 +19,23 @@ export const lists = sqliteTable('lists', {
 	kind: text('kind', { enum: ['weekly', 'bulk'] })
 		.notNull()
 		.unique(),
-	name: text('name').notNull()
+	name: text('name').notNull(),
+	/** the shop the next trip on this list starts in: the last one used */
+	shopId: integer('shop_id').references((): AnySQLiteColumn => shops.id)
+});
+
+/**
+ * A shop with its own walking order, shared by both lists. Every list starts with one unnamed
+ * shop (`home_list_id`); naming shops only matters once a family shops in more than one.
+ */
+export const shops = sqliteTable('shops', {
+	id: integer('id').primaryKey(),
+	/** null: the list's original shop, never named ("Gewone winkel") */
+	name: text('name'),
+	/** set on a list's original unnamed shop; it's only offered on that list */
+	homeListId: integer('home_list_id').references((): AnySQLiteColumn => lists.id),
+	createdAt: text('created_at').notNull().default(nowIso),
+	archivedAt: text('archived_at')
 });
 
 export const items = sqliteTable(
@@ -323,6 +340,8 @@ export const loyaltyCards = sqliteTable('loyalty_cards', {
 	code: text('code').notNull(),
 	format: text('format', { enum: CARD_FORMATS }).notNull(),
 	position: integer('position').notNull().default(0),
+	/** optional: showing this card after a trip says which shop it was */
+	shopId: integer('shop_id').references(() => shops.id, { onDelete: 'set null' }),
 	createdAt: text('created_at').notNull().default(nowIso)
 });
 
@@ -334,6 +353,8 @@ export const trips = sqliteTable(
 		listId: integer('list_id')
 			.notNull()
 			.references(() => lists.id),
+		/** where it happened: the walking order it teaches; can be corrected after the trip */
+		shopId: integer('shop_id').references(() => shops.id),
 		startedAt: text('started_at').notNull().default(nowIso),
 		endedAt: text('ended_at'),
 		/** last tick (or the start): the trip ends by itself after TRIP_IDLE_MS without ticks */
@@ -344,22 +365,22 @@ export const trips = sqliteTable(
 	(t) => [index('trips_list_open').on(t.listId, t.endedAt)]
 );
 
-/** Derived per (item, list); rebuild with `npm run recompute`. */
+/** The walking order, derived per (item, shop); rebuild with `npm run recompute`. */
 export const itemStats = sqliteTable(
 	'item_stats',
 	{
 		itemId: integer('item_id')
 			.notNull()
 			.references(() => items.id, { onDelete: 'cascade' }),
-		listId: integer('list_id')
+		shopId: integer('shop_id')
 			.notNull()
-			.references(() => lists.id),
+			.references(() => shops.id),
 		orderPos: real('order_pos').notNull(),
 		orderWeight: integer('order_weight').notNull(),
 		gapScore: real('gap_score').notNull().default(0),
 		updatedAt: text('updated_at').notNull().default(nowIso)
 	},
-	(t) => [primaryKey({ columns: [t.itemId, t.listId] })]
+	(t) => [primaryKey({ columns: [t.itemId, t.shopId] })]
 );
 
 export const EVENT_TYPES = [
@@ -392,6 +413,10 @@ export const EVENT_TYPES = [
 	'recipe_structured',
 	'trip_started',
 	'trip_ended',
+	'shop_created',
+	'shop_renamed',
+	'shop_set',
+	'trip_shop_set',
 	'card_saved',
 	'card_removed',
 	'item_renamed',

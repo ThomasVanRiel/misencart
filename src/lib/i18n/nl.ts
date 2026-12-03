@@ -189,7 +189,24 @@ export const nl = {
 			n === 1 ? 'Klaar! 1 product gekocht' : `Klaar! ${n} producten gekocht`,
 		noTrip: 'Je bent niet aan het winkelen.',
 		start: 'Start met winkelen',
-		empty: 'De lijst is leeg.'
+		empty: 'De lijst is leeg.',
+		usualShop: 'Gewone winkel',
+		otherShop: 'Andere winkel?',
+		shopLabel: (name: string) => `Winkel: ${name}. Wijzigen`,
+		shopsTitle: 'In welke winkel?',
+		shopsHint:
+			'Elke winkel leert zijn eigen volgorde. Wat de winkel nog niet kent, krijgt een plek uit je andere winkel.',
+		addShop: '+ Andere winkel',
+		newShopTitle: 'Andere winkel',
+		newShopName: 'Waar ben je?',
+		newShopPlaceholder: 'bv. Delhaize',
+		currentShopName: 'En hoe heet je gewone winkel? Optioneel',
+		currentShopPlaceholder: 'bv. Colruyt',
+		renameShop: (name: string) => `${name} hernoemen`,
+		renameShopTitle: 'Winkel hernoemen',
+		shopName: 'Naam',
+		shopSave: 'Bewaren',
+		shopNameTaken: 'Die naam is al in gebruik.'
 	},
 
 	settings: {
@@ -487,7 +504,15 @@ export const nl = {
 		confirmRemove: (name: string) => `${name} verwijderen?`,
 		invalid: 'Die code past niet bij deze soort. EAN-13 heeft 13 cijfers.',
 		toList: 'Naar de lijst',
-		open: 'Kaarten'
+		open: 'Kaarten',
+		shop: 'Winkel (optioneel)',
+		noShop: 'Geen',
+		show: (name: string) => `${name} tonen`,
+		wasIn: (shop: string) => `Was je in ${shop}?`,
+		wasInText: 'De volgorde waarin je afvinkte, past beter bij die winkel.',
+		wasInYes: 'Ja',
+		wasInNo: 'Nee',
+		movedTo: (shop: string) => `Ronde verplaatst naar ${shop}`
 	},
 
 	check: {

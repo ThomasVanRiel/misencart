@@ -30,6 +30,7 @@ import {
 import { setExpiry } from '../week/expiry';
 import { addMeal, linkMealRecipe, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
+import { createShop, renameShop, setListShop, setTripShop } from '../shops/shops';
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -491,6 +492,18 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 			}
 			case 'end_trip':
 				result = endTrip(tx, actor, m.tripId);
+				break;
+			case 'create_shop':
+				result = { shopId: createShop(tx, actor, m) };
+				break;
+			case 'rename_shop':
+				renameShop(tx, actor, m.shopId, m.name);
+				break;
+			case 'set_shop':
+				setListShop(tx, actor, m.listId, m.shopId);
+				break;
+			case 'set_trip_shop':
+				setTripShop(tx, actor, m.tripId, m.shopId);
 				break;
 			case 'plan_meal':
 				result = {

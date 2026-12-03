@@ -578,8 +578,21 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 	// The lasagne and its sub-recipes as an assistant would structure them
 	asOf(db, sundayBefore, () => structureDemo(db, tom, r));
 
-	// Instellingen: a loyalty card and two assistants.
-	saveCard(db, lies, { name: 'Supermarkt', code: '2710045218831', format: 'ean13' });
+	// The two shops by name (the bulk list went to the wholesaler), so shop mode shows which one.
+	const shopOf = (list: number) =>
+		(db.$client.prepare('SELECT shop_id FROM lists WHERE id = ?').get(list) as { shop_id: number })
+			.shop_id;
+	const supermarket = shopOf(weekly);
+	run(db, lies, { type: 'rename_shop', shopId: supermarket, name: 'Supermarkt' });
+	run(db, tom, { type: 'rename_shop', shopId: shopOf(bulk), name: 'Groothandel' });
+
+	// Instellingen: a loyalty card (for the supermarket) and two assistants.
+	saveCard(db, lies, {
+		name: 'Supermarkt',
+		code: '2710045218831',
+		format: 'ean13',
+		shopId: supermarket
+	});
 	createToken(db, lies, household.id, { label: 'Claude', memberId: lies.memberId!, scope: 'full' });
 	createToken(db, lies, household.id, {
 		label: 'Keukentablet',

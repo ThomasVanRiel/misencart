@@ -45,6 +45,13 @@ export type Mutation =
 	  }
 	| { id: string; type: 'start_trip'; listId: number }
 	| { id: string; type: 'end_trip'; tripId: number }
+	/** a new shop, now the list's (and its open trip's) shop; `currentName` names the one left */
+	| { id: string; type: 'create_shop'; listId: number; name: string; currentName?: string }
+	| { id: string; type: 'rename_shop'; shopId: number; name: string }
+	/** the list's shop from now on, and its open trip's */
+	| { id: string; type: 'set_shop'; listId: number; shopId: number }
+	/** a finished trip happened in another shop: relearns the walking order */
+	| { id: string; type: 'set_trip_shop'; tripId: number; shopId: number }
 	/** a recipe or free-text meal on a day; no date = one-off to check right away */
 	| { id: string; type: 'plan_meal'; recipeId?: number; title?: string; date?: string | null }
 	| { id: string; type: 'move_meal'; mealId: number; date: string; position?: number }
@@ -94,7 +101,9 @@ export type MutationResult =
 	| { mealId: number }
 	| { added: number }
 	| { tripId: number }
-	| { learned: boolean }
+	| { shopId: number }
+	/** `suggestShop`: the trip's order fits another shop much better ("Was je in …?") */
+	| { learned: boolean; suggestShop?: number }
 	| { ok: true };
 
 export const NOT_BOUGHT_REASONS = ['sold_out', 'too_pricey', 'not_needed'] as const;
@@ -110,6 +119,9 @@ export interface BatchResponse {
 }
 
 export const MAX_NAME_LENGTH = 80;
+export const MAX_SHOP_NAME_LENGTH = 40;
+const isShopName = (v: unknown): v is string =>
+	typeof v === 'string' && !!v.trim() && v.length <= MAX_SHOP_NAME_LENGTH;
 /** longest "Volgende keer" note */
 export const MAX_NOTE_LENGTH = 500;
 export const MAX_BATCH = 200;
@@ -191,6 +203,28 @@ export function parseMutation(raw: unknown): Mutation | string {
 			return isId(raw.listId) ? { id, type: 'start_trip', listId: raw.listId } : 'invalid listId';
 		case 'end_trip':
 			return isId(raw.tripId) ? { id, type: 'end_trip', tripId: raw.tripId } : 'invalid tripId';
+		case 'create_shop':
+			if (!isId(raw.listId)) return 'invalid listId';
+			if (!isShopName(raw.name)) return 'invalid name';
+			if (raw.currentName !== undefined && !isShopName(raw.currentName))
+				return 'invalid currentName';
+			return {
+				id,
+				type: 'create_shop',
+				listId: raw.listId,
+				name: raw.name,
+				currentName: raw.currentName
+			};
+		case 'rename_shop':
+			if (!isId(raw.shopId)) return 'invalid shopId';
+			if (!isShopName(raw.name)) return 'invalid name';
+			return { id, type: 'rename_shop', shopId: raw.shopId, name: raw.name };
+		case 'set_shop':
+			if (!isId(raw.listId) || !isId(raw.shopId)) return 'invalid shop';
+			return { id, type: 'set_shop', listId: raw.listId, shopId: raw.shopId };
+		case 'set_trip_shop':
+			if (!isId(raw.tripId) || !isId(raw.shopId)) return 'invalid shop';
+			return { id, type: 'set_trip_shop', tripId: raw.tripId, shopId: raw.shopId };
 		case 'plan_meal': {
 			const recipeId = raw.recipeId;
 			if (recipeId !== undefined && !isId(recipeId)) return 'invalid recipeId';

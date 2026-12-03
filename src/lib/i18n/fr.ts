@@ -203,7 +203,24 @@ export const fr: Messages = {
 			n === 1 ? 'Terminé ! 1 produit acheté' : `Terminé ! ${n} produits achetés`,
 		noTrip: 'Vous n’êtes pas en train de faire les courses.',
 		start: 'Commencer les courses',
-		empty: 'La liste est vide.'
+		empty: 'La liste est vide.',
+		usualShop: 'Magasin habituel',
+		otherShop: 'Autre magasin ?',
+		shopLabel: (name: string) => `Magasin : ${name}. Changer`,
+		shopsTitle: 'Dans quel magasin ?',
+		shopsHint:
+			'Chaque magasin apprend son propre ordre. Ce qu’un magasin ne connaît pas encore reçoit une place venant de votre autre magasin.',
+		addShop: '+ Autre magasin',
+		newShopTitle: 'Autre magasin',
+		newShopName: 'Où êtes-vous ?',
+		newShopPlaceholder: 'p. ex. Delhaize',
+		currentShopName: 'Et comment s’appelle votre magasin habituel ? Facultatif',
+		currentShopPlaceholder: 'p. ex. Colruyt',
+		renameShop: (name: string) => `Renommer ${name}`,
+		renameShopTitle: 'Renommer le magasin',
+		shopName: 'Nom',
+		shopSave: 'Enregistrer',
+		shopNameTaken: 'Ce nom est déjà utilisé.'
 	},
 
 	settings: {
@@ -502,7 +519,15 @@ export const fr: Messages = {
 		confirmRemove: (name: string) => `Supprimer ${name} ?`,
 		invalid: 'Ce code ne correspond pas à ce type. Un EAN-13 a 13 chiffres.',
 		toList: 'Vers la liste',
-		open: 'Cartes'
+		open: 'Cartes',
+		shop: 'Magasin (facultatif)',
+		noShop: 'Aucun',
+		show: (name: string) => `Afficher ${name}`,
+		wasIn: (shop: string) => `Étiez-vous chez ${shop} ?`,
+		wasInText: 'L’ordre dans lequel vous avez coché correspond mieux à ce magasin.',
+		wasInYes: 'Oui',
+		wasInNo: 'Non',
+		movedTo: (shop: string) => `Courses déplacées vers ${shop}`
 	},
 
 	check: {

@@ -66,6 +66,18 @@ export const GAP_THRESHOLD = 0.5;
 export const TRIP_IDLE_MS = 60 * 60_000;
 
 /**
+ * "Was je in …?" (DATA_MODEL.md "Which shop"): a trip's tick order is compared with each shop's
+ * walking order over the products both have placed, needing at least this many...
+ */
+export const SHOP_FIT_MIN_COMMON = 8;
+/** ...and asks only when the chosen shop fits worse than this (rank correlation)... */
+export const SHOP_FIT_BAD = 0.3;
+/** ...while another fits at least this well... */
+export const SHOP_FIT_GOOD = 0.6;
+/** ...and by at least this much more. */
+export const SHOP_FIT_MARGIN = 0.4;
+
+/**
  * "Al even niet gemaakt" (DATA_MODEL.md "Meal suggestions"). Never anything made in the last
  * SUGGEST_MIN_DAYS...
  */

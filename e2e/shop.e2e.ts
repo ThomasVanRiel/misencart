@@ -226,3 +226,48 @@ test('adds something while shopping; additions by others show up marked new', as
 	await otherContext.close();
 	await finish(page);
 });
+
+test('shops: add a different shop, switch back; a card of the other shop moves the trip', async ({
+	page
+}) => {
+	const [delhaize, colruyt, card] = [unique('Delhaize'), unique('Colruyt'), unique('Plus')];
+	const item = unique('Koffie');
+	await prepare(page, [item]);
+	await startShopping(page);
+
+	// one shop so far: just a quiet link
+	await page.getByRole('button', { name: 'Andere winkel?' }).click();
+	const add = page.getByRole('dialog', { name: 'Andere winkel' });
+	await add.getByLabel('Waar ben je?').fill(delhaize);
+	await add.getByLabel(/hoe heet je gewone winkel/).fill(colruyt);
+	await add.getByRole('button', { name: 'Bewaren' }).click();
+	const chip = (shop: string) => page.getByRole('button', { name: `Winkel: ${shop}. Wijzigen` });
+	await expect(chip(delhaize)).toBeVisible();
+
+	// back to the usual shop
+	await chip(delhaize).click();
+	const pick = page.getByRole('dialog', { name: 'In welke winkel?' });
+	await expect(pick.getByRole('button', { name: delhaize, exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await pick.getByRole('button', { name: colruyt, exact: true }).click();
+	await expect(chip(colruyt)).toBeVisible();
+
+	// a loyalty card that belongs to the other shop
+	await page.getByRole('link', { name: 'Kaarten' }).click();
+	await page.getByRole('button', { name: '+ Kaart toevoegen' }).click();
+	await page.getByLabel('Naam', { exact: true }).fill(card);
+	await page.getByLabel('Code of nummer').fill('12345');
+	await page.getByLabel(delhaize).check();
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('img', { name: card })).toBeVisible();
+	await page.goBack();
+
+	await page.getByRole('button', { name: `${item} afvinken` }).click();
+	await finish(page);
+	// folded: the trip was in the other shop; showing the card says it was there after all
+	await page.getByRole('button', { name: `${card} tonen` }).click();
+	await expect(page.getByRole('img', { name: card })).toBeVisible();
+	await expect(page.getByText(`Ronde verplaatst naar ${delhaize}`)).toBeVisible();
+});

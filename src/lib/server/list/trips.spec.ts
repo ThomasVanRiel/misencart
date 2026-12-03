@@ -28,6 +28,8 @@ function walk(tripId: number, entryIds: number[], minutes = 2, base = Date.now()
 }
 
 const view = () => getListView(db);
+const shopOf = (listId: number) =>
+	db.select().from(lists).where(eq(lists.id, listId)).get()!.shopId!;
 const entry = (name: string) => view().entries.find((e) => e.name === name)!;
 
 beforeEach(() => {
@@ -112,7 +114,7 @@ describe('trips', () => {
 			db
 				.select()
 				.from(itemStats)
-				.where(eq(itemStats.listId, weekly))
+				.where(eq(itemStats.shopId, shopOf(weekly)))
 				.all()
 				.map((s) => [s.itemId, s.orderPos]);
 		const before = weeklyOrder();
@@ -128,7 +130,11 @@ describe('trips', () => {
 		expect(end(bulkTrip)).toEqual({ learned: true });
 
 		expect(weeklyOrder()).toEqual(before);
-		const bulkStats = db.select().from(itemStats).where(eq(itemStats.listId, bulk)).all();
+		const bulkStats = db
+			.select()
+			.from(itemStats)
+			.where(eq(itemStats.shopId, shopOf(bulk)))
+			.all();
 		expect(bulkStats).toHaveLength(4);
 	});
 

@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import type { CatalogItem, EntryView, ListSummary, ListView } from '../../types';
 import type { Db } from '../db/client';
 import {
@@ -22,7 +22,8 @@ import {
 import { regularScore } from '../learning/regulars';
 import { usualQty } from '../learning/usual';
 import { isQty, type Qty } from '../../quantity';
-import { estimatePosition } from '../learning/order';
+import { borrowPositions, estimatePosition } from '../learning/order';
+import { listShops } from '../shops/shops';
 import { closeStaleTrips } from './trips';
 import { activeExpiries, datedBefore } from '../week/expiry';
 import type { EntryOrder } from '../../ordering';
@@ -36,7 +37,12 @@ export function getListView(db: Db, now = new Date()): ListView {
 	// Trips nobody ticked in for an hour end by themselves (lazily, on read).
 	db.transaction((tx) => closeStaleTrips(tx, { memberId: null }, now));
 	const openTrips = db
-		.select({ id: trips.id, listId: trips.listId, startedAt: trips.startedAt })
+		.select({
+			id: trips.id,
+			listId: trips.listId,
+			shopId: trips.shopId,
+			startedAt: trips.startedAt
+		})
 		.from(trips)
 		.where(isNull(trips.endedAt))
 		.all();
@@ -45,6 +51,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 		.select({
 			id: lists.id,
 			kind: lists.kind,
+			shopId: lists.shopId,
 			// Qualified explicitly: drizzle omits table names in single-table selects.
 			openCount: sql<number>`(select count(*) from list_entries e where e.list_id = "lists"."id" and e.status in ('open', 'not_bought'))`
 		})
@@ -105,7 +112,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 				.all()
 		: [];
 
-	const orders = entryOrders(db, entryRows);
+	const orders = entryOrders(db, entryRows, listRows);
 	const dates = activeExpiries(db);
 	const dated = datedBefore(db);
 	const entries: EntryView[] = entryRows.map(({ notBoughtReason, notBoughtAt, ...e }) => ({
@@ -140,6 +147,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 		version: currentVersion(db),
 		lists: listRows,
 		trips: openTrips,
+		shops: listShops(db),
 		entries,
 		catalog: getCatalog(db, now),
 		recipes: listRecipes(db, now),
@@ -259,15 +267,21 @@ export function getRegulars(
 	return result;
 }
 
-/** Learned walking-order position per entry, or an estimate for items never ticked on a trip. */
+/**
+ * Walking-order position per entry in its list's shop. Products that shop hasn't placed borrow
+ * a position from the other shops this list was shopped in (most trips first), mapped onto its
+ * own order, so a new shop's first trip isn't all "Nog geen plek". What no shop placed gets an
+ * estimate and stays unplaced.
+ */
 function entryOrders(
 	db: Db,
-	entries: { id: number; listId: number; itemId: number; name: string }[]
+	entries: { id: number; listId: number; itemId: number; name: string }[],
+	listRows: { id: number; shopId: number | null }[]
 ): Map<number, EntryOrder> {
 	const stats = db
 		.select({
 			itemId: itemStats.itemId,
-			listId: itemStats.listId,
+			shopId: itemStats.shopId,
 			pos: itemStats.orderPos,
 			weight: itemStats.orderWeight,
 			gap: itemStats.gapScore,
@@ -275,23 +289,56 @@ function entryOrders(
 		})
 		.from(itemStats)
 		.innerJoin(items, eq(items.id, itemStats.itemId))
+		.where(sql`${itemStats.orderWeight} > 0`)
 		.all();
-	const key = (listId: number, itemId: number) => `${listId}:${itemId}`;
-	const byKey = new Map(stats.map((s) => [key(s.listId, s.itemId), s]));
-	const placedByList = new Map<number, { name: string; pos: number }[]>();
-	for (const s of stats) {
-		if (s.weight > 0) placedByList.set(s.listId, [...(placedByList.get(s.listId) ?? []), s]);
+	const byShop = new Map<number, typeof stats>();
+	for (const s of stats) byShop.set(s.shopId, [...(byShop.get(s.shopId) ?? []), s]);
+	const usedTrips = db
+		.select({ listId: trips.listId, shopId: trips.shopId, n: sql<number>`count(*)` })
+		.from(trips)
+		.where(and(isNotNull(trips.endedAt), eq(trips.discarded, false)))
+		.groupBy(trips.listId, trips.shopId)
+		.all();
+
+	type Order = { pos: number; gap: number; borrowed: boolean };
+	const perList = new Map<number, Map<number, Order>>();
+	const placedPerList = new Map<number, { name: string; pos: number }[]>();
+	for (const list of listRows) {
+		const own = new Map<number, Order>();
+		const names: { name: string; pos: number }[] = [];
+		if (list.shopId !== null) {
+			for (const s of byShop.get(list.shopId) ?? []) {
+				own.set(s.itemId, { pos: s.pos, gap: s.gap, borrowed: false });
+				names.push(s);
+			}
+			const sources = usedTrips
+				.filter((u) => u.listId === list.id && u.shopId !== null && u.shopId !== list.shopId)
+				.sort((a, b) => b.n - a.n);
+			for (const source of sources) {
+				const from = byShop.get(source.shopId!) ?? [];
+				const borrowed = borrowPositions(
+					new Map([...own].map(([id, o]) => [id, o.pos])),
+					new Map(from.map((s) => [s.itemId, s.pos]))
+				);
+				for (const [itemId, pos] of borrowed) {
+					own.set(itemId, { pos, gap: 0, borrowed: true });
+					names.push({ name: from.find((s) => s.itemId === itemId)!.name, pos });
+				}
+			}
+		}
+		perList.set(list.id, own);
+		placedPerList.set(list.id, names);
 	}
 
 	const result = new Map<number, EntryOrder>();
 	for (const e of entries) {
-		const s = byKey.get(key(e.listId, e.itemId));
+		const o = perList.get(e.listId)?.get(e.itemId);
 		result.set(
 			e.id,
-			s && s.weight > 0
-				? { pos: s.pos, placed: true, gapBefore: s.gap >= GAP_THRESHOLD }
+			o
+				? { pos: o.pos, placed: true, gapBefore: !o.borrowed && o.gap >= GAP_THRESHOLD }
 				: {
-						pos: estimatePosition(e.name, placedByList.get(e.listId) ?? []),
+						pos: estimatePosition(e.name, placedPerList.get(e.listId) ?? []),
 						placed: false,
 						gapBefore: false
 					}

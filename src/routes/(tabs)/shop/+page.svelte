@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, pushState } from '$app/navigation';
 	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
 	import { sync } from '#lib/client/sync.svelte.ts';
@@ -9,6 +9,8 @@
 	import { useApp } from '#lib/client/view.ts';
 	import ExpiryPanel from '#lib/components/ExpiryPanel.svelte';
 	import ShopRow from '#lib/components/ShopRow.svelte';
+	import ShopSheet from '#lib/components/ShopSheet.svelte';
+	import { shopName, shopOptions } from '#lib/shops.ts';
 	import { toIsoDate } from '#lib/week.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId, type NotBoughtReason } from '#lib/mutations.ts';
@@ -25,6 +27,25 @@
 	const inCart = $derived(entries.filter((e) => e.status === 'bought').length);
 	const skipped = $derived(entries.filter((e) => e.status === 'not_bought').length);
 	const left = $derived(total - inCart - skipped);
+	const shops = $derived(list ? shopOptions(view.shops ?? [], list.id) : []);
+	const shopId = $derived(trip?.shopId ?? list?.shopId ?? null);
+	const shop = $derived(shops.find((s) => s.id === shopId));
+	/** a name for the usual shop, offered when naming it: the family's only loyalty card */
+	let cardName = $state<string | undefined>();
+
+	function openShops() {
+		void pushState('', { sheet: 'shop' });
+		if (shop?.name === null && cardName === undefined) {
+			void fetch('/api/cards')
+				.then((r) => (r.ok ? r.json() : []))
+				.then((cards: { name: string }[]) => (cardName = cards.length === 1 ? cards[0].name : ''))
+				.catch(() => {});
+		}
+	}
+
+	function sendShop(m: Parameters<typeof sync.send>[0]) {
+		void sync.send(m).then((r) => r.some((x) => !x.ok) && toasts.show(t.common.failed));
+	}
 	let awake = $state(false);
 
 	function sub(entry: EntryView): string {
@@ -100,10 +121,13 @@
 
 	async function finish() {
 		if (!trip) return;
-		const [result] = await sync.send({ id: newMutationId(), type: 'end_trip', tripId: trip.id });
+		const tripId = trip.id;
+		const [result] = await sync.send({ id: newMutationId(), type: 'end_trip', tripId });
 		if (result?.ok) {
-			// straight to the loyalty cards for the checkout
-			await goto(href(`/cards?klaar=${inCart}`));
+			// straight to the loyalty cards for the checkout; "Was je in …?" asks there
+			const suggest = (result.result as { suggestShop?: number }).suggestShop;
+			const winkel = suggest ? `&winkel=${suggest}` : '';
+			await goto(href(`/cards?klaar=${inCart}&rit=${tripId}${winkel}`));
 		} else toasts.show(t.common.failed);
 	}
 
@@ -158,6 +182,35 @@
 			<h1>{t.shop.title}</h1>
 			{#if total}<span class="count">{t.shop.remaining(left, total)}</span>{/if}
 		</div>
+		{#if list}
+			{#if shops.length > 1}
+				<button
+					type="button"
+					class="shop"
+					aria-label={t.shop.shopLabel(shopName(shop))}
+					onclick={openShops}
+				>
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" />
+						<circle cx="12" cy="10" r="2.5" />
+					</svg>
+					{shopName(shop)}
+					<span aria-hidden="true">▾</span>
+				</button>
+			{:else}
+				<button type="button" class="shop quiet" onclick={openShops}>{t.shop.otherShop}</button>
+			{/if}
+		{/if}
 		{#if total}
 			<div
 				class="bar"
@@ -267,6 +320,26 @@
 	<p class="offline" role="status">{t.common.offline}</p>
 {/if}
 
+{#if list}
+	<ShopSheet
+		open={page.state.sheet === 'shop'}
+		{shops}
+		currentId={shopId}
+		suggestedName={cardName || undefined}
+		taken={(view.shops ?? []).flatMap((s) => (s.name ? [s.name] : []))}
+		onclose={() => history.back()}
+		onpick={(id: number) => {
+			history.back();
+			if (id !== shopId)
+				sendShop({ id: newMutationId(), type: 'set_shop', listId: list.id, shopId: id });
+		}}
+		oncreate={(name: string, currentName: string | undefined) =>
+			sendShop({ id: newMutationId(), type: 'create_shop', listId: list.id, name, currentName })}
+		onrename={(id: number, name: string) =>
+			sendShop({ id: newMutationId(), type: 'rename_shop', shopId: id, name })}
+	/>
+{/if}
+
 <style>
 	.page {
 		max-width: 560px;
@@ -311,6 +384,30 @@
 		font-size: 14px;
 		font-weight: 500;
 		text-decoration: none;
+	}
+
+	.shop {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--touch);
+		margin: -6px 0;
+		padding: 0 14px;
+		border: 1px solid var(--c-border-strong);
+		border-radius: 22px;
+		background: var(--c-surface);
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.shop.quiet {
+		padding: 0 2px;
+		border: 0;
+		background: none;
+		color: var(--c-primary);
+		font-weight: 500;
 	}
 
 	.add {

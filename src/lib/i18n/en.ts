@@ -187,7 +187,24 @@ export const en: Messages = {
 		finished: (n: number) => (n === 1 ? 'Done! 1 product bought' : `Done! ${n} products bought`),
 		noTrip: "You're not shopping.",
 		start: 'Start shopping',
-		empty: 'The list is empty.'
+		empty: 'The list is empty.',
+		usualShop: 'Usual shop',
+		otherShop: 'Different shop?',
+		shopLabel: (name: string) => `Shop: ${name}. Change`,
+		shopsTitle: 'Which shop?',
+		shopsHint:
+			'Each shop learns its own order. What a shop doesn’t know yet gets a place from your other shop.',
+		addShop: '+ Different shop',
+		newShopTitle: 'Different shop',
+		newShopName: 'Where are you?',
+		newShopPlaceholder: 'e.g. Delhaize',
+		currentShopName: 'And what’s your usual shop called? Optional',
+		currentShopPlaceholder: 'e.g. Colruyt',
+		renameShop: (name: string) => `Rename ${name}`,
+		renameShopTitle: 'Rename shop',
+		shopName: 'Name',
+		shopSave: 'Save',
+		shopNameTaken: 'That name is already in use.'
 	},
 
 	settings: {
@@ -483,7 +500,15 @@ export const en: Messages = {
 		confirmRemove: (name: string) => `Delete ${name}?`,
 		invalid: "That code doesn't fit this type. EAN-13 has 13 digits.",
 		toList: 'To the list',
-		open: 'Cards'
+		open: 'Cards',
+		shop: 'Shop (optional)',
+		noShop: 'None',
+		show: (name: string) => `Show ${name}`,
+		wasIn: (shop: string) => `Were you in ${shop}?`,
+		wasInText: 'The order you ticked things off fits that shop better.',
+		wasInYes: 'Yes',
+		wasInNo: 'No',
+		movedTo: (shop: string) => `Trip moved to ${shop}`
 	},
 
 	check: {

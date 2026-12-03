@@ -50,7 +50,8 @@ Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `handvol`, `blik`, `pot`, `pak
 
 | Table | Columns | Notes |
 |---|---|---|
-| `lists` | id, kind (`weekly`\|`bulk`), name | Two rows, seeded. Each has its own walking order. |
+| `lists` | id, kind (`weekly`\|`bulk`), name, shop_id | Two rows, seeded. `shop_id`: the shop its next trip starts in (the last one used); the list shows that shop's walking order. |
+| `shops` | id, name (nullable), home_list_id (nullable), created_at, archived_at | Each has its own walking order, shared by both lists. Every list starts with its own unnamed shop (`home_list_id`, "Gewone winkel"), offered only on that list; named shops are offered on both. Names are unique (normalized). See "Which shop". |
 | `list_entries` | id, list_id, item_id, qty (JSON), status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
 | `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". Removing a meal clears its meal_id here (the entry stays, shown by who added it). |
 
@@ -68,23 +69,23 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 
 | Table | Columns | Notes |
 |---|---|---|
-| `loyalty_cards` | id, name, code, format (`code128`\|`ean13`\|`qr`), position, created_at | Shown after "Klaar met winkelen" and on /cards. Codes are not copied into the event log. |
+| `loyalty_cards` | id, name, code, format (`code128`\|`ean13`\|`qr`), position, shop_id (nullable), created_at | Shown after "Klaar met winkelen" and on /cards. Codes are not copied into the event log. Optional `shop_id`: showing that card after a trip in another shop moves the trip there. |
 
 ### Trips and the event log
 
 | Table | Columns | Notes |
 |---|---|---|
-| `trips` | id, list_id, started_at, ended_at, discarded (bool) | Starts with "Start met winkelen"; ends with "Klaar met winkelen" or after ~60 min without ticks. |
+| `trips` | id, list_id, shop_id, started_at, ended_at, discarded (bool) | Starts with "Start met winkelen"; ends with "Klaar met winkelen" or after ~60 min without ticks. |
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started`, `trip_ended`, `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`.
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`.
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
 ### Derived (cache)
 
-`item_stats`: item_id, list_id, order_pos (0..1), order_weight, gap_score, updated_at. The walking order per list: updated when a trip ends, rebuilt from all trips and nudges by `recompute`.
+`item_stats`: item_id, shop_id, order_pos (0..1), order_weight, gap_score, updated_at. The walking order per shop: updated when a trip ends, rebuilt from all trips and nudges by `recompute`.
 
 `recipe_flat`: recipe_id, item_id, qty, optional, position. Every product a recipe needs with sub-recipes expanded: amounts scaled by the multipliers and merged per product; a product is optional only if every use is optional. Rebuilt for a recipe and everything that uses it whenever one is saved, linked or merged, and fully by `recompute`. The check screen, the week view and expiry dates read this table.
 
@@ -94,7 +95,7 @@ Skip rates, regulars and usual amounts are computed from the event log when need
 
 All thresholds are constants in one file (`src/lib/server/learning/config.ts`) and covered by unit tests.
 
-### Walking order (per list)
+### Walking order (per shop)
 
 1. During a trip, collect `entry_ticked` events in time order: t1…tn.
 2. **Discard the trip** for ordering if it looks like batch-ticking: more than 50 % of ticks fall within any 60-second window, or n < 3.
@@ -102,6 +103,14 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 4. Update with an exponentially weighted average: `order_pos = order_pos + α · (p − order_pos)`, α = 0.35 (recent trips count more, so layout changes are picked up in a few trips). Increment `order_weight`.
 5. **Gaps** (visual separators, no names): within a trip, an inter-tick gap > 2.5 × the trip's median gap marks a boundary. Each item keeps an EWMA "boundary before" score (same α); a separator is drawn before an item whose score is ≥ 0.5.
 6. **New items** (no `order_weight`): shown in a "Nog geen plek" group at the top. Before the first trip, estimate a position from (a) an alias/word overlap with a placed item ("rode uien" → Uien), else (b) a small built-in category seed (vegetables early, frozen late), else (c) the middle.
+
+### Which shop
+
+A trip teaches the walking order of its shop (`trips.shop_id`), so the algorithm above runs per shop: `recompute` groups trips by shop, and nudges carry the shop in their payload (older trips and nudges without one count for their list's unnamed shop).
+
+- **Picking.** A trip starts in its list's shop (`lists.shop_id`, the last one used). In shop mode the shop can be changed or added ("Andere winkel?"); changing it mid-trip moves the open trip, and the ticks made so far count for the new shop. A family that never adds a shop never sees one.
+- **Cold start.** Products the list's shop hasn't placed borrow a position from the other shops this list was shopped in (most trips first): mapped onto this shop's order by interpolating between the nearest products both have placed (`borrowPositions`), or taken as is when they share none. Borrowed positions count as placed but draw no separators. Only products no shop placed stay in "Nog geen plek". A shop the list was never shopped in lends nothing, so each list's own unnamed shop keeps its order to itself.
+- **"Was je in …?"** When a trip ends, before it is learned, its tick order is compared with the order of every shop the list offers: Spearman rank correlation over the products both placed, needing at least 8 (`shopFit`). When the chosen shop fits worse than 0.3 and another shop fits at least 0.6 and 0.4 better, `end_trip` names that shop and the Klaar screen asks once (`suggestShop`; batch-ticked trips never ask). Saying yes, or showing a loyalty card linked to another shop, moves the trip (`trip_shop_set`) and replays every trip, so the first shop's order is as if the trip never happened there. The list follows when it was its latest trip.
 
 ### "Wellicht in huis" (probably in stock)
 

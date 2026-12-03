@@ -34,7 +34,7 @@ Pantry apps with inventory, stock levels and expiry tracking solve a bigger prob
 
 Meals stay on their day until someone marks them made or not made; unmarked meals carry over to next week as _Nog te maken_. Nothing needs daily upkeep.
 
-Two lists, **Wekelijks** and **Grote inkoop** (the occasional bulk trip, usually another shop), each with its own walking order.
+Two lists, **Wekelijks** and **Grote inkoop** (the occasional bulk trip, usually another shop). Each shop has its own walking order: each list starts in a shop of its own, and a family that shops in more than one place adds a shop in shop mode ("Andere winkel?"), shared by both lists. A new shop borrows the order of the one you usually go to until its own trips take over; when the order you ticked fits another shop much better, the app asks "Was je in …?" once.
 
 ## What it learns
 
@@ -42,7 +42,7 @@ Everything below comes from an append-only log of what people do; nothing is ent
 
 | It learns | From |
 |---|---|
-| Walking order in the shop, per list | The order items are ticked during trips (batch-ticking after the fact is ignored) |
+| Walking order, per shop | The order items are ticked during trips (batch-ticking after the fact is ignored) |
 | "Wellicht in huis" | How often a product is unticked on the check screen |
 | Regulars and usual amounts | What's bought in most weeks, and in what amount |
 | Other names (typos, nicknames, English) | Which product you pick after typing something |

@@ -106,6 +106,20 @@
       "when": 1796323952165,
       "tag": "0014_meal_ids_never_reused",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796334570344,
+      "tag": "0015_shops",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1796334578631,
+      "tag": "0016_item_stats_per_shop",
+      "breakpoints": true
     }
   ]
 }

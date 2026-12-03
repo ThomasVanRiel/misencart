@@ -14,6 +14,9 @@ let tempId = -1;
 export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 	if (pending.length === 0) return view;
 	let entries = view.entries.map((e) => ({ ...e }));
+	/** list id → shop chosen while offline (the order itself follows on the refresh) */
+	const shopOf = new Map<number, number>();
+	let shops = view.shops;
 
 	for (const m of pending) {
 		switch (m.type) {
@@ -86,13 +89,23 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 						: e
 				);
 				break;
-			// undo_add, checks and trips need server state; they show up after the refresh
+			case 'set_shop':
+				shopOf.set(m.listId, m.shopId);
+				break;
+			case 'rename_shop':
+				shops = shops?.map((x) => (x.id === m.shopId ? { ...x, name: m.name.trim() } : x));
+				break;
+			// undo_add, checks, trips and new shops need server state; they show up after the refresh
 		}
 	}
 
 	const lists = view.lists.map((l) => ({
 		...l,
+		shopId: shopOf.get(l.id) ?? l.shopId,
 		openCount: entries.filter((e) => e.listId === l.id && e.status !== 'bought').length
 	}));
-	return { ...view, lists, entries };
+	const trips = view.trips?.map((t) =>
+		shopOf.has(t.listId) ? { ...t, shopId: shopOf.get(t.listId)! } : t
+	);
+	return { ...view, lists, entries, ...(trips && { trips }), ...(shops && { shops }) };
 }
