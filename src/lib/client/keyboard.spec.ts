@@ -21,6 +21,12 @@ describe('visibleArea', () => {
 		});
 	});
 
+	it('needs the layout height, not iOS innerHeight (which shrinks with the keyboard)', () => {
+		// passing innerHeight (508 on iOS with the keyboard up) would see no keyboard at all
+		expect(visibleArea(508, { height: 508, offsetTop: 120, scale: 1 })).toBeNull();
+		expect(visibleArea(844, { height: 508, offsetTop: 120, scale: 1 })).not.toBeNull();
+	});
+
 	it('leaves sheets alone while zoomed in', () => {
 		expect(visibleArea(844, { height: 422, offsetTop: 200, scale: 2 })).toBeNull();
 	});

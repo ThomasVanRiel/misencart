@@ -38,7 +38,10 @@ export function trackKeyboard(): () => void {
 	const update = () => {
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(() => {
-			const area = visibleArea(window.innerHeight, vv);
+			// Not innerHeight: iOS Safari shrinks it with the keyboard (it follows the visual
+			// viewport), which hid the keyboard entirely. clientHeight is the layout viewport,
+			// where position: fixed sheets live, on every browser.
+			const area = visibleArea(document.documentElement.clientHeight, vv);
 			if (area) {
 				root.setProperty('--vv-height', `${area.height}px`);
 				root.setProperty('--vv-bottom', `${area.bottom}px`);
