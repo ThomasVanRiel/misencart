@@ -203,12 +203,16 @@
 </dialog>
 
 <style>
+	/*
+	 * Sized to what the on-screen keyboard leaves visible (--vv-*, client/keyboard.ts) and lifted
+	 * above it; without a keyboard the variables are unset and the sheet fills the screen.
+	 */
 	dialog {
 		position: fixed;
-		inset: auto 0 0 0;
+		inset: auto 0 var(--vv-bottom, 0px) 0;
 		width: 100%;
 		max-width: 560px;
-		height: calc(100dvh - 40px);
+		height: calc(var(--vv-height, 100dvh) - 40px);
 		max-height: none;
 		margin: 0 auto;
 		padding: 0;
@@ -220,7 +224,7 @@
 
 	dialog.compact {
 		height: auto;
-		max-height: calc(100dvh - 40px);
+		max-height: calc(var(--vv-height, 100dvh) - 40px);
 	}
 
 	dialog[open] {
@@ -244,10 +248,11 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		max-height: calc(100dvh - 40px);
+		max-height: calc(var(--vv-height, 100dvh) - 40px);
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-bottom: var(--safe-bottom);
+		/* above the keyboard the home-indicator inset is already covered */
+		padding-bottom: max(0px, calc(var(--safe-bottom) - var(--vv-bottom, 0px)));
 	}
 
 	/* The bar is 40×5; the grab area around it is wider and taller. */

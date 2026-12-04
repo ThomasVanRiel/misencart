@@ -5,10 +5,14 @@
 	import '@fontsource/gloock/400.css';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import { trackKeyboard } from '#lib/client/keyboard.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// bottom sheets stay above the on-screen keyboard
+	$effect(() => trackKeyboard());
 </script>
 
 <svelte:head>

@@ -25,7 +25,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - Pushed pages (recipe, paste, check, settings pages) have a back link; the back gesture closes the top sheet first.
 - **Swipes** (phone): left/right moves between Week, Lijst and Recepten (none past the ends); swiping up from the tab bar opens _Toevoegen_. Rows that swipe themselves, drag handles, sideways-scrolling areas, fields, open sheets and touches at the very screen edge (the system back gesture) keep their own gestures.
 - **URLs are in the device's language**: `/recepten/12`, `/recipes/12`, `/recettes/12` (also _Wie ben je_, _Nakijken_, _Producten_, _Kaarten_, _Instellingen_, _Koppelingen_, _Welkom_ and _Gedeeld_; the table is `src/lib/paths.ts`). Every language's URL opens on every device, in that device's language, so a link shared from a phone in another language works as it is; the English ones from before keep working. `/login`, `/setup`, `/admin`, `/api`, `/mcp` and `/oauth` stay as they are, and so do recipe names in shared links.
-- Bottom sheets close with their close button, a tap on the scrim, Escape, or by dragging them down (from the handle, or anywhere while the sheet is scrolled to the top). Behind an open sheet the page doesn't pull-to-refresh.
+- Bottom sheets close with their close button, a tap on the scrim, Escape, or by dragging them down (from the handle, or anywhere while the sheet is scrolled to the top). Behind an open sheet the page doesn't pull-to-refresh. With the on-screen keyboard open, a sheet shrinks to the space above it (`client/keyboard.ts`), so the field and its results stay in view on iPhone and Android alike.
 
 ## Lijst
 
