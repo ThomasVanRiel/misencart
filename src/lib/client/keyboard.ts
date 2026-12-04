@@ -29,6 +29,15 @@ export function visibleArea(
 	return { height, bottom };
 }
 
+/**
+ * Whether the on-screen keyboard takes up part of the screen right now (the variables are set).
+ * A focused field alone doesn't tell: sheets focus their field on open, and iOS doesn't show
+ * the keyboard for a focus from code.
+ */
+export function keyboardOpen(): boolean {
+	return document.documentElement.style.getPropertyValue('--vv-height') !== '';
+}
+
 /** Keep the variables up to date; returns a cleanup. */
 export function trackKeyboard(): () => void {
 	const vv = window.visualViewport;

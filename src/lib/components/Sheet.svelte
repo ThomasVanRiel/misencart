@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { keyboardOpen } from '#lib/client/keyboard.ts';
 
 	interface Props {
 		open: boolean;
@@ -38,7 +39,7 @@
 	}
 
 	// Drag down to close. A drag starts anywhere on the sheet while nothing under the finger is
-	// scrolled; once it pulls down we own the gesture, which also stops the browser's
+	// scrolled and the on-screen keyboard is closed (then only the handle drags); once it pulls down we own the gesture, which also stops the browser's
 	// pull-to-refresh (Firefox) and the scroll chaining to the page behind the dialog.
 	const CLOSE_DISTANCE = 120; // px pulled down
 	const CLOSE_VELOCITY = 0.6; // px/ms flick
@@ -68,6 +69,9 @@
 		// Leave text fields (caret, selection) and range inputs alone; the handle always drags.
 		if (el?.closest('.handle')) return true;
 		if (el?.closest('input, textarea, select, [contenteditable]')) return false;
+		// With the keyboard up, a pull down means "show me what's above" (iOS scrolls the page
+		// to the field), not "close": only the handle closes then.
+		if (keyboardOpen()) return false;
 		return !scrolled(target);
 	}
 
