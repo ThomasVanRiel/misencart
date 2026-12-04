@@ -15,11 +15,12 @@
 	/** hide the one-time token once the person is done with it */
 	let dismissed = $state(false);
 	const created = $derived(form && 'created' in form && !dismissed ? form.created : null);
-	const command = $derived(
-		created
-			? `claude mcp add --transport http misencart ${data.mcpUrl} --header "api-key: ${created.token}"`
-			: ''
-	);
+	const header = $derived(created ? `api-key: ${created.token}` : '');
+	const endpoints = $derived([
+		{ label: t.connections.endpointMcp, url: `POST ${data.origin}/mcp` },
+		{ label: t.connections.endpointAdd, url: `POST ${data.origin}/api/add` },
+		{ label: t.connections.endpointSummary, url: `GET ${data.origin}/api/summary` }
+	]);
 
 	async function copy(text: string) {
 		try {
@@ -58,19 +59,47 @@
 					{t.connections.copy}
 				</button>
 			</div>
-			<p>{t.connections.claudeCode}</p>
+			<p>{t.connections.useKey}</p>
 			<div class="copyrow">
-				<textarea readonly rows="3" aria-label={t.connections.claudeCode}>{command}</textarea>
-				<button type="button" class="small" onclick={() => copy(command)}>
+				<input
+					readonly
+					value={header}
+					aria-label={t.connections.header}
+					onfocus={(e) => e.currentTarget.select()}
+				/>
+				<button type="button" class="small" onclick={() => copy(header)}>
 					{t.connections.copy}
 				</button>
 			</div>
-			<p class="s">{t.connections.otherClients(data.mcpUrl)}</p>
+			<p class="s">{t.connections.bearer}</p>
+			<p>{t.connections.endpoints}</p>
+			<dl class="endpoints">
+				{#each endpoints as e (e.url)}
+					<dt>{e.label}</dt>
+					<dd><code>{e.url}</code></dd>
+				{/each}
+			</dl>
 			<button type="button" class="small" onclick={() => (dismissed = true)}>
 				{t.connections.done}
 			</button>
 		</div>
 	{/if}
+
+	<section>
+		<h2>{t.connections.signIn}</h2>
+		<p class="muted s">{t.connections.signInText}</p>
+		<div class="copyrow">
+			<input
+				readonly
+				value={data.mcpUrl}
+				aria-label={t.connections.mcpUrl}
+				onfocus={(e) => e.currentTarget.select()}
+			/>
+			<button type="button" class="small" onclick={() => copy(data.mcpUrl)}>
+				{t.connections.copy}
+			</button>
+		</div>
+	</section>
 
 	<section>
 		<h2>{t.connections.active}</h2>
@@ -113,6 +142,7 @@
 
 	<section>
 		<h2>{t.connections.new}</h2>
+		<p class="muted s">{t.connections.newHint}</p>
 		<form
 			class="new box"
 			method="POST"
@@ -363,20 +393,33 @@
 		align-items: flex-start;
 	}
 
-	.copyrow input,
-	.copyrow textarea {
+	.copyrow input {
 		flex: 1;
 		min-width: 0;
-		padding: 10px;
+		height: var(--touch);
+		padding: 0 10px;
 		border: 1px solid var(--c-border-strong);
 		border-radius: var(--radius);
 		font-family: ui-monospace, monospace;
 		font-size: 12px;
-		resize: none;
 	}
 
-	.copyrow input {
-		height: var(--touch);
-		padding: 0 10px;
+	.endpoints {
+		align-self: stretch;
+		margin: 0;
+		font-size: 12px;
+	}
+
+	.endpoints dt {
+		color: var(--c-muted);
+	}
+
+	.endpoints dd {
+		margin: 0 0 6px;
+		overflow-wrap: anywhere;
+	}
+
+	.endpoints code {
+		font-family: ui-monospace, monospace;
 	}
 </style>

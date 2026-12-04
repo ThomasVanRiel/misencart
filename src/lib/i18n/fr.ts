@@ -253,10 +253,14 @@ export const fr: Messages = {
 		title: 'Connexions',
 		back: '‹ Réglages',
 		intro:
-			'Une connexion permet à un assistant, comme Claude ou Home Assistant, de lire votre liste, votre menu de la semaine et vos recettes et, si vous l’autorisez, de les modifier. Créez-en une par assistant.',
+			'Une connexion permet à un assistant (une app de chat IA, un assistant vocal, Home Assistant, un tableau de bord) de lire votre liste, votre menu de la semaine et vos recettes et, si vous l’autorisez, de les modifier. Créez-en une par assistant.',
 		honestTitle: 'En toute honnêteté',
 		honestText:
 			'Ce qu’un assistant lit part vers le service derrière cet assistant : votre liste quitte alors ce serveur. Ne connectez donc qu’un assistant en qui vous avez confiance. Un assistant ne met jamais lui-même les ingrédients d’un repas sur la liste ; quelqu’un de la famille les vérifie dans l’app. Vous pouvez révoquer une connexion ici à tout moment, avec effet immédiat.',
+		signIn: 'Se connecter depuis l’assistant',
+		signInText:
+			'Votre assistant gère MCP avec connexion par le navigateur ? Donnez-lui seulement cette adresse. Il ouvre une page de cette app où vous choisissez qui il est et ce qu’il peut faire ; ensuite, il apparaît ci-dessous parmi les connexions actives.',
+		mcpUrl: 'Adresse du serveur MCP',
 		active: 'Connexions actives',
 		empty: 'Pas encore de connexions.',
 		lastUsed: (when: string) => `utilisée ${when}`,
@@ -266,9 +270,11 @@ export const fr: Messages = {
 		confirmRevoke: (label: string) =>
 			`Révoquer ${label} ? L’assistant ne pourra plus rien lire ni modifier.`,
 		revoked: (label: string) => `${label} révoquée`,
-		new: 'Nouvelle connexion',
+		new: 'Connexion avec une clé',
+		newHint:
+			'Pour tout ce qui demande une clé : un client MCP sans connexion, Home Assistant, un tableau de bord ou un script.',
 		label: 'Nom',
-		labelPlaceholder: 'p. ex. Claude sur le portable',
+		labelPlaceholder: 'p. ex. Home Assistant',
 		labelRequired: 'Donnez un nom à la connexion.',
 		member: 'Agit en tant que',
 		memberHint: 'Sur la liste, ce nom apparaît à côté de ce que l’assistant ajoute.',
@@ -289,9 +295,13 @@ export const fr: Messages = {
 		tokenLabel: 'Clé',
 		copy: 'Copier',
 		copied: 'Copié',
-		claudeCode: 'Pour Claude Code, dans un terminal :',
-		otherClients: (url: string) =>
-			`Autres assistants : serveur MCP ${url}, avec la clé dans l’en-tête « api-key » (ou « Authorization: Bearer … »).`,
+		useKey: 'Mettez la clé dans un en-tête, jamais dans l’adresse :',
+		header: 'En-tête',
+		bearer: 'Ou : « Authorization: Bearer … ».',
+		endpoints: 'Adresses',
+		endpointMcp: 'Serveur MCP, pour les assistants',
+		endpointAdd: 'Ajouter sans MCP, pour la voix et les raccourcis',
+		endpointSummary: 'Chiffres pour un tableau de bord',
 		done: 'Terminé'
 	},
 

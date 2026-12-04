@@ -1,6 +1,6 @@
 # Assistants
 
-Connect an assistant to your family's list, week menu and recipes: Claude (claude.ai, the desktop and mobile apps, Claude Code), Home Assistant, a Siri Shortcut or your own script. Assistants that speak [MCP](https://modelcontextprotocol.io) use `/mcp`; everything else can add to the list with one HTTP request to `/api/add`, and a dashboard such as [Homepage](https://gethomepage.dev) can show a few numbers from `/api/summary`.
+Connect an assistant to your family's list, week menu and recipes: an AI assistant that speaks MCP (Claude, ChatGPT or any other MCP client), Home Assistant, a Siri Shortcut, a dashboard or your own script. Assistants that speak [MCP](https://modelcontextprotocol.io) use `/mcp`; everything else can add to the list with one HTTP request to `/api/add`, and a dashboard such as [Homepage](https://gethomepage.dev) can show a few numbers from `/api/summary`.
 
 Things to try:
 
@@ -36,23 +36,25 @@ Nothing is connected until a family member creates a connection. The server neve
 
 ## Connect
 
-### claude.ai (web, desktop and mobile apps)
+There are two ways, and both end up as a connection under **Instellingen → Koppelingen** that you can revoke. Which one depends on what the assistant offers, not on which assistant it is.
 
-1. In claude.ai: **Settings → Connectors → Add custom connector**. URL: `https://boodschappen.example.com/mcp`. Nothing else.
-2. claude.ai opens MiseEnCart's approval page (sign in first if this browser isn't signed in). Choose a name, who it acts as and what it may do, then **Toestaan**.
-3. The connection appears under **Instellingen → Koppelingen**, where you can revoke it.
+### Assistants that sign in (OAuth)
 
-### Claude Code and other clients with a key
+For MCP clients that connect through a browser approval, such as custom connectors in AI chat apps (claude.ai and others).
 
-1. In the app: **Instellingen → Koppelingen**. Give it a name ("Claude op de laptop"), choose who it acts as and what it may do, and tap **Koppeling maken**. Copy the key (`mc_…`) right away: it is shown once.
-2. Add it to the client. For Claude Code the screen shows this line with your key filled in:
+1. In the app, **Instellingen → Koppelingen** shows the MCP address under _Aanmelden vanuit de assistent_ (`https://boodschappen.example.com/mcp`). Copy it.
+2. In the assistant, add a custom connector or MCP server with that URL. Nothing else: no key, no client id.
+3. The assistant opens MiseEnCart's approval page (sign in first if this browser isn't signed in). Choose a name, who it acts as and what it may do, then **Toestaan**.
+4. The connection appears under **Instellingen → Koppelingen**.
 
-   ```sh
-   claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
-     --header "api-key: mc_1_…"
-   ```
+### Clients with a key
 
-   Clients with a JSON config for remote servers (such as a project's `.mcp.json`):
+For MCP clients without sign-in (terminal tools, editors, desktop apps with a config file), and for Home Assistant, dashboards and scripts.
+
+1. In the app: **Instellingen → Koppelingen → Koppeling met sleutel**. Give it a name ("Home Assistant"), choose who it acts as and what it may do, and tap **Koppeling maken**. Copy the key (`mc_…`) right away: it is shown once, together with the header line and the addresses.
+2. Give the client the URL and the header `api-key: mc_1_…`. Clients that only offer a bearer-token field can use `Authorization: Bearer mc_1_…`. Some examples:
+
+   A JSON config for remote MCP servers (the common shape, used by many clients and a project's `.mcp.json`):
 
    ```json
    {
@@ -66,7 +68,14 @@ Nothing is connected until a family member creates a connection. The server neve
    }
    ```
 
-   Clients that only offer a bearer-token field can use `Authorization: Bearer mc_1_…`. Clients that only speak stdio can use a bridge such as `mcp-remote`: command `npx`, args `["mcp-remote", "https://boodschappen.example.com/mcp", "--header", "api-key: mc_1_…"]`.
+   Claude Code:
+
+   ```sh
+   claude mcp add --transport http misencart https://boodschappen.example.com/mcp \
+     --header "api-key: mc_1_…"
+   ```
+
+   Clients that only speak stdio can use a bridge such as `mcp-remote`: command `npx`, args `["mcp-remote", "https://boodschappen.example.com/mcp", "--header", "api-key: mc_1_…"]`.
 
 The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_, _Recept structureren_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
 

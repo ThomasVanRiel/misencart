@@ -12,6 +12,8 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 	await page.getByRole('link', { name: /Koppelingen/ }).click();
 	await expect(page.getByRole('heading', { name: 'Koppelingen', exact: true })).toBeVisible();
 	await expect(page.getByText('Eerlijk is eerlijk')).toBeVisible();
+	// assistants that sign in (OAuth) only need the address
+	await expect(page.getByLabel('Adres van de MCP-server')).toHaveValue(/\/mcp$/);
 
 	await page.getByLabel('Naam', { exact: true }).fill(label);
 	await page.getByLabel(/Lezen en toevoegen/).check();
@@ -19,6 +21,8 @@ test('creates an agent token, shows it once, uses it on /mcp and revokes it', as
 	const tokenField = page.getByLabel('Sleutel');
 	await expect(tokenField).toHaveValue(/^mc_\d+_[\w-]{43}$/);
 	const token = await tokenField.inputValue();
+	await expect(page.getByLabel('Header', { exact: true })).toHaveValue(`api-key: ${token}`);
+	await expect(page.getByText(/GET .*\/api\/summary/)).toBeVisible();
 	await expect(page.getByText('Lezen en toevoegen ·')).toBeVisible();
 
 	// a cookie-less client with the token header (Claude Code can't set Authorization)

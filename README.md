@@ -49,7 +49,7 @@ Connect Claude (claude.ai, the desktop and mobile apps, Claude Code) or any MCP 
 - _"Hoe maak ik de lasagne voor 9 personen? Geef de stappen."_
 - _"Vervalt er iets? Moet er een maaltijd verschuiven?"_
 
-In claude.ai it's **Settings → Connectors → Add custom connector** with that URL; you approve it in MiseEnCart, nothing to copy. Other clients get a key from **Instellingen → Koppelingen**, which shows a ready-to-paste `claude mcp add` line.
+Assistants that sign in through the browser (OAuth, such as custom connectors in claude.ai) only need that URL: you approve them in MiseEnCart, nothing to copy. Everything else gets a key from **Instellingen → Koppelingen**, which shows the header to use and every address.
 
 - **It acts as one family member**, chosen when you connect it, and what it changes shows up live on every phone.
 - **You choose what it may do:** only read, read and add (good for a kitchen tablet or voice), or everything.

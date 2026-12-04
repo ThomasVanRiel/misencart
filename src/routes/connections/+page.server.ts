@@ -13,6 +13,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		tokens: listTokens(db),
 		members: listMembers(db),
 		me: session.memberId,
+		origin: url.origin,
 		mcpUrl: `${url.origin}/mcp`
 	};
 };

@@ -239,10 +239,14 @@ export const nl = {
 		title: 'Koppelingen',
 		back: '‹ Instellingen',
 		intro:
-			'Met een koppeling kan een assistent, zoals Claude of Home Assistant, jullie lijst, weekmenu en recepten lezen en, als je dat toelaat, aanpassen. Maak er één per assistent.',
+			'Met een koppeling kan een assistent (een AI-chatapp, een spraakassistent, Home Assistant, een dashboard) jullie lijst, weekmenu en recepten lezen en, als je dat toelaat, aanpassen. Maak er één per assistent.',
 		honestTitle: 'Eerlijk is eerlijk',
 		honestText:
 			'Wat een assistent leest, gaat naar de dienst achter die assistent: jullie lijst verlaat dan deze server. Koppel dus alleen een assistent die je vertrouwt. Een assistent zet nooit zelf de ingrediënten van een maaltijd op de lijst; dat kijkt iemand van jullie na in de app. Intrekken kan hier altijd, en werkt meteen.',
+		signIn: 'Aanmelden vanuit de assistent',
+		signInText:
+			'Werkt je assistent met MCP en aanmelden via de browser? Geef hem dan alleen dit adres. Hij opent een pagina van deze app waar je kiest wie hij is en wat hij mag; daarna staat hij hieronder bij de actieve koppelingen.',
+		mcpUrl: 'Adres van de MCP-server',
 		active: 'Actieve koppelingen',
 		empty: 'Nog geen koppelingen.',
 		lastUsed: (when: string) => `laatst gebruikt ${when}`,
@@ -252,9 +256,11 @@ export const nl = {
 		confirmRevoke: (label: string) =>
 			`${label} intrekken? De assistent kan daarna niets meer lezen of wijzigen.`,
 		revoked: (label: string) => `${label} ingetrokken`,
-		new: 'Nieuwe koppeling',
+		new: 'Koppeling met sleutel',
+		newHint:
+			'Voor wat om een sleutel vraagt: een MCP-client zonder aanmelden, Home Assistant, een dashboard of een script.',
 		label: 'Naam',
-		labelPlaceholder: 'bv. Claude op de laptop',
+		labelPlaceholder: 'bv. Home Assistant',
 		labelRequired: 'Geef de koppeling een naam.',
 		member: 'Handelt als',
 		memberHint: 'Op de lijst zie je deze naam bij wat de assistent toevoegt.',
@@ -275,9 +281,13 @@ export const nl = {
 		tokenLabel: 'Sleutel',
 		copy: 'Kopiëren',
 		copied: 'Gekopieerd',
-		claudeCode: 'Voor Claude Code, in een terminal:',
-		otherClients: (url: string) =>
-			`Andere assistenten: MCP-server ${url}, met de sleutel in de header “api-key” (of “Authorization: Bearer …”).`,
+		useKey: 'Zet de sleutel in een header, nooit in het adres:',
+		header: 'Header',
+		bearer: 'Of: “Authorization: Bearer …”.',
+		endpoints: 'Adressen',
+		endpointMcp: 'MCP-server, voor assistenten',
+		endpointAdd: 'Toevoegen zonder MCP, voor spraak en snelkoppelingen',
+		endpointSummary: 'Cijfers voor een dashboard',
 		done: 'Klaar'
 	},
 

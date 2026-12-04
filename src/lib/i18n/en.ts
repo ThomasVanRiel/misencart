@@ -237,10 +237,14 @@ export const en: Messages = {
 		title: 'Connections',
 		back: '‹ Settings',
 		intro:
-			'A connection lets an assistant, such as Claude or Home Assistant, read your list, week menu and recipes and, if you allow it, change them. Make one per assistant.',
+			'A connection lets an assistant (an AI chat app, a voice assistant, Home Assistant, a dashboard) read your list, week menu and recipes and, if you allow it, change them. Make one per assistant.',
 		honestTitle: 'To be honest',
 		honestText:
 			"What an assistant reads goes to the service behind that assistant: your list then leaves this server. So only connect an assistant you trust. An assistant never puts a meal's ingredients on the list by itself; someone in your family checks those in the app. You can revoke a connection here at any time, and it takes effect immediately.",
+		signIn: 'Sign in from the assistant',
+		signInText:
+			'Does your assistant support MCP with sign-in through the browser? Then give it just this address. It opens a page of this app where you choose who it is and what it may do; after that it shows up below under active connections.',
+		mcpUrl: 'MCP server address',
 		active: 'Active connections',
 		empty: 'No connections yet.',
 		lastUsed: (when: string) => `last used ${when}`,
@@ -250,9 +254,11 @@ export const en: Messages = {
 		confirmRevoke: (label: string) =>
 			`Revoke ${label}? The assistant can no longer read or change anything.`,
 		revoked: (label: string) => `${label} revoked`,
-		new: 'New connection',
+		new: 'Connection with a key',
+		newHint:
+			'For anything that asks for a key: an MCP client without sign-in, Home Assistant, a dashboard or a script.',
 		label: 'Name',
-		labelPlaceholder: 'e.g. Claude on the laptop',
+		labelPlaceholder: 'e.g. Home Assistant',
 		labelRequired: 'Give the connection a name.',
 		member: 'Acts as',
 		memberHint: 'On the list, this name shows next to what the assistant adds.',
@@ -273,9 +279,13 @@ export const en: Messages = {
 		tokenLabel: 'Key',
 		copy: 'Copy',
 		copied: 'Copied',
-		claudeCode: 'For Claude Code, in a terminal:',
-		otherClients: (url: string) =>
-			`Other assistants: MCP server ${url}, with the key in the “api-key” header (or “Authorization: Bearer …”).`,
+		useKey: 'Put the key in a header, never in the address:',
+		header: 'Header',
+		bearer: 'Or: “Authorization: Bearer …”.',
+		endpoints: 'Addresses',
+		endpointMcp: 'MCP server, for assistants',
+		endpointAdd: 'Add without MCP, for voice and shortcuts',
+		endpointSummary: 'Numbers for a dashboard',
 		done: 'Done'
 	},
 

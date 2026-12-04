@@ -239,8 +239,9 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 <img src="screenshots/connections.png" alt="Koppelingen" width="240" align="right">
 
 - What a connection does, and "Eerlijk is eerlijk": what an assistant reads goes to whoever runs it; assistants never put a meal's ingredients on the list.
-- Active connections: name, who it acts as, what it may do, last used, _Intrekken_.
-- New: _Naam_, _Handelt als_ (a member), _Mag_ (Alleen lezen / Lezen en toevoegen / Alles), _Koppeling maken_. The key is shown once, with a ready-made Claude Code command.
+- _Aanmelden vanuit de assistent_: the MCP address with _Kopiëren_, for assistants that sign in through the browser (OAuth). They land on the approval page and then show up under active connections.
+- Active connections: name, who it acts as, what it may do, last used, _Intrekken_. Keys made here and OAuth approvals look the same.
+- _Koppeling met sleutel_, for anything that asks for a key (an MCP client without sign-in, Home Assistant, a dashboard, a script): _Naam_, _Handelt als_ (a member), _Mag_ (Alleen lezen / Lezen en toevoegen / Alles), _Koppeling maken_. The key is shown once, with the ready-made `api-key: …` header and the three addresses (`/mcp`, `/api/add`, `/api/summary`). No client-specific commands: the screen doesn't favour one assistant.
 - `/oauth/authorize` (claude.ai and other browser sign-ins) shows the same choices and _Toestaan_ / _Weigeren_. See [ASSISTANTS.md](ASSISTANTS.md).
 
 <br clear="right">
