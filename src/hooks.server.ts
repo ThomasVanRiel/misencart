@@ -48,13 +48,13 @@ export const init: ServerInit = () => {
 const PUBLIC_API = new Set<string>();
 
 /**
- * API tokens work only here, and cookie sessions don't: the MCP endpoint and the plain add
- * endpoint for voice assistants that don't speak MCP.
+ * API tokens work only here, and cookie sessions don't: the MCP endpoint, the plain add
+ * endpoint for voice assistants that don't speak MCP and the dashboard summary.
  */
-const TOKEN_PATHS = new Set(['/mcp', '/api/add']);
+const TOKEN_PATHS = new Set(['/mcp', '/api/add', '/api/summary']);
 
 /**
- * /mcp and /api/add: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
+ * TOKEN_PATHS: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
  * (never a cookie, never a
  * query string). Wrong or revoked tokens count against a per-IP limiter.
  */

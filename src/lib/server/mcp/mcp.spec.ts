@@ -7,6 +7,7 @@ import { subscribe } from '../bus';
 import { migrateDb, openDb, type Db } from '../db/client';
 import {
 	events,
+	expiries,
 	itemAliases,
 	items,
 	listEntries,
@@ -25,6 +26,7 @@ import { runTool, type McpContext } from './tool';
 import { promptsFor } from './prompts';
 import { resourcesFor } from './resources';
 import { stem } from './tools/list';
+import { getSummary } from './summary';
 import { addByVoice, joinNames, parseVoiceRequest, VoiceError } from './voice';
 
 const TODAY = '2026-12-02'; // a Wednesday
@@ -814,5 +816,61 @@ describe('editing and removing recipes', () => {
 		);
 		const logged = db.select().from(events).where(eq(events.type, 'recipe_archived')).all();
 		expect(logged).toHaveLength(1);
+	});
+});
+
+describe('dashboard summary (GET /api/summary)', () => {
+	const itemId = (name: string) =>
+		db.select({ id: items.id }).from(items).where(eq(items.name, name)).get()!.id;
+
+	it('is all zeros on a fresh family', () => {
+		expect(getSummary(db, TODAY)).toEqual({
+			weekly: 0,
+			bulk: 0,
+			today: '',
+			meals_left: 0,
+			to_check: 0,
+			expiring: 0
+		});
+	});
+
+	it('counts both lists, today, the rest of the week, checks and dates', async () => {
+		await call('add_items', { text: 'melk, 2 uien' });
+		await call('add_items', { text: 'wc-papier', list: 'bulk' });
+		const curry = saveRecipe(
+			db,
+			{ memberId: lies },
+			{
+				name: 'Curry',
+				servings: 4,
+				instructions: null,
+				ingredients: [
+					{ item: { name: 'Kip' }, qty: [{ value: 500, unit: 'g' }], optional: false },
+					{ item: { name: 'Rijst' }, qty: [{ value: 300, unit: 'g' }], optional: false }
+				]
+			}
+		);
+		await call('add_meal', { date: TODAY, recipe_id: curry });
+		const pizza = await call('add_meal', { date: TODAY, title: 'Pizza-avond' });
+		await call('mark_meal', { meal_id: pizza.meal_id, status: 'skipped' });
+		await call('add_meal', { date: TODAY, title: 'Soep' });
+		await call('add_meal', { date: '2026-12-06', title: 'Stoofvlees' }); // Sunday
+		await call('add_meal', { date: '2026-12-07', title: 'Volgende week' });
+		await call('add_meal', { date: '2026-11-30', title: 'Vorige keer' });
+		db.insert(expiries)
+			.values([
+				{ itemId: itemId('Kip'), date: '2026-12-04', kind: 'use_by' },
+				{ itemId: itemId('Rijst'), date: '2026-12-05', kind: 'best_before' }
+			])
+			.run();
+
+		expect(getSummary(db, TODAY)).toEqual({
+			weekly: 2,
+			bulk: 1,
+			today: 'Curry · Soep',
+			meals_left: 3,
+			to_check: 1,
+			expiring: 1
+		});
 	});
 });

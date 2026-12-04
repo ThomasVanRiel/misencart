@@ -56,7 +56,7 @@ In claude.ai it's **Settings → Connectors → Add custom connector** with that
 - **It only adds what you name.** Planning a meal never puts its ingredients on the list; someone in the house still checks the cupboard on _Nakijken_. Near-matches come back as a question ("Tomaat of Tomaten?") instead of a duplicate product.
 - **Off until you connect it.** The server only answers; nothing leaves it until a family member creates a connection, and revoking works immediately.
 
-No MCP? `POST /api/add` takes plain text ("melk, brood") from Home Assistant, a Siri Shortcut or a script and answers with a sentence to read out. [docs/ASSISTANTS.md](docs/ASSISTANTS.md) has every client, the scopes and the privacy details.
+No MCP? `POST /api/add` takes plain text ("melk, brood") from Home Assistant, a Siri Shortcut or a script and answers with a sentence to read out; `GET /api/summary` feeds a [Homepage](https://gethomepage.dev) tile or a Home Assistant sensor. [docs/ASSISTANTS.md](docs/ASSISTANTS.md) has every client, the scopes and the privacy details.
 
 <br clear="right">
 

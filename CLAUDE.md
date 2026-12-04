@@ -53,7 +53,7 @@ When a screen changes visibly, run `npm run screenshots` (demo data from `script
 - Never commit secrets, real household data, the database, or `.env`. Use `.env.example`.
 - PIN is stored hashed (scrypt/argon2). Sessions: random token, only its hash in the DB; cookie `httpOnly; Secure; SameSite=Lax`. Rate-limit PIN attempts per IP and lock out after repeated failures.
 - Optional LLM translation is off unless an API key/endpoint is configured; never send list data anywhere else.
-- The one other way data leaves: the MCP endpoint `/mcp` (docs/MCP.md), which a family member turns on by creating an agent token. The server only answers; the agent's client fetches. Tokens work only on `/mcp` and `/api/add` (`api-key` or bearer header, never a query string) and cookie sessions don't work there. OAuth (`/oauth/*`, docs/MCP.md) only issues those same tokens, after a member approves. Agents never apply the meal check.
+- The one other way data leaves: the MCP endpoint `/mcp` (docs/MCP.md), which a family member turns on by creating an agent token. The server only answers; the agent's client fetches. Tokens work only on `/mcp`, `/api/add` and `/api/summary` (`api-key` or bearer header, never a query string) and cookie sessions don't work there. OAuth (`/oauth/*`, docs/MCP.md) only issues those same tokens, after a member approves. Agents never apply the meal check.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 # Assistants
 
-Connect an assistant to your family's list, week menu and recipes: Claude (claude.ai, the desktop and mobile apps, Claude Code), Home Assistant, a Siri Shortcut or your own script. Assistants that speak [MCP](https://modelcontextprotocol.io) use `/mcp`; everything else can add to the list with one HTTP request to `/api/add`.
+Connect an assistant to your family's list, week menu and recipes: Claude (claude.ai, the desktop and mobile apps, Claude Code), Home Assistant, a Siri Shortcut or your own script. Assistants that speak [MCP](https://modelcontextprotocol.io) use `/mcp`; everything else can add to the list with one HTTP request to `/api/add`, and a dashboard such as [Homepage](https://gethomepage.dev) can show a few numbers from `/api/summary`.
 
 Things to try:
 
@@ -19,7 +19,7 @@ How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 - It only puts on the list **what you name**. Planning a meal never adds the meal's ingredients: the meal waits on _Week_ with "nakijken", like a meal someone planned in the app, until someone in the house goes through the check screen. Only you know what's in the cupboard.
 - When a name is close to an existing product, it asks ("Tomaat of Tomaten?") instead of creating a near-duplicate.
 - With a full-access key it can also **save, change and remove recipes** ("zet de oventijd van de lasagne op 45 minuten", "verwijder de oude pannenkoekenrecepten"), after showing you what it will do. Removing works like _Recept verwijderen_ in the app: meals already made keep their history. Recipes another family shares stay read-only.
-- It can't sign in to the app, see other families, or reach anything except `/mcp` and `/api/add`.
+- It can't sign in to the app, see other families, or reach anything except `/mcp`, `/api/add` and `/api/summary`.
 - It can **structure a recipe** for you (optional): "Structureer de lasagne", or the prompt _Recept structureren_ ("alle" for every recipe without an up-to-date structure). It splits the method into parts and steps, links each step to the ingredients it uses, and marks durations and waiting time. The recipe then gets _Zoals geschreven / Gestructureerd_ next to _Bereiding_, with a timeline and _Intussen_ hints. It never changes the ingredients or what goes on the list; edit the recipe and the structure is marked as outdated until you ask again.
 
 ## Privacy
@@ -120,6 +120,71 @@ Call `rest_command.boodschappen` with `items: "melk, brood"` from an automation,
 ### Siri Shortcuts
 
 _Dicteer tekst_ → _Haal inhoud op van URL_ (method POST, header `api-key` with your key, JSON body with `text` = the dictated text) → _Lees voor_ the `speech` field of the result.
+
+## Dashboards: `GET /api/summary`
+
+A few numbers for a dashboard tile, with any key (**Alleen lezen** is enough), in the same `api-key` (or `Authorization: Bearer`) header:
+
+```json
+{ "weekly": 7, "bulk": 2, "today": "Curry · Soep", "meals_left": 3, "to_check": 1, "expiring": 1 }
+```
+
+| Field | Meaning |
+|---|---|
+| `weekly`, `bulk` | Products still to buy on _Wekelijks_ and _Grote inkoop_ (including those not bought last time) |
+| `today` | Today's meals (skipped ones left out), `""` when nothing is planned |
+| `meals_left` | Meals still planned from today to Sunday |
+| `to_check` | Planned meals waiting for _Nakijken_ |
+| `expiring` | Products whose date is today, within two days or already past |
+
+It only reads (apart from the key's _laatst gebruikt_ time under _Koppelingen_).
+
+### Homepage (gethomepage.dev)
+
+Make a read-only key (**Instellingen → Koppelingen**, _Alleen lezen_, "Homepage"), put it in Homepage's environment as `HOMEPAGE_VAR_MISENCART_KEY`, then in `services.yaml`:
+
+```yaml
+- Huishouden:
+    - MiseEnCart:
+        icon: mdi-cart-outline
+        href: https://boodschappen.example.com
+        description: Boodschappen en weekmenu
+        widget:
+          type: customapi
+          url: https://boodschappen.example.com/api/summary
+          refreshInterval: 60000
+          headers:
+            api-key: "{{HOMEPAGE_VAR_MISENCART_KEY}}"
+          mappings:
+            - field: weekly
+              label: Op de lijst
+              format: number
+            - field: today
+              label: Vandaag
+            - field: to_check
+              label: Nakijken
+              format: number
+            - field: expiring
+              label: Vervalt
+              format: number
+```
+
+A tile shows four fields at most; swap in `bulk` or `meals_left` as you like.
+
+### Home Assistant sensor
+
+```yaml
+rest:
+  - resource: https://boodschappen.example.com/api/summary
+    headers:
+      api-key: !secret misencart_read_key
+    scan_interval: 300
+    sensor:
+      - name: Boodschappen op de lijst
+        value_template: "{{ value_json.weekly }}"
+      - name: Vandaag eten
+        value_template: "{{ value_json.today }}"
+```
 
 ## Disconnect
 

@@ -7,6 +7,7 @@ Three ways in, all with the same per-family API tokens:
 - `POST /mcp`: a [Model Context Protocol](https://modelcontextprotocol.io) server with tools, resources and prompts;
 - OAuth (`/oauth/*`) so clients like claude.ai can get a token through a browser approval instead of a pasted key;
 - `POST /api/add`: one request that adds text to the list, for voice clients that don't speak MCP.
+- `GET /api/summary`: a few counts for a dashboard (Homepage, a Home Assistant sensor).
 
 ## Principles
 
@@ -33,7 +34,7 @@ Table `api_tokens` in the family database:
 
 - Format: `mc_<familyId>_<32 random bytes, base64url>`, so the hook finds the family database without scanning every family (like the `<family>.<token>` session cookie).
 - Header `api-key: <token>` or `Authorization: Bearer <token>`. `api-key` exists because Claude Code refuses an `Authorization` header in a server config. Never a query string (it would end up in proxy logs).
-- Tokens work only on `/mcp` and `/api/add`; cookie sessions don't work there. That keeps CSRF and scope reasoning simple.
+- Tokens work only on `/mcp`, `/api/add` and `/api/summary` (`TOKEN_PATHS` in `src/hooks.server.ts`); cookie sessions don't work there. That keeps CSRF and scope reasoning simple.
 - Wrong or revoked tokens count against a per-IP limiter (a `PinLimiter` instance).
 - Events `api_token_created` / `api_token_revoked`; events written with a token carry `payload.tokenId`, for a future "via Home Assistant".
 - Disabling a family in `/admin` stops its tokens (the hook rejects disabled families).
@@ -43,7 +44,7 @@ Table `api_tokens` in the family database:
 
 - `POST /mcp`, served by the same SvelteKit process, with `@modelcontextprotocol/sdk`'s Streamable HTTP transport in **stateless mode** (a fresh server and transport per request, no session id) and **JSON responses** (`enableJsonResponse`), so no streaming and no proxy changes. `GET` and `DELETE /mcp` answer 405, as the spec allows without sessions.
 - The hook resolves the token and sets `locals.apiToken`, `locals.household` and `locals.db`; routes use `forMcp(locals)`.
-- `src/lib/server/mcp/server.ts` builds the `McpServer` for one request (`{ db, householdId, actor, scope }`); `tools/*.ts` has one file per area; `resources.ts`, `prompts.ts`, `voice.ts` (`/api/add`); `src/routes/mcp/+server.ts` is transport glue only.
+- `src/lib/server/mcp/server.ts` builds the `McpServer` for one request (`{ db, householdId, actor, scope }`); `tools/*.ts` has one file per area; `resources.ts`, `prompts.ts`, `voice.ts` (`/api/add`), `summary.ts` (`/api/summary`); `src/routes/mcp/+server.ts` is transport glue only.
 - The server sends short **instructions** to clients: keep names Dutch, only add what the user names, never a meal's ingredients.
 
 ## Tools
@@ -122,6 +123,10 @@ Ready-made requests in Dutch (strings in `nl.ts`, `mcpPrompts`), offered only wh
 
 The request and answer are documented in [ASSISTANTS.md](ASSISTANTS.md#voice-and-shortcuts-post-apiadd). It adds like `add_items` but never asks back, because a voice assistant can't answer "Bedoel je …?": a name that is the same word as a product give or take a plural goes to that product, anything else unknown becomes a new product. Scope `add` or `full`. Code: `src/lib/server/mcp/voice.ts`.
 
+## `GET /api/summary`
+
+The fields are documented in [ASSISTANTS.md](ASSISTANTS.md#dashboards-get-apisummary). Flat JSON, one value per dashboard tile, any scope, read-only (`cache-control: no-store`). Plain queries instead of `getWeekView`/`getListView`, so a dashboard polling every minute stays cheap and doesn't close stale trips. Code: `src/lib/server/mcp/summary.ts`.
+
 ## OAuth
 
 For clients that connect through a browser approval instead of a pasted key. The app is its own authorization server; code in `src/lib/server/auth/oauth.ts`, routes under `src/routes/oauth/`, discovery documents served from the hook.
@@ -137,5 +142,5 @@ The token endpoint is called server to server, without an `Origin` header. Svelt
 ## Tests
 
 - Unit: `tokens.spec.ts` (shown once, only the hash stored, revoke, scope, `last_used_at` throttling, a family's token never reaching another family), the bad-token limiter, `oauth.spec.ts`.
-- `mcp.spec.ts`: each tool against an in-memory family database (state change, event, `publish`), per scope that a disallowed tool is neither listed nor callable, an in-process SDK client round trip, `add_meal` leaving the list unchanged, resources, prompts and `/api/add`.
+- `mcp.spec.ts`: each tool against an in-memory family database (state change, event, `publish`), per scope that a disallowed tool is neither listed nor callable, an in-process SDK client round trip, `add_meal` leaving the list unchanged, resources, prompts, `/api/add` and `/api/summary`.
 - e2e: create a connection, see the key once, revoke it (`connections.e2e.ts`); the OAuth approval flow (`oauth.e2e.ts`).
