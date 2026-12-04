@@ -235,6 +235,14 @@ export const fr: Messages = {
 		themeAuto: 'Automatique',
 		themeLight: 'Clair',
 		themeDark: 'Sombre',
+		accent: 'Couleur',
+		accents: {
+			green: 'Vert',
+			teal: 'Bleu canard',
+			blue: 'Bleu',
+			plum: 'Prune',
+			berry: 'Framboise'
+		},
 		structuredDefault: 'Afficher la préparation structurée',
 		structuredDefaultHint: 'Pour les recettes structurées par ton assistant',
 		family: 'Famille',
@@ -245,7 +253,7 @@ export const fr: Messages = {
 		families: 'Gérer les familles',
 		familiesHint: 'Inviter des amis, renommer des familles',
 		connections: 'Connexions',
-		connectionsHint: 'Claude, Home Assistant et autres assistants',
+		connectionsHint: 'Assistants IA, Home Assistant, tableaux de bord',
 		logout: 'Se déconnecter sur cet appareil'
 	},
 

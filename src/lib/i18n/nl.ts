@@ -221,6 +221,14 @@ export const nl = {
 		themeAuto: 'Automatisch',
 		themeLight: 'Licht',
 		themeDark: 'Donker',
+		accent: 'Kleur',
+		accents: {
+			green: 'Groen',
+			teal: 'Petrol',
+			blue: 'Blauw',
+			plum: 'Pruim',
+			berry: 'Framboos'
+		},
 		structuredDefault: 'Bereiding gestructureerd tonen',
 		structuredDefaultHint: 'Bij recepten met een structuur van je assistent',
 		family: 'Gezin',
@@ -231,7 +239,7 @@ export const nl = {
 		families: 'Gezinnen beheren',
 		familiesHint: 'Vrienden uitnodigen, gezinnen hernoemen',
 		connections: 'Koppelingen',
-		connectionsHint: 'Claude, Home Assistant en andere assistenten',
+		connectionsHint: 'AI-assistenten, Home Assistant, dashboards',
 		logout: 'Afmelden op dit toestel'
 	},
 

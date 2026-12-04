@@ -1,25 +1,32 @@
 <!doctype html>
-<html lang="%lang%">
+<html lang="%lang%" data-accent="%accent%" data-accent-default="%accent%">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="text-scale" content="scale" />
-		<meta name="theme-color" content="#EEF5F0" />
+		<meta name="theme-color" content="%gingham%" />
 		<script>
-			// Light or dark before the first paint: this device's pick (Instellingen), else the system's.
-			// The bar above the page takes the gingham band's colour (--c-gingham in app.css).
-			// Same rule as src/lib/client/theme.ts, which runs it again when the pick changes.
+			// Light or dark and the accent before the first paint: this device's picks (Instellingen),
+			// else the system's theme and the server's accent (data-accent-default). The bar above the
+			// page takes the gingham band's colour (--c-gingham in app.css; table from src/lib/accents.ts).
+			// Same rule as src/lib/client/theme.ts, which runs it again when a pick changes.
 			(function () {
+				var GINGHAM = %gingham_table%;
 				var system = matchMedia('(prefers-color-scheme: dark)');
+				var root = document.documentElement;
 				function apply() {
 					var pick = null;
+					var accent = null;
 					try {
 						pick = localStorage.getItem('misencart:theme');
+						accent = localStorage.getItem('misencart:accent');
 					} catch (e) {}
+					if (!GINGHAM[accent]) accent = root.dataset.accentDefault;
 					var dark = pick === 'dark' || (pick !== 'light' && system.matches);
-					document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+					root.dataset.theme = dark ? 'dark' : 'light';
+					root.dataset.accent = accent;
 					var meta = document.querySelector('meta[name="theme-color"]');
-					if (meta) meta.setAttribute('content', dark ? '#1F2A22' : '#EEF5F0');
+					if (meta) meta.setAttribute('content', GINGHAM[accent][dark ? 'dark' : 'light']);
 				}
 				apply();
 				system.addEventListener('change', apply);

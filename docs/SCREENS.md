@@ -6,6 +6,7 @@ What each screen does, as built. UI copy is Dutch; screenshots are in [`screensh
 
 - Fonts: **Gloock** for page titles (h1), **Inter** 400/500/600 for everything else, section headings included.
 - Colours: ground `#F6F7F5`, surface `#FFFFFF`, ink `#1B1F1D`, muted text `#5E6662`, borders `#E6E9E6` / `#D5DAD6`, primary green `#2F7D4F` (dark `#21603B`, tint `#EEF5F0`), warning orange `#9A4414` (tint `#FBEFE6`, border `#EBCDB8`). Components use the tokens in `src/app.css` only.
+- Accent: green unless the device picks another in Instellingen (_Kleur_: Groen, Petrol, Blauw, Pruim, Framboos) or the server sets `DEFAULT_ACCENT`. Each preset is green's tokens with the hue turned (same OKLCH lightness and chroma), so contrast stays at WCAG AA in both themes (`src/lib/accents.spec.ts` checks it). The colours sit in `src/app.css` under `:root[data-accent=…]`; the names, swatches and phone-bar colours in `src/lib/accents.ts`. "Green" in these docs means the accent.
 - Dark mode ("Charcoal") follows the device unless _Weergave_ in Instellingen says _Licht_ or _Donker_ (per device). The phone's bar above the app takes the gingham band's colour (`theme-color`, pale or dark green; the installed app's manifest has the dark one, since it can't follow the theme). Charcoal: ground `#161514`, surface `#211F1D`, ink `#ECE9E6`, muted `#A5A09B`; green text turns lighter (`#7CCF9C`), green buttons keep `#2F7D4F` with white text.
 - A slim gingham band (green checks, scalloped hem) runs along the top of Week, Lijst and Recepten; not in shop mode or on pushed pages.
 - Radius 12–14 px for cards and inputs; touch targets ≥ 44 px (shop rows ≥ 58 px).
@@ -220,7 +221,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 ## Instellingen
 
-- "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the server's `DEFAULT_LANGUAGE`: Dutch unless set, `auto` for the browser's language; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); _Bereiding gestructureerd tonen_ (a switch, per device: recipes with a structure open on _Gestructureerd_); the family's name.
+- "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the server's `DEFAULT_LANGUAGE`: Dutch unless set, `auto` for the browser's language; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); _Kleur_: five round swatches (Groen, Petrol, Blauw, Pruim, Framboos), also per device and applied before the first paint; picking the server's `DEFAULT_ACCENT` forgets the device's pick; _Bereiding gestructureerd tonen_ (a switch, per device: recipes with a structure open on _Gestructureerd_); the family's name.
 - Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
 - "Afmelden op dit toestel".
 

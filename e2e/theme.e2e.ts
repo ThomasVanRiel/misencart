@@ -37,3 +37,35 @@ test('Weergave overrides the system setting on this device', async ({ page }) =>
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await expect.poll(() => theme(page)).toBe('dark');
 });
+
+test('Kleur picks the accent on this device; Groen goes back to the server default', async ({
+	page
+}) => {
+	const accent = () => page.evaluate(() => document.documentElement.dataset.accent);
+	const fill = () =>
+		page.evaluate(() =>
+			getComputedStyle(document.documentElement).getPropertyValue('--c-primary-fill').trim()
+		);
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.goto('/settings');
+	const group = page.getByRole('radiogroup', { name: 'Kleur' });
+	await expect(group.getByRole('radio', { name: 'Groen' })).toHaveAttribute('aria-checked', 'true');
+	expect(await accent()).toBe('green');
+
+	await group.getByRole('radio', { name: 'Blauw' }).click();
+	expect(await accent()).toBe('blue');
+	expect(await fill()).toBe('#3f6da7');
+	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#EFF3FA');
+
+	// applied before the first paint on every page
+	await page.goto('/');
+	expect(await accent()).toBe('blue');
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.reload();
+	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#202731');
+
+	await page.goto('/settings');
+	await group.getByRole('radio', { name: 'Groen' }).click();
+	expect(await accent()).toBe('green');
+	expect(await page.evaluate(() => localStorage.getItem('misencart:accent'))).toBeNull();
+});

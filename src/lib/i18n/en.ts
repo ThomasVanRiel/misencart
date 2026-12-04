@@ -219,6 +219,14 @@ export const en: Messages = {
 		themeAuto: 'Automatic',
 		themeLight: 'Light',
 		themeDark: 'Dark',
+		accent: 'Colour',
+		accents: {
+			green: 'Green',
+			teal: 'Teal',
+			blue: 'Blue',
+			plum: 'Plum',
+			berry: 'Berry'
+		},
 		structuredDefault: 'Show the method structured',
 		structuredDefaultHint: 'For recipes your assistant structured',
 		family: 'Family',
@@ -229,7 +237,7 @@ export const en: Messages = {
 		families: 'Manage families',
 		familiesHint: 'Invite friends, rename families',
 		connections: 'Connections',
-		connectionsHint: 'Claude, Home Assistant and other assistants',
+		connectionsHint: 'AI assistants, Home Assistant, dashboards',
 		logout: 'Sign out on this device'
 	},
 

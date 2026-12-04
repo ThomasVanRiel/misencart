@@ -37,6 +37,16 @@ export const variables = defineEnvVars({
 			return v as 'nl' | 'en' | 'fr' | 'auto';
 		}
 	},
+	DEFAULT_ACCENT: {
+		description:
+			'Accent colour for devices that have not picked one in Settings: green (default), teal, blue, plum or berry.',
+		schema: (value) => {
+			const v = (value || 'green').toLowerCase();
+			if (!['green', 'teal', 'blue', 'plum', 'berry'].includes(v))
+				throw new Error('DEFAULT_ACCENT must be green, teal, blue, plum or berry');
+			return v as 'green' | 'teal' | 'blue' | 'plum' | 'berry';
+		}
+	},
 	SETUP_CODE: {
 		description:
 			'Optional fixed setup code for choosing the household PIN on first run. If unset, a random code is printed to the server log.',

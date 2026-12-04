@@ -17,6 +17,7 @@ services:
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
       # UI language for devices that haven't picked one in Settings: auto (browser, else Dutch), nl, en or fr
       DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-auto}
+      DEFAULT_ACCENT: ${DEFAULT_ACCENT:-green}
       # Household time zone: decides what "today" is on the week menu
       TZ: ${TZ:-Europe/Brussels}
     ports:

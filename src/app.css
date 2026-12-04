@@ -106,6 +106,116 @@
 	--c-gingham-check: rgb(124 207 156 / 0.14);
 }
 
+/*
+ * Accent colours (Instellingen → Kleur, per device; default DEFAULT_ACCENT, else green, the
+ * values above). Each one is green's tokens with the hue turned (same OKLCH lightness and
+ * chroma), so text and white-on-fill contrast stay at least what green has. The list and the
+ * phone-bar colours are in src/lib/accents.ts; accents.spec.ts keeps them in step.
+ */
+:root[data-accent='teal'] {
+	--c-primary: #017b80;
+	--c-primary-dark: #055e62;
+	--c-primary-tint: #ecf5f5;
+	--c-primary-tint-strong: #deeff0;
+	--c-primary-border: #cae2e3;
+	--c-primary-fill: #017b80;
+	--c-primary-fill-hover: #055e62;
+	--c-on-inverse-accent: #8ad8dc;
+	--c-gingham: #ecf5f5;
+	--c-gingham-check: rgb(1 123 128 / 0.22);
+}
+
+:root[data-theme='dark'][data-accent='teal'] {
+	--c-primary: #51cfd5;
+	--c-primary-dark: #88dce0;
+	--c-primary-tint: #1a2a2b;
+	--c-primary-tint-strong: #1f3435;
+	--c-primary-border: #264446;
+	--c-primary-fill: #017b80;
+	--c-primary-fill-hover: #09878d;
+	--c-on-inverse-accent: #055e62;
+	--c-gingham: #1a2a2b;
+	--c-gingham-check: rgb(81 207 213 / 0.14);
+}
+
+:root[data-accent='blue'] {
+	--c-primary: #3f6da7;
+	--c-primary-dark: #2e5382;
+	--c-primary-tint: #eff3fa;
+	--c-primary-tint-strong: #e3ecf8;
+	--c-primary-border: #d1deee;
+	--c-primary-fill: #3f6da7;
+	--c-primary-fill-hover: #2e5382;
+	--c-on-inverse-accent: #a7cbfb;
+	--c-gingham: #eff3fa;
+	--c-gingham-check: rgb(63 109 167 / 0.22);
+}
+
+:root[data-theme='dark'][data-accent='blue'] {
+	--c-primary: #8abdfe;
+	--c-primary-dark: #a9cefe;
+	--c-primary-tint: #202731;
+	--c-primary-tint-strong: #27313e;
+	--c-primary-border: #323f51;
+	--c-primary-fill: #3f6da7;
+	--c-primary-fill-hover: #4678b8;
+	--c-on-inverse-accent: #2e5382;
+	--c-gingham: #202731;
+	--c-gingham-check: rgb(138 189 254 / 0.14);
+}
+
+:root[data-accent='plum'] {
+	--c-primary: #865691;
+	--c-primary-dark: #674170;
+	--c-primary-tint: #f6f1f7;
+	--c-primary-tint-strong: #f1e7f3;
+	--c-primary-border: #e4d7e7;
+	--c-primary-fill: #865691;
+	--c-primary-fill-hover: #674170;
+	--c-on-inverse-accent: #dfb9e8;
+	--c-gingham: #f6f1f7;
+	--c-gingham-check: rgb(134 86 145 / 0.22);
+}
+
+:root[data-theme='dark'][data-accent='plum'] {
+	--c-primary: #d9a3e6;
+	--c-primary-dark: #e4bbed;
+	--c-primary-tint: #2c242d;
+	--c-primary-tint-strong: #362c39;
+	--c-primary-border: #47384a;
+	--c-primary-fill: #865691;
+	--c-primary-fill-hover: #945fa0;
+	--c-on-inverse-accent: #674170;
+	--c-gingham: #2c242d;
+	--c-gingham-check: rgb(217 163 230 / 0.14);
+}
+
+:root[data-accent='berry'] {
+	--c-primary: #9d4f63;
+	--c-primary-dark: #7a3b4b;
+	--c-primary-tint: #f9f0f2;
+	--c-primary-tint-strong: #f7e6e9;
+	--c-primary-border: #edd6da;
+	--c-primary-fill: #9d4f63;
+	--c-primary-fill-hover: #7a3b4b;
+	--c-on-inverse-accent: #f5b4c1;
+	--c-gingham: #f9f0f2;
+	--c-gingham-check: rgb(157 79 99 / 0.22);
+}
+
+:root[data-theme='dark'][data-accent='berry'] {
+	--c-primary: #f69cb0;
+	--c-primary-dark: #fab5c4;
+	--c-primary-tint: #302325;
+	--c-primary-tint-strong: #3c2a2e;
+	--c-primary-border: #4f363c;
+	--c-primary-fill: #9d4f63;
+	--c-primary-fill-hover: #ad586e;
+	--c-on-inverse-accent: #7a3b4b;
+	--c-gingham: #302325;
+	--c-gingham-check: rgb(246 156 176 / 0.14);
+}
+
 *,
 *::before,
 *::after {

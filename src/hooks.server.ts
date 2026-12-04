@@ -1,6 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
-import { BACKUP_KEEP, DATA_DIR, DEFAULT_LANGUAGE, SETUP_CODE } from '$app/env/private';
+import {
+	BACKUP_KEEP,
+	DATA_DIR,
+	DEFAULT_ACCENT,
+	DEFAULT_LANGUAGE,
+	SETUP_CODE
+} from '$app/env/private';
+import { GINGHAM } from '#lib/accents.ts';
 import { scheduleBackups } from '#lib/server/db/backup.ts';
 import { parseSessionCookie, setSessionCookie } from '#lib/server/auth/cookies.ts';
 import {
@@ -89,6 +96,15 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 	return null;
 }
 
+/** The server's accent and the phone-bar colours, filled into app.html (see theme.ts). */
+const GINGHAM_TABLE = JSON.stringify(GINGHAM);
+const fillShell = (html: string, locale: string) =>
+	html
+		.replace('%lang%', locale)
+		.replaceAll('%accent%', DEFAULT_ACCENT)
+		.replace('%gingham%', GINGHAM[DEFAULT_ACCENT].light)
+		.replace('%gingham_table%', GINGHAM_TABLE);
+
 /**
  * Every request runs in the device's language (cookie, else the server's DEFAULT_LANGUAGE, which
  * may be "auto" for Accept-Language), which `t` reads;
@@ -110,7 +126,7 @@ export const handle: Handle = ({ event, resolve }) => {
 			resolve: (e, opts) =>
 				resolve(e, {
 					...opts,
-					transformPageChunk: ({ html }) => html.replace('%lang%', locale)
+					transformPageChunk: ({ html }) => fillShell(html, locale)
 				})
 		})
 	);

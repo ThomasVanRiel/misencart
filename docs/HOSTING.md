@@ -32,6 +32,7 @@ Settings in `.env`:
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
 | `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, Dutch if that's not Dutch, English or French. `nl`, `en` or `fr`: that language for everyone. See [Languages](#languages). |
+| `DEFAULT_ACCENT` | Accent colour for phones that haven't picked one in **Instellingen → Kleur**: `green` (default), `teal`, `blue`, `plum` or `berry`. Each phone can still pick its own. |
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |

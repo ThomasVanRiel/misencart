@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { href } from '#lib/href.ts';
 	import { setStructuredDefault, structuredDefault } from '#lib/client/structured.ts';
-	import { getTheme, setTheme, type ThemePick } from '#lib/client/theme.ts';
+	import { ACCENTS, SWATCH, type Accent } from '#lib/accents.ts';
+	import { getAccent, getTheme, setAccent, setTheme, type ThemePick } from '#lib/client/theme.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import {
 		currentLocale,
@@ -22,15 +23,22 @@
 		['dark', t.settings.themeDark]
 	];
 	let theme = $state<ThemePick>('auto');
+	let accent = $state<Accent | null>(null);
 	let structured = $state(false);
 	onMount(() => {
 		theme = getTheme();
+		accent = getAccent();
 		structured = structuredDefault();
 	});
 
 	function pickTheme(pick: ThemePick) {
 		theme = pick;
 		setTheme(pick);
+	}
+
+	function pickAccent(pick: Accent) {
+		accent = pick;
+		setAccent(pick);
 	}
 
 	const locale = currentLocale();
@@ -86,6 +94,22 @@
 						>
 							{label}
 						</button>
+					{/each}
+				</div>
+			</div>
+			<div class="row static theme">
+				<span class="t" id="accent-label">{t.settings.accent}</span>
+				<div class="swatches" role="radiogroup" aria-labelledby="accent-label">
+					{#each ACCENTS as value (value)}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={accent === value}
+							aria-label={t.settings.accents[value]}
+							title={t.settings.accents[value]}
+							style:--swatch={SWATCH[value]}
+							onclick={() => pickAccent(value)}
+						></button>
 					{/each}
 				</div>
 			</div>
@@ -236,6 +260,37 @@
 		color: var(--c-ink);
 		font-weight: 600;
 		box-shadow: 0 0 0 1px var(--c-border-strong);
+	}
+
+	.swatches {
+		display: flex;
+		margin-left: auto;
+	}
+
+	/* a 44 px target around a 28 px dot; the picked one gets a ring */
+	.swatches button {
+		display: grid;
+		place-items: center;
+		width: var(--touch);
+		height: var(--touch);
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.swatches button::before {
+		content: '';
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--swatch);
+	}
+
+	.swatches button[aria-checked='true']::before {
+		box-shadow:
+			0 0 0 3px var(--c-surface),
+			0 0 0 5px var(--c-ink);
 	}
 
 	.switch-row {
