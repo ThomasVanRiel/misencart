@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	dayOrDate,
 	addDays,
 	dayMonth,
 	dayShort,
@@ -62,5 +63,14 @@ describe('week arithmetic', () => {
 		expect(dayMonth('2026-12-01')).toBe('1/12');
 		expect(weekRange('2026-11-30')).toBe('30 nov – 6 dec');
 		expect(toIsoDate(new Date(2026, 10, 30, 23, 59))).toBe('2026-11-30');
+	});
+
+	it('shows a weekday within a week of today, else the date', () => {
+		expect(dayOrDate('2026-12-05', '2026-12-05')).toBe('za');
+		expect(dayOrDate('2026-12-11', '2026-12-05')).toBe('vr');
+		expect(dayOrDate('2026-12-12', '2026-12-05')).toBe('12 dec');
+		expect(dayOrDate('2026-12-19', '2026-12-05')).toBe('19 dec');
+		expect(dayOrDate('2026-11-29', '2026-12-05')).toBe('zo');
+		expect(dayOrDate('2026-11-28', '2026-12-05')).toBe('28 nov');
 	});
 });

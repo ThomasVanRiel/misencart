@@ -63,6 +63,17 @@ export const dayMonth = (date: IsoDate) => {
 	const d = fromIsoDate(date);
 	return `${d.getDate()}/${d.getMonth() + 1}`;
 };
+/** "12 dec" */
+export const dayMonthName = (date: IsoDate) => {
+	const d = fromIsoDate(date);
+	return `${d.getDate()} ${t.dates.months[d.getMonth()]}`;
+};
+/**
+ * A date seen from `today`: the short weekday ("vr") within a week either way, else the date
+ * ("19 dec"), since a weekday a week or more away is ambiguous.
+ */
+export const dayOrDate = (date: IsoDate, today: IsoDate) =>
+	Math.abs(daysBetween(today, date)) < 7 ? dayShort(date) : dayMonthName(date);
 /** "30 nov – 6 dec" */
 export function weekRange(monday: IsoDate): string {
 	const a = fromIsoDate(monday);

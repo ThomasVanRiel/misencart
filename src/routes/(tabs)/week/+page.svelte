@@ -24,6 +24,7 @@
 		addDays,
 		dayLong,
 		dayMonth,
+		dayOrDate,
 		dayShort,
 		daysBetween,
 		isoWeek,
@@ -235,7 +236,7 @@
 		if (meal.status === 'skipped') return { text: t.week.skipped, warn: false };
 		const e = meal.expiry;
 		if (!e) return { text: '', warn: false };
-		const day = dayShort(e.date);
+		const day = dayOrDate(e.date, data.week.today);
 		if (e.late && meal.date)
 			return {
 				text: t.week.expiryLate(e.itemName, day, daysBetween(e.date, meal.date)),
