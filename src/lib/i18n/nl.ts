@@ -358,6 +358,20 @@ export const nl = {
 					'Geef bij elke stap de refs van wat hij gebruikt, met een korte bereidingswijze ("fijn gesneden") als die in de tekst staat. Zet minutes als de tekst een tijd noemt of je die goed kunt inschatten, hands_off bij wachten (sudderen, oven, rusten, marineren), en after als een stap op iets anders wacht dan de vorige stap, zodat onderdelen naast elkaar kunnen lopen (oven voorverwarmen: after = []).',
 					'Behoud de taal en de woorden van het recept; splits lange stappen, maar verzin geen ingrediënten of stappen. Sla op met set_recipe_structure en zeg kort wat je gedaan hebt.'
 				].join(' ')
+		},
+		cook: {
+			title: 'Kook mee',
+			description: 'Begeleid me stap voor stap bij het koken van een recept, geschikt voor spraak.',
+			recipeArg: 'Welk recept, bv. "puttanesca"',
+			servingsArg: 'Voor hoeveel personen (standaard: zoals in het recept)',
+			text: (recipe: string, servings: string | undefined) =>
+				[
+					`Kook met mij mee: ${recipe}${servings ? `, voor ${servings} personen` : ''}. Ik heb mijn handen vol en praat met je, dus houd elk antwoord kort en gesproken: geen lijstjes, opmaak of emoji, getallen zoals je ze zegt.`,
+					'Zoek het recept met list_recipes en lees het met get_recipe (include_structure, en servings als ik een aantal personen noem). Staat er een note_next_time, zeg die eerst.',
+					'Zeg kort wat ik klaar moet zetten en vraag of ik klaar ben. Geef daarna telkens één stap, met de hoeveelheden van wat die stap gebruikt, en wacht tot ik "volgende", "klaar" of "ok" zeg. "Herhaal" zegt de stap opnieuw, "terug" gaat een stap terug.',
+					'Heeft het recept een structuur, volg die: begin met wat lang wacht (water opzetten, oven voorverwarmen), en geef tijdens een wachtstap (handsOff) de stappen die ondertussen kunnen. Zeg bij een wachtstap hoe lang hij duurt en zet een timer als je dat kunt, anders vraag me er een te zetten; zeg wanneer ik terug moet komen. De minuten van een werkstap zijn een schatting, geen timer. Zonder structuur volg je de stappen uit steps.',
+					'Beantwoord tussendoor vragen (vervangen, hoeveel zout, is het gaar) kort en ga dan verder waar we waren. Verander niets aan het recept, de lijst of het weekmenu.'
+				].join(' ')
 		}
 	},
 

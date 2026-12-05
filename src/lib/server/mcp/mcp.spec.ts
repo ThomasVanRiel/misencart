@@ -472,13 +472,18 @@ describe('resources and prompts', () => {
 			'misencart://list/bulk'
 		]);
 		expect(resourcesFor('read').map((r) => r.uri)).toContain('misencart://week/current');
-		expect(promptsFor('read').map((p) => p.name)).toEqual(['what_to_buy', 'check_expiring']);
+		expect(promptsFor('read').map((p) => p.name)).toEqual([
+			'what_to_buy',
+			'cook',
+			'check_expiring'
+		]);
 		expect(promptsFor('add').map((p) => p.name)).toEqual(['what_to_buy', 'add_to_list']);
 		expect(promptsFor('full').map((p) => p.name)).toEqual([
 			'what_to_buy',
 			'add_to_list',
 			'plan_week',
 			'structure_recipe',
+			'cook',
 			'check_expiring'
 		]);
 	});
@@ -528,6 +533,13 @@ describe('resources and prompts', () => {
 		expect(text).toContain('add_items');
 		const plan = await client.getPrompt({ name: 'plan_week', arguments: { meals: '4' } });
 		expect((plan.messages[0].content as { text: string }).text).toContain('4 maaltijden');
+		const cook = await client.getPrompt({
+			name: 'cook',
+			arguments: { recipe: 'puttanesca', servings: '2' }
+		});
+		const cookText = (cook.messages[0].content as { text: string }).text;
+		expect(cookText).toContain('puttanesca, voor 2 personen');
+		expect(cookText).toContain('get_recipe');
 		await client.close();
 	});
 });

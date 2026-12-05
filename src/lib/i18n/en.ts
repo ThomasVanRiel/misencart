@@ -354,6 +354,20 @@ export const en: Messages = {
 					'For each step give the refs of what it uses, with a short prep ("finely chopped") when the text says so. Set minutes when the text gives a time or you can estimate it well, hands_off for waiting (simmering, oven, resting, marinating), and after when a step waits on something other than the previous step, so parts can run side by side (preheating the oven: after = []).',
 					"Keep the recipe's language and wording; split long steps, but don't invent ingredients or steps. Save with set_recipe_structure and say briefly what you did."
 				].join(' ')
+		},
+		cook: {
+			title: 'Cook along',
+			description: 'Guide me step by step through cooking a recipe, suited to voice.',
+			recipeArg: 'Which recipe, e.g. "puttanesca"',
+			servingsArg: 'For how many people (default: as in the recipe)',
+			text: (recipe: string, servings: string | undefined) =>
+				[
+					`Cook along with me: ${recipe}${servings ? `, for ${servings} people` : ''}. My hands are full and I'm talking to you, so keep every answer short and spoken: no lists, formatting or emoji, numbers as you would say them.`,
+					'Find the recipe with list_recipes and read it with get_recipe (include_structure, and servings if I name a number of people). If it has a note_next_time, say that first.',
+					'Say briefly what I should get ready and ask whether I\'m ready. Then give one step at a time, with the amounts of what that step uses, and wait until I say "next", "done" or "ok". "Repeat" says the step again, "back" goes back a step.',
+					"If the recipe has a structure, follow it: start with what waits long (putting water on, preheating the oven), and during a waiting step (handsOff) give the steps that can happen meanwhile. At a waiting step say how long it takes and set a timer if you can, otherwise ask me to set one; say when to come back. A work step's minutes are an estimate, not a timer. Without a structure, follow the steps from steps.",
+					"Answer questions along the way (substitutes, how much salt, is it done) briefly, then carry on where we were. Don't change the recipe, the list or the week menu."
+				].join(' ')
 		}
 	},
 

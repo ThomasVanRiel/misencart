@@ -114,10 +114,11 @@ Ready-made requests in Dutch (strings in `nl.ts`, `mcpPrompts`), offered only wh
 | `what_to_buy` | Wat moet ik nog kopen? | | `get_list`, `get_regulars` | r a f |
 | `add_to_list` | Op de lijst zetten | `items` | `add_items` | a f |
 | `plan_week` | Plan mijn week | `meals`, `notes` (optional) | `get_week`, `suggest_meals`, `get_expiring`, `add_meal` | f |
+| `cook` | Kook mee | `recipe`, `servings` (optional) | `list_recipes`, `get_recipe` | r f |
 | `check_expiring` | Vervalt er iets? | | `get_expiring`, `get_week` | r f |
 | `structure_recipe` | Recept structureren | `recipe` (a name or "alle"), `redo` (optional) | `list_recipes`, `get_recipe`, `set_recipe_structure` | f |
 
-`plan_week` asks the assistant to propose first and plan only after the person agrees.
+`plan_week` asks the assistant to propose first and plan only after the person agrees. `cook` is written for voice: short spoken answers, one step at a time with its amounts, waits started first with what to do meanwhile (from the structure), a timer only for waiting steps, and nothing changed.
 
 ## `POST /api/add`
 

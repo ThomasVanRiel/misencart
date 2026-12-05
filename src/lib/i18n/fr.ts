@@ -371,6 +371,20 @@ export const fr: Messages = {
 					'Pour chaque étape, donne les refs de ce qu’elle utilise, avec une courte préparation (« finement haché ») si le texte le dit. Mets minutes quand le texte donne un temps ou que tu peux bien l’estimer, hands_off pour l’attente (mijoter, four, repos, marinade), et after quand une étape attend autre chose que l’étape précédente, pour que des parties avancent en parallèle (préchauffer le four : after = []).',
 					'Garde la langue et les mots de la recette ; découpe les longues étapes, mais n’invente ni ingrédients ni étapes. Enregistre avec set_recipe_structure et dis brièvement ce que tu as fait.'
 				].join(' ')
+		},
+		cook: {
+			title: 'Cuisine avec moi',
+			description: 'Guide-moi pas à pas pendant que je cuisine une recette, adapté à la voix.',
+			recipeArg: 'Quelle recette, p. ex. « puttanesca »',
+			servingsArg: 'Pour combien de personnes (par défaut : comme dans la recette)',
+			text: (recipe: string, servings: string | undefined) =>
+				[
+					`Cuisine avec moi : ${recipe}${servings ? `, pour ${servings} personnes` : ''}. J'ai les mains prises et je te parle, alors garde chaque réponse courte et orale : pas de listes, de mise en forme ni d'emoji, les nombres comme on les dit.`,
+					"Trouve la recette avec list_recipes et lis-la avec get_recipe (include_structure, et servings si je donne un nombre de personnes). Si elle a une note_next_time, dis-la d'abord.",
+					"Dis brièvement ce que je dois préparer et demande si je suis prêt. Donne ensuite une étape à la fois, avec les quantités de ce qu'elle utilise, et attends que je dise « suivant », « fini » ou « ok ». « Répète » redit l'étape, « retour » revient d'une étape.",
+					"Si la recette a une structure, suis-la : commence par ce qui attend longtemps (mettre l'eau à chauffer, préchauffer le four), et pendant une étape d'attente (handsOff) donne les étapes à faire en attendant. À une étape d'attente, dis combien de temps elle dure et lance un minuteur si tu peux, sinon demande-moi d'en lancer un ; dis quand revenir. Les minutes d'une étape de travail sont une estimation, pas un minuteur. Sans structure, suis les étapes de steps.",
+					'Réponds brièvement aux questions en cours de route (remplacer, combien de sel, est-ce cuit) puis reprends où on en était. Ne change rien à la recette, à la liste ni au menu de la semaine.'
+				].join(' ')
 		}
 	},
 

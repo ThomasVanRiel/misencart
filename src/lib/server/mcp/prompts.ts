@@ -58,6 +58,16 @@ export const PROMPTS: PromptDef[] = [
 		text: (a) => t.structure.text(a.recipe ?? 'alle', /^(ja|yes|oui)$/i.test(a.redo?.trim() ?? ''))
 	},
 	{
+		name: 'cook',
+		...t.cook,
+		tools: ['list_recipes', 'get_recipe'],
+		args: {
+			recipe: z.string().min(1).max(100).describe(t.cook.recipeArg),
+			servings: z.string().max(10).optional().describe(t.cook.servingsArg)
+		},
+		text: (a) => t.cook.text(a.recipe ?? '', a.servings?.trim() || undefined)
+	},
+	{
 		name: 'check_expiring',
 		...t.expiring,
 		tools: ['get_expiring', 'get_week'],

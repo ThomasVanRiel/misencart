@@ -20,6 +20,7 @@ How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 - When a name is close to an existing product, it asks ("Tomaat of Tomaten?") instead of creating a near-duplicate.
 - With a full-access key it can also **save, change and remove recipes** ("zet de oventijd van de lasagne op 45 minuten", "verwijder de oude pannenkoekenrecepten"), after showing you what it will do. Removing works like _Recept verwijderen_ in the app: meals already made keep their history. Recipes another family shares stay read-only.
 - It can't sign in to the app, see other families, or reach anything except `/mcp`, `/api/add` and `/api/summary`.
+- It can **cook along** with you, by voice if your assistant has it: "Kook mee: puttanesca voor 2", or the prompt _Kook mee_. One step at a time with the amounts; say "volgende", "herhaal" or "terug". With a structured recipe it starts what takes longest first, tells you what to do while you wait, and times only the waiting. It changes nothing.
 - It can **structure a recipe** for you (optional): "Structureer de lasagne", or the prompt _Recept structureren_ ("alle" for every recipe without an up-to-date structure). It splits the method into parts and steps, links each step to the ingredients it uses, and marks durations and waiting time. The recipe then gets _Zoals geschreven / Gestructureerd_ next to _Bereiding_, with a timeline and _Intussen_ hints. It never changes the ingredients or what goes on the list; edit the recipe and the structure is marked as outdated until you ask again.
 
 ## Privacy
@@ -77,7 +78,7 @@ For MCP clients without sign-in (terminal tools, editors, desktop apps with a co
 
    Clients that only speak stdio can use a bridge such as `mcp-remote`: command `npx`, args `["mcp-remote", "https://boodschappen.example.com/mcp", "--header", "api-key: mc_1_…"]`.
 
-The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_, _Recept structureren_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
+The key goes in a header, never in the URL. Many MCP clients also offer the ready-made prompts _Wat moet ik nog kopen?_, _Op de lijst zetten_, _Plan mijn week_, _Recept structureren_, _Kook mee_ and _Vervalt er iets?_, and can attach the list, week or a recipe as a resource.
 
 ## Voice and shortcuts: `POST /api/add`
 
