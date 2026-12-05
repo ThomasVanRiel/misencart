@@ -152,7 +152,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 
 - Ingredients grouped per part ("Bolognese", "Afwerken", "Overige"), with the prep in italics ("fijn gesneden"). Ticks are shared with the written view.
 - **Tijdlijn**, folded to "Tijdlijn · ± 2 u 28" until tapped: one row per part, solid bars for work and dashed bars for waiting, planned for one cook (waits overlap, work doesn't). The estimate also shows in the header when the recipe has no time.
-- Steps per part; sub-recipe parts come from their own structure or written method. Under each step: a timer pill for its duration, and chips for what it uses ("2 Uien · fijn gesneden"; the amount only at its first mention, sub-recipes dashed). Waiting steps start with _Wachten_; under a wait of 5 min or more, **Intussen** names the first step you can do meanwhile ("Bechamel: Smelt de boter…"), tap to go there.
+- Steps per part; sub-recipe parts come from their own structure or written method. Under each step: its duration, as a timer pill on a waiting step and as a plain estimate ("± 5 min") on a step of work, and chips for what it uses ("2 Uien · fijn gesneden"; the amount only at its first mention, sub-recipes dashed). Waiting steps start with _Wachten_; under a wait of 5 min or more, **Intussen** names the first step you can do meanwhile ("Bechamel: Smelt de boter…"), tap to go there.
 
 <br clear="right">
 

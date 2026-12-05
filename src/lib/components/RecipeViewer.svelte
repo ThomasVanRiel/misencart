@@ -509,7 +509,10 @@
 			</p>
 			{#if st && (st.uses.length || (st.minutes && !findDurations(text).length))}
 				<div class="uses">
-					{#if st.minutes && !findDurations(text).length}
+					{#if st.minutes && !findDurations(text).length && !st.handsOff}
+						<!-- work takes about this long: an estimate, not something to time -->
+						<span class="estimate">{t.cook.estimate(t.cook.minutes(st.minutes))}</span>
+					{:else if st.minutes && !findDurations(text).length}
 						<button
 							type="button"
 							class="timer-chip"
@@ -1304,6 +1307,13 @@
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: var(--c-primary-dark);
+	}
+
+	.estimate {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--c-muted-strong);
+		white-space: nowrap;
 	}
 
 	.uses .timer-chip {
