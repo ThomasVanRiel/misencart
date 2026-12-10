@@ -200,15 +200,23 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 	{ pos: 0.92, stems: ['diepvries', 'ijs', 'frieten', 'pizza', 'ijsblokjes', 'erwtjes diepvries'] }
 ];
 
-/** The longest stem decides: "kippenbouillon" is not chicken. */
-function seedMatch(name: string, stems: readonly string[]): number {
+/**
+ * The longest stem decides: "kippenbouillon" is not chicken. With `compounds`, a stem of 4+
+ * letters also matches the end of a word, as Dutch compounds end in what they are
+ * ("stoofvlees", "roomboter").
+ */
+function seedMatch(name: string, stems: readonly string[], compounds = false): number {
 	const n = normalizeName(name);
 	const own = n.split(/[ -]/).filter((w) => w.length >= 2);
 	let best = 0;
 	for (const stem of stems) {
 		const hit =
-			own.some((w) => w === stem || (stem.length >= 3 && w.startsWith(stem))) ||
-			(stem.includes(' ') || stem.includes('-') ? n.includes(stem) : false);
+			own.some(
+				(w) =>
+					w === stem ||
+					(stem.length >= 3 && w.startsWith(stem)) ||
+					(compounds && stem.length >= 4 && w.endsWith(stem))
+			) || (stem.includes(' ') || stem.includes('-') ? n.includes(stem) : false);
 		if (hit && stem.length > best) best = stem.length;
 	}
 	return best;
@@ -451,7 +459,9 @@ export const CATEGORY_DEFAULTS = [
 			'azijn',
 			'olie',
 			'tonijn',
-			'kikkererwt'
+			'kikkererwt',
+			'currypasta',
+			'pindakaas'
 		]
 	},
 	{
@@ -481,13 +491,32 @@ export const CATEGORY_DEFAULTS = [
 
 export type CategoryKey = (typeof CATEGORY_DEFAULTS)[number]['key'];
 
+/** Spices and snacks: no default fits, and these beat a shorter stem ("paprikapoeder"). */
+const NO_DEFAULT = [
+	'paprikapoeder',
+	'currypoeder',
+	'kerriepoeder',
+	'knoflookpoeder',
+	'uienpoeder',
+	'peper',
+	'zout',
+	'komijn',
+	'kaneel',
+	'nootmuskaat',
+	'chocolade',
+	'chips',
+	'snoep',
+	'koek'
+];
+
 /** The default category a product's name points to (longest stem wins), or null. */
 export function seedCategoryKey(name: string): CategoryKey | null {
 	let best: { key: CategoryKey; len: number } | null = null;
 	for (const cat of CATEGORY_DEFAULTS) {
-		const len = seedMatch(name, cat.stems);
+		const len = seedMatch(name, cat.stems, true);
 		if (len && (!best || len > best.len)) best = { key: cat.key, len };
 	}
+	if (best && seedMatch(name, NO_DEFAULT, true) >= best.len) return null;
 	return best?.key ?? null;
 }
 

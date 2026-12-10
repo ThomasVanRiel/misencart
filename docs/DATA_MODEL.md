@@ -190,7 +190,7 @@ A small badge on the list (not in shop mode) to see at a glance what kind of thi
 - **Which category** (`effectiveCategory`), strongest first:
   1. A family member's pick (`category_source = user`), also "none". Always applies.
   2. An assistant's pick (`agent`). Replaces the name's guess and earlier assistant picks; never a member's pick, unless the call says a member confirmed it in the conversation (MCP `set_categories` with `override_family`), and then it is stored as the member's.
-  3. The name: word stems per default (`seedCategoryKey`, longest stem wins, same matcher as the walking-order seed), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Herbs, spices and snacks have no default.
+  3. The name: word stems per default (`seedCategoryKey`, longest stem wins, same matcher as the walking-order seed, plus compounds: a stem of 4+ letters also matches the end of a word, "stoofvlees" → Vlees & vis), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Spices and snacks have no default, and their stems beat a shorter match ("paprikapoeder" is not a vegetable).
 - Removing a category sends its products back to automatic. Merging products keeps the kept product's pick, or takes the duplicate's when it had none.
 
 ### Missing categories ("Nog niets uit Zuivel")

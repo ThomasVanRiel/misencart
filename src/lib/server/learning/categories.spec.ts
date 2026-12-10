@@ -23,14 +23,21 @@ describe('seedCategoryKey', () => {
 		['Diepvriespizza', 'frozen'],
 		['Roomijs', 'frozen'],
 		['Spuitwater', 'drinks'],
-		['Wc-papier', 'household']
+		['Wc-papier', 'household'],
+		// compounds end in what they are
+		['Stoofvlees', 'meat'],
+		['Roomboter', 'dairy'],
+		['Groentebouillon', 'pantry'],
+		['Currypasta', 'pantry'],
+		['Pindakaas', 'pantry']
 	])('%s → %s', (name, key) => {
 		expect(seedCategoryKey(name)).toBe(key);
 	});
 
 	it('leaves products it has no word for without a category', () => {
-		for (const name of ['Komijn', 'Chips', 'Kattenvoer', 'Zout'])
-			expect(seedCategoryKey(name)).toBeNull();
+		for (const name of ['Komijn', 'Chips', 'Kattenvoer', 'Zout', 'Paprikapoeder', 'Koekjes'])
+			expect(seedCategoryKey(name), name).toBeNull();
+		expect(seedCategoryKey('Kruidenboter')).toBe('dairy');
 	});
 
 	it('has unique keys and names', () => {
