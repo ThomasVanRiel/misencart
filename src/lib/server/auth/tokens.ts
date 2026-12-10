@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import type { Locale } from '../../i18n/locales';
-import { apiTokens, members, type ApiTokenScope } from '../db/schema';
+import { apiTokens, members, type TokenScope } from '../db/schema';
 import { logEvent, MutationError, type Actor } from '../list/mutations';
 import { PinLimiter } from './ratelimit';
 
@@ -21,7 +21,7 @@ export interface TokenInfo {
 	label: string;
 	memberId: number;
 	memberName: string;
-	scope: ApiTokenScope;
+	scope: TokenScope;
 	locale: Locale;
 	createdAt: string;
 	lastUsedAt: string | null;
@@ -62,7 +62,7 @@ export function createToken(
 	db: Db,
 	actor: Actor,
 	householdId: number,
-	input: { label: string; memberId: number; scope: ApiTokenScope; locale: Locale }
+	input: { label: string; memberId: number; scope: TokenScope; locale: Locale }
 ): { id: number; token: string } {
 	const label = input.label.trim().slice(0, MAX_LABEL_LENGTH);
 	if (!label) throw new MutationError(400, 'label needed');

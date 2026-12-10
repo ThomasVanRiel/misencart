@@ -285,7 +285,8 @@ export const en = {
 		scopes: {
 			read: 'Read only',
 			add: 'Read and add',
-			full: 'Everything'
+			full: 'Everything',
+			shop: 'Shop mode on a watch'
 		},
 		scopeHints: {
 			read: 'View the list, week menu and recipes',
@@ -305,7 +306,18 @@ export const en = {
 		endpointMcp: 'MCP server, for assistants',
 		endpointAdd: 'Add without MCP, for voice and shortcuts',
 		endpointSummary: 'Numbers for a dashboard',
-		done: 'Done'
+		done: 'Done',
+		watchTitle: 'Pair a watch',
+		watchText:
+			'Shop with your watch (Wear OS): open MiseEnCart on the watch, choose Pair and type the code it shows here. After that the watch can only use shop mode: the list in the order of your round, ticking off and not bought.',
+		watchCode: 'Code on the watch',
+		watchCodePlaceholder: 'e.g. K7P4-QX2M',
+		watchMember: 'Ticks off as',
+		watchPair: 'Pair',
+		watchPaired: (label: string) => `${label} is paired. You can shop with your watch.`,
+		watchWrongCode: "We don't know that code, or it has expired. Ask the watch for a new one.",
+		watchLabel: 'Watch',
+		tooMany: 'Too many attempts. Try again in fifteen minutes.'
 	},
 
 	/** Spoken answers of POST /api/add (voice assistants read them out). */

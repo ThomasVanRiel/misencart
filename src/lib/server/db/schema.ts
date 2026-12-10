@@ -110,8 +110,15 @@ export const sessions = sqliteTable(
 	(t) => [index('sessions_member').on(t.memberId)]
 );
 
+/** What an agent's token may do (MCP, /api/add, /api/summary; offered in OAuth). */
 export const API_TOKEN_SCOPES = ['read', 'add', 'full'] as const;
 export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];
+/**
+ * Every token scope: the agents' plus `shop`, a paired watch's (docs/WATCH.md), which works only
+ * on /api/watch/* and never on the agent endpoints.
+ */
+export const TOKEN_SCOPES = [...API_TOKEN_SCOPES, 'shop'] as const;
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
 /** Labelled tokens for agents (MCP), one per agent; created in Instellingen → Koppelingen. */
 export const apiTokens = sqliteTable('api_tokens', {
@@ -121,7 +128,7 @@ export const apiTokens = sqliteTable('api_tokens', {
 	memberId: integer('member_id')
 		.notNull()
 		.references(() => members.id),
-	scope: text('scope', { enum: API_TOKEN_SCOPES }).notNull().default('full'),
+	scope: text('scope', { enum: TOKEN_SCOPES }).notNull().default('full'),
 	/** the language the agent gets (prompts, spoken answers): the creating device's language */
 	locale: text('locale', { enum: LOCALES }).notNull().default('en'),
 	/** sha256 of the token; the token itself is shown once and never stored */

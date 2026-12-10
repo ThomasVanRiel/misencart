@@ -283,7 +283,8 @@ export const nl: Messages = {
 		scopes: {
 			read: 'Alleen lezen',
 			add: 'Lezen en toevoegen',
-			full: 'Alles'
+			full: 'Alles',
+			shop: 'Winkelmodus op een horloge'
 		},
 		scopeHints: {
 			read: 'Lijst, weekmenu en recepten bekijken',
@@ -303,7 +304,18 @@ export const nl: Messages = {
 		endpointMcp: 'MCP-server, voor assistenten',
 		endpointAdd: 'Toevoegen zonder MCP, voor spraak en snelkoppelingen',
 		endpointSummary: 'Cijfers voor een dashboard',
-		done: 'Klaar'
+		done: 'Klaar',
+		watchTitle: 'Horloge koppelen',
+		watchText:
+			'Winkelen met je horloge (Wear OS): open MiseEnCart op het horloge, kies Koppelen en typ hier de code die het toont. Het horloge kan daarna alleen de winkelmodus gebruiken: de lijst in de volgorde van je ronde, afvinken en niet gekocht.',
+		watchCode: 'Code op het horloge',
+		watchCodePlaceholder: 'bv. K7P4-QX2M',
+		watchMember: 'Vinkt af als',
+		watchPair: 'Koppelen',
+		watchPaired: (label: string) => `${label} is gekoppeld. Je kunt winkelen op je horloge.`,
+		watchWrongCode: 'Die code kennen we niet, of ze is verlopen. Vraag op het horloge een nieuwe.',
+		watchLabel: 'Horloge',
+		tooMany: 'Te veel pogingen. Probeer het over een kwartier opnieuw.'
 	},
 
 	/** Spoken answers of POST /api/add (voice assistants read them out). */

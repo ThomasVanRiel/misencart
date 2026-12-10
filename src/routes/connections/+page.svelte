@@ -15,6 +15,11 @@
 	/** hide the one-time token once the person is done with it */
 	let dismissed = $state(false);
 	const created = $derived(form && 'created' in form && !dismissed ? form.created : null);
+	const paired = $derived(form && 'paired' in form ? form.paired : null);
+	const pairError = $derived(form && 'pairError' in form ? form.pairError : null);
+	const pairCode = $derived(
+		(form && 'code' in form && typeof form.code === 'string' ? form.code : null) ?? data.pairCode
+	);
 	const header = $derived(created ? `api-key: ${created.token}` : '');
 	const endpoints = $derived([
 		{ label: t.connections.endpointMcp, url: `POST ${data.origin}/mcp` },
@@ -99,6 +104,41 @@
 				{t.connections.copy}
 			</button>
 		</div>
+	</section>
+
+	<section id="watch">
+		<h2>{t.connections.watchTitle}</h2>
+		<p class="muted s">{t.connections.watchText}</p>
+		{#if paired}
+			<p class="paired" role="status">{t.connections.watchPaired(paired.label)}</p>
+		{:else}
+			<form class="new box" method="POST" action="?/pair" use:enhance>
+				<label>
+					<span>{t.connections.watchCode}</span>
+					<input
+						name="code"
+						required
+						maxlength="12"
+						autocomplete="off"
+						autocapitalize="characters"
+						spellcheck="false"
+						class="code"
+						value={pairCode}
+						placeholder={t.connections.watchCodePlaceholder}
+					/>
+				</label>
+				<label>
+					<span>{t.connections.watchMember}</span>
+					<select name="member">
+						{#each data.members as m (m.id)}
+							<option value={m.id} selected={m.id === data.me}>{m.name}</option>
+						{/each}
+					</select>
+				</label>
+				{#if pairError}<p class="error" role="alert">{pairError}</p>{/if}
+				<button class="primary">{t.connections.watchPair}</button>
+			</form>
+		{/if}
 	</section>
 
 	<section>
@@ -372,6 +412,17 @@
 		cursor: pointer;
 	}
 
+	.paired {
+		margin: 0;
+		padding: 12px 14px;
+		border-radius: var(--radius);
+		background: var(--c-primary-tint);
+	}
+	.code {
+		font-family: ui-monospace, monospace;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
 	.token {
 		display: flex;
 		flex-direction: column;

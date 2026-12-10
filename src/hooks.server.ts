@@ -30,6 +30,7 @@ import { DB_FILENAME } from '#lib/server/db/client.ts';
 import { isCrossSiteForm } from '#lib/server/csrf.ts';
 import { mcpChallenge, wellKnown } from '#lib/server/auth/oauth.ts';
 import { households, type Household } from '#lib/server/system/schema.ts';
+import { API_TOKEN_SCOPES, type TokenScope } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, pickLocale } from '#lib/i18n/index.ts';
 import { withLocale } from '#lib/server/i18n.ts';
@@ -51,21 +52,35 @@ export const init: ServerInit = () => {
 	}
 };
 
-/** Reachable without a session. Pages enforce login in their layouts; the API is gated here. */
-const PUBLIC_API = new Set<string>();
+/**
+ * Reachable without a session. Pages enforce login in their layouts; the API is gated here.
+ * A watch starts pairing and polls for its token here (docs/WATCH.md).
+ */
+const PUBLIC_API = new Set<string>(['/api/watch/pair', '/api/watch/pair/poll']);
 
+const WATCH_SCOPES: readonly TokenScope[] = ['shop', 'full'];
 /**
  * API tokens work only here, and cookie sessions don't: the MCP endpoint, the plain add
- * endpoint for voice assistants that don't speak MCP and the dashboard summary.
+ * endpoint for voice assistants that don't speak MCP and the dashboard summary (any agent
+ * scope), and shop mode for a paired watch (scope `shop`, or `full`).
  */
-const TOKEN_PATHS = new Set(['/mcp', '/api/add', '/api/summary']);
+const TOKEN_PATHS = new Map<string, readonly TokenScope[]>([
+	['/mcp', API_TOKEN_SCOPES],
+	['/api/add', API_TOKEN_SCOPES],
+	['/api/summary', API_TOKEN_SCOPES],
+	['/api/watch/list', WATCH_SCOPES],
+	['/api/watch/mutations', WATCH_SCOPES]
+]);
 
 /**
  * TOKEN_PATHS: authenticate with `api-key: mc_<family>_<secret>` or `Authorization: Bearer …`
  * (never a cookie, never a
  * query string). Wrong or revoked tokens count against a per-IP limiter.
  */
-function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null {
+function authenticateMcp(
+	event: Parameters<Handle>[0]['event'],
+	scopes: readonly TokenScope[]
+): Response | null {
 	const ip = event.getClientAddress();
 	const wait = tokenLimiter.retryAfter(ip);
 	if (wait > 0) {
@@ -89,6 +104,8 @@ function authenticateMcp(event: Parameters<Handle>[0]['event']): Response | null
 		return unauthorized();
 	}
 	tokenLimiter.succeed(ip);
+	// a real token, just not for this endpoint (a watch's on /mcp): not a guess
+	if (!scopes.includes(auth.token.scope)) return json({ error: 'forbidden' }, { status: 403 });
 	touchToken(auth.db, auth.token);
 	event.locals.household = auth.household;
 	event.locals.db = auth.db;
@@ -109,16 +126,18 @@ const fillShell = (html: string, locale: string) =>
  * Every request runs in the device's language (cookie, else the server's DEFAULT_LANGUAGE, which
  * may be "auto" for Accept-Language), which `t` reads;
  * pages carry it in <html lang> for the browser. Agents and voice assistants get their
- * connection's language (handleRequest, once the token is known).
+ * connection's language (handleRequest, once the token is known). A watch gets its own
+ * Accept-Language.
  */
 export const handle: Handle = ({ event, resolve }) => {
-	const locale = TOKEN_PATHS.has(event.url.pathname)
-		? DEFAULT_LOCALE
-		: pickLocale(
-				event.cookies.get(LOCALE_COOKIE),
-				event.request.headers.get('accept-language'),
-				DEFAULT_LANGUAGE
-			);
+	const path = event.url.pathname;
+	const acceptLanguage = event.request.headers.get('accept-language');
+	const locale = path.startsWith('/api/watch/')
+		? // a watch says its own language; amounts come formatted in it
+			pickLocale(undefined, acceptLanguage, 'auto')
+		: TOKEN_PATHS.has(path)
+			? DEFAULT_LOCALE
+			: pickLocale(event.cookies.get(LOCALE_COOKIE), acceptLanguage, DEFAULT_LANGUAGE);
 	event.locals.locale = locale;
 	return withLocale(locale, () =>
 		handleRequest({
@@ -142,9 +161,12 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 	if (isCrossSiteForm(event.request, event.url.origin, path)) {
 		return new Response('Cross-site form submissions are forbidden', { status: 403 });
 	}
-	if (TOKEN_PATHS.has(path)) {
-		const refused = authenticateMcp(event);
+	const scopes = TOKEN_PATHS.get(path);
+	if (scopes) {
+		const refused = authenticateMcp(event, scopes);
 		if (refused) return refused;
+		// a watch keeps its own Accept-Language (handle)
+		if (path.startsWith('/api/watch/')) return resolve(event);
 		// the agent gets the language of the device that connected it
 		const locale = event.locals.apiToken!.locale;
 		event.locals.locale = locale;

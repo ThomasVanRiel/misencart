@@ -297,7 +297,8 @@ export const fr: Messages = {
 		scopes: {
 			read: 'Lire seulement',
 			add: 'Lire et ajouter',
-			full: 'Tout'
+			full: 'Tout',
+			shop: 'Mode courses sur une montre'
 		},
 		scopeHints: {
 			read: 'Consulter la liste, le menu de la semaine et les recettes',
@@ -317,7 +318,19 @@ export const fr: Messages = {
 		endpointMcp: 'Serveur MCP, pour les assistants',
 		endpointAdd: 'Ajouter sans MCP, pour la voix et les raccourcis',
 		endpointSummary: 'Chiffres pour un tableau de bord',
-		done: 'Terminé'
+		done: 'Terminé',
+		watchTitle: 'Associer une montre',
+		watchText:
+			'Faites vos courses avec votre montre (Wear OS) : ouvrez MiseEnCart sur la montre, choisissez Associer et tapez ici le code qu’elle affiche. La montre ne peut ensuite utiliser que le mode courses : la liste dans l’ordre de votre tournée, cocher et pas acheté.',
+		watchCode: 'Code sur la montre',
+		watchCodePlaceholder: 'p. ex. K7P4-QX2M',
+		watchMember: 'Coche en tant que',
+		watchPair: 'Associer',
+		watchPaired: (label: string) =>
+			`${label} est associée. Vous pouvez faire vos courses avec votre montre.`,
+		watchWrongCode: 'Ce code est inconnu ou a expiré. Demandez-en un nouveau sur la montre.',
+		watchLabel: 'Montre',
+		tooMany: 'Trop de tentatives. Réessayez dans un quart d’heure.'
 	},
 
 	voice: {

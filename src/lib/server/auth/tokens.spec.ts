@@ -153,6 +153,17 @@ describe('api tokens', () => {
 		expect(authenticateToken(token, find, open)).toBeNull();
 	});
 
+	it("stores a watch's shop-mode token like any other", () => {
+		const { db, lies } = family();
+		const { token } = createToken(db, { memberId: lies }, 1, {
+			label: 'Pixel Watch 3',
+			memberId: lies,
+			scope: 'shop'
+		});
+		expect(verifyToken(db, token)).toMatchObject({ label: 'Pixel Watch 3', scope: 'shop' });
+		expect(listTokens(db).map((t) => t.scope)).toEqual(['shop']);
+	});
+
 	it('locks out an IP after repeated bad tokens', () => {
 		const limiter = new PinLimiter();
 		const now = Date.now();

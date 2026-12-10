@@ -27,14 +27,14 @@ Table `api_tokens` in the family database:
 | `id` | pk |
 | `label` | free text ("Claude on the laptop", "Home Assistant") |
 | `member_id` | who the agent acts as; events show this member |
-| `scope` | `read` \| `add` \| `full` (`add` = read the list, add items and meals: for voice and kitchen devices) |
+| `scope` | `read` \| `add` \| `full` (`add` = read the list, add items and meals: for voice and kitchen devices); `shop` = a paired watch, only on `/api/watch/*` ([WATCH.md](WATCH.md)) |
 | `token_hash` | SHA-256 of the token; the token itself is shown once |
 | `created_at`, `last_used_at` | `last_used_at` touched at most daily, like sessions |
 | `revoked_at` | revoking sets this; the row stays for the audit trail |
 
 - Format: `mc_<familyId>_<32 random bytes, base64url>`, so the hook finds the family database without scanning every family (like the `<family>.<token>` session cookie).
 - Header `api-key: <token>` or `Authorization: Bearer <token>`. `api-key` exists because Claude Code refuses an `Authorization` header in a server config. Never a query string (it would end up in proxy logs).
-- Tokens work only on `/mcp`, `/api/add` and `/api/summary` (`TOKEN_PATHS` in `src/hooks.server.ts`); cookie sessions don't work there. That keeps CSRF and scope reasoning simple.
+- Tokens work only on `/mcp`, `/api/add` and `/api/summary`, and on `/api/watch/list` and `/api/watch/mutations` for a watch ([WATCH.md](WATCH.md)); `TOKEN_PATHS` in `src/hooks.server.ts` lists each path's scopes, so a watch's `shop` token gets 403 here and an agent's `read` or `add` token 403 there. Cookie sessions don't work on these paths. That keeps CSRF and scope reasoning simple.
 - Wrong or revoked tokens count against a per-IP limiter (a `PinLimiter` instance).
 - Events `api_token_created` / `api_token_revoked`; events written with a token carry `payload.tokenId`, for a future "via Home Assistant".
 - Disabling a family in `/admin` stops its tokens (the hook rejects disabled families).

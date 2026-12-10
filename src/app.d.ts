@@ -8,7 +8,7 @@ declare global {
 			/** the signed-in device's family, and its database */
 			household: import('#lib/server/system/schema.ts').Household | null;
 			db: import('#lib/server/db/client.ts').Db | null;
-			/** on /mcp only: the agent's API token (cookie sessions aren't accepted there) */
+			/** on the token endpoints only (/mcp, /api/add, /api/summary, /api/watch/*): the API token */
 			apiToken: import('#lib/server/auth/tokens.ts').TokenInfo | null;
 		}
 		interface PageState {
