@@ -624,7 +624,6 @@ export const fr: Messages = {
 		noneLabel: (group: string) => `${group} : tout décocher`,
 		maybeHome: 'Sans doute à la maison',
 		maybeHomeHint: 'Vous les sautez d’habitude. Cochez seulement ce qui est épuisé.',
-		more: (n: number) => `+ ${n} de plus`,
 		reasonSkipped: (have: number, n: number) => `Sauté ${have} des ${n} dernières fois`,
 		reasonStaple: 'D’habitude à la maison',
 		reasonOptional: 'Facultatif dans la recette',

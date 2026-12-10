@@ -32,12 +32,10 @@
 
 	let { check, listId, titleId, back, nothing, ondone }: Props = $props();
 
-	const COLLAPSED = 4;
 	const toBuy = $derived(check.lines.filter((l) => l.decision === 'buy'));
 	const maybe = $derived(check.lines.filter((l) => l.decision === 'have'));
 	/** the person's choices, by item id; absent = the suggestion */
 	const choices = new SvelteMap<number, boolean>();
-	let expanded = $state(false);
 	let saving = $state(false);
 
 	const isChecked = (l: Line) => choices.get(l.itemId) ?? l.decision === 'buy';
@@ -46,7 +44,6 @@
 	const count = $derived(
 		check.lines.filter(isChecked).length + check.onList.filter((o) => !shared.has(o.itemId)).length
 	);
-	const visibleMaybe = $derived(expanded ? maybe : maybe.slice(0, COLLAPSED));
 
 	/** "Alles" / "Geen" per group */
 	function setAll(lines: Line[], on: boolean) {
@@ -146,22 +143,13 @@
 				<div class="head">
 					<h2>{t.check.maybeHome}</h2>
 					<span class="right">
-						{#if maybe.length > COLLAPSED && !expanded}
-							<button type="button" class="more" onclick={() => (expanded = true)}>
-								{t.check.more(maybe.length - COLLAPSED)}
-							</button>
-						{/if}
-						{@render toggle(t.check.maybeHome, allOn(maybe), (on) => {
-							setAll(maybe, on);
-							// ticking everything: show what got ticked
-							if (on) expanded = true;
-						})}
+						{@render toggle(t.check.maybeHome, allOn(maybe), (on) => setAll(maybe, on))}
 					</span>
 				</div>
 				<p class="hint">{t.check.maybeHomeHint}</p>
 			</div>
 			<ul class="box">
-				{#each visibleMaybe as line (line.itemId)}
+				{#each maybe as line (line.itemId)}
 					<CheckRow
 						name={line.name}
 						sub={reason(line)}
@@ -279,17 +267,6 @@
 		border: 0;
 		background: none;
 		color: var(--c-primary);
-		font-size: 13px;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.more {
-		min-height: var(--touch);
-		padding: 0 4px;
-		border: 0;
-		background: none;
-		color: var(--c-warn);
 		font-size: 13px;
 		font-weight: 600;
 		cursor: pointer;

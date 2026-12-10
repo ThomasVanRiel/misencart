@@ -609,7 +609,6 @@ export const nl = {
 		noneLabel: (group: string) => `${group}: alles uitvinken`,
 		maybeHome: 'Wellicht in huis',
 		maybeHomeHint: 'Die sla je meestal over. Vink enkel aan wat op is.',
-		more: (n: number) => `+ ${n} meer`,
 		reasonSkipped: (have: number, n: number) => `${have} van de laatste ${n} keer overgeslagen`,
 		reasonStaple: 'Meestal in huis',
 		reasonOptional: 'Optioneel in het recept',

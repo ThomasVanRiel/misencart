@@ -85,7 +85,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 
 - Subtitle: "1 maaltijd · samengevoegd tot 14 producten · 3 al op de lijst". Sub-recipes are expanded and scaled.
 - **Te kopen**: ticked rows with product, merged amount and which meals ("Kipcurry, Tacos ×2").
-- **Wellicht in huis**: unticked rows with the reason ("8 van de laatste 9 keer overgeslagen · 2 dagen geleden gekocht"). Collapsed after 4.
+- **Wellicht in huis**: unticked rows with the reason ("8 van de laatste 9 keer overgeslagen · 2 dagen geleden gekocht"), all of them shown.
 - Optional recipe ingredients start unticked. Otherwise where a product starts is learned from these decisions.
 - **Al op de lijst**: ticked adds the recipe's amount; unticked shares what's already there.
 - Each group has _Alles_ / _Geen_ to tick or untick the whole group at once.

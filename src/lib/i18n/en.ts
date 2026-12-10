@@ -605,7 +605,6 @@ export const en: Messages = {
 		noneLabel: (group: string) => `${group}: untick all`,
 		maybeHome: 'Probably at home',
 		maybeHomeHint: 'You usually skip these. Only tick what has run out.',
-		more: (n: number) => `+ ${n} more`,
 		reasonSkipped: (have: number, n: number) => `Skipped ${have} of the last ${n} times`,
 		reasonStaple: 'Usually at home',
 		reasonOptional: 'Optional in the recipe',
