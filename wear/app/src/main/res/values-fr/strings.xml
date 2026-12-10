@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="tile_label">Courses</string>
+    <string name="setup_intro">Faites vos courses avec votre montre. Indiquez l’adresse de votre MiseEnCart et associez cette montre.</string>
+    <string name="setup_server">Adresse du serveur</string>
+    <string name="setup_server_empty">Touchez pour remplir</string>
+    <string name="setup_pair">Associer</string>
+    <string name="setup_unpaired">Cette montre a été dissociée. Associez-la à nouveau pour faire vos courses.</string>
+    <string name="pair_instructions">Tapez ce code dans MiseEnCart : Réglages → Connexions → Associer une montre</string>
+    <string name="pair_open_phone">Ouvrir sur le téléphone</string>
+    <string name="pair_opened">Regardez votre téléphone</string>
+    <string name="pair_waiting">Demande d’un code…</string>
+    <string name="pair_expired">Le code a expiré.</string>
+    <string name="pair_failed">Impossible de joindre le serveur. L’adresse est-elle correcte ?</string>
+    <string name="pair_new_code">Nouveau code</string>
+    <string name="pair_back">Autre adresse</string>
+    <string name="list_weekly">Hebdomadaire</string>
+    <string name="list_bulk">Grosses courses</string>
+    <string name="remaining">encore %1$d sur %2$d</string>
+    <string name="offline">Pas de connexion · vos coches sont conservées</string>
+    <string name="loading">Chargement…</string>
+    <string name="no_trip">Vous n’êtes pas en train de faire les courses.</string>
+    <string name="start">Commencer les courses</string>
+    <string name="empty">La liste est vide.</string>
+    <string name="group_new">Nouveau · pas encore de place</string>
+    <string name="group_all">Dans l’ordre de votre parcours</string>
+    <string name="new_badge">nouveau</string>
+    <string name="hint">Touchez pour cocher · appui long pour pas acheté</string>
+    <string name="done">Courses terminées</string>
+    <string name="done_hint">Ce qui n’est pas coché ou pas acheté reste sur la liste.</string>
+    <string name="cancel">Annuler</string>
+    <string name="reason_sold_out">Épuisé</string>
+    <string name="reason_too_pricey">Trop cher</string>
+    <string name="reason_not_needed">Pas nécessaire</string>
+    <string name="not_bought">Pas acheté</string>
+    <string name="not_bought_why">Pourquoi ? Facultatif</string>
+    <string name="not_bought_no_reason">Sans raison</string>
+    <string name="put_back">Remettre sur la liste</string>
+    <string name="tick">Cocher</string>
+    <string name="settings">Réglages</string>
+    <string name="paired_as">Coche en tant que %1$s · %2$s</string>
+    <string name="unpair">Dissocier</string>
+    <string name="unpair_hint">Retirez ensuite aussi la montre sous Connexions dans l’app.</string>
+    <string name="tile_open">Courses</string>
+    <string name="tile_not_paired">Non associée</string>
+    <string name="tile_shopping">En courses</string>
+    <plurals name="meals_to_check">
+        <item quantity="one">Encore %d repas à vérifier sur votre téléphone</item>
+        <item quantity="many">Encore %d repas à vérifier sur votre téléphone</item>
+        <item quantity="other">Encore %d repas à vérifier sur votre téléphone</item>
+    </plurals>
+    <plurals name="in_cart">
+        <item quantity="one">%d dans le caddie</item>
+        <item quantity="many">%d dans le caddie</item>
+        <item quantity="other">%d dans le caddie</item>
+    </plurals>
+    <plurals name="not_bought_count">
+        <item quantity="one">%d pas acheté</item>
+        <item quantity="many">%d pas achetés</item>
+        <item quantity="other">%d pas achetés</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">Terminé ! %d produit acheté</item>
+        <item quantity="many">Terminé ! %d produits achetés</item>
+        <item quantity="other">Terminé ! %d produits achetés</item>
+    </plurals>
+    <plurals name="open_on_list">
+        <item quantity="one">%d sur la liste</item>
+        <item quantity="many">%d sur la liste</item>
+        <item quantity="other">%d sur la liste</item>
+    </plurals>
+</resources>

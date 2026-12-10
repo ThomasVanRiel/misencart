@@ -22,3 +22,16 @@ data/
 # SvelteKit / Vite
 .output
 vite.config.ts.timestamp-*
+
+# Wear OS app (wear/); its Kotlin package `data` is code, not local data
+!/wear/app/src/**/data/
+wear/.gradle/
+wear/build/
+wear/app/build/
+wear/local.properties
+wear/.idea/
+wear/.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore

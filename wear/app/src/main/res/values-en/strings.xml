@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="tile_label">Shopping</string>
+    <string name="setup_intro">Shop with your watch. Fill in the address of your MiseEnCart and pair this watch.</string>
+    <string name="setup_server">Server address</string>
+    <string name="setup_server_empty">Tap to fill in</string>
+    <string name="setup_pair">Pair</string>
+    <string name="setup_unpaired">This watch was unpaired. Pair it again to shop.</string>
+    <string name="pair_instructions">Type this code in MiseEnCart: Settings → Connections → Pair a watch</string>
+    <string name="pair_open_phone">Open on phone</string>
+    <string name="pair_opened">Check your phone</string>
+    <string name="pair_waiting">Getting a code…</string>
+    <string name="pair_expired">The code has expired.</string>
+    <string name="pair_failed">Can’t reach the server. Is the address right?</string>
+    <string name="pair_new_code">New code</string>
+    <string name="pair_back">Other address</string>
+    <string name="list_weekly">Weekly</string>
+    <string name="list_bulk">Big shop</string>
+    <string name="remaining">%1$d of %2$d left</string>
+    <string name="offline">No connection · your ticks are kept</string>
+    <string name="loading">Loading…</string>
+    <string name="no_trip">You’re not shopping.</string>
+    <string name="start">Start shopping</string>
+    <string name="empty">The list is empty.</string>
+    <string name="group_new">New · no place yet</string>
+    <string name="group_all">In the order of your trip</string>
+    <string name="new_badge">new</string>
+    <string name="hint">Tap to tick off · long press for not bought</string>
+    <string name="done">Done shopping</string>
+    <string name="done_hint">Anything not ticked off or not bought stays on the list.</string>
+    <string name="cancel">Cancel</string>
+    <string name="reason_sold_out">Sold out</string>
+    <string name="reason_too_pricey">Too expensive</string>
+    <string name="reason_not_needed">Not needed</string>
+    <string name="not_bought">Not bought</string>
+    <string name="not_bought_why">Why? Optional</string>
+    <string name="not_bought_no_reason">No reason</string>
+    <string name="put_back">Back on the list</string>
+    <string name="tick">Tick off</string>
+    <string name="settings">Settings</string>
+    <string name="paired_as">Ticks off as %1$s · %2$s</string>
+    <string name="unpair">Unpair</string>
+    <string name="unpair_hint">Then also remove the watch under Connections in the app.</string>
+    <string name="tile_open">Shop</string>
+    <string name="tile_not_paired">Not paired</string>
+    <string name="tile_shopping">Shopping</string>
+    <plurals name="meals_to_check">
+        <item quantity="one">%d meal still to check on your phone</item>
+        <item quantity="other">%d meals still to check on your phone</item>
+    </plurals>
+    <plurals name="in_cart">
+        <item quantity="one">%d in the cart</item>
+        <item quantity="other">%d in the cart</item>
+    </plurals>
+    <plurals name="not_bought_count">
+        <item quantity="one">%d not bought</item>
+        <item quantity="other">%d not bought</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">Done! %d product bought</item>
+        <item quantity="other">Done! %d products bought</item>
+    </plurals>
+    <plurals name="open_on_list">
+        <item quantity="one">%d on the list</item>
+        <item quantity="other">%d on the list</item>
+    </plurals>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch (Flemish usage) is the default, as in the app; English and French in values-en, values-fr. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="nl">
+    <string name="app_name" translatable="false">MiseEnCart</string>
+    <string name="tile_label">Boodschappen</string>
+    <string name="setup_intro">Winkelen met je horloge. Vul het adres van je MiseEnCart in en koppel dit horloge.</string>
+    <string name="setup_server">Serveradres</string>
+    <string name="setup_server_empty">Tik om in te vullen</string>
+    <string name="setup_pair">Koppelen</string>
+    <string name="setup_unpaired">Dit horloge is ontkoppeld. Koppel het opnieuw om te winkelen.</string>
+    <string name="pair_instructions">Typ deze code in MiseEnCart: Instellingen → Koppelingen → Horloge koppelen</string>
+    <string name="pair_open_phone">Open op gsm</string>
+    <string name="pair_opened">Kijk op je gsm</string>
+    <string name="pair_waiting">Code vragen…</string>
+    <string name="pair_expired">De code is verlopen.</string>
+    <string name="pair_failed">Kan de server niet bereiken. Klopt het adres?</string>
+    <string name="pair_new_code">Nieuwe code</string>
+    <string name="pair_back">Ander adres</string>
+    <string name="list_weekly">Wekelijks</string>
+    <string name="list_bulk">Grote inkoop</string>
+    <string name="list_with_count" translatable="false">%1$s · %2$d</string>
+    <string name="remaining">nog %1$d van %2$d</string>
+    <string name="offline">Geen verbinding · je vinkjes worden bewaard</string>
+    <string name="loading">Laden…</string>
+    <string name="no_trip">Je bent niet aan het winkelen.</string>
+    <string name="start">Start met winkelen</string>
+    <string name="empty">De lijst is leeg.</string>
+    <string name="group_new">Nieuw · nog geen plek</string>
+    <string name="group_all">In de volgorde van je ronde</string>
+    <string name="new_badge">nieuw</string>
+    <string name="hint">Tik om af te vinken · lang drukken voor niet gekocht</string>
+    <string name="done">Klaar met winkelen</string>
+    <string name="done_hint">Wat niet afgevinkt of niet gekocht is, blijft op de lijst.</string>
+    <string name="cancel">Annuleren</string>
+    <string name="reason_sold_out">Uitverkocht</string>
+    <string name="reason_too_pricey">Te duur</string>
+    <string name="reason_not_needed">Niet nodig</string>
+    <string name="not_bought">Niet gekocht</string>
+    <string name="not_bought_why">Waarom? Optioneel</string>
+    <string name="not_bought_no_reason">Geen reden</string>
+    <string name="put_back">Terug op de lijst</string>
+    <string name="tick">Afvinken</string>
+    <string name="settings">Instellingen</string>
+    <string name="paired_as">Vinkt af als %1$s · %2$s</string>
+    <string name="unpair">Ontkoppelen</string>
+    <string name="unpair_hint">Haal het horloge daarna ook weg onder Koppelingen in de app.</string>
+    <string name="tile_open">Winkelen</string>
+    <string name="tile_not_paired">Niet gekoppeld</string>
+    <string name="tile_shopping">Aan het winkelen</string>
+    <plurals name="meals_to_check">
+        <item quantity="one">Nog %d maaltijd na te kijken op je gsm</item>
+        <item quantity="other">Nog %d maaltijden na te kijken op je gsm</item>
+    </plurals>
+    <plurals name="in_cart">
+        <item quantity="one">%d in de kar</item>
+        <item quantity="other">%d in de kar</item>
+    </plurals>
+    <plurals name="not_bought_count">
+        <item quantity="one">%d niet gekocht</item>
+        <item quantity="other">%d niet gekocht</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">Klaar! %d product gekocht</item>
+        <item quantity="other">Klaar! %d producten gekocht</item>
+    </plurals>
+    <plurals name="open_on_list">
+        <item quantity="one">%d op de lijst</item>
+        <item quantity="other">%d op de lijst</item>
+    </plurals>
+</resources>

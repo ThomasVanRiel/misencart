@@ -12,3 +12,6 @@ bun.lockb
 
 # Docs are hand-written; leave as-is
 /docs/
+
+# The Wear OS app (Kotlin, Android Studio formats it)
+/wear/
