@@ -1,5 +1,5 @@
 <!--
-	Pick a product's category: one row of chips (scrolls sideways), "Geen", and "+ Nieuw" to add
+	Pick a product's category: one row of chips (scrolls sideways on touch, wraps with a mouse), "Geen", and "+ Nieuw" to add
 	one on the spot. Picking here is the family's choice: assistants leave it alone.
 -->
 <script lang="ts">
@@ -117,6 +117,16 @@
 		margin: 0 calc(-1 * var(--gutter));
 		padding: 0 var(--gutter) 2px;
 		scrollbar-width: none;
+	}
+
+	/* a mouse can't swipe a row sideways: show every chip, wrapped */
+	@media (hover: hover) and (pointer: fine) {
+		.chips {
+			flex-wrap: wrap;
+			overflow-x: visible;
+			margin: 0;
+			padding: 0;
+		}
 	}
 
 	.chip {

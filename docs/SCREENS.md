@@ -39,7 +39,7 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 - "Nieuw · krijgt een plek bij je volgende ronde": products without a learned position.
 - "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source ("Kipcurry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht"), and on the right a small badge with the product's category (11 px, the category's colour as a pale tint; none when it has no category). Badges never group or reorder the list, and shop mode doesn't show them.
 - Under the list, in small grey text: "Nog niets uit Zuivel of Brood" for categories usually bought on this list with nothing on it now (see DATA_MODEL.md, "Missing categories").
-- Tap the circle to tick, the name to edit: amount, _Afvinken_, _Van de lijst halen_, and _Categorie_, a sideways-scrolling row of chips (the family's categories, _Geen_, _+ Nieuw_ to add one on the spot) that applies at once. Remove with the ✕ or by swiping left; undo toast.
+- Tap the circle to tick, the name to edit: amount, _Afvinken_, _Van de lijst halen_, and _Categorie_, a sideways-scrolling row of chips (wrapped onto several lines with a mouse; the family's categories, _Geen_, _+ Nieuw_ to add one on the spot) that applies at once. Remove with the ✕ or by swiping left; undo toast.
 - "Start met winkelen". If meals still need checking, it first asks: _Nakijken_ or _Toch winkelen_.
 
 <br clear="right">
