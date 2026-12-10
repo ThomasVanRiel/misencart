@@ -68,6 +68,13 @@ export const PROMPTS: PromptDef[] = [
 		text: (a) => t.cook.text(a.recipe ?? '', a.servings?.trim() || undefined)
 	},
 	{
+		name: 'categorize',
+		...t.categorize,
+		tools: ['get_categories', 'set_categories'],
+		args: { scope: z.string().max(20).optional().describe(t.categorize.scopeArg) },
+		text: (a) => t.categorize.text(/^(alles|all|tout)$/i.test(a.scope?.trim() ?? ''))
+	},
+	{
 		name: 'check_expiring',
 		...t.expiring,
 		tools: ['get_expiring', 'get_week'],

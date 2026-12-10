@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { subscribe } from '../bus';
 import { migrateDb, openDb, type Db } from '../db/client';
 import {
+	categories,
 	events,
 	expiries,
 	itemAliases,
@@ -17,6 +18,7 @@ import {
 	type ApiTokenScope
 } from '../db/schema';
 import { seed } from '../db/seed';
+import { applyMutation } from '../list/mutations';
 import { getListView } from '../list/queries';
 import { pendingCheckSummary } from '../recipes/check';
 import { getRecipe, saveRecipe } from '../recipes/recipes';
@@ -78,7 +80,14 @@ describe('scopes', () => {
 	it('lists only the tools a scope allows', () => {
 		const names = (s: ApiTokenScope) => toolsFor(s).map((t) => t.name);
 		expect(names('add').sort()).toEqual(
-			['add_items', 'add_meal', 'get_list', 'get_regulars', 'search_products'].sort()
+			[
+				'add_items',
+				'add_meal',
+				'get_categories',
+				'get_list',
+				'get_regulars',
+				'search_products'
+			].sort()
 		);
 		expect(names('read')).not.toContain('add_items');
 		expect(names('read')).toContain('get_week');
@@ -477,6 +486,7 @@ describe('resources and prompts', () => {
 			'cook',
 			'check_expiring'
 		]);
+		expect(promptsFor('full').map((p) => p.name)).toContain('categorize');
 		expect(promptsFor('add').map((p) => p.name)).toEqual(['what_to_buy', 'add_to_list']);
 		expect(promptsFor('full').map((p) => p.name)).toEqual([
 			'what_to_buy',
@@ -484,6 +494,7 @@ describe('resources and prompts', () => {
 			'plan_week',
 			'structure_recipe',
 			'cook',
+			'categorize',
 			'check_expiring'
 		]);
 	});
@@ -884,5 +895,107 @@ describe('dashboard summary (GET /api/summary)', () => {
 			to_check: 1,
 			expiring: 1
 		});
+	});
+});
+
+describe('categories', () => {
+	const member = (itemName: string, category: string) => {
+		const itemId = db.select().from(items).where(eq(items.name, itemName)).get()!.id;
+		const categoryId = db.select().from(categories).where(eq(categories.name, category)).get()!.id;
+		applyMutation(
+			db,
+			{ memberId: lies },
+			{
+				id: `member-pick-${itemName}`,
+				type: 'set_item_category',
+				itemId,
+				categoryId
+			}
+		);
+	};
+
+	it('shows each product with its category and who set it', async () => {
+		await call('add_items', { text: 'melk, karnemelk, komijn' });
+		member('Karnemelk', 'Bakspullen');
+		const r = await call('get_categories', {}, 'read');
+		expect(r.categories).toContainEqual({ name: 'Zuivel', products: 1 });
+		expect(r.products).toEqual([
+			{ name: 'Karnemelk', category: 'Bakspullen', set_by: 'family' },
+			{ name: 'Komijn', category: null, set_by: null },
+			{ name: 'Melk', category: 'Zuivel', set_by: 'name' }
+		]);
+		const list = await call('get_list', { list: 'weekly' });
+		expect(list.lists[0].entries.find((e: { name: string }) => e.name === 'Melk').category).toBe(
+			'Zuivel'
+		);
+		const all = await call('get_categories', { scope: 'all' });
+		expect(all.products.length).toBeGreaterThan(3);
+	});
+
+	it("sorts products, creates categories, and leaves the family's picks until confirmed", async () => {
+		await call('add_items', { text: 'karnemelk, komijn, tofu' });
+		member('Karnemelk', 'Bakspullen');
+		const r = await call('set_categories', {
+			assign: [
+				{ product: 'komijn', category: 'Kruiden' },
+				{ product: 'Tofu', category: 'zuivel' },
+				{ product: 'Karnemelk', category: 'Zuivel' },
+				{ product: 'Ananassap', category: 'Drank' },
+				{ product: 'Tofu', category: 'Vegetarisch' }
+			],
+			new_categories: ['kruiden']
+		});
+		expect(r).toMatchObject({
+			created_categories: ['Kruiden'],
+			set: ['Komijn', 'Tofu'],
+			family_choices: [
+				{
+					product: 'Karnemelk',
+					family_category: 'Bakspullen',
+					picked_by: 'Lies',
+					suggested: 'Zuivel'
+				}
+			],
+			errors: [
+				{ product: 'Ananassap', error: 'no product with this name' },
+				{ product: 'Tofu', error: expect.stringContaining('new_categories') }
+			]
+		});
+		expect(published).toBeGreaterThan(0);
+
+		const again = await call('set_categories', {
+			assign: [{ product: 'Karnemelk', category: 'Zuivel' }],
+			override_family: true
+		});
+		expect(again.set).toEqual(['Karnemelk']);
+		const after = await call('get_categories');
+		expect(after.products).toContainEqual({
+			name: 'Karnemelk',
+			category: 'Zuivel',
+			set_by: 'family'
+		});
+	});
+
+	it('renames and removes categories', async () => {
+		await call('add_items', { text: 'melk' });
+		const r = await call('edit_categories', {
+			rename: [{ category: 'zuivel', to: 'Melk & kaas' }],
+			remove: ['Diepvries']
+		});
+		expect(r.renamed).toEqual([{ from: 'Zuivel', to: 'Melk & kaas' }]);
+		expect(r.removed).toEqual(['Diepvries']);
+		expect(r.categories).not.toContain('Diepvries');
+		expect((await call('get_categories')).products).toEqual([
+			{ name: 'Melk', category: 'Melk & kaas', set_by: 'name' }
+		]);
+		expect(await call('edit_categories', { remove: ['Bestaat niet'] })).toEqual({
+			error: 'no category "Bestaat niet"'
+		});
+	});
+
+	it('can only be changed with the full scope', async () => {
+		expect(
+			await call('set_categories', { assign: [{ product: 'Zout', category: null }] }, 'add')
+		).toEqual({ error: 'tool not available: set_categories' });
 	});
 });

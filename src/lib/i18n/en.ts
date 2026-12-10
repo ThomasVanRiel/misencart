@@ -336,6 +336,18 @@ export const en: Messages = {
 					.filter(Boolean)
 					.join(' ')
 		},
+		categorize: {
+			title: 'Sort products into categories',
+			description: 'Put the products on the list (or all products) in categories.',
+			scopeArg: '"list" (what is on it now, the default) or "all"',
+			text: (all: boolean) =>
+				[
+					`Sort ${all ? 'all our products' : 'the products on our shopping list'} into categories for the app. Look at them with get_categories (scope "${all ? 'all' : 'list'}").`,
+					'Give each product without a category, or with a category guessed from its name (set_by "name") that doesn\'t fit, a category from our list. Only create a new category (new_categories) when none fits.',
+					'Leave what we picked ourselves (set_by "family"). If you think one of those is wrong, say so and ask whether you may change it; only use override_family for what I confirm.',
+					'Save with set_categories and say briefly what you did.'
+				].join(' ')
+		},
 		expiring: {
 			title: 'Is anything expiring?',
 			description: 'What expires this week and whether a meal should move.',

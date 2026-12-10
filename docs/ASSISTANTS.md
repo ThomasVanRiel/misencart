@@ -10,6 +10,7 @@ Things to try:
 - "Importeer dit recept: …" (pasted text)
 - "Hoe maak ik de lasagne voor 9 personen? Geef de stappen."
 - "Vervalt er iets? Moet er een maaltijd verschuiven?"
+- "Deel al onze producten in categorieën in."
 
 How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 
@@ -23,6 +24,8 @@ How it's built (tools, scopes, OAuth): [MCP.md](MCP.md).
 - It can **cook along** with you, by voice if your assistant has it: "Kook mee: puttanesca voor 2", or the prompt _Kook mee_. One step at a time with the amounts; say "volgende", "herhaal" or "terug". With a structured recipe it starts what takes longest first, tells you what to do while you wait, and times only the waiting. It changes nothing.
 - It can **structure a recipe** for you (optional): "Structureer de lasagne", or the prompt _Recept structureren_ ("alle" for every recipe without an up-to-date structure). It splits the method into parts and steps, links each step to the ingredients it uses, and marks durations and waiting time. The recipe then gets _Zoals geschreven / Gestructureerd_ next to _Bereiding_, with a timeline and _Intussen_ hints. It never changes the ingredients or what goes on the list; edit the recipe and the structure is marked as outdated until you ask again.
 
+- It can **sort products into categories** (full access): "Deel al onze producten in categorieën in", or the prompt _Producten indelen_ ("alles" for every product, else what's on the list). It may add a category when none fits, and rename or remove one when you ask. What someone in the family picked themselves (karnemelk under _Bakspullen_) stays as it is: the assistant tells you where it disagrees and changes it only after you say yes in the conversation. Reading categories works with every key.
+
 ## Privacy
 
 Nothing is connected until a family member creates a connection. The server never sends anything by itself; the assistant fetches what it needs. But what a hosted assistant reads (your list, week, recipes) then goes to the company running that assistant. Connect only assistants you trust. Revoking works immediately.
@@ -33,7 +36,7 @@ Nothing is connected until a family member creates a connection. The server neve
 |---|---|---|
 | Alleen lezen | `read` | Read the list, regulars, week, expiry dates, recipes (with steps, and amounts for any number of servings), what still needs checking |
 | Lezen en toevoegen | `add` | Read the list, add products, plan meals. Good for voice assistants and a kitchen tablet |
-| Alles | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, importing and saving recipes |
+| Alles | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, importing and saving recipes, sorting products into categories |
 
 ## Connect
 

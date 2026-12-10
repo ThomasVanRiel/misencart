@@ -42,6 +42,7 @@ const getList = tool({
 	write: false,
 	run(ctx, { list }) {
 		const view = getListView(ctx.db);
+		const categories = new Map(view.categories.map((c) => [c.id, c.name]));
 		const names = new Map(
 			ctx.db
 				.select()
@@ -75,7 +76,8 @@ const getList = tool({
 										reason: e.notBought.reason ? NOT_BOUGHT_TEXT[e.notBought.reason] : null
 									}
 								: undefined,
-							expiry: e.expiry ?? undefined
+							expiry: e.expiry ?? undefined,
+							category: e.categoryId ? categories.get(e.categoryId) : undefined
 						}))
 				})),
 			shopping_now: view.trips.length > 0,

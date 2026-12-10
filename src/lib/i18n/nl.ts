@@ -340,6 +340,18 @@ export const nl = {
 					.filter(Boolean)
 					.join(' ')
 		},
+		categorize: {
+			title: 'Producten indelen',
+			description: 'Deel de producten op de lijst (of alle producten) in categorieën in.',
+			scopeArg: '"lijst" (wat er nu op staat, standaard) of "alles"',
+			text: (all: boolean) =>
+				[
+					`Deel ${all ? 'al onze producten' : 'de producten op onze boodschappenlijst'} in categorieën in voor de app. Bekijk ze met get_categories (scope "${all ? 'all' : 'list'}").`,
+					'Geef elk product zonder categorie, of met een categorie geraden uit de naam (set_by "name") die niet past, een categorie uit onze lijst. Maak alleen een nieuwe categorie (new_categories) als er echt geen past.',
+					'Laat wat wij zelf kozen (set_by "family") staan. Vind je dat daar iets niet klopt, noem het dan en vraag of je het mag aanpassen; gebruik override_family alleen voor wat ik bevestig.',
+					'Sla op met set_categories en zeg kort wat je deed.'
+				].join(' ')
+		},
 		expiring: {
 			title: 'Vervalt er iets?',
 			description: 'Wat deze week vervalt en of een maaltijd beter verschuift.',

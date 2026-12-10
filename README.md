@@ -48,6 +48,7 @@ Connect Claude (claude.ai, the desktop and mobile apps, Claude Code) or any MCP 
 - _"Importeer dit recept: …"_ (pasted text, also in English)
 - _"Hoe maak ik de lasagne voor 9 personen? Geef de stappen."_
 - _"Vervalt er iets? Moet er een maaltijd verschuiven?"_
+- _"Deel al onze producten in categorieën in."_
 
 Assistants that sign in through the browser (OAuth, such as custom connectors in claude.ai) only need that URL: you approve them in MiseEnCart, nothing to copy. Everything else gets a key from **Instellingen → Koppelingen**, which shows the header to use and every address.
 

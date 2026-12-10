@@ -353,6 +353,18 @@ export const fr: Messages = {
 					.filter(Boolean)
 					.join(' ')
 		},
+		categorize: {
+			title: 'Classer les produits',
+			description: 'Classe les produits de la liste (ou tous les produits) par catégorie.',
+			scopeArg: '"liste" (ce qui y est maintenant, par défaut) ou "tout"',
+			text: (all: boolean) =>
+				[
+					`Classe ${all ? 'tous nos produits' : 'les produits de notre liste de courses'} par catégorie pour l'app. Regarde-les avec get_categories (scope "${all ? 'all' : 'list'}").`,
+					'Donne à chaque produit sans catégorie, ou avec une catégorie devinée d\'après son nom (set_by "name") qui ne convient pas, une catégorie de notre liste. Ne crée une nouvelle catégorie (new_categories) que si aucune ne convient.',
+					'Laisse ce que nous avons choisi nous-mêmes (set_by "family"). Si l\'un de ces choix te semble faux, dis-le et demande si tu peux le changer ; n\'utilise override_family que pour ce que je confirme.',
+					'Enregistre avec set_categories et dis brièvement ce que tu as fait.'
+				].join(' ')
+		},
 		expiring: {
 			title: 'Quelque chose périme ?',
 			description: 'Ce qui périme cette semaine et s’il vaut mieux déplacer un repas.',

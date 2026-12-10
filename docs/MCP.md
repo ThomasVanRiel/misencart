@@ -55,7 +55,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 
 | tool | scope | backed by | notes |
 |---|---|---|---|
-| `get_list` | r a f | `getListView` | per list (Wekelijks / Grote inkoop): open entries, amounts, who/which meal, not-bought reasons |
+| `get_list` | r a f | `getListView` | per list (Wekelijks / Grote inkoop): open entries, amounts, who/which meal, not-bought reasons, category |
 | `add_items` | a f | `applyMutation({type:'add'})` per line | free text, comma/newline separated, amounts parsed as in the add sheet |
 | `search_products` | r a f | catalog + aliases + the add sheet's fuzzy search | lets the agent pick an existing product |
 | `get_regulars` | r a f | `getRegulars` | usually bought, not on the list |
@@ -63,6 +63,16 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `tick`, `untick`, `not_bought` | f | mutations | "I already bought eggs"; shop mode stays the main way |
 
 `add_items` only matches exact names and aliases automatically. Typo-level and plural matches ("tomaat" for _Tomaten_, "peer" for _Peper_) come back as `needs_choice` with candidates: an agent's text is usually spelled right, so a near match is more often a different product. `create_new: true` creates the name anyway. Without an amount the usual amount is used. Agents' picks are not recorded as search picks, so they don't teach aliases.
+
+### Categories
+
+| tool | scope | backed by | notes |
+|---|---|---|---|
+| `get_categories` | r a f | `listCategories`, `itemCategories` | the family's categories with product counts; products (`scope`: on the lists, default, or `all`) with `category` and `set_by`: `family`, `assistant`, `name` (guessed) or null |
+| `set_categories` | f | `setItemCategory(…, 'agent')` in one transaction | `assign` [{product, category\|null}] by exact name or alias; `new_categories` are created first (an unknown category is an error, so a typo doesn't make one); `override_family` |
+| `edit_categories` | f | `rename_category`, `remove_category` mutations | `rename` [{category, to}], `remove` [names]; `request_id` |
+
+A family member's pick is never changed silently: `set_categories` returns those products under `family_choices` (with who picked and what the agent suggested) and leaves them. The tool description tells the agent to ask, and to call again with `override_family: true` only for what a member confirmed in the conversation; the pick is then stored as the family's (`source = user`), so later assistant runs leave it alone too. Assistant picks are logged as `item_category_set` with the token id, like every other agent change.
 
 ### Week and expiry
 
@@ -117,6 +127,7 @@ Ready-made requests in Dutch (strings in `nl.ts`, `mcpPrompts`), offered only wh
 | `cook` | Kook mee | `recipe`, `servings` (optional) | `list_recipes`, `get_recipe` | r f |
 | `check_expiring` | Vervalt er iets? | | `get_expiring`, `get_week` | r f |
 | `structure_recipe` | Recept structureren | `recipe` (a name or "alle"), `redo` (optional) | `list_recipes`, `get_recipe`, `set_recipe_structure` | f |
+| `categorize` | Producten indelen | `scope` ("lijst", default, or "alles") | `get_categories`, `set_categories` | f |
 
 `plan_week` asks the assistant to propose first and plan only after the person agrees. `cook` is written for voice: short spoken answers, one step at a time with its amounts, waits started first with what to do meanwhile (from the structure), a timer only for waiting steps, and nothing changed.
 
