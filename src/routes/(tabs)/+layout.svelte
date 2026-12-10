@@ -372,6 +372,21 @@
 		}
 	}}
 	onremove={() => entryInSheet && void remove(entryInSheet)}
+	categories={view.categories}
+	onpickcategory={(categoryId: number | null) =>
+		entryInSheet &&
+		entryInSheet.itemId > 0 &&
+		categoryId !== entryInSheet.categoryId &&
+		void send({
+			id: newMutationId(),
+			type: 'set_item_category',
+			itemId: entryInSheet.itemId,
+			categoryId
+		})}
+	oncreatecategory={(name: string) =>
+		entryInSheet &&
+		entryInSheet.itemId > 0 &&
+		void send({ id: newMutationId(), type: 'create_category', name, itemId: entryInSheet.itemId })}
 />
 <KeysSheet open={page.state.sheet === 'keys'} onclose={closeSheet} />
 {#if page.state.check}

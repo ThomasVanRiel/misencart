@@ -254,6 +254,8 @@ export const fr: Messages = {
 		familiesHint: 'Inviter des amis, renommer des familles',
 		connections: 'Connexions',
 		connectionsHint: 'Assistants IA, Home Assistant, tableaux de bord',
+		categories: 'Catégories',
+		categoriesHint: 'Étiquettes sur la liste : produits laitiers, surgelés…',
 		logout: 'Se déconnecter sur cet appareil'
 	},
 
@@ -446,6 +448,35 @@ export const fr: Messages = {
 		removed: (name: string) => `${name} supprimé`,
 		taken: 'Un autre produit porte déjà ce nom.',
 		renamed: 'Nom modifié'
+	},
+
+	categories: {
+		title: 'Catégories',
+		back: '‹ Réglages',
+		intro:
+			"Une petite étiquette sur la liste, pour voir d'un coup d'œil s'il manque quelque chose. Un nouveau produit en reçoit une d'après son nom ; si elle ne vous convient pas, choisissez-en une autre.",
+		assistant:
+			"Un assistant connecté peut classer tous les produits d'un coup. Ce que votre famille a choisi elle-même, il ne le change qu'avec votre accord.",
+		label: 'Catégorie',
+		none: 'Aucune',
+		new: '+ Nouvelle',
+		newName: 'Nom de la catégorie',
+		add: 'Ajouter',
+		create: 'Nouvelle catégorie',
+		name: 'Nom',
+		color: 'Couleur',
+		colorLabel: (n: number) => `Couleur ${n}`,
+		save: 'Enregistrer',
+		edit: (name: string) => `Modifier ${name}`,
+		products: (n: number) => (n === 1 ? '1 produit' : `${n} produits`),
+		remove: 'Supprimer la catégorie',
+		confirmRemove: (name: string) =>
+			`Supprimer ${name} ? Ses produits reçoivent à nouveau une catégorie d'après leur nom, ou aucune.`,
+		removed: (name: string) => `${name} supprimée`,
+		created: (name: string) => `${name} ajoutée`,
+		taken: 'Cette catégorie existe déjà.',
+		missing: (names: string[]) =>
+			`Encore rien en ${names.length > 1 ? `${names.slice(0, -1).join(', ')} ou ${names.at(-1)}` : names[0]}`
 	},
 
 	admin: {

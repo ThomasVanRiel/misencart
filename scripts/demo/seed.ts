@@ -540,6 +540,16 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		// a duplicate for "Producten opruimen"; and the staple "Pasta" this family never uses
 		add(db, noor, weekly, 'Tomaat');
 		run(db, lies, { type: 'archive_item', itemId: itemId(db, 'Pasta') });
+		// karnemelk is a baking ingredient in this family, not dairy: Lies's pick (Categorieën)
+		add(db, lies, weekly, 'Karnemelk', q(500, 'ml'));
+		const bakspullen = db.$client
+			.prepare("SELECT id FROM categories WHERE name = 'Bakspullen'")
+			.get() as { id: number };
+		run(db, lies, {
+			type: 'set_item_category',
+			itemId: itemId(db, 'Karnemelk'),
+			categoryId: bakspullen.id
+		});
 	});
 	// Kippendijen bought earlier must go before Saturday: the week suggests moving the tacos.
 	asOf(db, sundayBefore, () =>

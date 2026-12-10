@@ -1,8 +1,9 @@
-<!-- One product in "Producten opruimen": rename, other names, merge, walking order, remove. -->
+<!-- One product in "Producten opruimen": rename, category, other names, merge, walking order, remove. -->
 <script lang="ts">
 	import { t } from '#lib/i18n/index.ts';
 	import { createIndex } from '#lib/search.ts';
-	import type { ProductInfo } from '#lib/types.ts';
+	import type { CategoryView, ProductInfo } from '#lib/types.ts';
+	import CategoryPicker from './CategoryPicker.svelte';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -18,6 +19,9 @@
 		onmerge: (intoId: number) => void;
 		onnudge: (listId: number, direction: -1 | 1) => void;
 		onremove: () => void;
+		categories: CategoryView[];
+		onpickcategory: (categoryId: number | null) => void;
+		oncreatecategory: (name: string) => void;
 	}
 
 	let {
@@ -31,7 +35,10 @@
 		onremovealias,
 		onmerge,
 		onnudge,
-		onremove
+		onremove,
+		categories,
+		onpickcategory,
+		oncreatecategory
 	}: Props = $props();
 
 	let name = $state('');
@@ -82,6 +89,13 @@
 				</label>
 				<button class="small">{t.products.save}</button>
 			</form>
+
+			<CategoryPicker
+				{categories}
+				value={product.categoryId}
+				onpick={(id: number | null) => id !== product.categoryId && onpickcategory(id)}
+				oncreate={oncreatecategory}
+			/>
 
 			<section>
 				<h2>{t.products.aliases}</h2>

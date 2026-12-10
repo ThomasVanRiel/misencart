@@ -23,6 +23,7 @@ export const SEGMENTS: Record<string, Words> = {
 	check: { nl: 'nakijken', en: 'check', fr: 'verifier' },
 	products: { nl: 'producten', en: 'products', fr: 'produits' },
 	cards: { nl: 'kaarten', en: 'cards', fr: 'cartes' },
+	categories: { nl: 'categorieen', en: 'categories', fr: 'categories' },
 	settings: { nl: 'instellingen', en: 'settings', fr: 'reglages' },
 	connections: { nl: 'koppelingen', en: 'connections', fr: 'connexions' },
 	public: { nl: 'gedeeld', en: 'public', fr: 'partage' },

@@ -71,6 +71,11 @@ await page.getByRole('heading', { name: 'Boodschappenlijst' }).waitFor();
 
 // Lijst
 await shot('list');
+// tap a product: amount and category
+await page.getByRole('button', { name: 'Karnemelk bewerken' }).click();
+await page.getByRole('radiogroup', { name: 'Categorie' }).waitFor();
+await shot('entry');
+await page.goBack();
 
 // Snel toevoegen: shortcuts and typos
 await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
@@ -212,6 +217,10 @@ await shot('connections');
 // Producten opruimen
 await page.goto('/products');
 await shot('products');
+
+// Categorieën
+await page.goto('/categories');
+await shot('categories');
 
 await browser.close();
 stop();

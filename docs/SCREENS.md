@@ -30,14 +30,16 @@ Bottom tab bar (a top bar on a large screen) on Week, Lijst and Recepten: three 
 ## Lijst
 
 <img src="screenshots/list.png" alt="Lijst" width="240" align="right">
+<img src="screenshots/entry.png" alt="An entry: amount and category" width="240" align="right">
 
 - Tabs: "Wekelijks · 22" / "Grote inkoop · 3". Each list is shown in the walking order of the shop it's in.
 - Banner when meals wait for checking: "Tom voegde Lasagne toe · nog 14 ingrediënten na te kijken · Nakijken ›".
 - Add bar ("Product of recept toevoegen…") opens the add sheet.
 - "Vaste producten die nog niet op de lijst staan": dashed chips (+ Bananen). One tap adds it with its usual amount.
 - "Nieuw · krijgt een plek bij je volgende ronde": products without a learned position.
-- "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source ("Kipcurry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht").
-- Tap the circle to tick, the name to edit (amount, remove). Remove with the ✕ or by swiping left; undo toast.
+- "In de volgorde van je ronde": everything else, with small gaps where you usually pause. Each row: name, amount, source ("Kipcurry, Tacos", "Door Lies, Tom · ma niet gekocht: uitverkocht"), and on the right a small badge with the product's category (11 px, the category's colour as a pale tint; none when it has no category). Badges never group or reorder the list, and shop mode doesn't show them.
+- Under the list, in small grey text: "Nog niets uit Zuivel of Brood" for categories usually bought on this list with nothing on it now (see DATA_MODEL.md, "Missing categories").
+- Tap the circle to tick, the name to edit: amount, _Afvinken_, _Van de lijst halen_, and _Categorie_, a sideways-scrolling row of chips (the family's categories, _Geen_, _+ Nieuw_ to add one on the spot) that applies at once. Remove with the ✕ or by swiping left; undo toast.
 - "Start met winkelen". If meals still need checking, it first asks: _Nakijken_ or _Toch winkelen_.
 
 <br clear="right">
@@ -222,7 +224,7 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 ## Instellingen
 
 - "Dit toestel · Je bent Lies · Wijzigen" _Taal_: Nederlands / English / Français (a cookie on this device; without one the server's `DEFAULT_LANGUAGE`: Dutch unless set, `auto` for the browser's language; switching reloads the page), and _Weergave_: Automatisch / Licht / Donker (kept on this device; applied before the page paints, so no flash); _Kleur_: five round swatches (Groen, Petrol, Blauw, Pruim, Framboos), also per device and applied before the first paint; picking the server's `DEFAULT_ACCENT` forgets the device's pick; _Bereiding gestructureerd tonen_ (a switch, per device: recipes with a structure open on _Gestructureerd_); the family's name.
-- Links: **Producten opruimen**, **Klantenkaarten**, **Koppelingen**.
+- Links: **Producten opruimen**, **Categorieën**, **Klantenkaarten**, **Koppelingen**.
 - "Afmelden op dit toestel".
 
 ## Producten opruimen
@@ -231,7 +233,18 @@ From 1100 px wide (a laptop or a tablet in landscape). The phone stays the refer
 
 - "Mogelijk dubbel": likely duplicates with _Samenvoegen_ / _Niet dubbel_. Merging keeps the most used name, the other stays findable as an other name, and the history of both counts on.
 - Search and every product with how it's used ("5× toegevoegd · in 1 recept · op de lijst").
-- A product opens a sheet: name, _Andere namen_ (add/remove), _Is hetzelfde als…_ (merge), _Plek in de winkel_ per list (in the shop that list is in) with _Eerder_ / _Later_, _Product verwijderen_ (not while it's on the list or in a recipe).
+- A product row shows its category badge. A product opens a sheet: name, _Categorie_ (the same chips as on the list), _Andere namen_ (add/remove), _Is hetzelfde als…_ (merge), _Plek in de winkel_ per list (in the shop that list is in) with _Eerder_ / _Later_, _Product verwijderen_ (not while it's on the list or in a recipe).
+
+<br clear="right">
+
+## Categorieën
+
+<img src="screenshots/categories.png" alt="Categorieën" width="240" align="right">
+
+- The family's categories as their badges, with how many products are in each. A family starts with eleven (_Groenten & fruit_ … _Huishouden_); new products get one from their name.
+- Tap one to edit in place: _Naam_ with _Bewaren_, _Kleur_ (eleven round swatches), _Categorie verwijderen_ (after a confirm; its products go back to a category from their name, or none).
+- _Nieuwe categorie_: a name and _Toevoegen_; it gets the least used colour.
+- A note that a connected assistant can sort all products at once, and changes what the family picked only after they agree.
 
 <br clear="right">
 

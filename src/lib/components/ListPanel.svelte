@@ -11,6 +11,7 @@
 	import EntryRow from './EntryRow.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
+	import type { EntryView } from '#lib/types.ts';
 
 	interface Props {
 		/** right column of the large-screen week */
@@ -35,6 +36,15 @@
 		else void app.startShopping(active.id);
 	}
 	const regulars = $derived(active ? (view.regulars[active.id] ?? []) : []);
+	const categories = $derived(new Map(view.categories.map((c) => [c.id, c])));
+	const categoryOf = (entry: EntryView) =>
+		entry.categoryId === null ? undefined : categories.get(entry.categoryId);
+	/** "Nog niets uit Zuivel": usually bought here, nothing on the list now */
+	const missing = $derived(
+		(active ? (view.missingCategories[active.id] ?? []) : [])
+			.map((id) => categories.get(id)?.name)
+			.filter((name): name is string => !!name)
+	);
 	const pending = $derived(view.pendingCheck);
 
 	function drop(event: DragEvent) {
@@ -135,6 +145,7 @@
 					{#each grouped.unplaced as entry (entry.id)}
 						<EntryRow
 							{entry}
+							category={categoryOf(entry)}
 							ontick={() => void app.tick(entry)}
 							onopen={() => void app.openEntry(entry)}
 							onremove={() => void app.remove(entry)}
@@ -151,6 +162,7 @@
 						<EntryRow
 							{entry}
 							{gapBefore}
+							category={categoryOf(entry)}
 							ontick={() => void app.tick(entry)}
 							onopen={() => void app.openEntry(entry)}
 							onremove={() => void app.remove(entry)}
@@ -158,6 +170,7 @@
 					{/each}
 				</ul>
 			{/if}
+			{#if missing.length}<p class="missing">{t.categories.missing(missing)}</p>{/if}
 		{:else}
 			<p class="empty">{desk ? t.desk.listEmpty : t.list.empty}</p>
 		{/if}
@@ -419,6 +432,12 @@
 		border-radius: var(--radius-lg);
 		border: 1px solid var(--c-border);
 		overflow: hidden;
+	}
+
+	.missing {
+		margin: 8px 4px 0;
+		font-size: 12px;
+		color: var(--c-muted);
 	}
 
 	.empty {

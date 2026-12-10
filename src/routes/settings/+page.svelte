@@ -141,6 +141,12 @@
 				</span>
 				<span class="go">›</span>
 			</a>
+			<a class="row" href={href('/categories')}>
+				<span class="t">
+					{t.settings.categories}<span class="s">{t.settings.categoriesHint}</span>
+				</span>
+				<span class="go">›</span>
+			</a>
 			<a class="row" href={href('/cards')}>
 				<span class="t">{t.settings.cards}<span class="s">{t.settings.cardsHint}</span></span>
 				<span class="go">›</span>

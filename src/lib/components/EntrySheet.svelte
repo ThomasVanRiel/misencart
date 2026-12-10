@@ -1,11 +1,12 @@
-<!-- Edit one list entry: amount, tick off, remove. -->
+<!-- Edit one list entry: amount, tick off, remove; and its product's category. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { qtyToText } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { parseQtyText } from '#lib/parse.ts';
-	import type { EntryView } from '#lib/types.ts';
+	import type { CategoryView, EntryView } from '#lib/types.ts';
 	import type { Qty } from '#lib/quantity.ts';
+	import CategoryPicker from './CategoryPicker.svelte';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -15,9 +16,23 @@
 		onsave: (qty: Qty) => void;
 		ontick: () => void;
 		onremove: () => void;
+		categories: CategoryView[];
+		/** applies right away, not on "Opslaan" */
+		onpickcategory: (categoryId: number | null) => void;
+		oncreatecategory: (name: string) => void;
 	}
 
-	let { open, entry, onclose, onsave, ontick, onremove }: Props = $props();
+	let {
+		open,
+		entry,
+		onclose,
+		onsave,
+		ontick,
+		onremove,
+		categories,
+		onpickcategory,
+		oncreatecategory
+	}: Props = $props();
 	let text = $state('');
 	let invalid = $state(false);
 
@@ -45,33 +60,43 @@
 
 <Sheet {open} {onclose} labelledby="entry-sheet-title" size="compact">
 	{#if entry}
-		<form class="content" onsubmit={save}>
-			<header>
-				<h1 id="entry-sheet-title">{entry.name}</h1>
-				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
-			</header>
+		<div class="content">
+			<form class="content-form" onsubmit={save}>
+				<header>
+					<h1 id="entry-sheet-title">{entry.name}</h1>
+					<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
+				</header>
 
-			<label class="field">
-				<span class="label">{t.entry.qtyLabel}</span>
-				<input
-					bind:value={text}
-					oninput={() => (invalid = false)}
-					inputmode="text"
-					autocomplete="off"
-					aria-invalid={invalid}
-					aria-describedby="entry-qty-hint"
-				/>
-				<span id="entry-qty-hint" class="hint" class:error={invalid}>
-					{invalid ? t.entry.qtyInvalid : t.entry.qtyHint}
-				</span>
-			</label>
+				<label class="field">
+					<span class="label">{t.entry.qtyLabel}</span>
+					<input
+						bind:value={text}
+						oninput={() => (invalid = false)}
+						inputmode="text"
+						autocomplete="off"
+						aria-invalid={invalid}
+						aria-describedby="entry-qty-hint"
+					/>
+					<span id="entry-qty-hint" class="hint" class:error={invalid}>
+						{invalid ? t.entry.qtyInvalid : t.entry.qtyHint}
+					</span>
+				</label>
 
-			<button type="submit" class="primary">{t.entry.save}</button>
-			<div class="row">
-				<button type="button" class="secondary" onclick={ontick}>{t.entry.tick}</button>
-				<button type="button" class="secondary danger" onclick={onremove}>{t.entry.remove}</button>
-			</div>
-		</form>
+				<button type="submit" class="primary">{t.entry.save}</button>
+				<div class="row">
+					<button type="button" class="secondary" onclick={ontick}>{t.entry.tick}</button>
+					<button type="button" class="secondary danger" onclick={onremove}>
+						{t.entry.remove}
+					</button>
+				</div>
+			</form>
+			<CategoryPicker
+				{categories}
+				value={entry.categoryId}
+				onpick={onpickcategory}
+				oncreate={oncreatecategory}
+			/>
+		</div>
 	{/if}
 </Sheet>
 
@@ -79,8 +104,14 @@
 	.content {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: 18px;
 		padding: 12px var(--gutter) 20px;
+	}
+
+	.content-form {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
 	}
 
 	header {

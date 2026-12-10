@@ -238,6 +238,8 @@ export const en: Messages = {
 		familiesHint: 'Invite friends, rename families',
 		connections: 'Connections',
 		connectionsHint: 'AI assistants, Home Assistant, dashboards',
+		categories: 'Categories',
+		categoriesHint: 'Labels on the list: dairy, frozen…',
 		logout: 'Sign out on this device'
 	},
 
@@ -428,6 +430,35 @@ export const en: Messages = {
 		removed: (name: string) => `${name} deleted`,
 		taken: 'Another product already has that name.',
 		renamed: 'Name changed'
+	},
+
+	categories: {
+		title: 'Categories',
+		back: '‹ Settings',
+		intro:
+			"A small label on the list, so you see at a glance whether something is missing. A new product gets one from its name; if that doesn't fit your family, pick another.",
+		assistant:
+			'A connected assistant can sort all products in one go. It only changes what your family picked itself after you agree.',
+		label: 'Category',
+		none: 'None',
+		new: '+ New',
+		newName: 'Name of the category',
+		add: 'Add',
+		create: 'New category',
+		name: 'Name',
+		color: 'Colour',
+		colorLabel: (n: number) => `Colour ${n}`,
+		save: 'Save',
+		edit: (name: string) => `Edit ${name}`,
+		products: (n: number) => (n === 1 ? '1 product' : `${n} products`),
+		remove: 'Remove category',
+		confirmRemove: (name: string) =>
+			`Remove ${name}? Its products get a category from their name again, or none.`,
+		removed: (name: string) => `${name} removed`,
+		created: (name: string) => `${name} added`,
+		taken: 'That category already exists.',
+		missing: (names: string[]) =>
+			`Nothing yet from ${names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0]}`
 	},
 
 	admin: {

@@ -6,18 +6,21 @@
 	import { shortWeekday } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { formatQty } from '#lib/quantity.ts';
-	import type { EntryView } from '#lib/types.ts';
+	import type { CategoryView, EntryView } from '#lib/types.ts';
+	import CategoryBadge from './CategoryBadge.svelte';
 
 	interface Props {
 		entry: EntryView;
 		/** a pause in the walk comes before this item */
 		gapBefore?: boolean;
+		/** the product's category: a small badge on the right */
+		category?: CategoryView;
 		ontick: () => void;
 		onopen: () => void;
 		onremove: () => void;
 	}
 
-	let { entry, gapBefore = false, ontick, onopen, onremove }: Props = $props();
+	let { entry, gapBefore = false, category, ontick, onopen, onremove }: Props = $props();
 
 	const SWIPE_PX = 90;
 	let startX = 0;
@@ -98,10 +101,13 @@
 			<span class="circle" aria-hidden="true"></span>
 		</button>
 		<button type="button" class="body" aria-label={t.list.edit(entry.name)} onclick={onopen}>
-			<span class="name">
-				{entry.name}{#if qty}&nbsp;<b>{qty}</b>{/if}
+			<span class="text">
+				<span class="name">
+					{entry.name}{#if qty}&nbsp;<b>{qty}</b>{/if}
+				</span>
+				{#if source}<span class="sub">{source}</span>{/if}
 			</span>
-			{#if source}<span class="sub">{source}</span>{/if}
+			{#if category}<CategoryBadge {category} />{/if}
 		</button>
 		<button type="button" class="remove" aria-label={t.list.remove(entry.name)} onclick={onremove}>
 			<svg
@@ -192,12 +198,20 @@
 
 	.body {
 		flex: 1;
+		min-width: 0;
 		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 1px;
+		align-items: center;
+		gap: 8px;
 		padding: 6px 0;
 		font-size: 15px;
+	}
+
+	.text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
 	}
 
 	b {

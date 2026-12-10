@@ -212,3 +212,28 @@ test('uses the usual amount when adding without one', async ({ page }) => {
 	await page.goBack();
 	await expect(row(page, name)).toContainText('×2');
 });
+
+test('shows a category badge from the name and picks another one', async ({ page }) => {
+	const name = unique('Karnemelk');
+	const sheet = await openAdd(page);
+	await sheet.getByRole('textbox').fill(name);
+	await sheet.getByRole('textbox').press('Enter');
+	await page.goBack();
+	await expect(row(page, name)).toContainText('Zuivel');
+
+	await row(page, name).click();
+	const entry = page.getByRole('dialog', { name });
+	const picker = entry.getByRole('radiogroup', { name: 'Categorie' });
+	await expect(picker.getByRole('radio', { name: 'Zuivel' })).toBeChecked();
+	await picker.getByRole('radio', { name: 'Bakspullen' }).click();
+	await expect(picker.getByRole('radio', { name: 'Bakspullen' })).toBeChecked();
+
+	// a new category on the spot
+	const own = unique('Pannenkoek');
+	await entry.getByRole('button', { name: '+ Nieuw' }).click();
+	await entry.getByRole('textbox', { name: 'Naam van de categorie' }).fill(own);
+	await entry.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	await expect(picker.getByRole('radio', { name: own })).toBeChecked();
+	await page.goBack();
+	await expect(row(page, name)).toContainText(own);
+});

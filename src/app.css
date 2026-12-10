@@ -49,6 +49,11 @@
 	--c-gingham: #eef5f0;
 	--c-gingham-check: rgb(47 125 79 / 0.22);
 
+	/* category badges: hsl(<the category's hue> var(--cat-s) var(--cat-bg-l | --cat-ink-l)) */
+	--cat-s: 42%;
+	--cat-bg-l: 93%;
+	--cat-ink-l: 30%;
+
 	--radius: 12px;
 	--radius-lg: 14px;
 	--radius-sheet: 20px;
@@ -104,6 +109,10 @@
 
 	--c-gingham: #1f2a22;
 	--c-gingham-check: rgb(124 207 156 / 0.14);
+
+	--cat-s: 26%;
+	--cat-bg-l: 21%;
+	--cat-ink-l: 80%;
 }
 
 /*

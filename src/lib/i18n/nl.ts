@@ -240,6 +240,8 @@ export const nl = {
 		familiesHint: 'Vrienden uitnodigen, gezinnen hernoemen',
 		connections: 'Koppelingen',
 		connectionsHint: 'AI-assistenten, Home Assistant, dashboards',
+		categories: 'Categorieën',
+		categoriesHint: 'Labels op de lijst: zuivel, diepvries…',
 		logout: 'Afmelden op dit toestel'
 	},
 
@@ -432,6 +434,35 @@ export const nl = {
 		removed: (name: string) => `${name} verwijderd`,
 		taken: 'Die naam heeft al een ander product.',
 		renamed: 'Naam aangepast'
+	},
+
+	categories: {
+		title: 'Categorieën',
+		back: '‹ Instellingen',
+		intro:
+			'Een klein label op de lijst, zodat je snel ziet of er iets ontbreekt. Een nieuw product krijgt er een op basis van zijn naam; klopt dat niet voor jullie, kies dan zelf.',
+		assistant:
+			'Een gekoppelde assistent kan alle producten in één keer indelen. Wat jullie zelf kozen, verandert hij pas als jullie akkoord gaan.',
+		label: 'Categorie',
+		none: 'Geen',
+		new: '+ Nieuw',
+		newName: 'Naam van de categorie',
+		add: 'Toevoegen',
+		create: 'Nieuwe categorie',
+		name: 'Naam',
+		color: 'Kleur',
+		colorLabel: (n: number) => `Kleur ${n}`,
+		save: 'Bewaren',
+		edit: (name: string) => `${name} bewerken`,
+		products: (n: number) => (n === 1 ? '1 product' : `${n} producten`),
+		remove: 'Categorie verwijderen',
+		confirmRemove: (name: string) =>
+			`${name} verwijderen? De producten erin krijgen weer een categorie op basis van hun naam, of geen.`,
+		removed: (name: string) => `${name} verwijderd`,
+		created: (name: string) => `${name} toegevoegd`,
+		taken: 'Die categorie bestaat al.',
+		missing: (names: string[]) =>
+			`Nog niets uit ${names.length > 1 ? `${names.slice(0, -1).join(', ')} of ${names.at(-1)}` : names[0]}`
 	},
 
 	admin: {

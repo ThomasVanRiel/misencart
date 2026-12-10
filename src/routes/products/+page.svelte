@@ -6,6 +6,7 @@
 	import { sync } from '#lib/client/sync.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
+	import CategoryBadge from '#lib/components/CategoryBadge.svelte';
 	import ProductSheet from '#lib/components/ProductSheet.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { t } from '#lib/i18n/index.ts';
@@ -18,6 +19,7 @@
 
 	let { data }: PageProps = $props();
 	let query = $state('');
+	const categories = $derived(new Map(data.categories.map((c) => [c.id, c])));
 
 	const index = $derived(
 		createIndex(
@@ -171,6 +173,9 @@
 					<span class="t">
 						{p.name}{#if meta(p)}<span class="s">{meta(p)}</span>{/if}
 					</span>
+					{#if p.categoryId !== null && categories.has(p.categoryId)}
+						<CategoryBadge category={categories.get(p.categoryId)!} />
+					{/if}
 					<span class="go" aria-hidden="true">›</span>
 				</button>
 			</li>
@@ -207,6 +212,12 @@
 		history.back();
 		void send({ type: 'archive_item', itemId: removed.id }, t.products.removed(removed.name));
 	}}
+	categories={data.categories}
+	onpickcategory={(categoryId: number | null) =>
+		inSheet && void send({ type: 'set_item_category', itemId: inSheet.id, categoryId })}
+	oncreatecategory={(name: string) =>
+		inSheet &&
+		void send({ type: 'create_category', name, itemId: inSheet.id }, t.categories.created(name))}
 />
 
 <Toast />
