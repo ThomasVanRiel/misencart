@@ -16,7 +16,7 @@ Pantry apps with inventory, stock levels and expiry tracking solve a bigger prob
 
 ## Principles
 
-1. **You only ever type names.** No categories, aisles, units or settings to maintain. Everything else is learned from what the family does, or optional with a sensible default.
+1. **You only ever type names.** No categories, aisles, units or settings you have to maintain. Everything else is learned from what the family does, or optional with a sensible default.
 2. **Optional means optional.** Expiry dates, not-bought reasons, recipe times and notes: you _may_ add them, a flow never waits for them.
 3. **A person decides what's in the cupboard.** The app proposes, someone in the house confirms. Nothing (a rule, a model, an assistant) puts a meal's ingredients on the list by itself.
 4. **Phone first, shop floor first.** Designed for 390×844 with big targets; shop mode keeps the screen on and keeps working without signal. A large screen is an extra, never a requirement.
@@ -67,7 +67,7 @@ One server can host several families (friends who don't self-host). Each family 
 
 ## Choices and why
 
-- **No categories or aisles.** Every product would need one, and they're wrong per shop anyway. The tick order of real trips gives a better walking order for free.
+- **No aisles, and categories only for reading.** Aisles would need upkeep for every product, and they're wrong per shop anyway. The tick order of real trips gives a better walking order for free, so nothing groups or sorts the list by category. Categories are a small badge to scan the list with ("no dairy yet?"), and they are the family's own: karnemelk can be a baking ingredient in one house and dairy in the shop. They come from the product's name, a family member or an assistant, and nobody ever has to pick one.
 - **A check screen instead of automation.** Only someone in the kitchen knows if there's rice left. Making that a quick, pre-filled confirmation (rather than a stock count) keeps it honest and cheap, and the decisions are exactly the data the app needs.
 - **_Optioneel_ is about the dish, not the cupboard.** What's usually in stock is learned per product from the check screen, so recipes don't have to encode it.
 - **A family code, not accounts.** A household shares one code; each phone picks a name once. No passwords to forget, and "who added this" still works.

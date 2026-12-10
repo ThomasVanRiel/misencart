@@ -3,6 +3,7 @@ import { normalizeName } from '../../normalize';
 import type { Db } from './client';
 import { eq, isNull } from 'drizzle-orm';
 import { items, lists, shops, type ListKind } from './schema';
+import { seedCategories } from '../categories/categories';
 
 const LISTS: { kind: ListKind; name: string }[] = [
 	{ kind: 'weekly', name: 'Wekelijks' },
@@ -11,9 +12,10 @@ const LISTS: { kind: ListKind; name: string }[] = [
 
 /**
  * Idempotent: always ensures both lists (each with its own unnamed shop) exist; adds the staple products only on a fresh
- * database (no items yet), so archived or renamed staples don't come back.
+ * database (no items yet), so archived or renamed staples don't come back. Same for the default
+ * categories.
  */
-export function seed(db: Db): { listsAdded: number; itemsAdded: number } {
+export function seed(db: Db): { listsAdded: number; itemsAdded: number; categoriesAdded: number } {
 	return db.transaction((tx) => {
 		const listsAdded = tx.insert(lists).values(LISTS).onConflictDoNothing().run().changes;
 		// each list starts in its own unnamed shop
@@ -29,6 +31,8 @@ export function seed(db: Db): { listsAdded: number; itemsAdded: number } {
 				.values(COLD_START_STAPLES.map((name) => ({ name, normalizedName: normalizeName(name) })))
 				.run().changes;
 		}
-		return { listsAdded, itemsAdded };
+		// the default categories, once: a family that removed them all doesn't get them back
+		const categoriesAdded = seedCategories(tx);
+		return { listsAdded, itemsAdded, categoriesAdded };
 	});
 }

@@ -29,6 +29,9 @@ import { activeExpiries, datedBefore } from '../week/expiry';
 import type { EntryOrder } from '../../ordering';
 import { countTitles, pendingCheckSummary } from '../recipes/check';
 import { listRecipes } from '../recipes/recipes';
+import { itemCategories, listCategories, type ItemCategory } from '../categories/categories';
+import { MISSING_TRIPS } from '../learning/config';
+import { missingCategories } from '../learning/missing';
 
 /** Frequency window for search ranking. */
 export const FREQ_WINDOW_DAYS = 56;
@@ -113,6 +116,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 		: [];
 
 	const orders = entryOrders(db, entryRows, listRows);
+	const cats = itemCategories(db);
 	const dates = activeExpiries(db);
 	const dated = datedBefore(db);
 	const entries: EntryView[] = entryRows.map(({ notBoughtReason, notBoughtAt, ...e }) => ({
@@ -123,6 +127,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 			? { date: dates.get(e.itemId)!.date, kind: dates.get(e.itemId)!.kind }
 			: null,
 		datedBefore: dated.get(e.itemId) ?? null,
+		categoryId: cats.get(e.itemId)?.categoryId ?? null,
 		addedBy: [],
 		meals: [],
 		mealIds: []
@@ -143,6 +148,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 	for (const e of entries) e.meals = countTitles(titles.get(e.id) ?? []);
 
 	const weekly = listRows.find((l) => l.kind === 'weekly');
+	const categoryList = listCategories(db);
 	return {
 		version: currentVersion(db),
 		lists: listRows,
@@ -152,8 +158,66 @@ export function getListView(db: Db, now = new Date()): ListView {
 		catalog: getCatalog(db, now),
 		recipes: listRecipes(db, now),
 		regulars: getRegulars(db, listRows, entries, now),
-		pendingCheck: weekly ? pendingCheckSummary(db, weekly.id) : null
+		pendingCheck: weekly ? pendingCheckSummary(db, weekly.id) : null,
+		categories: categoryList,
+		missingCategories: getMissingCategories(
+			db,
+			listRows,
+			entries,
+			cats,
+			categoryList.map((c) => c.id)
+		)
 	};
+}
+
+/** Per list: categories usually bought there that nothing on the list is in now. */
+function getMissingCategories(
+	db: Db,
+	listRows: ListSummary[],
+	entries: EntryView[],
+	cats: Map<number, ItemCategory>,
+	order: number[]
+): ListView['missingCategories'] {
+	const result: ListView['missingCategories'] = {};
+	for (const list of listRows) {
+		const recent = db
+			.select({ id: trips.id })
+			.from(trips)
+			.where(and(eq(trips.listId, list.id), isNotNull(trips.endedAt)))
+			.orderBy(sql`${trips.endedAt} desc`)
+			// top-up trips are skipped: look a bit further back
+			.limit(MISSING_TRIPS * 2)
+			.all();
+		if (!recent.length) {
+			result[list.id] = [];
+			continue;
+		}
+		const ticks = db
+			.select({ tripId: events.tripId, itemId: events.itemId })
+			.from(events)
+			.where(
+				and(
+					eq(events.type, 'entry_ticked'),
+					inArray(
+						events.tripId,
+						recent.map((r) => r.id)
+					)
+				)
+			)
+			.all();
+		const perTrip = recent.map((r) =>
+			ticks
+				.filter((t) => t.tripId === r.id && t.itemId)
+				.map((t) => cats.get(t.itemId!)?.categoryId ?? null)
+		);
+		const onList = new Set(
+			entries
+				.filter((e) => e.listId === list.id && e.status !== 'bought' && e.categoryId !== null)
+				.map((e) => e.categoryId!)
+		);
+		result[list.id] = missingCategories(perTrip, onList, order);
+	}
+	return result;
 }
 
 export function getCatalog(db: Db, now = new Date()): CatalogItem[] {

@@ -43,6 +43,8 @@ export interface EntryView {
 	/** meals it's for ("Curry", "Tacos ×2") */
 	meals: string[];
 	mealIds: number[];
+	/** the product's category (`ListView.categories`), if it has one */
+	categoryId: number | null;
 	/** client-side only: not yet confirmed by the server */
 	pending?: boolean;
 	/** client-side only: id of the add mutation that created this not-yet-confirmed entry */
@@ -101,6 +103,18 @@ export interface ListView {
 	regulars: Record<number, { id: number; name: string }[]>;
 	/** meals waiting to be checked (weekly list), if any */
 	pendingCheck: PendingCheck | null;
+	/** the family's categories, in their order */
+	categories: CategoryView[];
+	/** per list id: categories usually bought there with nothing on the list now ("Nog niets uit") */
+	missingCategories: Record<number, number[]>;
+}
+
+/** A product category: a small coloured badge on the list. */
+export interface CategoryView {
+	id: number;
+	name: string;
+	/** 0–359 */
+	hue: number;
 }
 
 /** What the add sheet asks the layout to add. */
@@ -214,4 +228,5 @@ export interface ProductInfo {
 	onList: boolean;
 	/** active recipes using it */
 	recipes: number;
+	categoryId: number | null;
 }

@@ -72,6 +72,13 @@ export type Mutation =
 	| { id: string; type: 'merge_items'; fromId: number; intoId: number }
 	| { id: string; type: 'archive_item'; itemId: number }
 	| { id: string; type: 'nudge_order'; itemId: number; listId: number; direction: -1 | 1 }
+	// categories: a member's pick for a product (null = none) wins over the name and assistants
+	| { id: string; type: 'set_item_category'; itemId: number; categoryId: number | null }
+	/** a new category; with `itemId`, that product goes in it */
+	| { id: string; type: 'create_category'; name: string; hue?: number; itemId?: number }
+	| { id: string; type: 'rename_category'; categoryId: number; name: string }
+	| { id: string; type: 'set_category_hue'; categoryId: number; hue: number }
+	| { id: string; type: 'remove_category'; categoryId: number }
 	/** optional date for a product; `date` null clears it */
 	| {
 			id: string;
@@ -102,6 +109,7 @@ export type MutationResult =
 	| { added: number }
 	| { tripId: number }
 	| { shopId: number }
+	| { categoryId: number }
 	/** `suggestShop`: the trip's order fits another shop much better ("Was je in …?") */
 	| { learned: boolean; suggestShop?: number }
 	| { ok: true };
@@ -119,6 +127,11 @@ export interface BatchResponse {
 }
 
 export const MAX_NAME_LENGTH = 80;
+export const MAX_CATEGORY_NAME_LENGTH = 30;
+const isCategoryName = (v: unknown): v is string =>
+	typeof v === 'string' && !!v.trim() && v.length <= MAX_CATEGORY_NAME_LENGTH;
+const isHue = (v: unknown): v is number =>
+	Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) < 360;
 export const MAX_SHOP_NAME_LENGTH = 40;
 const isShopName = (v: unknown): v is string =>
 	typeof v === 'string' && !!v.trim() && v.length <= MAX_SHOP_NAME_LENGTH;
@@ -312,6 +325,33 @@ export function parseMutation(raw: unknown): Mutation | string {
 				listId: raw.listId,
 				direction: raw.direction
 			};
+		case 'set_item_category':
+			if (!isId(raw.itemId)) return 'invalid itemId';
+			if (raw.categoryId !== null && !isId(raw.categoryId)) return 'invalid categoryId';
+			return { id, type: 'set_item_category', itemId: raw.itemId, categoryId: raw.categoryId };
+		case 'create_category':
+			if (!isCategoryName(raw.name)) return 'invalid name';
+			if (raw.hue !== undefined && !isHue(raw.hue)) return 'invalid hue';
+			if (raw.itemId !== undefined && !isId(raw.itemId)) return 'invalid itemId';
+			return {
+				id,
+				type: 'create_category',
+				name: raw.name,
+				...(raw.hue !== undefined ? { hue: raw.hue } : {}),
+				...(raw.itemId !== undefined ? { itemId: raw.itemId } : {})
+			};
+		case 'rename_category':
+			if (!isId(raw.categoryId)) return 'invalid categoryId';
+			if (!isCategoryName(raw.name)) return 'invalid name';
+			return { id, type: 'rename_category', categoryId: raw.categoryId, name: raw.name };
+		case 'set_category_hue':
+			if (!isId(raw.categoryId)) return 'invalid categoryId';
+			if (!isHue(raw.hue)) return 'invalid hue';
+			return { id, type: 'set_category_hue', categoryId: raw.categoryId, hue: raw.hue };
+		case 'remove_category':
+			return isId(raw.categoryId)
+				? { id, type: 'remove_category', categoryId: raw.categoryId }
+				: 'invalid categoryId';
 		case 'set_expiry':
 			if (raw.itemId !== undefined && !isId(raw.itemId)) return 'invalid itemId';
 			if (

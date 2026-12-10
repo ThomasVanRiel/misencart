@@ -112,3 +112,14 @@ export const HABIT_DAYS = 365;
 export const HABIT_MIN_MADE = 3;
 /** ...and one weekday holding at least this share. */
 export const HABIT_SHARE = 0.5;
+
+/** "Nog niets uit Zuivel": a category counts as usual on a list when it was bought on at least MISSING_SHARE... */
+export const MISSING_SHARE = 0.6;
+/** ...of the last MISSING_TRIPS trips on that list... */
+export const MISSING_TRIPS = 6;
+/** ...needing at least MISSING_MIN_TRIPS of them (cold start: no hint)... */
+export const MISSING_MIN_TRIPS = 3;
+/** ...where a trip with fewer ticks than this is a top-up and doesn't count... */
+export const MISSING_MIN_TICKS = 4;
+/** ...naming at most this many. */
+export const MISSING_MAX = 3;

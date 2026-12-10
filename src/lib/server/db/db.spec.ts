@@ -1,3 +1,4 @@
+import { CATEGORY_DEFAULTS } from '../learning/categories';
 import { describe, expect, it } from 'vitest';
 import { migrateDb, openDb } from './client';
 import { items, lists } from './schema';
@@ -16,7 +17,11 @@ describe('seed', () => {
 		const db = freshDb();
 		const result = seed(db);
 
-		expect(result).toEqual({ listsAdded: 2, itemsAdded: COLD_START_STAPLES.length });
+		expect(result).toEqual({
+			listsAdded: 2,
+			itemsAdded: COLD_START_STAPLES.length,
+			categoriesAdded: CATEGORY_DEFAULTS.length
+		});
 		expect(
 			db
 				.select({ kind: lists.kind })
@@ -33,7 +38,7 @@ describe('seed', () => {
 	it('is idempotent', () => {
 		const db = freshDb();
 		seed(db);
-		expect(seed(db)).toEqual({ listsAdded: 0, itemsAdded: 0 });
+		expect(seed(db)).toEqual({ listsAdded: 0, itemsAdded: 0, categoriesAdded: 0 });
 		expect(db.select().from(lists).all()).toHaveLength(2);
 	});
 

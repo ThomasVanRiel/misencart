@@ -28,6 +28,13 @@ import {
 	renameItem
 } from '../products/products';
 import { setExpiry } from '../week/expiry';
+import {
+	createCategory,
+	removeCategory,
+	renameCategory,
+	setCategoryHue,
+	setItemCategory
+} from '../categories/categories';
 import { addMeal, linkMealRecipe, markMeal, moveMeal, removeMeal } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
 import { createShop, renameShop, setListShop, setTripShop } from '../shops/shops';
@@ -548,6 +555,24 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'nudge_order':
 				nudgeOrder(tx, actor, m.itemId, m.listId, m.direction);
+				break;
+			case 'set_item_category':
+				setItemCategory(tx, actor, m.itemId, m.categoryId, 'user');
+				break;
+			case 'create_category': {
+				const categoryId = createCategory(tx, actor, m.name, m.hue);
+				if (m.itemId) setItemCategory(tx, actor, m.itemId, categoryId, 'user');
+				result = { categoryId };
+				break;
+			}
+			case 'rename_category':
+				renameCategory(tx, actor, m.categoryId, m.name);
+				break;
+			case 'set_category_hue':
+				setCategoryHue(tx, actor, m.categoryId, m.hue);
+				break;
+			case 'remove_category':
+				removeCategory(tx, actor, m.categoryId);
 				break;
 			case 'set_expiry': {
 				const item = resolveItem(tx, actor, m.itemId ? { id: m.itemId } : { name: m.name! });

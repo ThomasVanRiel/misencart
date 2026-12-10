@@ -274,3 +274,234 @@ export function isFresh(name: string): boolean {
 	if (seedMatch(name, SOFT_CHEESE)) return true;
 	return seedMatch(name, KEEPS) === 0;
 }
+
+/**
+ * The categories a family starts with, and the word stems that put a product in one
+ * automatically until someone (or an assistant) picks another. Names are the family's own
+ * data afterwards (renamed, removed, or added to); `key` keeps the stems working after a rename.
+ * Herbs, spices and snacks are left out on purpose: no default fits every family.
+ */
+export const CATEGORY_DEFAULTS = [
+	{
+		key: 'produce',
+		name: 'Groenten & fruit',
+		hue: 110,
+		stems: [
+			...CATEGORY_SEED[0].stems,
+			...CATEGORY_SEED[1].stems.filter((s) => s !== 'boon'),
+			'sjalot',
+			'ijsbergsla',
+			'waterkers',
+			'veldsla',
+			'lente-ui',
+			'bonen',
+			'sperzieb',
+			'boontjes',
+			'citroengras',
+			'dragon',
+			'tijm',
+			'rozemarijn',
+			'dille'
+		]
+	},
+	{
+		key: 'bread',
+		name: 'Brood',
+		hue: 38,
+		stems: [...CATEGORY_SEED[2].stems, 'baguette', 'sandwich', 'toast', 'pita', 'naan', 'ciabatta']
+	},
+	{
+		key: 'meat',
+		name: 'Vlees & vis',
+		hue: 0,
+		stems: [
+			'kip',
+			'kippendij',
+			'kippenbout',
+			'gehakt',
+			'vlees',
+			'steak',
+			'varken',
+			'rund',
+			'lam',
+			'kalkoen',
+			'spek',
+			'braadworst',
+			'chipolata',
+			'burger',
+			'vis',
+			'zalm',
+			'kabeljauw',
+			'garnaal',
+			'scampi',
+			'mosselen',
+			'filet'
+		]
+	},
+	{
+		key: 'deli',
+		name: 'Charcuterie',
+		hue: 330,
+		stems: [
+			'ham',
+			'hesp',
+			'salami',
+			'chorizo',
+			'prosciutto',
+			'parmaham',
+			'mortadella',
+			'pastrami',
+			'rosbief',
+			'pate',
+			'paté',
+			'preparé',
+			'prepare',
+			'filet americain',
+			'worst',
+			'boulogne'
+		]
+	},
+	{
+		key: 'dairy',
+		name: 'Zuivel',
+		hue: 215,
+		stems: [
+			...CATEGORY_SEED[6].stems,
+			'karnemelk',
+			'roomkaas',
+			'mascarpone',
+			'ricotta',
+			'burrata',
+			'gruyère',
+			'gruyere',
+			'emmental',
+			'cheddar',
+			'gouda',
+			'brie'
+		]
+	},
+	{
+		key: 'pasta',
+		name: 'Deegwaren',
+		hue: 55,
+		stems: [
+			'pasta',
+			'spaghetti',
+			'penne',
+			'tagliatelle',
+			'fusilli',
+			'farfalle',
+			'macaroni',
+			'lasagne',
+			'ravioli',
+			'tortellini',
+			'gnocchi',
+			'orzo',
+			'vermicelli',
+			'noedel',
+			'mie',
+			'rijst',
+			'couscous',
+			'bulgur',
+			'quinoa'
+		]
+	},
+	{
+		key: 'baking',
+		name: 'Bakspullen',
+		hue: 280,
+		stems: [
+			'bloem',
+			'zelfrijzend',
+			'suiker',
+			'poedersuiker',
+			'basterdsuiker',
+			'bakpoeder',
+			'baksoda',
+			'gist',
+			'vanille',
+			'cacao',
+			'maizena',
+			'bakchocolade',
+			'amandelpoeder',
+			'chocoladedruppels'
+		]
+	},
+	{
+		key: 'pantry',
+		name: 'Conserven & sauzen',
+		hue: 20,
+		stems: [
+			'saus',
+			'ketchup',
+			'mayonaise',
+			'mosterd',
+			'passata',
+			'tomatenpuree',
+			'tomatenblokjes',
+			'blik',
+			'kokosmelk',
+			'conserve',
+			'sojasaus',
+			'bouillon',
+			'kippenbouillon',
+			'pesto',
+			'olijf',
+			'augurk',
+			'azijn',
+			'olie',
+			'tonijn',
+			'kikkererwt'
+		]
+	},
+	{
+		key: 'frozen',
+		name: 'Diepvries',
+		hue: 190,
+		stems: [...CATEGORY_SEED[9].stems, 'roomijs', 'vissticks']
+	},
+	{
+		key: 'drinks',
+		name: 'Drank',
+		hue: 245,
+		stems: [...CATEGORY_SEED[7].stems, 'koffie', 'thee']
+	},
+	{
+		key: 'household',
+		name: 'Huishouden',
+		hue: 160,
+		stems: [...CATEGORY_SEED[8].stems, 'batterij', 'kaars']
+	}
+] as const satisfies readonly {
+	key: string;
+	name: string;
+	hue: number;
+	stems: readonly string[];
+}[];
+
+export type CategoryKey = (typeof CATEGORY_DEFAULTS)[number]['key'];
+
+/** The default category a product's name points to (longest stem wins), or null. */
+export function seedCategoryKey(name: string): CategoryKey | null {
+	let best: { key: CategoryKey; len: number } | null = null;
+	for (const cat of CATEGORY_DEFAULTS) {
+		const len = seedMatch(name, cat.stems);
+		if (len && (!best || len > best.len)) best = { key: cat.key, len };
+	}
+	return best?.key ?? null;
+}
+
+/**
+ * A product's category: the one a person or assistant picked (also "none"), else the active
+ * category whose key its name matches.
+ */
+export function effectiveCategory(
+	item: { name: string; categoryId: number | null; categorySource: string | null },
+	byKey: ReadonlyMap<string, number>,
+	active: ReadonlySet<number>
+): number | null {
+	if (item.categorySource)
+		return item.categoryId && active.has(item.categoryId) ? item.categoryId : null;
+	const key = seedCategoryKey(item.name);
+	return key ? (byKey.get(key) ?? null) : null;
+}

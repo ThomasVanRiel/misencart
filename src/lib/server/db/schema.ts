@@ -38,6 +38,34 @@ export const shops = sqliteTable('shops', {
 	archivedAt: text('archived_at')
 });
 
+/**
+ * The family's own product categories ("Zuivel", "Bakspullen"), shown as a small badge on the
+ * list. `key` links a default category to the built-in name seed (`CATEGORY_DEFAULTS`), so a
+ * renamed default keeps its automatic products; categories a family adds have none.
+ */
+export const categories = sqliteTable(
+	'categories',
+	{
+		id: integer('id').primaryKey(),
+		name: text('name').notNull(),
+		normalizedName: text('normalized_name').notNull(),
+		key: text('key'),
+		/** 0–359: the badge's colour */
+		hue: integer('hue').notNull(),
+		position: integer('position').notNull(),
+		createdAt: text('created_at').notNull().default(nowIso),
+		archivedAt: text('archived_at')
+	},
+	(t) => [
+		uniqueIndex('categories_normalized_name_active')
+			.on(t.normalizedName)
+			.where(sql`${t.archivedAt} IS NULL`)
+	]
+);
+
+export const CATEGORY_SOURCES = ['user', 'agent'] as const;
+export type CategorySource = (typeof CATEGORY_SOURCES)[number];
+
 export const items = sqliteTable(
 	'items',
 	{
@@ -45,7 +73,13 @@ export const items = sqliteTable(
 		name: text('name').notNull(),
 		normalizedName: text('normalized_name').notNull(),
 		createdAt: text('created_at').notNull().default(nowIso),
-		archivedAt: text('archived_at')
+		archivedAt: text('archived_at'),
+		/**
+		 * Set by a family member (`user`) or an assistant (`agent`); null id = explicitly none.
+		 * No source = automatic, from the name (`seedCategoryKey`).
+		 */
+		categoryId: integer('category_id').references((): AnySQLiteColumn => categories.id),
+		categorySource: text('category_source', { enum: CATEGORY_SOURCES })
 	},
 	(t) => [
 		// One active product per normalized name; archived duplicates are allowed.
@@ -426,7 +460,12 @@ export const EVENT_TYPES = [
 	'alias_removed',
 	'order_nudged',
 	'api_token_created',
-	'api_token_revoked'
+	'api_token_revoked',
+	'category_created',
+	'category_renamed',
+	'category_hue_set',
+	'category_removed',
+	'item_category_set'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -458,6 +497,7 @@ export const appliedMutations = sqliteTable('applied_mutations', {
 export type List = typeof lists.$inferSelect;
 export type ListKind = List['kind'];
 export type Item = typeof items.$inferSelect;
+export type Category = typeof categories.$inferSelect;
 export type ListEntry = typeof listEntries.$inferSelect;
 export type NotBoughtReason = (typeof NOT_BOUGHT_REASONS)[number];
 export type Member = typeof members.$inferSelect;

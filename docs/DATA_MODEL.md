@@ -38,7 +38,8 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `items` | id, name, normalized_name, created_at, archived_at | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. |
+| `items` | id, name, normalized_name, created_at, archived_at, category_id, category_source | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. `category_source` `user`\|`agent` = picked (a null `category_id` then means "none"); null = automatic, from the name. See "Categories". |
+| `categories` | id, name, normalized_name, key, hue, position, created_at, archived_at | The family's own categories ("Zuivel", "Bakspullen"), seeded once with the defaults. `key` (defaults only) links one to its word stems, so a renamed default keeps its products. `hue` 0–359 is the badge colour. Removing archives it. |
 | `item_aliases` | id, item_id, alias, normalized_alias, source (`user`\|`import`\|`search`), created_at | "onions", "ui", "koriander" typo variants. Learned from search picks and import confirmations. |
 | `recipes` | id, name, normalized_name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, linked_icon, note, note_by, note_at, stars, structure, created_at, updated_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Volgende keer* note (with who wrote it and when); also settable on a linked recipe, never shared. `stars` is the family's optional 1–5 rating (null = not rated); also settable on a linked recipe, never shared. `structure` (JSON) is the method as parts and steps, written by an assistant; see "Recipe structure". `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
@@ -79,7 +80,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`.
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed`, `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`, `category_created`, `category_renamed`, `category_hue_set`, `category_removed` (payload: categoryId and the name or hue), `item_category_set` (payload: categoryId, previous, source).
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
@@ -180,6 +181,21 @@ Not learned and not derived: an assistant writes it through MCP `set_recipe_stru
 ### Recipe history
 
 Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/history.ts`), from `meals`: times made (status `made`), the last day made, the next day it's planned (today or later). *Meestal op vrijdag* (`usualWeekday`, `learning/habit.ts`): of the days it was made in the last 365 days, at least 3, one weekday holding ≥ 50 % and no tie at the top; otherwise nothing is shown. The Recepten tab sorts on the last day made.
+
+### Categories
+
+A small badge on the list (not in shop mode) to see at a glance what kind of things are on it. Never used for ordering or grouping. `src/lib/server/categories/categories.ts`; the seed in `learning/categories.ts`.
+
+- **Defaults.** A family starts with *Groenten & fruit, Brood, Vlees & vis, Charcuterie, Zuivel, Deegwaren, Bakspullen, Conserven & sauzen, Diepvries, Drank, Huishouden* (`CATEGORY_DEFAULTS`, inserted once by the seed, in Dutch like product names). It can rename, recolour, add and remove them.
+- **Which category** (`effectiveCategory`), strongest first:
+  1. A family member's pick (`category_source = user`), also "none". Always applies.
+  2. An assistant's pick (`agent`). Replaces the name's guess and earlier assistant picks; never a member's pick, unless the call says a member confirmed it in the conversation (MCP `set_categories` with `override_family`), and then it is stored as the member's.
+  3. The name: word stems per default (`seedCategoryKey`, longest stem wins, same matcher as the walking-order seed), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Herbs, spices and snacks have no default.
+- Removing a category sends its products back to automatic. Merging products keeps the kept product's pick, or takes the duplicate's when it had none.
+
+### Missing categories ("Nog niets uit Zuivel")
+
+`missingCategories` (`learning/missing.ts`): under the list, the categories usually bought on that list that nothing on it is in now. Usual = bought on ≥ 60 % of the last 6 trips on that list, counting only trips with at least 4 ticks (a top-up doesn't count), and needing 3 such trips (cold start: no hint). A product counts with its category today. At most 3, in the family's category order.
 
 ### Expiry warnings
 

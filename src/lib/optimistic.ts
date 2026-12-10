@@ -17,6 +17,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 	/** list id → shop chosen while offline (the order itself follows on the refresh) */
 	const shopOf = new Map<number, number>();
 	let shops = view.shops;
+	let categories = view.categories;
 
 	for (const m of pending) {
 		switch (m.type) {
@@ -48,6 +49,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 						order: { pos: 0.5, placed: false, gapBefore: false },
 						expiry: null,
 						datedBefore: null,
+						categoryId: null,
 						createdAt: new Date().toISOString(),
 						addedBy: [],
 						meals: [],
@@ -95,6 +97,25 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 			case 'rename_shop':
 				shops = shops?.map((x) => (x.id === m.shopId ? { ...x, name: m.name.trim() } : x));
 				break;
+			case 'set_item_category':
+				entries = entries.map((e) =>
+					e.itemId === m.itemId ? { ...e, categoryId: m.categoryId } : e
+				);
+				break;
+			case 'rename_category':
+				categories = categories?.map((c) =>
+					c.id === m.categoryId ? { ...c, name: m.name.trim() } : c
+				);
+				break;
+			case 'set_category_hue':
+				categories = categories?.map((c) => (c.id === m.categoryId ? { ...c, hue: m.hue } : c));
+				break;
+			case 'remove_category':
+				categories = categories?.filter((c) => c.id !== m.categoryId);
+				entries = entries.map((e) =>
+					e.categoryId === m.categoryId ? { ...e, categoryId: null } : e
+				);
+				break;
 			// undo_add, checks, trips and new shops need server state; they show up after the refresh
 		}
 	}
@@ -107,5 +128,12 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 	const trips = view.trips?.map((t) =>
 		shopOf.has(t.listId) ? { ...t, shopId: shopOf.get(t.listId)! } : t
 	);
-	return { ...view, lists, entries, ...(trips && { trips }), ...(shops && { shops }) };
+	return {
+		...view,
+		lists,
+		entries,
+		...(trips && { trips }),
+		...(shops && { shops }),
+		...(categories && { categories })
+	};
 }

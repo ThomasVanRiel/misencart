@@ -16,6 +16,7 @@ import {
 import { currentShopId } from '../shops/shops';
 import { logEvent, mergeInto, MutationError, type Actor, type Tx } from '../list/mutations';
 import { rebuildFlat } from '../recipes/recipes';
+import { itemCategories } from '../categories/categories';
 
 type Reader = Db | Tx;
 
@@ -43,8 +44,10 @@ export function listProducts(db: Reader): ProductRow[] {
 		})
 		.from(itemAliases)
 		.all();
+	const cats = itemCategories(db);
 	return rows.map((r) => ({
 		...r,
+		categoryId: cats.get(r.id)?.categoryId ?? null,
 		onList: r.onList > 0,
 		aliases: aliases
 			.filter((a) => a.itemId === r.id)
@@ -250,6 +253,14 @@ export function mergeItems(tx: Tx, actor: Actor, fromId: number, intoId: number)
 			)
 		)
 		.run();
+
+	// category: the kept product's own pick wins; take the duplicate's if it had none
+	const into = activeItem(tx, intoId);
+	if (!into.categorySource && from.categorySource)
+		tx.update(items)
+			.set({ categoryId: from.categoryId, categorySource: from.categorySource })
+			.where(eq(items.id, intoId))
+			.run();
 
 	tx.update(items).set({ archivedAt: new Date().toISOString() }).where(eq(items.id, fromId)).run();
 	logEvent(tx, actor, 'item_merged', {

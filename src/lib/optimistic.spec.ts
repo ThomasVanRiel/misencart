@@ -18,6 +18,7 @@ const view: ViewState = {
 			order: { pos: 0.1, placed: true, gapBefore: false },
 			expiry: null,
 			datedBefore: null,
+			categoryId: null,
 			createdAt: '2026-11-30T08:00:00.000Z',
 			addedBy: [],
 			meals: [],
