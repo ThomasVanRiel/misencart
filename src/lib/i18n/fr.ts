@@ -111,6 +111,9 @@ export const fr: Messages = {
 		checkLink: 'Vérifier ›',
 		groupNew: 'Nouveau · trouve sa place lors de vos prochaines courses',
 		groupOrdered: 'Dans l’ordre de votre parcours',
+		recentlyRemoved: (n: number) => `Retirés récemment (${n})`,
+		restore: 'Remettre',
+		restoreLabel: (name: string) => `Remettre ${name} sur la liste`,
 		notBoughtOn: (day: string, reason: string | null) =>
 			reason ? `Pas acheté ${day} : ${reason}` : `Pas acheté ${day}`,
 		continueShopping: 'Continuer les courses',

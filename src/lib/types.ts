@@ -107,6 +107,19 @@ export interface ListView {
 	categories: CategoryView[];
 	/** per list id: categories usually bought there with nothing on the list now ("Nog niets uit") */
 	missingCategories: Record<number, number[]>;
+	/** taken off a list recently, newest first: "Recent verwijderd" with Terugzetten */
+	removed: RemovedView[];
+}
+
+/** An entry someone removed; `undo_remove` with `target` puts it back as it was. */
+export interface RemovedView {
+	/** id of the `remove` mutation */
+	target: string;
+	listId: number;
+	itemId: number;
+	name: string;
+	qty: Qty;
+	at: string;
 }
 
 /** A product category: a small coloured badge on the list. */

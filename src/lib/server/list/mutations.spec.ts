@@ -271,6 +271,41 @@ describe('undo_remove', () => {
 		expect(open()[0].addedBy).toContain('Lies');
 	});
 
+	it('puts back only once (toast and "Recent verwijderd" both offer it)', () => {
+		const { entryId } = addName('melk', [{ value: 1, unit: null }]);
+		const removal = mid();
+		applyMutation(db, actor, { id: removal, type: 'remove', entryId });
+		run({ type: 'undo_remove', target: removal });
+		run({ type: 'undo_remove', target: removal });
+		expect(open()).toMatchObject([{ qty: [{ value: 1, unit: null }] }]);
+		expect(db.select().from(entrySources).all()).toHaveLength(1);
+	});
+
+	it('lists recent removals until they are put back or added again', () => {
+		const melk = addName('melk', [{ value: 1, unit: 'l' }]);
+		const brood = addName('brood');
+		const kaas = addName('kaas');
+		const removal = mid();
+		applyMutation(db, actor, { id: removal, type: 'remove', entryId: melk.entryId });
+		run({ type: 'remove', entryId: brood.entryId });
+		run({ type: 'tick', entryId: kaas.entryId });
+		run({ type: 'remove', entryId: kaas.entryId });
+		expect(getListView(db).removed).toMatchObject([
+			{ name: 'Brood', listId: weekly },
+			{ name: 'Melk', qty: [{ value: 1, unit: 'l' }], target: removal }
+		]);
+		run({ type: 'undo_remove', target: removal });
+		addName('brood');
+		expect(getListView(db).removed).toEqual([]);
+	});
+
+	it('forgets removals after a day', () => {
+		const { entryId } = addName('melk');
+		run({ type: 'remove', entryId });
+		const later = new Date(Date.now() + 25 * 3_600_000);
+		expect(getListView(db, later).removed).toEqual([]);
+	});
+
 	it('404s for an unknown target', () => {
 		expect(() => run({ type: 'undo_remove', target: 'does-not-exist' })).toThrow(/nothing to undo/);
 	});

@@ -119,6 +119,30 @@ test('edits the amount and removes an entry', async ({ page }) => {
 	await expect(row(page, name)).toBeHidden();
 });
 
+test('puts a removed entry back from "Recent verwijderd" after the toast is gone', async ({
+	page
+}) => {
+	const name = unique('Terug');
+	const sheet = await openAdd(page);
+	await sheet.getByRole('textbox').fill(`2 ${name}`);
+	await sheet.getByRole('textbox').press('Enter');
+	await page.goBack();
+
+	await row(page, name).click();
+	await page
+		.getByRole('dialog', { name })
+		.getByRole('button', { name: 'Van de lijst halen' })
+		.click();
+	await expect(row(page, name)).toBeHidden();
+	await page.reload();
+
+	await page.getByText(/Recent verwijderd/).click();
+	await page.screenshot({ path: 'test-results/recent-removed.png' });
+	await page.getByRole('button', { name: `${name} terugzetten op de lijst` }).click();
+	await expect(row(page, name)).toContainText('2');
+	await expect(page.getByRole('button', { name: `${name} terugzetten op de lijst` })).toBeHidden();
+});
+
 test('removes an entry with the cross or a swipe left, with undo', async ({ page }) => {
 	const [crossed, swiped] = [unique('Kruis'), unique('Veeg')];
 	const sheet = await openAdd(page);

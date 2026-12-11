@@ -4,8 +4,8 @@
  */
 import type { Mutation } from './mutations';
 import { displayName, normalizeName } from './normalize';
-import { mergeQty } from './quantity';
-import type { ListView } from './types';
+import { mergeQty, type Qty } from './quantity';
+import type { EntryView, ListView } from './types';
 
 export type ViewState = Pick<ListView, 'lists' | 'entries' | 'catalog'> & Partial<ListView>;
 
@@ -18,6 +18,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 	const shopOf = new Map<number, number>();
 	let shops = view.shops;
 	let categories = view.categories;
+	let removed = view.removed;
 
 	for (const m of pending) {
 		switch (m.type) {
@@ -39,22 +40,8 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 				if (existing) existing.qty = mergeQty(existing.qty, m.qty);
 				else
 					entries.push({
+						...pendingEntry(m.listId, item?.id ?? tempId--, name, m.qty),
 						id: tempId--,
-						listId: m.listId,
-						itemId: item?.id ?? tempId--,
-						name,
-						qty: m.qty,
-						status: 'open',
-						notBought: null,
-						order: { pos: 0.5, placed: false, gapBefore: false },
-						expiry: null,
-						datedBefore: null,
-						categoryId: null,
-						createdAt: new Date().toISOString(),
-						addedBy: [],
-						meals: [],
-						mealIds: [],
-						pending: true,
 						pendingAdd: m.id
 					});
 				break;
@@ -62,9 +49,40 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 			case 'set_qty':
 				entries = entries.map((e) => (e.id === m.entryId ? { ...e, qty: m.qty } : e));
 				break;
-			case 'remove':
+			case 'remove': {
+				const entry = entries.find((e) => e.id === m.entryId);
 				entries = entries.filter((e) => e.id !== m.entryId);
+				if (removed && entry && entry.status !== 'bought') {
+					removed = [
+						{
+							target: m.id,
+							listId: entry.listId,
+							itemId: entry.itemId,
+							name: entry.name,
+							qty: entry.qty,
+							at: new Date().toISOString()
+						},
+						...removed.filter((r) => r.listId !== entry.listId || r.itemId !== entry.itemId)
+					];
+				}
 				break;
+			}
+			case 'undo_remove': {
+				const back = removed?.find((r) => r.target === m.target);
+				if (!back) break;
+				removed = removed!.filter((r) => r !== back);
+				const open = entries.find(
+					(e) => e.listId === back.listId && e.itemId === back.itemId && e.status !== 'bought'
+				);
+				if (open) open.qty = mergeQty(open.qty, back.qty);
+				else
+					entries.push({
+						...pendingEntry(back.listId, back.itemId, back.name, back.qty),
+						id: tempId--,
+						pendingAdd: m.id
+					});
+				break;
+			}
 			case 'tick':
 				entries = entries.map((e) => (e.id === m.entryId ? { ...e, status: 'bought' } : e));
 				break;
@@ -116,7 +134,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 					e.categoryId === m.categoryId ? { ...e, categoryId: null } : e
 				);
 				break;
-			// undo_add, undo_remove, checks, trips and new shops need server state; they show up after the refresh
+			// undo_add, checks, trips and new shops need server state; they show up after the refresh
 		}
 	}
 
@@ -134,6 +152,29 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 		entries,
 		...(trips && { trips }),
 		...(shops && { shops }),
-		...(categories && { categories })
+		...(categories && { categories }),
+		...(removed && { removed })
+	};
+}
+
+/** A not-yet-confirmed open entry, shown until the server's version arrives. */
+function pendingEntry(listId: number, itemId: number, name: string, qty: Qty): EntryView {
+	return {
+		id: 0,
+		listId,
+		itemId,
+		name,
+		qty,
+		status: 'open',
+		notBought: null,
+		order: { pos: 0.5, placed: false, gapBefore: false },
+		expiry: null,
+		datedBefore: null,
+		categoryId: null,
+		createdAt: new Date().toISOString(),
+		addedBy: [],
+		meals: [],
+		mealIds: [],
+		pending: true
 	};
 }

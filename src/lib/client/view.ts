@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { AddRequest, EntryView, ListView } from '#lib/types.ts';
+import type { AddRequest, EntryView, ListView, RemovedView } from '#lib/types.ts';
 
 export interface AppContext {
 	/** the list view with pending changes applied */
@@ -12,6 +12,8 @@ export interface AppContext {
 	tick: (entry: EntryView) => Promise<void>;
 	/** take an entry off the list (undo toast) */
 	remove: (entry: EntryView) => Promise<void>;
+	/** put a removed entry back as it was ("Recent verwijderd") */
+	restore: (removed: RemovedView) => void;
 	/** the server id of an entry, waiting for its add to be confirmed if it's still pending */
 	confirmedId: (entry: EntryView) => Promise<number | undefined>;
 	/** start (or join) a trip on this list and open shop mode */

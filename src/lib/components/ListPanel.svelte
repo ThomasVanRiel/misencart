@@ -11,6 +11,7 @@
 	import EntryRow from './EntryRow.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { groupByOrder } from '#lib/ordering.ts';
+	import { formatQty } from '#lib/quantity.ts';
 	import type { EntryView } from '#lib/types.ts';
 
 	interface Props {
@@ -46,6 +47,7 @@
 			.filter((name): name is string => !!name)
 	);
 	const pending = $derived(view.pendingCheck);
+	const removed = $derived((view.removed ?? []).filter((r) => r.listId === active?.id));
 
 	function drop(event: DragEvent) {
 		const item = libraryDrag.take(event);
@@ -176,6 +178,29 @@
 		{/if}
 	</div>
 </div>
+
+{#if removed.length}
+	<details class="removed">
+		<summary>{t.list.recentlyRemoved(removed.length)}</summary>
+		<ul class="box">
+			{#each removed as r (r.target)}
+				{@const qty = formatQty(r.qty)}
+				<li>
+					<span class="removed-name">
+						{r.name}{#if qty}&nbsp;<b>{qty}</b>{/if}
+					</span>
+					<button
+						type="button"
+						aria-label={t.list.restoreLabel(r.name)}
+						onclick={() => app.restore(r)}
+					>
+						{t.list.restore}
+					</button>
+				</li>
+			{/each}
+		</ul>
+	</details>
+{/if}
 
 {#if entries.length || trip}
 	<div class="start">
@@ -432,6 +457,67 @@
 		border-radius: var(--radius-lg);
 		border: 1px solid var(--c-border);
 		overflow: hidden;
+	}
+
+	.removed summary {
+		display: flex;
+		align-items: center;
+		min-height: var(--touch);
+		padding: 0 2px;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--c-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.removed summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.removed summary::before {
+		content: '›';
+		display: inline-block;
+		width: 1em;
+		font-size: 16px;
+		transition: transform 120ms;
+	}
+
+	.removed[open] summary::before {
+		transform: rotate(90deg);
+	}
+
+	.removed li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		padding: 0 6px 0 14px;
+		color: var(--c-muted-strong);
+	}
+
+	.removed li + li {
+		border-top: 1px solid var(--c-border);
+	}
+
+	.removed-name {
+		flex: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.removed button {
+		min-height: var(--touch);
+		padding: 0 12px;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--c-primary);
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	.missing {

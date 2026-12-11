@@ -97,6 +97,9 @@ export const en: Messages = {
 		checkLink: 'Check ›',
 		groupNew: 'New · gets a place on your next trip',
 		groupOrdered: 'In the order of your trip',
+		recentlyRemoved: (n: number) => `Recently removed (${n})`,
+		restore: 'Put back',
+		restoreLabel: (name: string) => `Put ${name} back on the list`,
 		notBoughtOn: (day: string, reason: string | null) =>
 			reason ? `Not bought ${day}: ${reason}` : `Not bought ${day}`,
 		continueShopping: 'Continue shopping',

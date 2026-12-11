@@ -24,7 +24,7 @@
 	import { newMutationId, type Mutation } from '#lib/mutations.ts';
 	import { applyPending } from '#lib/optimistic.ts';
 	import type { Qty } from '#lib/quantity.ts';
-	import type { AddRequest, EntryView } from '#lib/types.ts';
+	import type { AddRequest, EntryView, RemovedView } from '#lib/types.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -199,6 +199,10 @@
 		});
 	}
 
+	function restore(removed: RemovedView) {
+		void send({ id: newMutationId(), type: 'undo_remove', target: removed.target });
+	}
+
 	// where "‹ Terug" on Instellingen returns to
 	afterNavigate(({ to }) => {
 		if (to?.url && to.route.id !== '/(tabs)/shop') rememberMain(to.url);
@@ -308,6 +312,7 @@
 		openEntry,
 		tick,
 		remove,
+		restore,
 		confirmedId,
 		startShopping,
 		openCheck,

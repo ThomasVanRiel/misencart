@@ -393,6 +393,18 @@ function undoRemove(tx: Tx, actor: Actor, target: string): { entryId: number } {
 		throw new MutationError(404, 'nothing to undo');
 	}
 	const p = ev.payload as unknown as RemovedEntry;
+	// Put back already (the toast and "Recent verwijderd" both offer it): once is enough.
+	const restored = tx
+		.select({ entryId: events.entryId })
+		.from(events)
+		.where(
+			and(
+				eq(events.type, 'entry_restored'),
+				sql`json_extract(${events.payload}, '$.undo') = ${target}`
+			)
+		)
+		.get();
+	if (restored?.entryId) return { entryId: restored.entryId };
 	const listId = ev.listId;
 	const itemId = ev.itemId;
 

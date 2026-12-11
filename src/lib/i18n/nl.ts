@@ -98,6 +98,9 @@ export const nl = {
 		checkLink: 'Nakijken ›',
 		groupNew: 'Nieuw · krijgt een plek bij je volgende ronde',
 		groupOrdered: 'In de volgorde van je ronde',
+		recentlyRemoved: (n: number) => `Recent verwijderd (${n})`,
+		restore: 'Terugzetten',
+		restoreLabel: (name: string) => `${name} terugzetten op de lijst`,
 		notBoughtOn: (day: string, reason: string | null) =>
 			reason ? `${day} niet gekocht: ${reason}` : `${day} niet gekocht`,
 		continueShopping: 'Verder winkelen',

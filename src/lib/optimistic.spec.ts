@@ -99,4 +99,21 @@ describe('applyPending', () => {
 			]).entries[0].qty
 		).toEqual([{ value: 1, unit: 'kg' }]);
 	});
+
+	it('shows a removal under "Recent verwijderd" and puts it back offline', () => {
+		const base = { ...view, removed: [] };
+		const removed = applyPending(base, [{ id: 'r1', type: 'remove', entryId: 10 }]);
+		expect(removed.entries).toEqual([]);
+		expect(removed.removed).toMatchObject([
+			{ target: 'r1', listId: 1, itemId: 100, name: 'Tomaten', qty: [{ value: 6, unit: null }] }
+		]);
+		const back = applyPending(base, [
+			{ id: 'r1', type: 'remove', entryId: 10 },
+			{ id: 'u1', type: 'undo_remove', target: 'r1' }
+		]);
+		expect(back.removed).toEqual([]);
+		expect(back.entries).toMatchObject([
+			{ listId: 1, itemId: 100, name: 'Tomaten', pending: true, pendingAdd: 'u1' }
+		]);
+	});
 });

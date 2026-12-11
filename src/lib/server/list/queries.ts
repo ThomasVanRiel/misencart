@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
-import type { CatalogItem, EntryView, ListSummary, ListView } from '../../types';
+import type { CatalogItem, EntryView, ListSummary, ListView, RemovedView } from '../../types';
 import type { Db } from '../db/client';
 import {
 	entrySources,
@@ -35,6 +35,10 @@ import { missingCategories } from '../learning/missing';
 
 /** Frequency window for search ranking. */
 export const FREQ_WINDOW_DAYS = 56;
+
+/** How long a removed entry stays under "Recent verwijderd", and how many at most. */
+export const REMOVED_HOURS = 24;
+export const REMOVED_MAX = 30;
 
 export function getListView(db: Db, now = new Date()): ListView {
 	// Trips nobody ticked in for an hour end by themselves (lazily, on read).
@@ -166,8 +170,63 @@ export function getListView(db: Db, now = new Date()): ListView {
 			entries,
 			cats,
 			categoryList.map((c) => c.id)
-		)
+		),
+		removed: getRemoved(db, entries, now)
 	};
+}
+
+/**
+ * Entries taken off a list in the last day that can still be put back: not restored yet, the
+ * product not on that list again, and not bought (that one's done). Removals by an undo of an
+ * add carry no mutation id and don't show.
+ */
+export function getRemoved(db: Db, entries: EntryView[], now = new Date()): RemovedView[] {
+	const since = new Date(now.getTime() - REMOVED_HOURS * 3_600_000).toISOString();
+	const target = sql`json_extract(${events.payload}, '$.mutationId')`;
+	const rows = db
+		.select({
+			target: sql<string>`${target}`,
+			listId: events.listId,
+			itemId: events.itemId,
+			name: items.name,
+			payload: events.payload,
+			at: events.at
+		})
+		.from(events)
+		.innerJoin(items, eq(items.id, events.itemId))
+		.where(
+			and(
+				eq(events.type, 'entry_removed'),
+				gte(events.at, since),
+				isNull(items.archivedAt),
+				sql`${target} is not null`,
+				sql`coalesce(json_extract(${events.payload}, '$.status'), 'open') != 'bought'`,
+				sql`not exists (select 1 from events r where r.type = 'entry_restored' and json_extract(r.payload, '$.undo') = ${target})`
+			)
+		)
+		.orderBy(sql`${events.at} desc`, sql`${events.id} desc`)
+		.all();
+
+	const onList = new Set(
+		entries.filter((e) => e.status !== 'bought').map((e) => `${e.listId}:${e.itemId}`)
+	);
+	const result: RemovedView[] = [];
+	for (const r of rows) {
+		const key = `${r.listId}:${r.itemId}`;
+		if (!r.listId || !r.itemId || onList.has(key)) continue;
+		onList.add(key); // the newest removal of a product only
+		const qty = r.payload?.qty;
+		result.push({
+			target: r.target,
+			listId: r.listId,
+			itemId: r.itemId,
+			name: r.name,
+			qty: isQty(qty) ? qty : [],
+			at: r.at
+		});
+		if (result.length === REMOVED_MAX) break;
+	}
+	return result;
 }
 
 /** Per list: categories usually bought there that nothing on the list is in now. */
