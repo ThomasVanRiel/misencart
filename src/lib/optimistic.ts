@@ -116,7 +116,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 					e.categoryId === m.categoryId ? { ...e, categoryId: null } : e
 				);
 				break;
-			// undo_add, checks, trips and new shops need server state; they show up after the refresh
+			// undo_add, undo_remove, checks, trips and new shops need server state; they show up after the refresh
 		}
 	}
 

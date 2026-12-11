@@ -65,7 +65,7 @@
 		toasts.show(
 			t.cards.movedTo(name),
 			undo && previous !== null
-				? { label: t.shop.undo, run: () => moveTrip(previous, false) }
+				? { label: t.shop.undo, undo: true, run: () => moveTrip(previous, false) }
 				: undefined
 		);
 	}

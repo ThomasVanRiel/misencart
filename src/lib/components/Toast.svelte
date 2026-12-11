@@ -5,20 +5,16 @@
 <div class="region" aria-live="polite">
 	{#if toasts.current}
 		{@const t = toasts.current}
-		<div class="toast">
-			<span>{t.message}</span>
-			{#if t.action}
-				<button
-					type="button"
-					onclick={() => {
-						t.action?.run();
-						toasts.dismiss();
-					}}
-				>
-					{t.action.label}
-				</button>
-			{/if}
-		</div>
+		{#key t.id}
+			<div class="toast">
+				<span>{t.message}</span>
+				{#if t.action}
+					<button type="button" onclick={() => toasts.act()}>
+						{t.action.label}
+					</button>
+				{/if}
+			</div>
+		{/key}
 	{/if}
 </div>
 

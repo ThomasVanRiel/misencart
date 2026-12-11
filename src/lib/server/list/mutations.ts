@@ -337,16 +337,121 @@ function setQty(tx: Tx, actor: Actor, entryId: number, qty: Qty) {
 	});
 }
 
-function remove(tx: Tx, actor: Actor, entryId: number) {
+type RemovedEntry = Pick<
+	ListEntry,
+	'qty' | 'status' | 'notBoughtReason' | 'notBoughtAt' | 'createdAt'
+> & {
+	sources: { memberId: number | null; mealId: number | null; addedAt: string }[];
+};
+
+function remove(tx: Tx, actor: Actor, entryId: number, mutationId?: string) {
 	const entry = tx.select().from(listEntries).where(eq(listEntries.id, entryId)).get();
 	if (!entry) return; // already gone: removing is idempotent
+	const sources = tx
+		.select({
+			memberId: entrySources.memberId,
+			mealId: entrySources.mealId,
+			addedAt: entrySources.addedAt
+		})
+		.from(entrySources)
+		.where(eq(entrySources.entryId, entryId))
+		.orderBy(entrySources.id)
+		.all();
 	tx.delete(listEntries).where(eq(listEntries.id, entryId)).run();
+	const removed: RemovedEntry = {
+		qty: entry.qty,
+		status: entry.status,
+		notBoughtReason: entry.notBoughtReason,
+		notBoughtAt: entry.notBoughtAt,
+		createdAt: entry.createdAt,
+		sources
+	};
 	logEvent(tx, actor, 'entry_removed', {
 		listId: entry.listId,
 		itemId: entry.itemId,
 		entryId,
-		payload: { qty: entry.qty, status: entry.status }
+		payload: { mutationId, ...removed }
 	});
+}
+
+/**
+ * Put a removed entry back as it was, with the members and meals that added it (not the one
+ * undoing). If the product was put on the list again meanwhile, fold it into that entry.
+ */
+function undoRemove(tx: Tx, actor: Actor, target: string): { entryId: number } {
+	const ev = tx
+		.select()
+		.from(events)
+		.where(
+			and(
+				eq(events.type, 'entry_removed'),
+				sql`json_extract(${events.payload}, '$.mutationId') = ${target}`
+			)
+		)
+		.get();
+	if (!ev?.entryId || !ev.listId || !ev.itemId || !ev.payload) {
+		throw new MutationError(404, 'nothing to undo');
+	}
+	const p = ev.payload as unknown as RemovedEntry;
+	const listId = ev.listId;
+	const itemId = ev.itemId;
+
+	const other =
+		p.status === 'open'
+			? tx
+					.select()
+					.from(listEntries)
+					.where(
+						and(
+							eq(listEntries.listId, listId),
+							eq(listEntries.itemId, itemId),
+							eq(listEntries.status, 'open')
+						)
+					)
+					.get()
+			: undefined;
+
+	let entryId: number;
+	if (other) {
+		entryId = other.id;
+		tx.update(listEntries)
+			.set({ qty: mergeQty(other.qty, p.qty), updatedAt: now() })
+			.where(eq(listEntries.id, other.id))
+			.run();
+	} else {
+		// Keep the old id when it's free, so anything still pointing at it keeps working.
+		const taken = tx
+			.select({ id: listEntries.id })
+			.from(listEntries)
+			.where(eq(listEntries.id, ev.entryId))
+			.get();
+		entryId = tx
+			.insert(listEntries)
+			.values({
+				...(taken ? {} : { id: ev.entryId }),
+				listId,
+				itemId,
+				qty: p.qty,
+				status: p.status,
+				notBoughtReason: p.notBoughtReason,
+				notBoughtAt: p.notBoughtAt,
+				createdAt: p.createdAt
+			})
+			.returning({ id: listEntries.id })
+			.get().id;
+	}
+	if (p.sources.length) {
+		tx.insert(entrySources)
+			.values(p.sources.map((s) => ({ ...s, entryId })))
+			.run();
+	}
+	logEvent(tx, actor, 'entry_restored', {
+		listId,
+		itemId,
+		entryId,
+		payload: { undo: target, removedEntryId: ev.entryId, mergedInto: other ? other.id : undefined }
+	});
+	return { entryId };
 }
 
 /**
@@ -480,7 +585,10 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				setQty(tx, actor, m.entryId, m.qty);
 				break;
 			case 'remove':
-				remove(tx, actor, m.entryId);
+				remove(tx, actor, m.entryId, m.id);
+				break;
+			case 'undo_remove':
+				result = undoRemove(tx, actor, m.target);
 				break;
 			case 'tick':
 				tick(tx, actor, m);

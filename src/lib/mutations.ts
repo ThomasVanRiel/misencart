@@ -32,6 +32,8 @@ export type Mutation =
 	| { id: string; type: 'undo_add'; target: string }
 	| { id: string; type: 'set_qty'; entryId: number; qty: Qty }
 	| { id: string; type: 'remove'; entryId: number }
+	/** put a removed entry back as it was, by the id of the `remove` mutation */
+	| { id: string; type: 'undo_remove'; target: string }
 	/** `tripId` when ticking in shop mode; `at` = when it happened on the device */
 	| { id: string; type: 'tick'; entryId: number; tripId?: number; at?: string }
 	| { id: string; type: 'untick'; entryId: number; tripId?: number; at?: string }
@@ -106,6 +108,8 @@ export type AddResult = { entryId: number; itemId: number; created: boolean; ite
 export type MutationResult =
 	| AddResult
 	| { mealId: number }
+	/** undo_remove: where the entry is now */
+	| { entryId: number }
 	| { added: number }
 	| { tripId: number }
 	| { shopId: number }
@@ -184,8 +188,9 @@ export function parseMutation(raw: unknown): Mutation | string {
 			return { id, type: 'add', listId: raw.listId, item: parsedItem, qty: raw.qty, search };
 		}
 		case 'undo_add':
+		case 'undo_remove':
 			return isMutationId(raw.target)
-				? { id, type: 'undo_add', target: raw.target }
+				? { id, type: raw.type, target: raw.target }
 				: 'invalid target';
 		case 'set_qty':
 			if (!isId(raw.entryId)) return 'invalid entryId';

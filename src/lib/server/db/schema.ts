@@ -421,6 +421,7 @@ export const EVENT_TYPES = [
 	'entry_added',
 	'entry_qty_changed',
 	'entry_removed',
+	'entry_restored',
 	'entry_ticked',
 	'entry_unticked',
 	'entry_not_bought',

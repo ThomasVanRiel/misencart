@@ -210,6 +210,72 @@ describe('undo_add', () => {
 	});
 });
 
+describe('undo_remove', () => {
+	const lies = () =>
+		db.insert(members).values({ name: 'Lies' }).returning({ id: members.id }).get().id;
+
+	it('puts the entry back under the member who added it, not the one undoing', () => {
+		const liesId = lies();
+		const added = applyMutation(
+			db,
+			{ memberId: liesId },
+			{
+				id: mid(),
+				type: 'add',
+				listId: weekly,
+				item: { name: 'melk' },
+				qty: [{ value: 2, unit: 'l' }]
+			}
+		) as AddResult;
+		const removal = mid();
+		applyMutation(db, actor, { id: removal, type: 'remove', entryId: added.entryId });
+		const r = run({ type: 'undo_remove', target: removal });
+		expect(r).toEqual({ entryId: added.entryId });
+		expect(open()).toMatchObject([
+			{ id: added.entryId, name: 'Melk', qty: [{ value: 2, unit: 'l' }], addedBy: ['Lies'] }
+		]);
+		expect(eventTypes().filter((t) => t === 'entry_added')).toHaveLength(1);
+		expect(eventTypes()).toContain('entry_restored');
+	});
+
+	it('keeps a bought entry bought', () => {
+		const { entryId } = addName('melk');
+		run({ type: 'tick', entryId });
+		const removal = mid();
+		applyMutation(db, actor, { id: removal, type: 'remove', entryId });
+		run({ type: 'undo_remove', target: removal });
+		expect(db.select().from(listEntries).where(eq(listEntries.id, entryId)).get()?.status).toBe(
+			'bought'
+		);
+	});
+
+	it('folds into an entry added again meanwhile, keeping both adders', () => {
+		const liesId = lies();
+		const first = applyMutation(
+			db,
+			{ memberId: liesId },
+			{
+				id: mid(),
+				type: 'add',
+				listId: weekly,
+				item: { name: 'melk' },
+				qty: [{ value: 1, unit: null }]
+			}
+		) as AddResult;
+		const removal = mid();
+		applyMutation(db, actor, { id: removal, type: 'remove', entryId: first.entryId });
+		addName('melk', [{ value: 2, unit: null }]);
+		run({ type: 'undo_remove', target: removal });
+		expect(open()).toHaveLength(1);
+		expect(open()[0].qty).toEqual([{ value: 3, unit: null }]);
+		expect(open()[0].addedBy).toContain('Lies');
+	});
+
+	it('404s for an unknown target', () => {
+		expect(() => run({ type: 'undo_remove', target: 'does-not-exist' })).toThrow(/nothing to undo/);
+	});
+});
+
 describe('set_qty, remove, tick, untick', () => {
 	it('changes the amount', () => {
 		const { entryId } = addName('melk');

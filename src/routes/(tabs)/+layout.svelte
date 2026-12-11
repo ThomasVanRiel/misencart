@@ -93,6 +93,7 @@
 					: t.add.addedTo(first, listName);
 		toasts.show(message, {
 			label: t.common.undo,
+			undo: true,
 			run: () =>
 				void send(
 					...mutations.map((m) => ({
@@ -117,6 +118,7 @@
 		void send({ id: newMutationId(), type: 'tick', entryId });
 		toasts.show(t.list.ticked(entry.name), {
 			label: t.common.undo,
+			undo: true,
 			run: () => void send({ id: newMutationId(), type: 'untick', entryId })
 		});
 	}
@@ -187,18 +189,13 @@
 	async function remove(entry: EntryView) {
 		const entryId = await confirmedId(entry);
 		if (!entryId) return;
-		void send({ id: newMutationId(), type: 'remove', entryId });
+		const removal = newMutationId();
+		void send({ id: removal, type: 'remove', entryId });
 		if (page.state.sheet === 'entry') closeSheet();
 		toasts.show(t.entry.removed(entry.name), {
 			label: t.common.undo,
-			run: () =>
-				void send({
-					id: newMutationId(),
-					type: 'add',
-					listId: entry.listId,
-					item: { id: entry.itemId },
-					qty: entry.qty
-				})
+			undo: true,
+			run: () => void send({ id: newMutationId(), type: 'undo_remove', target: removal })
 		});
 	}
 
