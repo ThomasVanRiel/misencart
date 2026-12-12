@@ -1,12 +1,12 @@
 /**
- * All UI strings in Dutch (Flemish usage), the reference language: en.ts and fr.ts follow its
- * shape (`Messages`). Components import `t` from ./index.ts, which picks the device's language;
- * no inline copy. Functions are used where a string depends on a value.
+ * UI strings in Dutch (Flemish usage). Same shape as en.ts (the reference); see there for what
+ * each one is.
  */
+import type { Messages } from './index.ts';
 import type { Unit } from '../quantity';
 import type { IconGroup, RecipeIcon } from '../recipe-icons';
 
-export const nl = {
+export const nl: Messages = {
 	appName: 'MiseEnCart',
 
 	nav: {
@@ -313,7 +313,7 @@ export const nl = {
 		lists: { weekly: 'de lijst', bulk: 'de grote inkoop' }
 	},
 
-	/** MCP prompts: people pick these in their assistant, so they are Dutch like the app. */
+	/** MCP prompts: people pick these in their assistant, in the connection's language. */
 	mcpPrompts: {
 		whatToBuy: {
 			title: 'Wat moet ik nog kopen?',
@@ -1129,4 +1129,4 @@ export const nl = {
 			['?', 'Deze sneltoetsen']
 		]
 	}
-} as const;
+};

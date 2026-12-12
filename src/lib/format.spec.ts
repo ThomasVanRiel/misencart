@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { qtyToText, relativeTime, segments, shortWeekday } from './format';
+import { setLocaleSource } from './i18n/index.ts';
+
+// these cases check the Dutch (Flemish) formats
+setLocaleSource(() => 'nl');
 
 describe('relativeTime', () => {
 	const now = new Date(2026, 10, 30, 10, 0);

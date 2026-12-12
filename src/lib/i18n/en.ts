@@ -1,12 +1,15 @@
 /**
- * UI strings in English. Same shape as nl.ts (the reference); see there for what each one is.
+ * All UI strings in English, the reference language: nl.ts and fr.ts follow its shape
+ * (`Messages`). Components import `t` from ./index.ts, which picks the device's language;
+ * no inline copy. Functions are used where a string depends on a value.
  */
-import type { Messages } from './index.ts';
+import type { Unit } from '../quantity';
+import type { IconGroup, RecipeIcon } from '../recipe-icons';
 
 const hours = (n: number) =>
 	n >= 60 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60}` : ''}` : `${n} min`;
 
-export const en: Messages = {
+export const en = {
 	appName: 'MiseEnCart',
 
 	nav: {
@@ -43,9 +46,10 @@ export const en: Messages = {
 		pak: ['pack', 'packs'],
 		zak: ['bag', 'bags'],
 		bakje: ['tub', 'tubs']
-	},
+	} satisfies Record<Unit, readonly [string, string]>,
 
 	dates: {
+		/** Sunday first, like Date.getDay() */
 		dayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 		dayLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 		months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -302,6 +306,7 @@ export const en: Messages = {
 		done: 'Done'
 	},
 
+	/** Spoken answers of POST /api/add (voice assistants read them out). */
 	voice: {
 		added: (names: string, list: string) => `Put ${names} on ${list}.`,
 		nothing: 'Nothing was put on the list.',
@@ -310,6 +315,7 @@ export const en: Messages = {
 		lists: { weekly: 'the list', bulk: 'the big shop' }
 	},
 
+	/** MCP prompts: people pick these in their assistant, in the connection's language. */
 	mcpPrompts: {
 		whatToBuy: {
 			title: 'What do I still need to buy?',
@@ -726,7 +732,7 @@ export const en: Messages = {
 			'ice-cream-bowl': 'Ice cream',
 			'ice-cream-cone': 'Ice cream cone',
 			nut: 'Nuts'
-		},
+		} satisfies Record<RecipeIcon, string>,
 		iconGroups: {
 			dishes: 'Dishes',
 			starch: 'Pasta, grains and potatoes',
@@ -734,7 +740,7 @@ export const en: Messages = {
 			protein: 'Meat, fish and egg',
 			sauces: 'Sauces and dairy',
 			sweet: 'Fruit and sweet'
-		},
+		} satisfies Record<IconGroup, string>,
 		linkedGone: 'This recipe is no longer shared.',
 		copy: 'Make my own copy',
 		copyHint: 'Then you can change it; it no longer follows the original.',
@@ -974,7 +980,7 @@ export const en: Messages = {
 		suggestSeason: 'this time of year',
 		suggestRhythm: (weeks: string, every: number) =>
 			`${weeks} · usually ${every === 1 ? 'weekly' : `every ${every} wk`}`,
-		/** leftover hint: "Nog selder en prei over na Tomatensoep?" */
+		/** leftover hint: "Celery and leek left over after Tomato soup?" */
 		leftoverTitle: (items: string[], meal: string) =>
 			`${items
 				.map((i) => i.toLowerCase())
@@ -1052,6 +1058,7 @@ export const en: Messages = {
 		count: (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`),
 		linked: 'shared',
 		filters: 'Filters',
+		/** the filter button; with n filters on, "Filters · 2" */
 		filtersOn: (n: number) => (n ? `Filters · ${n}` : 'Filters'),
 		sort: 'Sort',
 		sortBy: {
@@ -1074,7 +1081,7 @@ export const en: Messages = {
 		lastMade: (when: string) => `last made ${when}`,
 		usualDay: (day: string) => `usually on ${day}`,
 		planned: (day: string) => `on the menu: ${day}`,
-		/** "Volgende keer": the family's own note on a recipe */
+		/** "Next time": the family's own note on a recipe */
 		note: 'Next time',
 		noteAdd: 'Note for next time',
 		notePlaceholder: 'E.g. less salt, 10 min longer in the oven',
@@ -1087,6 +1094,7 @@ export const en: Messages = {
 		notePrompt: 'Done! Anything to remember for next time?'
 	},
 
+	/** large screen (M7) */
 	desk: {
 		library: 'Recipes & products',
 		searchLabel: 'Search recipes and products',
@@ -1119,4 +1127,4 @@ export const en: Messages = {
 			['?', 'These shortcuts']
 		]
 	}
-};
+} as const;

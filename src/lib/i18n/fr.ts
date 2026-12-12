@@ -1,5 +1,5 @@
 /**
- * UI strings in French (Belgian usage). Same shape as nl.ts (the reference); see there for what
+ * UI strings in French (Belgian usage). Same shape as en.ts (the reference); see there for what
  * each one is.
  */
 import type { Messages } from './index.ts';
@@ -999,7 +999,7 @@ export const fr: Messages = {
 		suggestSeason: 'à cette période',
 		suggestRhythm: (weeks: string, every: number) =>
 			`${weeks} · d’habitude ${every === 1 ? 'chaque semaine' : `toutes les ${every} sem`}`,
-		/** leftover hint: "Nog selder en prei over na Tomatensoep?" */
+		/** leftover hint: "Celery and leek left over after Tomato soup?" */
 		leftoverTitle: (items: string[], meal: string) =>
 			`Reste de ${items.map((i) => i.toLowerCase()).join(' et ')} après ${meal} ?`,
 		leftoverText: (recipe: string) => `${recipe} en utilise aussi.`,
@@ -1098,7 +1098,7 @@ export const fr: Messages = {
 		lastMade: (when: string) => `dernière fois ${when}`,
 		usualDay: (day: string) => `souvent le ${day}`,
 		planned: (day: string) => `au menu : ${day}`,
-		/** "Volgende keer": the family's own note on a recipe */
+		/** "Next time": the family's own note on a recipe */
 		note: 'La prochaine fois',
 		noteAdd: 'Note pour la prochaine fois',
 		notePlaceholder: 'P. ex. moins de sel, 10 min de plus au four',

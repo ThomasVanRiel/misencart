@@ -1,5 +1,5 @@
 /**
- * The UI language, per device: Dutch (the reference), English or French. `t` holds the strings
+ * The UI language, per device: English (the reference), Dutch or French. `t` holds the strings
  * of the current request (server, via setLocaleSource in hooks) or page (browser, from
  * <html lang>), so components and server code read `t.list.title` without passing a locale.
  * Changing the language reloads the page.
@@ -8,7 +8,7 @@ import { en } from './en.ts';
 import { fr } from './fr.ts';
 import { nl } from './nl.ts';
 
-/** `typeof nl` without its literal strings: the shape every language fills in. */
+/** `typeof en` without its literal strings: the shape every language fills in. */
 type Widen<T> = T extends string
 	? string
 	: T extends (...args: infer A) => infer R
@@ -16,22 +16,22 @@ type Widen<T> = T extends string
 		: T extends object
 			? { readonly [K in keyof T]: Widen<T[K]> }
 			: T;
-export type Messages = Widen<typeof nl>;
+export type Messages = Widen<typeof en>;
 
 import { LOCALES, type Locale } from './locales.ts';
 
 export { LOCALES, type Locale };
-export const DEFAULT_LOCALE: Locale = 'nl';
+export const DEFAULT_LOCALE: Locale = 'en';
 /** device preference; absent = the browser's language */
 export const LOCALE_COOKIE = 'misencart_lang';
 /** each language in its own words, for the picker */
 export const LOCALE_NAMES: Record<Locale, string> = {
-	nl: 'Nederlands',
 	en: 'English',
+	nl: 'Nederlands',
 	fr: 'Français'
 };
 
-export const messages: Record<Locale, Messages> = { nl, en, fr };
+export const messages: Record<Locale, Messages> = { en, nl, fr };
 
 export function isLocale(value: unknown): value is Locale {
 	return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
@@ -39,7 +39,7 @@ export function isLocale(value: unknown): value is Locale {
 
 /**
  * The device's pick (cookie), else the server's default language; with the default "auto", the
- * first supported language in Accept-Language, else Dutch.
+ * first supported language in Accept-Language, else English.
  */
 export function pickLocale(
 	cookie: string | undefined,

@@ -23,10 +23,10 @@ describe('pickLocale', () => {
 		expect(pickLocale(undefined, 'fr;q=0, en')).toBe('en');
 	});
 
-	it('falls back to Dutch', () => {
-		expect(pickLocale(undefined, null)).toBe('nl');
-		expect(pickLocale(undefined, 'de, es;q=0.8')).toBe('nl');
-		expect(pickLocale(undefined, '*')).toBe('nl');
+	it('falls back to English', () => {
+		expect(pickLocale(undefined, null)).toBe('en');
+		expect(pickLocale(undefined, 'de, es;q=0.8')).toBe('en');
+		expect(pickLocale(undefined, '*')).toBe('en');
 	});
 });
 
@@ -35,14 +35,14 @@ describe('t', () => {
 	setLocaleSource(() => locale);
 	afterEach(() => (locale = undefined));
 
-	it('is Dutch without a locale', () => {
-		expect(currentLocale()).toBe('nl');
-		expect(t.nav.list).toBe('Lijst');
+	it('is English without a locale', () => {
+		expect(currentLocale()).toBe('en');
+		expect(t.nav.list).toBe('List');
 	});
 
 	it('follows the current locale', () => {
-		locale = 'en';
-		expect(t.nav.list).toBe('List');
+		locale = 'nl';
+		expect(t.nav.list).toBe('Lijst');
 		locale = 'fr';
 		expect(t.list.pendingItems(2)).toBe('encore 2 ingrédients à vérifier');
 	});

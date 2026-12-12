@@ -22,7 +22,7 @@ Pantry apps with inventory, stock levels and expiry tracking solve a bigger prob
 4. **Phone first, shop floor first.** Designed for 390×844 with big targets; shop mode keeps the screen on and keeps working without signal. A large screen is an extra, never a requirement.
 5. **One shared, live list.** Anyone in the family adds at any time; every phone updates at once.
 6. **Data at home, AI optional.** The learning is plain statistics over the family's own history, on its own server. Every feature works without a model.
-7. **Dutch first.** The UI is Dutch (Flemish usage), or English or French per device. English recipes can be pasted and are mapped to the family's own products.
+7. **Three languages.** The UI is English, Dutch (Flemish usage) or French, per device. English recipes can be pasted and are mapped to the family's own products.
 
 ## The weekly loop
 

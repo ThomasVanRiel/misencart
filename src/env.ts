@@ -29,11 +29,11 @@ export const variables = defineEnvVars({
 	},
 	DEFAULT_LANGUAGE: {
 		description:
-			'UI language for devices that have not picked one in Settings: "auto" (default) follows the browser\'s language, Dutch when it is none of these; or nl, en, fr for everyone.',
+			'UI language for devices that have not picked one in Settings: "auto" (default) follows the browser\'s language, English when it is none of these; or en, nl, fr for everyone.',
 		schema: (value) => {
 			const v = (value || 'auto').toLowerCase();
 			if (!['nl', 'en', 'fr', 'auto'].includes(v))
-				throw new Error('DEFAULT_LANGUAGE must be nl, en, fr or auto');
+				throw new Error('DEFAULT_LANGUAGE must be en, nl, fr or auto');
 			return v as 'nl' | 'en' | 'fr' | 'auto';
 		}
 	},

@@ -5,7 +5,7 @@
  * must mean the same in every language that has it (words.spec.ts checks this).
  *
  * Units are stored as fixed codes (`Unit`); a language only adds words for them. What a unit
- * looks like on screen lives in the UI strings (`units` in nl.ts), and must be one of its words
+ * looks like on screen lives in the UI strings (`units` in en.ts and the others), and must be one of its words
  * here so an amount shown on screen can be edited and read back.
  */
 import type { Unit } from '../../quantity.ts';

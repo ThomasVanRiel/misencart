@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { formatQty, isQty, mergeQty } from './quantity';
+import { setLocaleSource } from './i18n/index.ts';
+
+// these cases check the Dutch (Flemish) formats
+setLocaleSource(() => 'nl');
 
 describe('mergeQty', () => {
 	it('adds counts', () => {

@@ -31,7 +31,7 @@ Settings in `.env`:
 | `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
-| `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, Dutch if that's not Dutch, English or French. `nl`, `en` or `fr`: that language for everyone. See [Languages](#languages). |
+| `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, English if that's not English, Dutch or French. `en`, `nl` or `fr`: that language for everyone. See [Languages](#languages). |
 | `DEFAULT_ACCENT` | Accent colour for phones that haven't picked one in **Instellingen → Kleur**: `green` (default), `teal`, `blue`, `plum` or `berry`. Each phone can still pick its own. |
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
@@ -212,21 +212,21 @@ Be honest with friends: whoever runs the server can technically read the familie
 
 ## Languages
 
-The app speaks Dutch (Flemish), English and French. **Each phone has its own language**, not each family or server: one family can have a phone in Dutch and one in French.
+The app speaks English, Dutch (Flemish) and French. **Each phone has its own language**, not each family or server: one family can have a phone in Dutch and one in French.
 
 **Which language a phone gets:**
 
-1. The language picked on that phone in **Instellingen → Taal**, if any. The phone remembers it.
+1. The language picked on that phone in **Settings → Language**, if any. The phone remembers it.
 2. Otherwise `DEFAULT_LANGUAGE` from `.env`:
 
 | `DEFAULT_LANGUAGE` | A phone that hasn't picked a language gets |
 |---|---|
-| `auto` (default) | The browser's language when it's Dutch, English or French; Dutch otherwise. |
-| `nl`, `en` or `fr` | That language, whatever the browser says. |
+| `auto` (default) | The browser's language when it's English, Dutch or French; English otherwise. |
+| `en`, `nl` or `fr` | That language, whatever the browser says. |
 
-To change it, edit `.env` and run `docker compose up -d`. Phones that picked a language in Instellingen keep it.
+To change it, edit `.env` and run `docker compose up -d`. Phones that picked a language in Settings keep it.
 
-> Installed before `auto` became the default? Your `.env` probably still says `DEFAULT_LANGUAGE=nl`, which keeps everyone in Dutch until they pick another language. Change it to `auto` if you want phones to follow their browser.
+> Before December 2026 a phone whose browser asked for none of the three languages got Dutch; now it gets English. A Dutch-speaking server can keep the old behaviour with `DEFAULT_LANGUAGE=nl` (phones that picked a language keep it either way).
 
 **Addresses are translated too, and every language works everywhere.** The app writes links in the phone's language. Every language's address opens on every server and every phone, whatever `DEFAULT_LANGUAGE` says. A link opens in the reader's own language, so a Dutch phone can share a link with a French one. The English addresses from before keep working (bookmarks, phones with the app on their home screen, links already sent).
 

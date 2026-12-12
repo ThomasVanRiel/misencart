@@ -12,6 +12,10 @@ import {
 	weekDays,
 	weekRange
 } from './week';
+import { setLocaleSource } from './i18n/index.ts';
+
+// these cases check the Dutch (Flemish) formats
+setLocaleSource(() => 'nl');
 
 describe('week arithmetic', () => {
 	it('finds the Monday of a week', () => {
