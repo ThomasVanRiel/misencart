@@ -31,6 +31,11 @@ describe('matchLine', () => {
 			);
 		expect(line('2 onions')).toMatchObject({ status: 'known', item: { id: 1 } });
 		expect(line('1 leek')).toMatchObject({ status: 'new', item: { name: 'Leek' } });
+		expect(line('1 onion')).toMatchObject({ status: 'known', item: { id: 1 } });
+		expect(line('1 red onion')).toMatchObject({
+			status: 'choose',
+			choices: [{ id: 1, name: 'Onions' }, { name: 'Red onion' }]
+		});
 	});
 
 	it('finds known products by translation or alias (Bekend)', () => {

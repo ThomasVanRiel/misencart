@@ -425,7 +425,10 @@ function seedMatch(name: string, stems: readonly string[], compounds = false): n
 	for (const stem of stems) {
 		let score = 0;
 		if (stem.includes(' ') || stem.includes('-')) {
-			if (n.includes(stem)) score = stem.length + (n.endsWith(stem) ? LAST_WORD : 0);
+			const at = n.lastIndexOf(stem);
+			// at the end, give or take a plural ("bell peppers")
+			if (at >= 0)
+				score = stem.length + (/^(e?s)?$/.test(n.slice(at + stem.length)) ? LAST_WORD : 0);
 		} else {
 			own.forEach((w, i) => {
 				const hit =

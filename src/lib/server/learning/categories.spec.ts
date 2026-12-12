@@ -38,6 +38,7 @@ describe('seedCategoryKey', () => {
 		['Onions', 'produce'],
 		['Red onions', 'produce'],
 		['Bell pepper', 'produce'],
+		['Bell peppers', 'produce'],
 		['Eggplant', 'produce'],
 		['Iceberg lettuce', 'produce'],
 		['Sliced bread', 'bread'],

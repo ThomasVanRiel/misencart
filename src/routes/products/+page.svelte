@@ -64,7 +64,9 @@
 					continue;
 				const limit = Math.max(a.n.length, b.n.length) >= 7 ? 2 : 1;
 				const plural = (x: string, y: string) => y.startsWith(x) && y.length - x.length <= 2;
-				if (editDistance(a.n, b.n, limit) <= limit || plural(a.n, b.n) || plural(b.n, a.n)) {
+				// a different first letter is another word, not a typo ("tomatoes", "potatoes")
+				const typo = a.n[0] === b.n[0] && editDistance(a.n, b.n, limit) <= limit;
+				if (typo || plural(a.n, b.n) || plural(b.n, a.n)) {
 					const [keep, drop] = a.p.uses >= b.p.uses ? [a.p, b.p] : [b.p, a.p];
 					pairs.push({ keep, drop });
 				}

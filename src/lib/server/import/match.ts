@@ -5,7 +5,7 @@ import { displayName, normalizeName } from '../../normalize';
 import type { ImportLine } from '../../types';
 import { createIndex, type Searchable } from '../../search';
 import type { Locale } from '../../i18n/locales';
-import { translate } from './dictionary';
+import { singular, translate } from './dictionary';
 import type { ParsedIngredient } from './parse';
 
 type Catalog = ReturnType<typeof createIndex<Searchable>>;
@@ -22,8 +22,10 @@ export interface MatchInput {
  * "Translated" is the name in the family's language: the dictionary's (Dutch families) or the
  * LLM's, else the name as pasted.
  * - an existing product whose name or alias is the pasted or translated name → known;
- * - a typo-level match on the translated name → known;
- * - an existing product contained in the translated name ("Rijst" in "Basmatirijst") → choose
+ * - a typo-level match on the translated name, or the same name give or take plurals ("lime" for
+ *   "Limes") → known;
+ * - an existing product contained in the translated name ("Rijst" in "Basmatirijst", "Onions" in
+ *   "red onion") → choose
  *   between that product and a new one;
  * - otherwise → new, with the translated name (or the pasted one when untranslated).
  */
@@ -52,10 +54,13 @@ export function matchLine(
 		return { ...base, status: 'known', item: { id: top.item.id, name: top.item.name } };
 	}
 
+	const t = singulars(target);
+	const same = items.find((i) => [i.name, ...i.aliases].some((n) => singulars(n) === t));
+	if (same) return { ...base, status: 'known', item: { id: same.id, name: same.name } };
+
 	const newItem = { name: displayName(target) };
-	const t = normalizeName(target);
 	const contained = items
-		.map((i) => ({ i, n: normalizeName(i.name) }))
+		.map((i) => ({ i, n: singulars(i.name) }))
 		.filter(({ n }) => n.length >= 4 && n !== t && (t.endsWith(n) || t.split(' ').includes(n)))
 		.sort((a, b) => b.n.length - a.n.length)[0];
 	if (contained) {
@@ -67,4 +72,9 @@ export function matchLine(
 		};
 	}
 	return { ...base, status: 'new', item: newItem };
+}
+
+/** A name with every word singular, to compare "Limes" with "lime". */
+function singulars(name: string): string {
+	return normalizeName(name).split(' ').map(singular).join(' ');
 }
