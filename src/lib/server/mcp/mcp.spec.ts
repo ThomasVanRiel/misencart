@@ -75,7 +75,7 @@ const openEntries = () =>
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	lies = db.insert(members).values({ name: 'Lies' }).returning().get().id;
 	published = 0;
 	unsubscribe = subscribe(HOUSEHOLD, () => published++);

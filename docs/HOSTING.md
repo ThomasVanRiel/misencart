@@ -36,7 +36,7 @@ Settings in `.env`:
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |
-| `TRANSLATE_API_URL`, `TRANSLATE_API_KEY`, `TRANSLATE_MODEL` | Optional AI fallback for translating unknown ingredients in pasted recipes. Off when empty. Only ingredient names are sent. |
+| `TRANSLATE_API_URL`, `TRANSLATE_API_KEY`, `TRANSLATE_MODEL` | Optional AI fallback for translating unknown ingredients in pasted English recipes, for Dutch and French families. Off when empty. Only ingredient names are sent. |
 
 All data lives in `/data` inside the container: one database file per family under `/data/households/`, a small `/data/system.db` that lists the families and holds the admin password, and `/data/backups/`. On the server that is the Docker volume `misencart-data` (`docker volume inspect misencart_misencart-data --format '{{ .Mountpoint }}'`), or the folder in `DATA_PATH`.
 

@@ -249,6 +249,8 @@ export const fr: Messages = {
 		structuredDefault: 'Afficher la préparation structurée',
 		structuredDefaultHint: 'Pour les recettes structurées par ton assistant',
 		family: 'Famille',
+		familyLanguage: 'Noms en',
+		familyLanguageHint: 'Pour les nouveaux produits et les recettes collées',
 		cards: 'Cartes de fidélité',
 		cardsHint: 'Votre carte pour la caisse',
 		products: 'Ranger les produits',

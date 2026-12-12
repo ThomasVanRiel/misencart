@@ -17,7 +17,7 @@ describe('backup', () => {
 	it('writes a readable copy of the database', async () => {
 		const db = openDb(dbPathFor(dir));
 		migrateDb(db);
-		seed(db);
+		seed(db, 'nl');
 		const { file } = await backup(db, dir, 14, new Date('2026-11-30T03:00:00Z'));
 		expect(file).toMatch(/backups\/misencart-2026-11-30T03-00-00\.db$/);
 		const copy = new Database(file, { readonly: true });

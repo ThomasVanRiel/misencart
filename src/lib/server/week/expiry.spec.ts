@@ -66,7 +66,7 @@ describe('expiry dates end to end', () => {
 	beforeEach(() => {
 		db = openDb(':memory:');
 		migrateDb(db);
-		seed(db);
+		seed(db, 'nl');
 		tacos = saveRecipe(
 			db,
 			{ memberId: null },
@@ -227,7 +227,7 @@ describe('perishables on the week', () => {
 	it('lists every dated product soonest first, also ones not in any meal, created by name', () => {
 		const db = openDb(':memory:');
 		migrateDb(db);
-		seed(db);
+		seed(db, 'nl');
 		let n = 0;
 		const run = (m: Record<string, unknown>) =>
 			applyMutation(db, { memberId: null }, { id: `perishable-${++n}`, ...m } as Mutation);

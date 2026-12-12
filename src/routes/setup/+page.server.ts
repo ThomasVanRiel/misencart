@@ -42,7 +42,7 @@ export const load: PageServerLoad = ({ url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, cookies, url, getClientAddress }) => {
+	default: async ({ request, cookies, url, getClientAddress, locals }) => {
 		const m = mode(url);
 		if (m.kind === 'none') return fail(400, { family: '', name: '', error: t.auth.inviteInvalid });
 
@@ -75,7 +75,11 @@ export const actions: Actions = {
 
 		let household;
 		try {
-			household = createHousehold(getSystem(), DATA_DIR, family, { isAdmin: m.kind === 'first' });
+			household = createHousehold(getSystem(), DATA_DIR, family, {
+				isAdmin: m.kind === 'first',
+				// the family's names start in the language of the device that creates it
+				language: locals.locale
+			});
 		} catch (e) {
 			if (e instanceof HouseholdError) return fail(400, { ...keep, error: t.auth.familyTaken });
 			throw e;

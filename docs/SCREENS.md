@@ -186,7 +186,7 @@ Tapping a recipe opens it to read and cook from; _Bewerken_ opens the editor (be
 
 - Paste a recipe (usually English) and tap _Omzetten_. Schema.org JSON-LD is used when present.
 - One row per ingredient: the original line in grey italics, the matched product and amount, and a status: **Bekend** / **Nieuw** / **Kies** (choice chips, e.g. Uien or "Rode uien (nieuw)"). Tap a row to change it.
-- Translation uses a built-in English→Dutch dictionary; only when an AI endpoint is configured are unknown names sent there.
+- A Dutch family gets the pasted names translated with a built-in English→Dutch dictionary; only when an AI endpoint is configured are unknown names sent there (also for a French family). An English family keeps the names as pasted.
 - "Recept bewaren · 8 ingrediënten". Confirmed English names become other names of your products; the original text is kept.
 
 <br clear="right">

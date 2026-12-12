@@ -10,7 +10,7 @@ const actor = { memberId: null };
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 });
 
 describe('getCookRecipe', () => {

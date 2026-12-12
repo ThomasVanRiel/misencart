@@ -13,6 +13,7 @@ import { displayName, normalizeName, slugify } from '../../normalize';
 import { backfillSlugs } from '../sharing/slugs';
 import { DB_FILENAME, migrateDb, openDb, type Db } from '../db/client';
 import { seed } from '../db/seed';
+import type { Locale } from '../../i18n/locales';
 import * as schema from './schema';
 import { households, invites, type Household } from './schema';
 
@@ -83,7 +84,7 @@ export function createHousehold(
 	system: SystemDb,
 	dataDir: string,
 	name: string,
-	options: { isAdmin?: boolean } = {}
+	options: { isAdmin?: boolean; language?: Locale } = {}
 ): Household {
 	const display = displayName(name).slice(0, 60);
 	const normalized = normalizeName(display);
@@ -108,7 +109,7 @@ export function createHousehold(
 		})
 		.returning()
 		.get();
-	householdDb(dataDir, household); // creates, migrates and seeds the file
+	householdDb(dataDir, household, options.language); // creates, migrates and seeds the file
 	return household;
 }
 
@@ -141,13 +142,18 @@ export function renameHousehold(system: SystemDb, id: number, name: string): voi
 const open = new Map<string, Db>();
 
 /** The family's database, opened (and migrated + seeded) once per process. */
-export function householdDb(dataDir: string, household: Pick<Household, 'file'>): Db {
+export function householdDb(
+	dataDir: string,
+	household: Pick<Household, 'file'>,
+	/** a new family's language (ignored once the family has one) */
+	language?: Locale
+): Db {
 	const path = join(dataDir, household.file);
 	let db = open.get(path);
 	if (!db) {
 		db = openDb(path);
 		migrateDb(db);
-		seed(db);
+		seed(db, language);
 		open.set(path, db);
 	}
 	return db;

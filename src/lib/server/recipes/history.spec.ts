@@ -30,7 +30,7 @@ function meal(recipeId: number, date: string, status: 'planned' | 'made' | 'skip
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	const memberId = db.insert(members).values({ name: 'Lies' }).returning().get().id;
 	actor = { memberId };
 });

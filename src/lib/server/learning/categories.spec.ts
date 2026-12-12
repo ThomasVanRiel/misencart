@@ -34,16 +34,47 @@ describe('seedCategoryKey', () => {
 		expect(seedCategoryKey(name)).toBe(key);
 	});
 
+	it.each([
+		['Onions', 'produce'],
+		['Red onions', 'produce'],
+		['Bell pepper', 'produce'],
+		['Eggplant', 'produce'],
+		['Iceberg lettuce', 'produce'],
+		['Sliced bread', 'bread'],
+		['Chicken thighs', 'meat'],
+		['Minced beef', 'meat'],
+		['Ham', 'deli'],
+		['Milk', 'dairy'],
+		['Eggs', 'dairy'],
+		['Peanut butter', 'pantry'],
+		['Spaghetti', 'pasta'],
+		['Basmati rice', 'pasta'],
+		['Flour', 'baking'],
+		['Coconut milk', 'pantry'],
+		['Chicken stock', 'pantry'],
+		['Tomato sauce', 'pantry'],
+		['Frozen peas', 'frozen'],
+		['Ice cream', 'frozen'],
+		['Orange juice', 'drinks'],
+		['Sparkling water', 'drinks'],
+		['Toilet paper', 'household']
+	])('%s → %s (English: the last word decides)', (name, key) => {
+		expect(seedCategoryKey(name)).toBe(key);
+	});
+
 	it('leaves products it has no word for without a category', () => {
 		for (const name of ['Komijn', 'Chips', 'Kattenvoer', 'Zout', 'Paprikapoeder', 'Koekjes'])
 			expect(seedCategoryKey(name), name).toBeNull();
 		expect(seedCategoryKey('Kruidenboter')).toBe('dairy');
+		for (const name of ['Cumin', 'Crisps', 'Cat food', 'Salt', 'Curry powder', 'Biscuits'])
+			expect(seedCategoryKey(name), name).toBeNull();
 	});
 
 	it('has unique keys and names', () => {
 		const keys = CATEGORY_DEFAULTS.map((c) => c.key);
 		expect(new Set(keys).size).toBe(keys.length);
-		expect(new Set(CATEGORY_DEFAULTS.map((c) => c.name)).size).toBe(keys.length);
+		for (const lang of ['en', 'nl', 'fr'] as const)
+			expect(new Set(CATEGORY_DEFAULTS.map((c) => c.name[lang])).size).toBe(keys.length);
 	});
 });
 

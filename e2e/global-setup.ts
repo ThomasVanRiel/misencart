@@ -11,7 +11,8 @@ export default async function globalSetup(config: FullConfig) {
 	const baseURL = config.projects[0].use.baseURL!;
 	const ctx = await request.newContext({
 		baseURL,
-		extraHTTPHeaders: { origin: baseURL, accept: 'text/html' }
+		// like the tests' browser (nl-BE): the family is created Dutch, its names in Dutch
+		extraHTTPHeaders: { origin: baseURL, accept: 'text/html', 'accept-language': 'nl-BE' }
 	});
 	const res = await ctx.post('/setup', {
 		form: { code: SETUP_CODE, family: FAMILY, pin: PIN, repeat: PIN, name: 'Tester' },

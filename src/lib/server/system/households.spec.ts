@@ -61,7 +61,7 @@ describe('households', () => {
 	it('creates families with their own seeded database file', () => {
 		const system = openSystemDb(join(dir, 'system.db'));
 		const a = createHousehold(system, dir, 'Familie Peeters');
-		const b = createHousehold(system, dir, 'familie Janssens');
+		const b = createHousehold(system, dir, 'familie Janssens', { language: 'nl' });
 		expect(a).toMatchObject({ name: 'Familie Peeters', slug: 'familie-peeters', isAdmin: false });
 		expect(existsSync(join(dir, a.file))).toBe(true);
 
@@ -72,7 +72,14 @@ describe('households', () => {
 			.run();
 		const inB = householdDb(dir, b).select().from(items).all();
 		expect(inB.some((i) => i.name === 'Alleen A')).toBe(false);
-		expect(inB.some((i) => i.name === 'Zout')).toBe(true); // seeded staples
+		expect(inB.some((i) => i.name === 'Zout')).toBe(true); // seeded staples, in its language
+		expect(
+			householdDb(dir, a)
+				.select()
+				.from(items)
+				.all()
+				.some((i) => i.name === 'Salt')
+		).toBe(true);
 	});
 
 	it('finds families by name (case and accents ignored), not when disabled', () => {

@@ -41,7 +41,7 @@ const eventTypes = () =>
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	const all = db.select().from(lists).all();
 	weekly = all.find((l) => l.kind === 'weekly')!.id;
 	bulk = all.find((l) => l.kind === 'bulk')!.id;

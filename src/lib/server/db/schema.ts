@@ -469,7 +469,8 @@ export const EVENT_TYPES = [
 	'category_renamed',
 	'category_hue_set',
 	'category_removed',
-	'item_category_set'
+	'item_category_set',
+	'family_language_set'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -27,7 +27,7 @@ const agent = (itemId: number, categoryId: number | null, confirmed = false) =>
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	weekly = db.select().from(lists).where(eq(lists.kind, 'weekly')).get()!.id;
 });
 
@@ -36,7 +36,7 @@ describe('defaults', () => {
 		expect(listCategories(db).map((c) => c.name)).toContain('Zuivel');
 		const count = listCategories(db).length;
 		run({ type: 'remove_category', categoryId: cat('Zuivel') });
-		seed(db);
+		seed(db, 'nl');
 		expect(listCategories(db)).toHaveLength(count - 1);
 	});
 

@@ -15,7 +15,7 @@ let system: SystemDb;
 function family(name: string): [Db, number] {
 	const db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	const id = system
 		.insert(households)
 		.values({ name, normalizedName: name, slug: name, file: `${name}.db` })

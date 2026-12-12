@@ -237,6 +237,8 @@ export const en = {
 		structuredDefault: 'Show the method structured',
 		structuredDefaultHint: 'For recipes your assistant structured',
 		family: 'Family',
+		familyLanguage: 'Names in',
+		familyLanguageHint: 'For new products and pasted recipes',
 		cards: 'Loyalty cards',
 		cardsHint: 'Your card for the checkout',
 		products: 'Tidy up products',

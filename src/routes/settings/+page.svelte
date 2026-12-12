@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { enhance } from '$app/forms';
 	import { href } from '#lib/href.ts';
 	import { setStructuredDefault, structuredDefault } from '#lib/client/structured.ts';
 	import { ACCENTS, SWATCH, type Accent } from '#lib/accents.ts';
@@ -135,6 +136,31 @@
 		<h2>{t.settings.family}</h2>
 		<div class="box">
 			<div class="row static"><span class="t"><b>{data.family}</b></span></div>
+			<form
+				class="row static theme"
+				method="POST"
+				action="?/language"
+				use:enhance={() =>
+					({ update }) =>
+						update({ reset: false })}
+			>
+				<span class="t" id="names-label">
+					{t.settings.familyLanguage}<span class="s">{t.settings.familyLanguageHint}</span>
+				</span>
+				<div class="segmented" role="radiogroup" aria-labelledby="names-label">
+					{#each LOCALES as value (value)}
+						<button
+							name="language"
+							{value}
+							role="radio"
+							lang={value}
+							aria-checked={data.familyLanguage === value}
+						>
+							{LOCALE_NAMES[value]}
+						</button>
+					{/each}
+				</div>
+			</form>
 			<a class="row" href={href('/products')}>
 				<span class="t">
 					{t.settings.products}<span class="s">{t.settings.productsHint}</span>

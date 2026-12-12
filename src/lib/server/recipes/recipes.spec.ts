@@ -46,7 +46,7 @@ const itemId = (name: string) => db.select().from(items).where(eq(items.name, na
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	weekly = db.select().from(lists).where(eq(lists.kind, 'weekly')).get()!.id;
 });
 

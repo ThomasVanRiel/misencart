@@ -1,3 +1,4 @@
+import type { Locale } from '../../i18n/locales';
 import { normalizeName } from '../../normalize';
 
 /**
@@ -27,7 +28,29 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'ananas',
 			'meloen',
 			'avocado',
-			'fruit'
+			'fruit',
+			'apple',
+			'pear',
+			'banana',
+			'lemon',
+			'lime',
+			'orange',
+			'mandarin',
+			'clementine',
+			'grape',
+			'strawberr',
+			'raspberr',
+			'blueberr',
+			'blackberr',
+			'berries',
+			'pineapple',
+			'melon',
+			'watermelon',
+			'peach',
+			'nectarine',
+			'plum',
+			'cherr',
+			'apricot'
 		]
 	},
 	{
@@ -66,7 +89,53 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'witloof',
 			'pompoen',
 			'erwt',
-			'boon'
+			'boon',
+			'tomato',
+			'onion',
+			'garlic',
+			'leek',
+			'carrot',
+			'bell pepper',
+			'red pepper',
+			'green pepper',
+			'yellow pepper',
+			'zucchini',
+			'eggplant',
+			'cucumber',
+			'lettuce',
+			'iceberg',
+			'spinach',
+			'cauliflower',
+			'cabbage',
+			'mushroom',
+			'potato',
+			'celery',
+			'fennel',
+			'radish',
+			'coriander',
+			'cilantro',
+			'parsley',
+			'basil',
+			'chive',
+			'mint',
+			'ginger',
+			'vegetable',
+			'rocket',
+			'arugula',
+			'endive',
+			'pumpkin',
+			'squash',
+			'butternut',
+			'peas',
+			'bean',
+			'shallot',
+			'spring onion',
+			'scallion',
+			'kale',
+			'sweet potato',
+			'beetroot',
+			'asparagus',
+			'corn on the cob'
 		]
 	},
 	{
@@ -79,7 +148,15 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'koffiekoek',
 			'wrap',
 			'tortilla',
-			'beschuit'
+			'beschuit',
+			'bread',
+			'loaf',
+			'baguette',
+			'bagel',
+			'bun',
+			'pitta',
+			'rusk',
+			'crumpet'
 		]
 	},
 	{
@@ -103,7 +180,23 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'kippendij',
 			'filet',
 			'burger',
-			'chipolata'
+			'chipolata',
+			'chicken',
+			'beef',
+			'pork',
+			'lamb',
+			'mince',
+			'minced',
+			'sausage',
+			'bacon',
+			'fish',
+			'salmon',
+			'tuna',
+			'cod',
+			'prawn',
+			'shrimp',
+			'turkey',
+			'meatball'
 		]
 	},
 	{
@@ -144,12 +237,68 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'confituur',
 			'choco',
 			'pindakaas',
-			'honing'
+			'honing',
+			'rice',
+			'noodle',
+			'flour',
+			'sugar',
+			'oil',
+			'vinegar',
+			'sauce',
+			'ketchup',
+			'mayo',
+			'mustard',
+			'herbs',
+			'pepper',
+			'salt',
+			'cumin',
+			'curry',
+			'oregano',
+			'stock',
+			'broth',
+			'canned',
+			'tinned',
+			'coconut milk',
+			'tomato paste',
+			'tomato puree',
+			'chopped tomatoes',
+			'soup',
+			'soy sauce',
+			'fish sauce',
+			'baking powder',
+			'cereal',
+			'oats',
+			'porridge',
+			'jam',
+			'honey',
+			'peanut butter',
+			'chicken stock',
+			'stock cube'
 		]
 	},
 	{
 		pos: 0.6,
-		stems: ['koffie', 'thee', 'koek', 'chocolade', 'chips', 'snoep', 'noten', 'graanre', 'cracker']
+		stems: [
+			'koffie',
+			'thee',
+			'koek',
+			'chocolade',
+			'chips',
+			'snoep',
+			'noten',
+			'graanre',
+			'cracker',
+			'coffee',
+			'tea',
+			'biscuit',
+			'cookie',
+			'chocolate',
+			'crisps',
+			'candy',
+			'sweets',
+			'nuts',
+			'peanut'
+		]
 	},
 	{
 		pos: 0.7,
@@ -170,12 +319,40 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'crème',
 			'creme',
 			'skyr',
-			'kwark'
+			'kwark',
+			'milk',
+			'yogurt',
+			'cheese',
+			'butter',
+			'cream',
+			'egg',
+			'eggs',
+			'sour cream',
+			'cream cheese',
+			'parmesan',
+			'cheddar',
+			'quark',
+			'buttermilk'
 		]
 	},
 	{
 		pos: 0.78,
-		stems: ['water', 'cola', 'frisdrank', 'sap', 'bier', 'wijn', 'limonade', 'spuitwater']
+		stems: [
+			'water',
+			'cola',
+			'frisdrank',
+			'sap',
+			'bier',
+			'wijn',
+			'limonade',
+			'spuitwater',
+			'juice',
+			'soda',
+			'beer',
+			'wine',
+			'lemonade',
+			'sparkling water'
+		]
 	},
 	{
 		pos: 0.85,
@@ -194,33 +371,77 @@ export const CATEGORY_SEED: { pos: number; stems: string[] }[] = [
 			'folie',
 			'spons',
 			'luier',
+			'deodorant',
+			'toilet paper',
+			'toilet roll',
+			'kitchen roll',
+			'paper towel',
+			'washing-up',
+			'dish soap',
+			'dishwasher',
+			'detergent',
+			'soap',
+			'toothpaste',
+			'bin bag',
+			'bin bags',
+			'trash bag',
+			'foil',
+			'cling film',
+			'sponge',
+			'nappies',
+			'diaper',
 			'deodorant'
 		]
 	},
-	{ pos: 0.92, stems: ['diepvries', 'ijs', 'frieten', 'pizza', 'ijsblokjes', 'erwtjes diepvries'] }
+	{
+		pos: 0.92,
+		stems: [
+			'diepvries',
+			'ijs',
+			'frieten',
+			'pizza',
+			'ijsblokjes',
+			'erwtjes diepvries',
+			'frozen',
+			'ice cream',
+			'fries',
+			'ice cubes',
+			'fish fingers'
+		]
+	}
 ];
 
 /**
- * The longest stem decides: "kippenbouillon" is not chicken. With `compounds`, a stem of 4+
- * letters also matches the end of a word, as Dutch compounds end in what they are
- * ("stoofvlees", "roomboter").
+ * The longest stem decides: "kippenbouillon" is not chicken. A stem that ends the name beats
+ * one before it, as a name ends in what the product is ("chicken stock", "tomato sauce"). With
+ * `compounds`, a stem of 4+ letters also matches the end of a word, as Dutch compounds end in
+ * what they are ("stoofvlees", "roomboter").
  */
 function seedMatch(name: string, stems: readonly string[], compounds = false): number {
 	const n = normalizeName(name);
 	const own = n.split(/[ -]/).filter((w) => w.length >= 2);
+	const last = own.length - 1;
 	let best = 0;
 	for (const stem of stems) {
-		const hit =
-			own.some(
-				(w) =>
+		let score = 0;
+		if (stem.includes(' ') || stem.includes('-')) {
+			if (n.includes(stem)) score = stem.length + (n.endsWith(stem) ? LAST_WORD : 0);
+		} else {
+			own.forEach((w, i) => {
+				const hit =
 					w === stem ||
 					(stem.length >= 3 && w.startsWith(stem)) ||
-					(compounds && stem.length >= 4 && w.endsWith(stem))
-			) || (stem.includes(' ') || stem.includes('-') ? n.includes(stem) : false);
-		if (hit && stem.length > best) best = stem.length;
+					(compounds && stem.length >= 4 && w.endsWith(stem));
+				if (hit) score = Math.max(score, stem.length + (i === last ? LAST_WORD : 0));
+			});
+		}
+		if (score > best) best = score;
 	}
 	return best;
 }
+
+/** What a match on the name's last word adds: more than any stem is long. */
+const LAST_WORD = 1000;
 
 /** The seed position of a product's group by word stem, or null when no stem matches. */
 export function seedPosition(name: string): number | null {
@@ -258,7 +479,26 @@ const KEEPS = [
 	'boter',
 	'margarine',
 	'parmezaan',
-	'kaas'
+	'kaas',
+	'onion',
+	'shallot',
+	'garlic',
+	'potato',
+	'carrot',
+	'pumpkin',
+	'squash',
+	'ginger',
+	'lemon',
+	'lime',
+	'apple',
+	'orange',
+	'mandarin',
+	'banana',
+	'eggs',
+	'butter',
+	'parmesan',
+	'cheese',
+	'cheddar'
 ];
 /** ...though these cheeses don't. */
 const SOFT_CHEESE = [
@@ -268,7 +508,10 @@ const SOFT_CHEESE = [
 	'mascarpone',
 	'burrata',
 	'platte kaas',
-	'verse kaas'
+	'verse kaas',
+	'cottage cheese',
+	'cream cheese',
+	'fresh cheese'
 ];
 
 /**
@@ -292,7 +535,7 @@ export function isFresh(name: string): boolean {
 export const CATEGORY_DEFAULTS = [
 	{
 		key: 'produce',
-		name: 'Groenten & fruit',
+		name: { en: 'Fruit & veg', nl: 'Groenten & fruit', fr: 'Fruits et légumes' },
 		hue: 110,
 		stems: [
 			...CATEGORY_SEED[0].stems,
@@ -309,18 +552,37 @@ export const CATEGORY_DEFAULTS = [
 			'dragon',
 			'tijm',
 			'rozemarijn',
-			'dille'
+			'dille',
+			'scallion',
+			'watercress',
+			'lemongrass',
+			'tarragon',
+			'thyme',
+			'rosemary',
+			'dill',
+			'green bean'
 		]
 	},
 	{
 		key: 'bread',
-		name: 'Brood',
+		name: { en: 'Bread', nl: 'Brood', fr: 'Pain' },
 		hue: 38,
-		stems: [...CATEGORY_SEED[2].stems, 'baguette', 'sandwich', 'toast', 'pita', 'naan', 'ciabatta']
+		stems: [
+			...CATEGORY_SEED[2].stems,
+			'baguette',
+			'sandwich',
+			'toast',
+			'pita',
+			'naan',
+			'ciabatta',
+			'sandwich',
+			'toast',
+			'wrap'
+		]
 	},
 	{
 		key: 'meat',
-		name: 'Vlees & vis',
+		name: { en: 'Meat & fish', nl: 'Vlees & vis', fr: 'Viande et poisson' },
 		hue: 0,
 		stems: [
 			'kip',
@@ -343,12 +605,31 @@ export const CATEGORY_DEFAULTS = [
 			'garnaal',
 			'scampi',
 			'mosselen',
-			'filet'
+			'filet',
+			'chicken',
+			'chicken thigh',
+			'chicken breast',
+			'mince',
+			'minced',
+			'beef',
+			'pork',
+			'lamb',
+			'turkey',
+			'bacon',
+			'sausage',
+			'steak',
+			'burger',
+			'fish',
+			'salmon',
+			'cod',
+			'prawn',
+			'shrimp',
+			'mussel'
 		]
 	},
 	{
 		key: 'deli',
-		name: 'Charcuterie',
+		name: { en: 'Deli', nl: 'Charcuterie', fr: 'Charcuterie' },
 		hue: 330,
 		stems: [
 			'ham',
@@ -366,12 +647,17 @@ export const CATEGORY_DEFAULTS = [
 			'prepare',
 			'filet americain',
 			'worst',
-			'boulogne'
+			'boulogne',
+			'ham',
+			'prosciutto',
+			'roast beef',
+			'pate',
+			'cold cuts'
 		]
 	},
 	{
 		key: 'dairy',
-		name: 'Zuivel',
+		name: { en: 'Dairy', nl: 'Zuivel', fr: 'Produits laitiers' },
 		hue: 215,
 		stems: [
 			...CATEGORY_SEED[6].stems,
@@ -385,12 +671,16 @@ export const CATEGORY_DEFAULTS = [
 			'emmental',
 			'cheddar',
 			'gouda',
-			'brie'
+			'brie',
+			'buttermilk',
+			'cream cheese',
+			'parmesan',
+			'cheddar'
 		]
 	},
 	{
 		key: 'pasta',
-		name: 'Deegwaren',
+		name: { en: 'Pasta & rice', nl: 'Deegwaren', fr: 'Pâtes et riz' },
 		hue: 55,
 		stems: [
 			'pasta',
@@ -411,12 +701,15 @@ export const CATEGORY_DEFAULTS = [
 			'rijst',
 			'couscous',
 			'bulgur',
-			'quinoa'
+			'quinoa',
+			'rice',
+			'noodle',
+			'pasta'
 		]
 	},
 	{
 		key: 'baking',
-		name: 'Bakspullen',
+		name: { en: 'Baking', nl: 'Bakspullen', fr: 'Pâtisserie' },
 		hue: 280,
 		stems: [
 			'bloem',
@@ -432,12 +725,27 @@ export const CATEGORY_DEFAULTS = [
 			'maizena',
 			'bakchocolade',
 			'amandelpoeder',
-			'chocoladedruppels'
+			'chocoladedruppels',
+			'flour',
+			'self-raising',
+			'sugar',
+			'icing sugar',
+			'brown sugar',
+			'baking powder',
+			'baking soda',
+			'bicarbonate',
+			'yeast',
+			'vanilla',
+			'cocoa',
+			'cornflour',
+			'cornstarch',
+			'chocolate chips',
+			'ground almonds'
 		]
 	},
 	{
 		key: 'pantry',
-		name: 'Conserven & sauzen',
+		name: { en: 'Tins & sauces', nl: 'Conserven & sauzen', fr: 'Conserves et sauces' },
 		hue: 20,
 		stems: [
 			'saus',
@@ -461,30 +769,57 @@ export const CATEGORY_DEFAULTS = [
 			'tonijn',
 			'kikkererwt',
 			'currypasta',
-			'pindakaas'
+			'pindakaas',
+			'sauce',
+			'ketchup',
+			'mayo',
+			'mustard',
+			'passata',
+			'tomato paste',
+			'tomato puree',
+			'chopped tomatoes',
+			'canned',
+			'tinned',
+			'coconut milk',
+			'soy sauce',
+			'fish sauce',
+			'stock',
+			'broth',
+			'chicken stock',
+			'stock cube',
+			'pesto',
+			'olive',
+			'gherkin',
+			'pickle',
+			'vinegar',
+			'oil',
+			'tuna',
+			'chickpea',
+			'curry paste',
+			'peanut butter'
 		]
 	},
 	{
 		key: 'frozen',
-		name: 'Diepvries',
+		name: { en: 'Frozen', nl: 'Diepvries', fr: 'Surgelés' },
 		hue: 190,
-		stems: [...CATEGORY_SEED[9].stems, 'roomijs', 'vissticks']
+		stems: [...CATEGORY_SEED[9].stems, 'roomijs', 'vissticks', 'frozen peas', 'fish fingers']
 	},
 	{
 		key: 'drinks',
-		name: 'Drank',
+		name: { en: 'Drinks', nl: 'Drank', fr: 'Boissons' },
 		hue: 245,
-		stems: [...CATEGORY_SEED[7].stems, 'koffie', 'thee']
+		stems: [...CATEGORY_SEED[7].stems, 'koffie', 'thee', 'coffee', 'tea']
 	},
 	{
 		key: 'household',
-		name: 'Huishouden',
+		name: { en: 'Household', nl: 'Huishouden', fr: 'Entretien' },
 		hue: 160,
-		stems: [...CATEGORY_SEED[8].stems, 'batterij', 'kaars']
+		stems: [...CATEGORY_SEED[8].stems, 'batterij', 'kaars', 'battery', 'batteries', 'candle']
 	}
 ] as const satisfies readonly {
 	key: string;
-	name: string;
+	name: Record<Locale, string>;
 	hue: number;
 	stems: readonly string[];
 }[];
@@ -506,7 +841,24 @@ const NO_DEFAULT = [
 	'chocolade',
 	'chips',
 	'snoep',
-	'koek'
+	'koek',
+	'curry powder',
+	'chili powder',
+	'chilli powder',
+	'garlic powder',
+	'onion powder',
+	'pepper',
+	'salt',
+	'cumin',
+	'cinnamon',
+	'nutmeg',
+	'paprika powder',
+	'chocolate',
+	'crisps',
+	'candy',
+	'sweets',
+	'biscuit',
+	'cookie'
 ];
 
 /** The default category a product's name points to (longest stem wins), or null. */

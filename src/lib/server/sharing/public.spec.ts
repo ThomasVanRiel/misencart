@@ -42,7 +42,7 @@ const tick = () => new Date((clock += 60_000));
 function family(name: string): [Db, number] {
 	const db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	const id = system
 		.insert(households)
 		.values({ name, normalizedName: name.toLowerCase(), slug: name, file: `${name}.db` })

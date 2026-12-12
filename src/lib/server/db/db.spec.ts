@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { CATEGORY_DEFAULTS } from '../learning/categories';
 import { describe, expect, it } from 'vitest';
 import { migrateDb, openDb } from './client';
-import { items, lists } from './schema';
+import { familyLanguage, setFamilyLanguage, writeFamilyLanguage } from './language';
+import { categories, events, items, lists, members } from './schema';
 import { seed } from './seed';
 import { COLD_START_STAPLES } from '../learning/config';
 import { eq } from 'drizzle-orm';
@@ -15,11 +17,11 @@ function freshDb() {
 describe('seed', () => {
 	it('creates the two lists and the staple products', () => {
 		const db = freshDb();
-		const result = seed(db);
+		const result = seed(db, 'nl');
 
 		expect(result).toEqual({
 			listsAdded: 2,
-			itemsAdded: COLD_START_STAPLES.length,
+			itemsAdded: COLD_START_STAPLES.nl.length,
 			categoriesAdded: CATEGORY_DEFAULTS.length
 		});
 		expect(
@@ -37,22 +39,63 @@ describe('seed', () => {
 
 	it('is idempotent', () => {
 		const db = freshDb();
-		seed(db);
-		expect(seed(db)).toEqual({ listsAdded: 0, itemsAdded: 0, categoriesAdded: 0 });
+		seed(db, 'nl');
+		expect(seed(db, 'nl')).toEqual({ listsAdded: 0, itemsAdded: 0, categoriesAdded: 0 });
 		expect(db.select().from(lists).all()).toHaveLength(2);
 	});
 
 	it('does not re-add staples once the household has products', () => {
 		const db = freshDb();
-		seed(db);
+		seed(db, 'nl');
 		db.update(items)
 			.set({ archivedAt: new Date().toISOString() })
 			.where(eq(items.name, 'Komijn'))
 			.run();
-		seed(db);
+		seed(db, 'nl');
 		const komijn = db.select().from(items).where(eq(items.normalizedName, 'komijn')).all();
 		expect(komijn).toHaveLength(1);
 		expect(komijn[0].archivedAt).not.toBeNull();
+	});
+
+	it('starts a family in its language, and keeps the language it has', () => {
+		const db = freshDb();
+		seed(db, 'en');
+		expect(familyLanguage(db)).toBe('en');
+		const names = db
+			.select({ name: items.name })
+			.from(items)
+			.all()
+			.map((i) => i.name);
+		expect(names).toContain('Salt');
+		expect(names).not.toContain('Zout');
+		expect(db.select({ name: categories.name }).from(categories).all()[0].name).toBe('Fruit & veg');
+		seed(db, 'fr');
+		expect(familyLanguage(db)).toBe('en');
+		writeFamilyLanguage(db, 'fr');
+		expect(familyLanguage(db)).toBe('fr');
+	});
+
+	it('logs a change of the family language, and nothing when it stays the same', () => {
+		const db = freshDb();
+		seed(db, 'nl');
+		const lies = db.insert(members).values({ name: 'Lies' }).returning().get().id;
+		setFamilyLanguage(db, { memberId: lies }, 'nl');
+		setFamilyLanguage(db, { memberId: lies }, 'en');
+		expect(familyLanguage(db)).toBe('en');
+		const logged = db.select().from(events).all();
+		expect(logged.map((e) => [e.type, e.payload])).toEqual([
+			['family_language_set', { from: 'nl', to: 'en' }]
+		]);
+	});
+
+	it('marks families from before the family language as Dutch (migration 0019)', () => {
+		const db = freshDb();
+		expect(familyLanguage(db)).toBe('en'); // a new database: the seed decides
+		db.insert(members).values({ name: 'Lies' }).run();
+		db.$client.exec(readFileSync('drizzle/0019_family_language.sql', 'utf8'));
+		expect(familyLanguage(db)).toBe('nl');
+		seed(db, 'en');
+		expect(familyLanguage(db)).toBe('nl');
 	});
 });
 

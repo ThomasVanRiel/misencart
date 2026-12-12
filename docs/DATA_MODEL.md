@@ -32,7 +32,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
 | `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after signing in with the family name and family code. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
 | `api_tokens` | id, label, member_id, scope, locale, token_hash, created_at, last_used_at, revoked_at | Agent (MCP) tokens, one per agent, created in Settings → Connections. `scope` is `read`, `add` or `full`. `locale` is the language of the device that created it (prompts, spoken answers). The token (`mc_<familyId>_<secret>`) is shown once; only a SHA-256 is stored. Revoking sets `revoked_at` (the row stays). Events written with a token carry its id as `payload.tokenId`. |
-| `settings` | key, value | Family code hash (scrypt; called `pin` in code). |
+| `settings` | key, value | Family code hash (scrypt; called `pin` in code) and `language`, the family's language (see [Family language](#family-language)). |
 
 ### Products and recipes
 
@@ -120,7 +120,7 @@ A trip teaches the walking order of its shop (`trips.shop_id`), so the algorithm
 - `skip_rate ≥ 0.6` → starts in "Wellicht in huis" (unticked); otherwise in "Te kopen" (ticked).
 - Recipe ingredients marked `optional` always start unticked.
 - There is no per-product setting: the skip rate is how the app knows what's in the cupboard. `optional` on a recipe line means "the dish works without it", not "probably in stock".
-- Cold start: a seed list of pantry staples (zout, peper, olie, bloem, suiker, rijst, pasta, kruiden…) starts as `have`.
+- Cold start: a seed list of pantry staples (salt, pepper, oil, flour, sugar, rice, pasta, spices…, in every language) starts as `have`.
 - Show the reason: "9 van de laatste 10 keer overgeslagen", "2 weken geleden gekocht".
 - Products already on the list are shown in their own group ("Al op de lijst"), ticked: the recipe's amount is added. Unticked = shared: the meal is linked to the existing entry and the amount stays. These lines don't count as skip decisions.
 
@@ -143,11 +143,15 @@ Planned: the most frequent list in the last 10 additions as the default list, an
 - Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once when confirmed via "Bedoel je …?"), the query becomes an alias. Queries under 3 characters and prefixes of the product's name are never learned (prefix search finds them anyway).
 - "Create new" is always last. If a close match exists (similarity above threshold), it shows "Bedoel je …?".
 
+### Family language
+
+What language the family's names are in (`settings.language`, `src/lib/server/db/language.ts`). The screens follow each device instead. Set from the device that creates the family, changeable in Settings (`family_language_set`); families from before it existed are Dutch (migration 0019). It decides the staples and default categories a new family starts with, what a pasted recipe's ingredients are named (below), and what the MCP server tells assistants to name new things in. The name seeds (walking order, categories, freshness, recipe icons) know Dutch and English words whatever the setting.
+
 ### Recipe import
 
 1. Split pasted text into ingredient lines and the rest (instructions). If the text includes schema.org Recipe JSON-LD, use that.
 2. Per line: parse amount/unit, strip preparation notes ("finely chopped"), keep `qty_text`.
-3. Translate the product name: built-in EN→NL dictionary of common ingredients first; optional LLM fallback (configured by environment variable; off by default).
+3. Name the product in the family's language: an English family keeps the pasted name; a Dutch family gets the built-in EN→NL dictionary of common ingredients first; Dutch and French families can use the optional LLM fallback (configured by environment variable; off by default).
 4. Fuzzy-match against items/aliases → `Bekend` / `Nieuw` / `Kies` (ambiguous: show top 2).
 5. On save, record `import_confirm` events and add English names as aliases.
 
@@ -186,11 +190,11 @@ Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/histor
 
 A small badge on the list (not in shop mode) to see at a glance what kind of things are on it. Never used for ordering or grouping. `src/lib/server/categories/categories.ts`; the seed in `learning/categories.ts`.
 
-- **Defaults.** A family starts with *Groenten & fruit, Brood, Vlees & vis, Charcuterie, Zuivel, Deegwaren, Bakspullen, Conserven & sauzen, Diepvries, Drank, Huishouden* (`CATEGORY_DEFAULTS`, inserted once by the seed, in Dutch like product names). It can rename, recolour, add and remove them.
+- **Defaults.** A family starts with *Fruit & veg, Bread, Meat & fish, Deli, Dairy, Pasta & rice, Baking, Tins & sauces, Frozen, Drinks, Household* (`CATEGORY_DEFAULTS`, inserted once by the seed, in the family's language). It can rename, recolour, add and remove them.
 - **Which category** (`effectiveCategory`), strongest first:
   1. A family member's pick (`category_source = user`), also "none". Always applies.
   2. An assistant's pick (`agent`). Replaces the name's guess and earlier assistant picks; never a member's pick, unless the call says a member confirmed it in the conversation (MCP `set_categories` with `override_family`), and then it is stored as the member's.
-  3. The name: word stems per default (`seedCategoryKey`, longest stem wins, same matcher as the walking-order seed, plus compounds: a stem of 4+ letters also matches the end of a word, "stoofvlees" → Vlees & vis), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Spices and snacks have no default, and their stems beat a shorter match ("paprikapoeder" is not a vegetable).
+  3. The name: word stems per default, Dutch and English (`seedCategoryKey`, same matcher as the walking-order seed: a stem on the name's last word wins, as names end in what the product is, "chicken stock"; then the longest stem; plus compounds: a stem of 4+ letters also matches the end of a word, "stoofvlees" → Meat & fish), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Spices and snacks have no default, and their stems beat a shorter match ("paprikapoeder" is not a vegetable).
 - Removing a category sends its products back to automatic. Merging products keeps the kept product's pick, or takes the duplicate's when it had none.
 
 ### Missing categories ("Nog niets uit Zuivel")

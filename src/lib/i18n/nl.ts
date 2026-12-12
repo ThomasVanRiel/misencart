@@ -235,6 +235,8 @@ export const nl: Messages = {
 		structuredDefault: 'Bereiding gestructureerd tonen',
 		structuredDefaultHint: 'Bij recepten met een structuur van je assistent',
 		family: 'Gezin',
+		familyLanguage: 'Namen in',
+		familyLanguageHint: 'Voor nieuwe producten en geplakte recepten',
 		cards: 'Klantenkaarten',
 		cardsHint: 'Je kaart voor aan de kassa',
 		products: 'Producten opruimen',

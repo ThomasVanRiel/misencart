@@ -4,6 +4,7 @@
 import { displayName, normalizeName } from '../../normalize';
 import type { ImportLine } from '../../types';
 import { createIndex, type Searchable } from '../../search';
+import type { Locale } from '../../i18n/locales';
 import { translate } from './dictionary';
 import type { ParsedIngredient } from './parse';
 
@@ -13,22 +14,27 @@ export interface MatchInput {
 	parsed: ParsedIngredient;
 	/** extra translations (LLM), by English name */
 	translations: Map<string, string>;
+	/** the family's language; the built-in dictionary only translates to Dutch */
+	language: Locale;
 }
 
 /**
- * - an existing product whose name or alias is the English or Dutch name → Bekend;
- * - a typo-level match on the Dutch name → Bekend;
- * - an existing product contained in the Dutch name ("Rijst" in "Basmatirijst") → Kies between
- *   that product and a new one;
- * - otherwise → Nieuw, with the Dutch name (or the English one when untranslated).
+ * "Translated" is the name in the family's language: the dictionary's (Dutch families) or the
+ * LLM's, else the name as pasted.
+ * - an existing product whose name or alias is the pasted or translated name → known;
+ * - a typo-level match on the translated name → known;
+ * - an existing product contained in the translated name ("Rijst" in "Basmatirijst") → choose
+ *   between that product and a new one;
+ * - otherwise → new, with the translated name (or the pasted one when untranslated).
  */
 export function matchLine(
-	{ parsed, translations }: MatchInput,
+	{ parsed, translations, language }: MatchInput,
 	items: Searchable[],
 	index: Catalog = createIndex(items)
 ): ImportLine {
 	const english = parsed.name;
-	const dutch = translate(english)?.entry.nl ?? translations.get(english) ?? null;
+	const dictionary = language === 'nl' ? translate(english)?.entry.nl : undefined;
+	const translated = dictionary ?? translations.get(english) ?? null;
 	const base = {
 		source: parsed.source,
 		english,
@@ -37,10 +43,10 @@ export function matchLine(
 		optional: parsed.optional
 	};
 
-	const exact = index.exact(english) ?? (dutch ? index.exact(dutch) : undefined);
+	const exact = index.exact(english) ?? (translated ? index.exact(translated) : undefined);
 	if (exact) return { ...base, status: 'known', item: { id: exact.id, name: exact.name } };
 
-	const target = dutch ?? english;
+	const target = translated ?? english;
 	const top = index.search(target, 3)[0];
 	if (top?.kind === 'typo') {
 		return { ...base, status: 'known', item: { id: top.item.id, name: top.item.name } };

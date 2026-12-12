@@ -10,7 +10,7 @@ describe('recompute', () => {
 	it('rebuilds search aliases from events and keeps user aliases', () => {
 		const db = openDb(':memory:');
 		migrateDb(db);
-		seed(db);
+		seed(db, 'nl');
 		const listId = db.select().from(lists).all()[0].id;
 		const zout = db.select().from(items).where(eq(items.name, 'Zout')).get()!;
 		db.insert(itemAliases)

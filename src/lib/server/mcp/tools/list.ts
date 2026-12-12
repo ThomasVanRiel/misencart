@@ -244,7 +244,7 @@ const addItemsTool = tool({
 	scopes: AF,
 	title: 'Add items to the shopping list',
 	description: [
-		'Put products on a shopping list, as a person would type them in the app: Dutch product names, each with an optional amount ("2 uien", "600 g gehakt", "melk"). Separate items with commas or new lines.',
+		'Put products on a shopping list, as a person would type them in the app: product names in the family\'s language, each with an optional amount ("2 onions", "600 g mince", "milk"). Separate items with commas or new lines.',
 		"Names are matched against the family's products (exact name or a known other name). A name that only resembles existing products is not added; you get the candidates back: call again with the exact name the user meant, or with create_new=true when it really is a new product. Without an amount, the amount the family usually buys is used. Adding a product that is already on the list adds to its amount.",
 		"Only add what the user explicitly names. Adding a meal does not add its ingredients, and you must not add a recipe's ingredients here either: someone in the family checks those in the app."
 	].join('\n\n'),

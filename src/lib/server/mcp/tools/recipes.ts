@@ -202,7 +202,7 @@ const ingredientLine = z.object({
 });
 
 const INGREDIENTS_HELP =
-	'Each ingredient is an existing product (product_id, or its exact name), a new product name (Dutch), or a sub-recipe (sub_recipe_id with a multiplier). Pass source and english from import_recipe: the app then learns those names, so the next import matches by itself.';
+	"Each ingredient is an existing product (product_id, or its exact name), a new product name (in the family's language), or a sub-recipe (sub_recipe_id with a multiplier). Pass source and english from import_recipe: the app then learns those names, so the next import matches by itself.";
 
 function toIngredients(lines: z.infer<typeof ingredientLine>[]) {
 	const imports: { index: number; source: string; english: string }[] = [];

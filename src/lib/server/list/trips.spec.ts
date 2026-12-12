@@ -35,7 +35,7 @@ const entry = (name: string) => view().entries.find((e) => e.name === name)!;
 beforeEach(() => {
 	db = openDb(':memory:');
 	migrateDb(db);
-	seed(db);
+	seed(db, 'nl');
 	weekly = db.select().from(lists).where(eq(lists.kind, 'weekly')).get()!.id;
 });
 

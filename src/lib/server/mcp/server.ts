@@ -4,6 +4,8 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import type { Locale } from '../../i18n/locales';
+import { familyLanguage } from '../db/language';
 import type { ApiTokenScope } from '../db/schema';
 import { registerPrompts } from './prompts';
 import { registerResources } from './resources';
@@ -16,7 +18,14 @@ export function toolsFor(scope: ApiTokenScope): ToolDef[] {
 	return ALL_TOOLS.filter((t) => t.scopes.includes(scope));
 }
 
-const INSTRUCTIONS = `MiseEnCart is a family's shared shopping list with a week menu and recipes. Product and meal names are in the family's own language, as they type them; keep them in that language.
+const LANGUAGE_NAMES: Record<Locale, string> = {
+	en: 'English',
+	nl: 'Dutch (Flemish)',
+	fr: 'French'
+};
+
+const instructions = (language: Locale) =>
+	`MiseEnCart is a family's shared shopping list with a week menu and recipes. The family names products and meals in ${LANGUAGE_NAMES[language]}, as they type them; keep new names in that language.
 - Only put on the list what the user names. Planning a meal never adds its ingredients: someone in the family checks those in the app, because only they know what is in the cupboard.
 - Prefer existing products: when add_items returns candidates, ask or pick the exact name.
 - Everything you change shows up live on the family's phones, under the name of the member this connection acts as.`;
@@ -24,7 +33,7 @@ const INSTRUCTIONS = `MiseEnCart is a family's shared shopping list with a week 
 export function buildMcpServer(ctx: McpContext): McpServer {
 	const server = new McpServer(
 		{ name: 'misencart', version: '1.0.0' },
-		{ instructions: INSTRUCTIONS }
+		{ instructions: instructions(familyLanguage(ctx.db)) }
 	);
 	for (const def of toolsFor(ctx.scope)) {
 		server.registerTool(

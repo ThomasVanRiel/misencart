@@ -12,6 +12,7 @@ import { normalizeName } from '../../normalize';
 import type { CategoryView } from '../../types';
 import type { Db } from '../db/client';
 import { categories, events, items, members, type CategorySource } from '../db/schema';
+import type { Locale } from '../../i18n/locales';
 import { CATEGORY_DEFAULTS, effectiveCategory } from '../learning/categories';
 import { logEvent, MutationError, type Actor, type Tx } from '../list/mutations';
 
@@ -31,14 +32,14 @@ export function listCategories(db: Reader): CategoryView[] {
 }
 
 /** Insert the default categories once, on a family that never had any. */
-export function seedCategories(tx: Tx): number {
+export function seedCategories(tx: Tx, language: Locale): number {
 	if (tx.select({ id: categories.id }).from(categories).limit(1).get()) return 0;
 	return tx
 		.insert(categories)
 		.values(
 			CATEGORY_DEFAULTS.map((c, i) => ({
-				name: c.name,
-				normalizedName: normalizeName(c.name),
+				name: c.name[language],
+				normalizedName: normalizeName(c.name[language]),
 				key: c.key,
 				hue: c.hue,
 				position: i

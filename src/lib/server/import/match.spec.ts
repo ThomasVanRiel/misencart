@@ -19,9 +19,20 @@ const catalog = [
 	item(5, 'Kokosmelk', ['coconut milk'])
 ];
 const match = (line: string, translations = new Map<string, string>()) =>
-	matchLine({ parsed: parseIngredient(line), translations }, catalog);
+	matchLine({ parsed: parseIngredient(line), translations, language: 'nl' }, catalog);
 
 describe('matchLine', () => {
+	it('keeps the pasted names for an English family', () => {
+		const english = [item(1, 'Onions'), item(2, 'Chicken thighs')];
+		const line = (text: string) =>
+			matchLine(
+				{ parsed: parseIngredient(text), translations: new Map(), language: 'en' },
+				english
+			);
+		expect(line('2 onions')).toMatchObject({ status: 'known', item: { id: 1 } });
+		expect(line('1 leek')).toMatchObject({ status: 'new', item: { name: 'Leek' } });
+	});
+
 	it('finds known products by translation or alias (Bekend)', () => {
 		expect(match('2 onions, finely chopped')).toMatchObject({
 			status: 'known',
@@ -77,7 +88,7 @@ describe('translateWithLlm', () => {
 		const { cfg, calls } = config({
 			choices: [{ message: { content: 'Sure! {"sumac": "Sumak", "za\'atar": "Za\'atar"}' } }]
 		});
-		const result = await translateWithLlm(['sumac', "za'atar"], cfg);
+		const result = await translateWithLlm(['sumac', "za'atar"], cfg, 'nl');
 		expect(Object.fromEntries(result)).toEqual({ sumac: 'Sumak', "za'atar": "Za'atar" });
 		expect(calls).toHaveLength(1);
 		const body = calls[0].body as { model: string; messages: { content: string }[] };
@@ -87,15 +98,16 @@ describe('translateWithLlm', () => {
 	});
 
 	it('fails quietly', async () => {
-		expect((await translateWithLlm(['sumac'], config({}, false).cfg)).size).toBe(0);
+		expect((await translateWithLlm(['sumac'], config({}, false).cfg, 'nl')).size).toBe(0);
 		expect(
 			(
 				await translateWithLlm(
 					['sumac'],
-					config({ choices: [{ message: { content: 'nope' } }] }).cfg
+					config({ choices: [{ message: { content: 'nope' } }] }).cfg,
+					'nl'
 				)
 			).size
 		).toBe(0);
-		expect((await translateWithLlm([], config({}).cfg)).size).toBe(0);
+		expect((await translateWithLlm([], config({}).cfg, 'nl')).size).toBe(0);
 	});
 });

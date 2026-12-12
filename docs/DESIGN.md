@@ -49,7 +49,7 @@ Everything below comes from an append-only log of what people do; nothing is ent
 | Meal suggestions | Recipes late against how often you usually make them, or made around this time last year |
 | Leftover hint | A fresh product bought for one meal that another recipe also uses |
 
-Cold start is handled by small built-in seeds (pantry staples start as "in huis", vegetables early and frozen late in the shop) that the family's own history quickly overrides. Learning is per family and stays on the server.
+Cold start is handled by small built-in seeds (pantry staples start as "probably at home", vegetables early and frozen late in the shop) that the family's own history quickly overrides. Learning is per family and stays on the server.
 
 ## Recipes
 

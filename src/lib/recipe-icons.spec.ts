@@ -59,6 +59,27 @@ describe('iconFor', () => {
 		expect(iconFor(name)).toBe(icon);
 	});
 
+	it.each([
+		['Tomato soup', 'soup'],
+		['Beef stew', 'cooking-pot'],
+		['Chicken curry', 'drumstick'],
+		['Caesar salad', 'salad'],
+		['Apple pie', 'cake-slice'],
+		['Cottage pie', 'beef'],
+		['Spaghetti carbonara', 'pasta'],
+		['Fish and chips', 'fish'],
+		['Egg fried rice', 'bowl-chopsticks'],
+		['Salmon with spinach', 'fish'],
+		['Roast cauliflower', 'broccoli'],
+		['Lentil soup', 'soup'],
+		['Pancakes', 'egg'],
+		['Prawn stir-fry', 'shrimp'],
+		['Mushroom risotto', 'mushroom'],
+		['Pizza night', 'pizza']
+	])('%s → %s (English)', (name, icon) => {
+		expect(iconFor(name)).toBe(icon);
+	});
+
 	it('ignores accents and case', () => {
 		expect(iconFor('VELOUTÉ van pompoen')).toBe('soup');
 		expect(iconFor('Béchamel')).toBe('sauce');

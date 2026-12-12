@@ -1,8 +1,11 @@
 /**
  * Optional LLM fallback for ingredient names the dictionary doesn't know. Off unless
- * TRANSLATE_API_URL is set. Sends only the unknown English names, never list data.
+ * TRANSLATE_API_URL is set. Sends only the unknown English names, never list data. Translates
+ * to the family's language (not needed for an English family).
  * Any OpenAI-compatible chat completions endpoint works.
  */
+import type { Locale } from '../../i18n/locales';
+
 export interface LlmConfig {
 	url: string;
 	key?: string;
@@ -12,15 +15,20 @@ export interface LlmConfig {
 	timeoutMs?: number;
 }
 
-const PROMPT =
-	'Translate these English recipe ingredient names to the Dutch (Flemish, Belgium) product name a ' +
-	'household would write on its shopping list. Use plural for countable items (onions → Uien), ' +
+const TARGET: Record<Exclude<Locale, 'en'>, string> = {
+	nl: 'Dutch (Flemish, Belgium) product name a household would write on its shopping list. Use plural for countable items (onions → Uien)',
+	fr: 'French (Belgium) product name a household would write on its shopping list. Use plural for countable items (onions → Oignons)'
+};
+
+const prompt = (language: Exclude<Locale, 'en'>) =>
+	`Translate these English recipe ingredient names to the ${TARGET[language]}, ` +
 	'start with a capital letter, no quantities or preparation. Answer with only a JSON object ' +
 	'mapping each input exactly to its translation.';
 
 export async function translateWithLlm(
 	names: string[],
-	config: LlmConfig
+	config: LlmConfig,
+	language: Exclude<Locale, 'en'>
 ): Promise<Map<string, string>> {
 	const result = new Map<string, string>();
 	if (!names.length) return result;
@@ -36,7 +44,7 @@ export async function translateWithLlm(
 				...(config.model ? { model: config.model } : {}),
 				temperature: 0,
 				messages: [
-					{ role: 'system', content: PROMPT },
+					{ role: 'system', content: prompt(language) },
 					{ role: 'user', content: JSON.stringify(names) }
 				]
 			}),

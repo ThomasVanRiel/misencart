@@ -51,6 +51,13 @@ describe('isFresh', () => {
 		])
 			expect(isFresh(n), n).toBe(false);
 	});
+
+	it('knows the English names too', () => {
+		for (const n of ['Celery', 'Leek', 'Coriander', 'Cream', 'Mozzarella', 'Spinach', 'Eggplant'])
+			expect(isFresh(n), n).toBe(true);
+		for (const n of ['Onions', 'Garlic', 'Potatoes', 'Lemons', 'Cheddar', 'Eggs', 'Rice', 'Pasta'])
+			expect(isFresh(n), n).toBe(false);
+	});
 });
 
 describe('leftoverHint', () => {

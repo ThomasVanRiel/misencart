@@ -2,30 +2,72 @@
  * Constants for the learning algorithms (see docs/DATA_MODEL.md).
  * This file is the single place for their thresholds.
  */
+import type { Locale } from '../../i18n/locales';
 
 /**
- * Cold start for "Wellicht in huis": pantry staples that start as `have` on the check screen
- * until enough decisions exist. Also seeded as products on first run.
+ * Cold start for "Probably at home": pantry staples that start as `have` on the check screen
+ * until enough decisions exist (in any language). A new family gets its own language's names
+ * as products.
  */
-export const COLD_START_STAPLES = [
-	'Zout',
-	'Peper',
-	'Olijfolie',
-	'Zonnebloemolie',
-	'Bloem',
-	'Suiker',
-	'Rijst',
-	'Pasta',
-	'Azijn',
-	'Sojasaus',
-	'Mosterd',
-	'Bouillonblokjes',
-	'Paprikapoeder',
-	'Komijn',
-	'Oregano',
-	'Kerriepoeder',
-	'Bakpoeder'
-] as const;
+export const COLD_START_STAPLES = {
+	en: [
+		'Salt',
+		'Pepper',
+		'Olive oil',
+		'Sunflower oil',
+		'Flour',
+		'Sugar',
+		'Rice',
+		'Pasta',
+		'Vinegar',
+		'Soy sauce',
+		'Mustard',
+		'Stock cubes',
+		'Paprika',
+		'Cumin',
+		'Oregano',
+		'Curry powder',
+		'Baking powder'
+	],
+	nl: [
+		'Zout',
+		'Peper',
+		'Olijfolie',
+		'Zonnebloemolie',
+		'Bloem',
+		'Suiker',
+		'Rijst',
+		'Pasta',
+		'Azijn',
+		'Sojasaus',
+		'Mosterd',
+		'Bouillonblokjes',
+		'Paprikapoeder',
+		'Komijn',
+		'Oregano',
+		'Kerriepoeder',
+		'Bakpoeder'
+	],
+	fr: [
+		'Sel',
+		'Poivre',
+		"Huile d'olive",
+		'Huile de tournesol',
+		'Farine',
+		'Sucre',
+		'Riz',
+		'Pâtes',
+		'Vinaigre',
+		'Sauce soja',
+		'Moutarde',
+		'Cubes de bouillon',
+		'Paprika en poudre',
+		'Cumin',
+		'Origan',
+		'Curry en poudre',
+		'Levure chimique'
+	]
+} as const satisfies Record<Locale, readonly string[]>;
 
 /**
  * Alias learning from search picks (DATA_MODEL.md "Search and aliases").

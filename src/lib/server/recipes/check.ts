@@ -49,7 +49,7 @@ export interface CheckView {
 	}[];
 }
 
-const STAPLES = new Set(COLD_START_STAPLES.map(normalizeName));
+const STAPLES = new Set(Object.values(COLD_START_STAPLES).flat().map(normalizeName));
 
 export { scaleQty };
 

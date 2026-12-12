@@ -185,14 +185,24 @@ export function iconColours(icon: RecipeIcon): { tile: string; dot: string } {
 }
 
 /**
- * Keywords per icon (Dutch, Flemish usage, a few English). Matched inside words, so compounds
+ * Keywords per icon (Dutch, Flemish usage, and English). Matched inside words, so compounds
  * work ("tomatensoep", "kipcurry"); `^` marks a keyword that must start a word ("^ei" is not
  * "klein"), `$` one that must also end it, and `!` a kind of dish: in a compound it beats the
  * ingredient before it ("tomatensaus" is a sauce, "appeltaart" a cake).
  */
 const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
-	soup: ['!soep', '!bouillon', '!veloute', 'ramen', 'minestrone', 'curry', 'dahl', 'soup'],
-	salad: ['!salade', '!slaatje', 'salad'],
+	soup: [
+		'!soep',
+		'!bouillon',
+		'!veloute',
+		'ramen',
+		'minestrone',
+		'curry',
+		'dahl',
+		'!soup',
+		'chowder'
+	],
+	salad: ['!salade', '!slaatje', '!salad'],
 	'cooking-pot': [
 		'!stoof',
 		'!stoverij',
@@ -203,7 +213,11 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'chili',
 		'hachee',
 		'waterzooi',
-		'stew'
+		'casserole',
+		'hotpot',
+		'!stew',
+		'chilli',
+		'tagine'
 	],
 	pizza: ['!pizza', 'flammkuchen', 'focaccia'],
 	sandwich: [
@@ -215,7 +229,10 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'!broodje',
 		'sandwich',
 		'croque',
-		'^toast'
+		'^toast',
+		'^sub$',
+		'!panini',
+		'toastie'
 	],
 	hamburger: ['!burger'],
 	'bowl-chopsticks': [
@@ -236,10 +253,17 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'teriyaki',
 		'sushi',
 		'poke',
-		'^bowl'
+		'^bowl',
+		'^rice',
+		'noodle',
+		'stir fry',
+		'stir-fry',
+		'!fried rice',
+		'^pho$',
+		'laksa'
 	],
-	flame: ['bbq', 'barbecue', 'grill', 'gourmet'],
-	croissant: ['croissant', 'ontbijt', 'brunch', 'koffiekoek'],
+	flame: ['bbq', 'barbecue', 'grill', 'gourmet', 'grilled', 'skewer', 'kebab'],
+	croissant: ['croissant', 'ontbijt', 'brunch', 'koffiekoek', 'breakfast', 'pastries'],
 	pasta: [
 		'pasta',
 		'spaghetti',
@@ -257,9 +281,23 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'tortellini',
 		'cannelloni',
 		'gnocchi',
-		'carbonara'
+		'carbonara',
+		'^mac '
 	],
-	wheat: ['couscous', 'bulgur', 'quinoa', 'polenta', '^brood', 'havermout', 'granola', 'muesli'],
+	wheat: [
+		'couscous',
+		'bulgur',
+		'quinoa',
+		'polenta',
+		'^brood',
+		'havermout',
+		'granola',
+		'muesli',
+		'^bread',
+		'porridge',
+		'^oats',
+		'flatbread'
+	],
 	potato: [
 		'aardappel',
 		'^patat',
@@ -269,9 +307,11 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'kroket',
 		'rosti',
 		'puree',
-		'potato'
+		'potato',
+		'^mash',
+		'jacket'
 	],
-	fries: ['friet', 'fries'],
+	fries: ['friet', 'fries', '^chips$'],
 	'leafy-green': [
 		'witloof',
 		'spinazie',
@@ -285,10 +325,19 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'asperge',
 		'courgette',
 		'aubergine',
-		'venkel'
+		'venkel',
+		'spinach',
+		'^leek',
+		'cabbage',
+		'^kale',
+		'lettuce',
+		'asparagus',
+		'fennel',
+		'vegetable',
+		'greens'
 	],
-	broccoli: ['broccoli', 'bloemkool', 'romanesco'],
-	carrot: ['wortel', 'pompoen', 'carrot'],
+	broccoli: ['broccoli', 'bloemkool', 'romanesco', 'cauliflower'],
+	carrot: ['wortel', 'pompoen', 'carrot', 'pumpkin', 'squash'],
 	tomato: ['^tomaat', '^tomaten', '^tomaatje', 'tomato', 'gazpacho', 'caprese', 'bruschetta'],
 	pepper: ['paprika', '^peper', 'jalapeno', 'pepper'],
 	mushroom: [
@@ -302,9 +351,37 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 	],
 	onion: ['^ui$', '^uien', 'sjalot', 'onion'],
 	avocado: ['avocado', 'guacamole'],
-	bean: ['^bonen', 'boontjes', 'linzen', 'kikkererwt', 'erwten', 'hummus', 'falafel', 'beans'],
+	bean: [
+		'^bonen',
+		'boontjes',
+		'linzen',
+		'kikkererwt',
+		'erwten',
+		'hummus',
+		'falafel',
+		'beans',
+		'lentil',
+		'chickpea',
+		'^peas',
+		'^bean'
+	],
 	sprout: ['spruit', 'vegan', 'veggie', 'tofu', 'tempeh', 'kiemen'],
-	beef: ['rund', 'biefstuk', 'steak', 'gehakt', 'balletjes', 'vlees', 'spareribs', 'beef'],
+	beef: [
+		'rund',
+		'biefstuk',
+		'steak',
+		'gehakt',
+		'balletjes',
+		'vlees',
+		'spareribs',
+		'beef',
+		'meatball',
+		'^mince',
+		'^ribs',
+		'meatloaf',
+		'cottage pie',
+		'shepherd'
+	],
 	ham: [
 		'hesp',
 		'^ham$',
@@ -314,14 +391,61 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'chorizo',
 		'salami',
 		'varken',
-		'ribbetjes'
+		'ribbetjes',
+		'sausage',
+		'^pork',
+		'hot dog',
+		'bratwurst'
 	],
 	bacon: ['^spek', 'bacon', 'lardon'],
-	drumstick: ['kip', 'kalkoen', 'eend', 'chicken'],
-	fish: ['^vis', 'zalm', 'kabeljauw', 'tonijn', 'pangasius', 'forel', 'makreel', 'fish'],
-	shrimp: ['scampi', 'garnaal', 'garnalen', 'mossel', 'zeevruchten', 'kreeft'],
-	egg: ['^ei$', '^eieren', 'roerei', 'omelet', 'frittata', '!quiche', 'pannenkoek', 'wafel'],
-	'egg-fried': ['spiegelei', 'uitsmijter', 'shakshuka'],
+	drumstick: ['kip', 'kalkoen', 'eend', 'chicken', 'turkey', '^duck', '^wings', 'nugget'],
+	fish: [
+		'^vis',
+		'zalm',
+		'kabeljauw',
+		'tonijn',
+		'pangasius',
+		'forel',
+		'makreel',
+		'fish',
+		'salmon',
+		'^tuna',
+		'^cod$',
+		'trout',
+		'mackerel',
+		'haddock'
+	],
+	shrimp: [
+		'scampi',
+		'garnaal',
+		'garnalen',
+		'mossel',
+		'zeevruchten',
+		'kreeft',
+		'prawn',
+		'shrimp',
+		'mussel',
+		'seafood',
+		'lobster',
+		'^crab'
+	],
+	egg: [
+		'^ei$',
+		'^eieren',
+		'roerei',
+		'omelet',
+		'frittata',
+		'!quiche',
+		'pannenkoek',
+		'wafel',
+		'^egg$',
+		'^eggs',
+		'omelette',
+		'pancake',
+		'waffle',
+		'scrambled'
+	],
+	'egg-fried': ['spiegelei', 'uitsmijter', 'shakshuka', 'fried egg'],
 	sauce: [
 		'!saus',
 		'bechamel',
@@ -339,9 +463,20 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 		'salsa',
 		'tzatziki',
 		'coulis',
-		'sauce'
+		'!sauce',
+		'^mayo',
+		'!gravy'
 	],
-	milk: ['^pap$', 'rijstpap', 'yoghurt', 'milkshake', 'smoothie', 'chocomelk'],
+	milk: [
+		'^pap$',
+		'rijstpap',
+		'yoghurt',
+		'milkshake',
+		'smoothie',
+		'chocomelk',
+		'yogurt',
+		'rice pudding'
+	],
 	cheese: [
 		'^kaas',
 		'fondue',
@@ -356,15 +491,26 @@ const KEYWORDS: Record<Exclude<RecipeIcon, 'utensils'>, string[]> = {
 	apple: ['^appel', 'apple'],
 	citrus: ['citroen', 'limoen', 'sinaas', '^lemon', '^lime$'],
 	cherry: ['^kers$', '^kersen', '^kriek', 'cherry', 'clafoutis'],
-	'cake-slice': ['!taart', '!cake', 'tiramisu', 'crumble', 'brownie', 'peperkoek', 'koek'],
+	'cake-slice': [
+		'!taart',
+		'!cake',
+		'tiramisu',
+		'crumble',
+		'brownie',
+		'peperkoek',
+		'koek',
+		'!^pie$',
+		'!^tart$',
+		'cheesecake'
+	],
 	cake: ['verjaardag', 'feest', 'birthday'],
 	cupcake: ['cupcake', 'muffin'],
-	cookie: ['koekje', 'speculoos', 'cookie', 'biscuit'],
+	cookie: ['koekje', 'speculoos', 'cookie', 'biscuit', 'flapjack', 'shortbread'],
 	donut: ['donut', 'doughnut', 'oliebol', 'smoutebol', 'beignet', 'berliner'],
 	dessert: ['dessert', '!mousse', '!pudding', 'panna cotta', 'creme brulee', 'trifle', 'verrine'],
-	'ice-cream-bowl': ['^ijs', 'sorbet', 'dame blanche'],
+	'ice-cream-bowl': ['^ijs', 'sorbet', 'dame blanche', 'ice cream', 'gelato'],
 	'ice-cream-cone': ['hoorntje', 'cornet', 'softijs'],
-	nut: ['^noot', 'noten', 'pinda', 'cashew', 'nuts']
+	nut: ['^noot', 'noten', 'pinda', 'cashew', 'nuts', 'peanut']
 };
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -388,11 +534,14 @@ interface Match {
 	/** where the word holding the keyword starts */
 	word: number;
 	dish: boolean;
+	/** a kind of dish that is a word of its own ("Tomato soup", "Beef stew") */
+	head: boolean;
 }
 
 /**
- * The icon for a recipe or meal name. The first word with a keyword decides (the dish usually
- * comes first: "Witloof met hesp" is witloof). Inside that word, a keyword inside a longer one
+ * The icon for a recipe or meal name. A kind of dish written as a word of its own decides
+ * ("Tomato soup", "Beef stew"); otherwise the first word with a keyword does (in Dutch the dish
+ * usually comes first: "Witloof met hesp" is witloof). Inside that word, a keyword inside a longer one
  * doesn't count ("rijst" in "rijstpap"), a kind of dish beats an ingredient ("tomatensaus"),
  * else the first keyword wins ("kipcurry"). No keyword gives the plain knife and fork.
  */
@@ -404,14 +553,21 @@ export function iconFor(name: string): RecipeIcon {
 		if (at < 0) continue;
 		let word = at;
 		while (word > 0 && /[a-z]/.test(text[word - 1])) word--;
-		matches.push({ icon: rule.icon, at, end: at + rule.length, word, dish: rule.dish });
+		const end = at + rule.length;
+		const head = rule.dish && word === at && !/[a-z]/.test(text[end] ?? '');
+		matches.push({ icon: rule.icon, at, end, word, dish: rule.dish, head });
 	}
 	const counted = matches.filter(
 		(m) =>
 			!matches.some((o) => o !== m && o.at <= m.at && o.end >= m.end && o.end - o.at > m.end - m.at)
 	);
 	counted.sort(
-		(a, b) => a.word - b.word || Number(b.dish) - Number(a.dish) || a.at - b.at || b.end - a.end
+		(a, b) =>
+			Number(b.head) - Number(a.head) ||
+			a.word - b.word ||
+			Number(b.dish) - Number(a.dish) ||
+			a.at - b.at ||
+			b.end - a.end
 	);
 	return counted[0]?.icon ?? 'utensils';
 }
