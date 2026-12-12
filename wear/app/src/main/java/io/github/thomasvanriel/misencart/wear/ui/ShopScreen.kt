@@ -100,7 +100,7 @@ fun ShopScreen(
             } else {
                 EntryActions(
                     entry = entry,
-                    shopping = state.list?.trip != null,
+                    shopping = state.list.trip != null,
                     onTick = { onToggle(entry); nav.popBackStack() },
                     onNotBought = { reason -> onNotBought(entry, reason); nav.popBackStack() },
                     onPutBack = { onPutBack(entry); nav.popBackStack() },

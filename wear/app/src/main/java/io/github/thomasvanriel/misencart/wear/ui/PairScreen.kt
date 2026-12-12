@@ -1,7 +1,6 @@
 package io.github.thomasvanriel.misencart.wear.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CircularProgressIndicator
@@ -65,7 +65,7 @@ fun PairScreen(screen: Screen.Pairing, onRetry: () -> Unit, onCancel: () -> Unit
                             },
                             colors = ChipDefaults.secondaryChipColors(),
                             onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
                                     .addCategory(Intent.CATEGORY_BROWSABLE)
                                 RemoteActivityHelper(context, Executors.newSingleThreadExecutor())
                                     .startRemoteActivity(intent, null)

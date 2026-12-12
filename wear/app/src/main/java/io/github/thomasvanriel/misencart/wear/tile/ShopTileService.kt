@@ -75,6 +75,7 @@ class ShopTileService : TileService() {
             )
             .build()
         return PrimaryLayout.Builder(device)
+            .setResponsiveContentInsetEnabled(true)
             .setPrimaryLabelTextContent(
                 Text.Builder(this, if (list?.trip != null) getString(R.string.tile_shopping) else label)
                     .setTypography(Typography.TYPOGRAPHY_CAPTION1)
