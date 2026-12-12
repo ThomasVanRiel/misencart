@@ -5,7 +5,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { relativeTime } from '#lib/format.ts';
-	import { t } from '#lib/i18n/index.ts';
+	import { LOCALE_NAMES, t } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -111,6 +111,7 @@
 							<b>{token.label}</b>
 							<span class="s">
 								{token.memberName} · {t.connections.scopes[token.scope]} ·
+								{LOCALE_NAMES[token.locale]} ·
 								{token.lastUsedAt
 									? t.connections.lastUsed(relativeTime(token.lastUsedAt))
 									: t.connections.neverUsed}

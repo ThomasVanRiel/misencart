@@ -1,11 +1,11 @@
 /**
  * `POST /api/add` for voice assistants and shortcuts that don't speak MCP (Home Assistant,
- * Siri Shortcuts, a script): text in, the same adding as `add_items`, plus one Dutch sentence
- * to read out. A voice assistant can't answer "Bedoel je …?", so a name that is the same word
+ * Siri Shortcuts, a script): text in, the same adding as `add_items`, plus one sentence to read
+ * out in the connection's language. A voice assistant can't answer "Did you mean …?", so a name that is the same word
  * as a product (singular/plural) goes to that product, and anything else becomes a new product;
- * duplicates can be merged later in Producten opruimen.
+ * duplicates can be merged later when tidying products.
  */
-import { nl } from '../../i18n/nl';
+import { t } from '../../i18n/index';
 import type { ListKind } from '../db/schema';
 import { AF, ToolError, type McpContext } from './tool';
 import { addItems } from './tools/list';
@@ -35,10 +35,10 @@ export class VoiceError extends Error {
 	}
 }
 
-/** "a", "a en b", "a, b en c" */
+/** "a", "a and b", "a, b and c" */
 export function joinNames(names: string[]): string {
 	if (names.length <= 1) return names.join('');
-	return `${names.slice(0, -1).join(', ')} ${nl.voice.and} ${names[names.length - 1]}`;
+	return `${names.slice(0, -1).join(', ')} ${t.voice.and} ${names[names.length - 1]}`;
 }
 
 /** Read a request body: JSON `{ text, list?, request_id? }`, a form, or plain text. */
@@ -91,9 +91,9 @@ export function addByVoice(ctx: McpContext, input: VoiceInput): VoiceResult {
 		.map((r) => ({ input: r.input, error: r.error ?? r.status }));
 	const sentences = [
 		added.length
-			? nl.voice.added(joinNames(added.map((a) => a.product)), nl.voice.lists[input.list])
-			: nl.voice.nothing,
-		failed.length ? nl.voice.failed(joinNames(failed.map((f) => f.input))) : ''
+			? t.voice.added(joinNames(added.map((a) => a.product)), t.voice.lists[input.list])
+			: t.voice.nothing,
+		failed.length ? t.voice.failed(joinNames(failed.map((f) => f.input))) : ''
 	];
 	return { list: input.list, added, failed, speech: sentences.filter(Boolean).join(' ') };
 }

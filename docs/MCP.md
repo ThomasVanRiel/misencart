@@ -12,7 +12,7 @@ Three ways in, all with the same per-family API tokens:
 ## Principles
 
 - **A thin wrapper.** Every tool calls the server functions the UI uses (`applyMutation`, `getListView`, `getWeekView`, `addMeal`, `importRecipe`, …). No business logic lives in the MCP layer.
-- **Same product rules.** Tools take names, not categories or aisles; optional fields stay optional. Product names are Dutch, as typed in the add sheet; tool descriptions are English.
+- **Same product rules.** Tools take names, not categories or aisles; optional fields stay optional. Product names are in the family's language, as typed in the add sheet; tool descriptions are English.
 - **A person checks meal ingredients.** Agents don't know what's in the cupboard. Adding a meal through MCP never puts its ingredients on the list; the meal stays pending check, and the usual pending-check dot, banner and "Start met winkelen" reminder ask someone in the house to go through the check screen. There is no tool that applies a check, and the tool descriptions and server instructions tell agents not to work around it with `add_items`.
 - **Events, idempotency, live updates.** Writes go through the same functions, so events are logged in the same transaction. Every write tool calls `publish(householdId, …)`, so phones update live.
 - **Per family, always.** The token identifies the family; the db comes from `dbFor(household)`. Never a global db, never cross-family data.
@@ -45,7 +45,7 @@ Table `api_tokens` in the family database:
 - `POST /mcp`, served by the same SvelteKit process, with `@modelcontextprotocol/sdk`'s Streamable HTTP transport in **stateless mode** (a fresh server and transport per request, no session id) and **JSON responses** (`enableJsonResponse`), so no streaming and no proxy changes. `GET` and `DELETE /mcp` answer 405, as the spec allows without sessions.
 - The hook resolves the token and sets `locals.apiToken`, `locals.household` and `locals.db`; routes use `forMcp(locals)`.
 - `src/lib/server/mcp/server.ts` builds the `McpServer` for one request (`{ db, householdId, actor, scope }`); `tools/*.ts` has one file per area; `resources.ts`, `prompts.ts`, `voice.ts` (`/api/add`), `summary.ts` (`/api/summary`); `src/routes/mcp/+server.ts` is transport glue only.
-- The server sends short **instructions** to clients: keep names Dutch, only add what the user names, never a meal's ingredients.
+- The server sends short **instructions** to clients: keep names in the family's language, only add what the user names, never a meal's ingredients.
 
 ## Tools
 
@@ -117,7 +117,7 @@ Read-only documents a person can attach in clients that support it; each is the 
 
 ### Prompts
 
-Ready-made requests in Dutch (strings in `nl.ts`, `mcpPrompts`), offered only when the scope has every tool they use:
+Ready-made requests in the connection's language (`api_tokens.locale`, the language of the device that created the token or approved the OAuth request; strings in `mcpPrompts` in the i18n files), offered only when the scope has every tool they use:
 
 | prompt | title | arguments | tools | scopes |
 |---|---|---|---|---|

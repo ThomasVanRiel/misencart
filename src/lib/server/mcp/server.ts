@@ -16,8 +16,8 @@ export function toolsFor(scope: ApiTokenScope): ToolDef[] {
 	return ALL_TOOLS.filter((t) => t.scopes.includes(scope));
 }
 
-const INSTRUCTIONS = `MiseEnCart is a family's shared shopping list with a week menu and recipes. Product and meal names are Dutch (Flemish), as the family types them; keep them Dutch.
-- Only put on the list what the user names. Planning a meal never adds its ingredients: someone in the family checks those in the app ("Nakijken"), because only they know what is in the cupboard.
+const INSTRUCTIONS = `MiseEnCart is a family's shared shopping list with a week menu and recipes. Product and meal names are in the family's own language, as they type them; keep them in that language.
+- Only put on the list what the user names. Planning a meal never adds its ingredients: someone in the family checks those in the app, because only they know what is in the cupboard.
 - Prefer existing products: when add_items returns candidates, ask or pick the exact name.
 - Everything you change shows up live on the family's phones, under the name of the member this connection acts as.`;
 

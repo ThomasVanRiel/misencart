@@ -2,7 +2,7 @@
 
 Guiding rule: **users only type names**. Everything else is either optional input or *derived* from an append-only event log. Derived values are cached in tables and can be dropped and recomputed from the log at any time.
 
-Code, tables and identifiers are in English. Only UI strings are Dutch.
+Code, tables and identifiers are in English. UI strings are translated (English, Dutch, French).
 
 ## Families and files
 
@@ -31,7 +31,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 |---|---|---|
 | `members` | id, name, created_at | Family members. No passwords. Picked once per device. |
 | `sessions` | id, member_id, token_hash, created_at, last_seen_at, user_agent | Created after signing in with the family name and family code. Long-lived cookie (1 year), expiry extended on use (at most daily). Only a SHA-256 of the token is stored. |
-| `api_tokens` | id, label, member_id, scope, token_hash, created_at, last_used_at, revoked_at | Agent (MCP) tokens, one per agent, created in Instellingen → Koppelingen. `scope` is `read`, `add` or `full`. The token (`mc_<familyId>_<secret>`) is shown once; only a SHA-256 is stored. Revoking sets `revoked_at` (the row stays). Events written with a token carry its id as `payload.tokenId`. |
+| `api_tokens` | id, label, member_id, scope, locale, token_hash, created_at, last_used_at, revoked_at | Agent (MCP) tokens, one per agent, created in Settings → Connections. `scope` is `read`, `add` or `full`. `locale` is the language of the device that created it (prompts, spoken answers). The token (`mc_<familyId>_<secret>`) is shown once; only a SHA-256 is stored. Revoking sets `revoked_at` (the row stays). Events written with a token carry its id as `payload.tokenId`. |
 | `settings` | key, value | Family code hash (scrypt; called `pin` in code). |
 
 ### Products and recipes

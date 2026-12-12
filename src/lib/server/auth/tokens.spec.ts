@@ -29,7 +29,8 @@ describe('api tokens', () => {
 		const { id, token } = createToken(db, { memberId: lies }, 7, {
 			label: '  Home Assistant ',
 			memberId: lies,
-			scope: 'add'
+			scope: 'add',
+			locale: 'nl'
 		});
 		expect(token).toMatch(/^mc_7_[\w-]{43}$/);
 		const row = db.select().from(apiTokens).where(eq(apiTokens.id, id)).get()!;
@@ -40,7 +41,8 @@ describe('api tokens', () => {
 			id,
 			memberId: lies,
 			memberName: 'Lies',
-			scope: 'add'
+			scope: 'add',
+			locale: 'nl'
 		});
 		expect(listTokens(db).map((t) => t.label)).toEqual(['Home Assistant']);
 		expect(
@@ -57,7 +59,8 @@ describe('api tokens', () => {
 		const { id, token } = createToken(db, { memberId: lies }, 1, {
 			label: 'Claude',
 			memberId: lies,
-			scope: 'full'
+			scope: 'full',
+			locale: 'en'
 		});
 		expect(verifyToken(db, token.slice(0, -1) + (token.endsWith('A') ? 'B' : 'A'))).toBeNull();
 		expect(verifyToken(db, 'nonsense')).toBeNull();
@@ -75,10 +78,20 @@ describe('api tokens', () => {
 	it('needs a label and an existing member', () => {
 		const { db, lies } = family();
 		expect(() =>
-			createToken(db, { memberId: lies }, 1, { label: ' ', memberId: lies, scope: 'full' })
+			createToken(db, { memberId: lies }, 1, {
+				label: ' ',
+				memberId: lies,
+				scope: 'full',
+				locale: 'en'
+			})
 		).toThrow();
 		expect(() =>
-			createToken(db, { memberId: lies }, 1, { label: 'x', memberId: 999, scope: 'full' })
+			createToken(db, { memberId: lies }, 1, {
+				label: 'x',
+				memberId: 999,
+				scope: 'full',
+				locale: 'en'
+			})
 		).toThrow();
 	});
 
@@ -101,7 +114,8 @@ describe('api tokens', () => {
 		const { token } = createToken(db, { memberId: lies }, 1, {
 			label: 'x',
 			memberId: lies,
-			scope: 'read'
+			scope: 'read',
+			locale: 'en'
 		});
 		const t0 = new Date('2026-12-01T10:00:00Z');
 		expect(touchToken(db, verifyToken(db, token)!, t0)).toBe(true);
@@ -125,7 +139,8 @@ describe('api tokens', () => {
 		const { token } = createToken(a.db, { memberId: a.lies }, 1, {
 			label: 'A',
 			memberId: a.lies,
-			scope: 'full'
+			scope: 'full',
+			locale: 'en'
 		});
 		expect(authenticateToken(token, find, open)?.db).toBe(a.db);
 		// same secret, other family's prefix: not in B's database

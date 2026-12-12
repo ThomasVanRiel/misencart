@@ -315,6 +315,15 @@ export const en = {
 		lists: { weekly: 'the list', bulk: 'the big shop' }
 	},
 
+	/** MCP resource titles, as an assistant lists them to attach */
+	mcpResources: {
+		weekly: 'Shopping list (weekly)',
+		bulk: 'Shopping list (big shop)',
+		week: 'Week menu',
+		recipes: 'Recipes',
+		recipe: 'Recipe'
+	},
+
 	/** MCP prompts: people pick these in their assistant, in the connection's language. */
 	mcpPrompts: {
 		whatToBuy: {

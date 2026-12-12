@@ -5,6 +5,7 @@
  */
 import { ResourceTemplate, type McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { t } from '../../i18n/index';
 import type { ApiTokenScope } from '../db/schema';
 import { listRecipes } from '../recipes/recipes';
 import { ToolError, type McpContext } from './tool';
@@ -19,46 +20,50 @@ export interface ResourceDef {
 	args: Record<string, unknown>;
 }
 
-export const RESOURCES: ResourceDef[] = [
-	{
-		name: 'weekly_list',
-		uri: 'misencart://list/weekly',
-		title: 'Boodschappenlijst (Wekelijks)',
-		description: 'What is on the weekly shopping list now (same as get_list for "weekly").',
-		tool: 'get_list',
-		args: { list: 'weekly' }
-	},
-	{
-		name: 'bulk_list',
-		uri: 'misencart://list/bulk',
-		title: 'Boodschappenlijst (Grote inkoop)',
-		description: 'What is on the occasional big-shop list (same as get_list for "bulk").',
-		tool: 'get_list',
-		args: { list: 'bulk' }
-	},
-	{
-		name: 'current_week',
-		uri: 'misencart://week/current',
-		title: 'Weekmenu',
-		description: "This week's meals per day (same as get_week).",
-		tool: 'get_week',
-		args: {}
-	},
-	{
-		name: 'recipes',
-		uri: 'misencart://recipes',
-		title: 'Recepten',
-		description: "The family's recipes, most used first (same as list_recipes).",
-		tool: 'list_recipes',
-		args: {}
-	}
-];
+/** Built per request: titles are in the connection's language. */
+export function resources(): ResourceDef[] {
+	const titles = t.mcpResources;
+	return [
+		{
+			name: 'weekly_list',
+			uri: 'misencart://list/weekly',
+			title: titles.weekly,
+			description: 'What is on the weekly shopping list now (same as get_list for "weekly").',
+			tool: 'get_list',
+			args: { list: 'weekly' }
+		},
+		{
+			name: 'bulk_list',
+			uri: 'misencart://list/bulk',
+			title: titles.bulk,
+			description: 'What is on the occasional big-shop list (same as get_list for "bulk").',
+			tool: 'get_list',
+			args: { list: 'bulk' }
+		},
+		{
+			name: 'current_week',
+			uri: 'misencart://week/current',
+			title: titles.week,
+			description: "This week's meals per day (same as get_week).",
+			tool: 'get_week',
+			args: {}
+		},
+		{
+			name: 'recipes',
+			uri: 'misencart://recipes',
+			title: titles.recipes,
+			description: "The family's recipes, most used first (same as list_recipes).",
+			tool: 'list_recipes',
+			args: {}
+		}
+	];
+}
 
 export const RECIPE_TEMPLATE = 'misencart://recipes/{recipe_id}';
 
 /** A resource is available when its tool is: the same scopes. */
 export function resourcesFor(scope: ApiTokenScope): ResourceDef[] {
-	return RESOURCES.filter((r) => findTool(r.tool).scopes.includes(scope));
+	return resources().filter((r) => findTool(r.tool).scopes.includes(scope));
 }
 
 /** Run a read tool for a resource and return its JSON text. */
@@ -99,7 +104,7 @@ export function registerResources(server: McpServer, ctx: McpContext): void {
 			})
 		}),
 		{
-			title: 'Recept',
+			title: t.mcpResources.recipe,
 			description: 'One recipe with its ingredients (same as get_recipe).',
 			mimeType: 'application/json'
 		},

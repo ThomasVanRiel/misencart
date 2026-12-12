@@ -89,7 +89,7 @@ const getRecipeTool = tool({
 		'One recipe: ingredients with amounts, servings, time and instructions. Sub-recipes (such as a sauce) come with their multiplier and their own ingredients.',
 		'`steps` is the method split into numbered steps as the app shows them when cooking, sub-recipes first. Pass `servings` to get every amount for that many servings (the recipe itself is not changed).',
 		'Each of the recipe\'s own lines has a `ref` ("L1"…), used by set_recipe_structure. `structure_status` is none, current or stale (the recipe changed since it was structured); pass include_structure to get the stored structure.',
-		'`history` is what the week menu remembers: times made, the last day, the usual weekday (0 = Sunday) if there is a clear one, and the next day it is planned. `note_next_time` is the family\'s own "Volgende keer" note ("minder zout"): mention it when helping someone cook.'
+		'`history` is what the week menu remembers: times made, the last day, the usual weekday (0 = Sunday) if there is a clear one, and the next day it is planned. `note_next_time` is the family\'s own "Next time" note ("less salt"): mention it when helping someone cook.'
 	].join('\n\n'),
 	input: {
 		recipe_id: z.number().int().positive(),
@@ -146,7 +146,7 @@ const importRecipeTool = tool({
 	scopes: F,
 	title: 'Read a pasted recipe',
 	description: [
-		'Turn pasted recipe text (any language; English is translated) into the family\'s products, like "Recept plakken" in the app. Nothing is saved.',
+		'Turn pasted recipe text (any language; English is translated) into the family\'s products, like "Paste a recipe" in the app. Nothing is saved.',
 		'Each line comes back as "known" (an existing product), "new" (would become a new product) or "choose" (pick one of the choices). Show the user the result, resolve the "choose" lines, then call save_recipe with the confirmed lines.'
 	].join('\n\n'),
 	input: { text: z.string().min(1).max(MAX_IMPORT_TEXT) },
@@ -233,7 +233,7 @@ function recipeError(e: unknown): never {
 	if (e instanceof MutationError) {
 		if (e.message === 'linked recipe')
 			throw new ToolError(
-				'this recipe is shared by another family and read-only here; the family can make their own copy in the app ("Eigen kopie maken")'
+				'this recipe is shared by another family and read-only here; the family can make their own copy in the app ("Make my own copy")'
 			);
 		throw new ToolError(e.message);
 	}
@@ -351,7 +351,7 @@ const deleteRecipeTool = tool({
 	scopes: F,
 	title: 'Remove a recipe',
 	description:
-		'Remove a recipe from the family\'s recipes, like "Recept verwijderen" in the app: it disappears from the recipe list and suggestions, stops being shared, but meals already made keep their history and recipes that use it as a sub-recipe keep working. Only after the user clearly asked for it. On a recipe another family shares, this takes it out of this family\'s recipes (the original stays).',
+		'Remove a recipe from the family\'s recipes, like "Delete recipe" in the app: it disappears from the recipe list and suggestions, stops being shared, but meals already made keep their history and recipes that use it as a sub-recipe keep working. Only after the user clearly asked for it. On a recipe another family shares, this takes it out of this family\'s recipes (the original stays).',
 	input: { recipe_id: z.number().int().positive() },
 	write: true,
 	run(ctx, { recipe_id }) {

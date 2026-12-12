@@ -67,7 +67,8 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress }) =
 			({ token } = createToken(dbFor(household), { memberId: grant.approvedBy }, household.id, {
 				label: grant.label,
 				memberId: grant.memberId,
-				scope: grant.scope
+				scope: grant.scope,
+				locale: grant.locale
 			}));
 		} catch (e) {
 			// the member was removed between approving and redeeming

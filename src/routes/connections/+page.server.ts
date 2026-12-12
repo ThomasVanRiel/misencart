@@ -35,7 +35,8 @@ export const actions: Actions = {
 		const { token } = createToken(db, { memberId: session.memberId }, household.id, {
 			label,
 			memberId,
-			scope
+			scope,
+			locale: locals.locale
 		});
 		// shown once: only its hash is stored
 		return { created: { label, token } };

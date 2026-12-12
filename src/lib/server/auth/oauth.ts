@@ -16,6 +16,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { and, eq, isNull, lt } from 'drizzle-orm';
 import { API_TOKEN_SCOPES, type ApiTokenScope } from '../db/schema';
+import type { Locale } from '../../i18n/locales';
 import type { SystemDb } from '../system/households';
 import { oauthClients, type OauthClient } from '../system/schema';
 import { PinLimiter } from './ratelimit';
@@ -340,6 +341,8 @@ export interface Grant {
 	memberId: number;
 	scope: ApiTokenScope;
 	label: string;
+	/** the approving device's language, for the agent */
+	locale: Locale;
 }
 
 /** Short-lived, single-use authorization codes, in memory, stored by hash. */

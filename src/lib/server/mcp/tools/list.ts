@@ -35,7 +35,7 @@ const getList = tool({
 	scopes: R,
 	title: 'Get the shopping list',
 	description:
-		'What is on the shopping lists now: each entry with its amount, who added it, which meals it is for, and whether it was not bought last time (with the reason). Two lists: "weekly" (Wekelijks) and "bulk" (Grote inkoop). Also says whether planned meals still wait for someone to check their ingredients in the app.',
+		'What is on the shopping lists now: each entry with its amount, who added it, which meals it is for, and whether it was not bought last time (with the reason). Two lists: "weekly" (the weekly shop) and "bulk" (an occasional big shop). Also says whether planned meals still wait for someone to check their ingredients in the app.',
 	input: {
 		list: z.enum(['weekly', 'bulk', 'all']).default('all').describe('Which list; default both')
 	},
@@ -104,7 +104,7 @@ export function stem(normalized: string): string {
 	return s.replace(/([aeiou])\1/g, '$1').replace(/([^aeiou])\1$/, '$1');
 }
 
-/** Products a name might mean when it isn't an exact name or alias: shown as "Bedoel je …?". */
+/** Products a name might mean when it isn't an exact name or alias: shown as "Did you mean …?". */
 function candidatesFor(
 	name: string,
 	catalog: CatalogItem[],
@@ -266,7 +266,7 @@ const getRegulars = tool({
 	scopes: R,
 	title: 'Usually bought, not on the list',
 	description:
-		'Products the family buys most weeks that are not on the list right now ("Vaak gekocht"). Useful for "what are we forgetting?". Suggest them; only add what the user confirms.',
+		'Products the family buys most weeks that are not on the list right now ("Often bought" in the app). Useful for "what are we forgetting?". Suggest them; only add what the user confirms.',
 	input: { list: listKind },
 	write: false,
 	run(ctx, { list }) {

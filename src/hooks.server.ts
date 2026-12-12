@@ -108,8 +108,8 @@ const fillShell = (html: string, locale: string) =>
 /**
  * Every request runs in the device's language (cookie, else the server's DEFAULT_LANGUAGE, which
  * may be "auto" for Accept-Language), which `t` reads;
- * pages carry it in <html lang> for the browser. Agents and voice assistants get Dutch, the
- * language of the family's product names.
+ * pages carry it in <html lang> for the browser. Agents and voice assistants get their
+ * connection's language (handleRequest, once the token is known).
  */
 export const handle: Handle = ({ event, resolve }) => {
 	const locale = TOKEN_PATHS.has(event.url.pathname)
@@ -143,7 +143,12 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 		return new Response('Cross-site form submissions are forbidden', { status: 403 });
 	}
 	if (TOKEN_PATHS.has(path)) {
-		return authenticateMcp(event) ?? resolve(event);
+		const refused = authenticateMcp(event);
+		if (refused) return refused;
+		// the agent gets the language of the device that connected it
+		const locale = event.locals.apiToken!.locale;
+		event.locals.locale = locale;
+		return withLocale(locale, () => resolve(event));
 	}
 	if (path.startsWith('/.well-known/')) {
 		const doc = event.request.method === 'GET' ? wellKnown(path, event.url.origin) : null;

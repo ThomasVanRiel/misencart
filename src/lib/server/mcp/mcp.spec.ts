@@ -30,6 +30,12 @@ import { resourcesFor } from './resources';
 import { stem } from './tools/list';
 import { getSummary } from './summary';
 import { addByVoice, joinNames, parseVoiceRequest, VoiceError } from './voice';
+import { setLocaleSource, type Locale } from '../../i18n/index';
+
+/** the connection's language, as the hook sets it per request; English unless a test says so */
+let locale: Locale | undefined;
+setLocaleSource(() => locale);
+afterEach(() => (locale = undefined));
 
 const TODAY = '2026-12-02'; // a Wednesday
 const HOUSEHOLD = 41;
@@ -534,7 +540,7 @@ describe('resources and prompts', () => {
 	it('fills in prompts with their arguments', async () => {
 		const client = await connect('full');
 		const { prompts } = await client.listPrompts();
-		expect(prompts.find((p) => p.name === 'plan_week')?.title).toBe('Plan mijn week');
+		expect(prompts.find((p) => p.name === 'plan_week')?.title).toBe('Plan my week');
 		const got = await client.getPrompt({
 			name: 'add_to_list',
 			arguments: { items: 'melk, 2 uien' }
@@ -543,14 +549,26 @@ describe('resources and prompts', () => {
 		expect(text).toContain('melk, 2 uien');
 		expect(text).toContain('add_items');
 		const plan = await client.getPrompt({ name: 'plan_week', arguments: { meals: '4' } });
-		expect((plan.messages[0].content as { text: string }).text).toContain('4 maaltijden');
+		expect((plan.messages[0].content as { text: string }).text).toContain('4 meals');
 		const cook = await client.getPrompt({
 			name: 'cook',
 			arguments: { recipe: 'puttanesca', servings: '2' }
 		});
 		const cookText = (cook.messages[0].content as { text: string }).text;
-		expect(cookText).toContain('puttanesca, voor 2 personen');
+		expect(cookText).toContain('puttanesca, for 2 people');
 		expect(cookText).toContain('get_recipe');
+		await client.close();
+	});
+
+	it("speaks the connection's language", async () => {
+		locale = 'nl';
+		const client = await connect('full');
+		const { prompts } = await client.listPrompts();
+		expect(prompts.find((p) => p.name === 'plan_week')?.title).toBe('Plan mijn week');
+		const plan = await client.getPrompt({ name: 'plan_week', arguments: { meals: '4' } });
+		expect((plan.messages[0].content as { text: string }).text).toContain('4 maaltijden');
+		const { resources } = await client.listResources();
+		expect(resources.map((r) => r.title)).toContain('Weekmenu');
 		await client.close();
 	});
 });
@@ -593,21 +611,27 @@ describe('voice add (POST /api/add)', () => {
 			['Peer', true],
 			['Uien', true]
 		]);
-		expect(r.speech).toBe('Tomaten, Peer en Uien op de lijst gezet.');
+		expect(r.speech).toBe('Put Tomaten, Peer and Uien on the list.');
 		expect(openEntries().map(([n]) => n)).toEqual(['Tomaten', 'Peer', 'Uien']);
 	});
 
 	it('is idempotent with a request id and needs an add scope', () => {
 		addByVoice(ctx('full'), { text: 'melk', list: 'bulk', request_id: 'r1' });
 		const again = addByVoice(ctx('full'), { text: 'melk', list: 'bulk', request_id: 'r1' });
-		expect(again.speech).toBe('Melk op de grote inkoop gezet.');
+		expect(again.speech).toBe('Put Melk on the big shop.');
+		locale = 'nl';
+		expect(addByVoice(ctx('full'), { text: 'melk', list: 'bulk', request_id: 'r1' }).speech).toBe(
+			'Melk op de grote inkoop gezet.'
+		);
 		expect(getListView(db).entries).toHaveLength(1);
 		expect(() => addByVoice(ctx('read'), { text: 'melk', list: 'weekly' })).toThrow(VoiceError);
 	});
 
-	it('joins names the Dutch way', () => {
+	it("joins names in the connection's language", () => {
 		expect(joinNames(['a'])).toBe('a');
-		expect(joinNames(['a', 'b'])).toBe('a en b');
+		expect(joinNames(['a', 'b'])).toBe('a and b');
+		expect(joinNames(['a', 'b', 'c'])).toBe('a, b and c');
+		locale = 'nl';
 		expect(joinNames(['a', 'b', 'c'])).toBe('a, b en c');
 	});
 });

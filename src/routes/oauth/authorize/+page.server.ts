@@ -119,7 +119,8 @@ export const actions: Actions = {
 			approvedBy: me,
 			memberId,
 			scope,
-			label
+			label,
+			locale: locals.locale
 		});
 		back(req, url, { code });
 	},

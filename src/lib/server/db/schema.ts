@@ -9,6 +9,7 @@ import {
 	text,
 	uniqueIndex
 } from 'drizzle-orm/sqlite-core';
+import { LOCALES } from '../../i18n/locales';
 import type { Qty } from '../../quantity';
 
 /** UTC ISO-8601 timestamp, e.g. 2026-11-30T09:15:00.000Z */
@@ -121,6 +122,8 @@ export const apiTokens = sqliteTable('api_tokens', {
 		.notNull()
 		.references(() => members.id),
 	scope: text('scope', { enum: API_TOKEN_SCOPES }).notNull().default('full'),
+	/** the language the agent gets (prompts, spoken answers): the creating device's language */
+	locale: text('locale', { enum: LOCALES }).notNull().default('en'),
 	/** sha256 of the token; the token itself is shown once and never stored */
 	tokenHash: text('token_hash').notNull().unique(),
 	createdAt: text('created_at').notNull().default(nowIso),

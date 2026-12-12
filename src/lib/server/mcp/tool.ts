@@ -115,7 +115,7 @@ export function mutate(
 export const listKind = z
 	.enum(['weekly', 'bulk'])
 	.default('weekly')
-	.describe('"weekly" = Wekelijks (the weekly shop), "bulk" = Grote inkoop (occasional big shop)');
+	.describe('"weekly" = the weekly shop, "bulk" = an occasional big shop');
 
 export function listByKind(db: Db, kind: ListKind): { id: number; kind: ListKind; name: string } {
 	const list = db.select().from(lists).where(eq(lists.kind, kind)).get();

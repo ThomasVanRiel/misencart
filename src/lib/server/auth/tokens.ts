@@ -6,6 +6,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
+import type { Locale } from '../../i18n/locales';
 import { apiTokens, members, type ApiTokenScope } from '../db/schema';
 import { logEvent, MutationError, type Actor } from '../list/mutations';
 import { PinLimiter } from './ratelimit';
@@ -21,6 +22,7 @@ export interface TokenInfo {
 	memberId: number;
 	memberName: string;
 	scope: ApiTokenScope;
+	locale: Locale;
 	createdAt: string;
 	lastUsedAt: string | null;
 }
@@ -60,7 +62,7 @@ export function createToken(
 	db: Db,
 	actor: Actor,
 	householdId: number,
-	input: { label: string; memberId: number; scope: ApiTokenScope }
+	input: { label: string; memberId: number; scope: ApiTokenScope; locale: Locale }
 ): { id: number; token: string } {
 	const label = input.label.trim().slice(0, MAX_LABEL_LENGTH);
 	if (!label) throw new MutationError(400, 'label needed');
@@ -74,7 +76,13 @@ export function createToken(
 		if (!member) throw new MutationError(404, 'member not found');
 		const id = tx
 			.insert(apiTokens)
-			.values({ label, memberId: input.memberId, scope: input.scope, tokenHash: hashToken(token) })
+			.values({
+				label,
+				memberId: input.memberId,
+				scope: input.scope,
+				locale: input.locale,
+				tokenHash: hashToken(token)
+			})
 			.returning({ id: apiTokens.id })
 			.get().id;
 		logEvent(tx, actor, 'api_token_created', {
@@ -95,6 +103,7 @@ export function verifyToken(db: Db, token: string): TokenInfo | null {
 				memberId: apiTokens.memberId,
 				memberName: members.name,
 				scope: apiTokens.scope,
+				locale: apiTokens.locale,
 				createdAt: apiTokens.createdAt,
 				lastUsedAt: apiTokens.lastUsedAt
 			})
@@ -144,6 +153,7 @@ export function listTokens(db: Db): TokenInfo[] {
 			memberId: apiTokens.memberId,
 			memberName: members.name,
 			scope: apiTokens.scope,
+			locale: apiTokens.locale,
 			createdAt: apiTokens.createdAt,
 			lastUsedAt: apiTokens.lastUsedAt
 		})

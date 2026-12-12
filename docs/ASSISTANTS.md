@@ -109,7 +109,7 @@ Answer:
 }
 ```
 
-`amount_on_list` is the amount now on the list (`null` when none was given). `speech` is one Dutch sentence to read out. A voice assistant can't answer "Bedoel je …?", so this endpoint never asks back: a word that is the same product give or take a plural ("tomaat" → _Tomaten_) goes to that product, anything else unknown becomes a new product. Duplicates are easy to merge in _Producten opruimen_.
+`amount_on_list` is the amount now on the list (`null` when none was given). `speech` is one sentence to read out, in the language of the phone that made the key. A voice assistant can't answer "Did you mean …?", so this endpoint never asks back: a word that is the same product give or take a plural ("tomaat" → _Tomaten_) goes to that product, anything else unknown becomes a new product. Duplicates are easy to merge in _Tidy up products_.
 
 Errors: 400 no text or an unknown list, 401 a bad or revoked key, 403 a read-only key.
 

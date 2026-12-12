@@ -313,6 +313,14 @@ export const nl: Messages = {
 		lists: { weekly: 'de lijst', bulk: 'de grote inkoop' }
 	},
 
+	mcpResources: {
+		weekly: 'Boodschappenlijst (Wekelijks)',
+		bulk: 'Boodschappenlijst (Grote inkoop)',
+		week: 'Weekmenu',
+		recipes: 'Recepten',
+		recipe: 'Recept'
+	},
+
 	/** MCP prompts: people pick these in their assistant, in the connection's language. */
 	mcpPrompts: {
 		whatToBuy: {

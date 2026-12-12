@@ -252,7 +252,7 @@ Nothing to set up in nginx for this: the `location /` block in section 4 covers 
 
 - `/login`, `/setup`, `/admin`, `/api/…`, `/mcp`, `/oauth/…` and `/health`: assistants, OAuth clients and your proxy rely on them, so they are the same in every language.
 - Product and recipe names, including the recipe name in a shared link (`/gedeeld/pasta-pesto`, `/partage/pasta-pesto`): they stay as the family typed them.
-- Assistants (MCP, `/api/add`) always answer in Dutch.
+- Assistants (MCP prompts, `/api/add`'s spoken answer) use the language of the phone that connected them, shown under **Settings → Connections**. Connections made before this answer in Dutch; to change one, remove it and connect again from a phone in the language you want.
 
 Typing and pasting work in every language on every phone, whatever language the screen is in: "2 blikjes", "2 cans" and "2 boîtes" are the same amount.
 

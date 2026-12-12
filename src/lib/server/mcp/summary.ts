@@ -12,9 +12,9 @@ import { pendingCheckSummary } from '../recipes/check';
 export const EXPIRING_DAYS = 2;
 
 export type Summary = {
-	/** entries still to buy on Wekelijks (open or not bought last time) */
+	/** entries still to buy on the weekly list (open or not bought last time) */
 	weekly: number;
-	/** the same on Grote inkoop */
+	/** the same on the big-shop list */
 	bulk: number;
 	/** today's meals, " · " between them; "" when nothing is planned */
 	today: string;

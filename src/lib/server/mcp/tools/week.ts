@@ -69,8 +69,8 @@ const suggestMeals = tool({
 	scopes: RF,
 	title: 'Not made for a while',
 	description: [
-		'Recipes the family has made before but not for a while ("Al even niet gemaakt"), best first, excluding recipes already planned. Good candidates for "plan meals we haven\'t had in a while".',
-		'`reason`: "season" (made around this time of year before), "rhythm" (late against how often it is usually made, `every_weeks`) or "weeks" (just a while ago). `usual_weekday` (0 = Sunday) is the day it is usually made, if clear: prefer it when planning. `leftover` is at most one recipe using a fresh product already bought for a planned meal ("Nog selder over na de soep?").'
+		'Recipes the family has made before but not for a while ("Not made in a while" in the app), best first, excluding recipes already planned. Good candidates for "plan meals we haven\'t had in a while".',
+		'`reason`: "season" (made around this time of year before), "rhythm" (late against how often it is usually made, `every_weeks`) or "weeks" (just a while ago). `usual_weekday` (0 = Sunday) is the day it is usually made, if clear: prefer it when planning. `leftover` is at most one recipe using a fresh product already bought for a planned meal ("Celery left over after the soup?").'
 	].join('\n\n'),
 	input: {},
 	write: false,
@@ -217,7 +217,7 @@ const linkMealRecipe = tool({
 	scopes: F,
 	title: 'Give a free-text meal a recipe',
 	description: [
-		'Link one of the recipes to a meal planned as free text ("Pizza-avond" → the recipe "Pizza margherita"). The meal keeps its day and who added it, and takes the recipe\'s name. Give recipe_id (from list_recipes or save_recipe) or the recipe\'s name; a name that only resembles recipes returns candidates instead.',
+		'Link one of the recipes to a meal planned as free text ("Pizza night" → the recipe "Pizza margherita"). The meal keeps its day and who added it, and takes the recipe\'s name. Give recipe_id (from list_recipes or save_recipe) or the recipe\'s name; a name that only resembles recipes returns candidates instead.',
 		"A meal that already has a recipe can't get another one (remove it and plan again).",
 		'This does NOT put the ingredients on the shopping list: the meal now waits until someone in the family checks them in the app ("Nakijken"). Do not add them with add_items.'
 	].join('\n\n'),
@@ -285,7 +285,7 @@ const getExpiring = tool({
 	scopes: RF,
 	title: 'Dates and meals to move',
 	description:
-		'Products with a date set this week ("te gebruiken tot" = use_by, "ten minste houdbaar tot" = best_before), soonest first, planned meals whose ingredient expires before the meal\'s day, and a suggested move ("Tacos naar woensdag?"). Use move_meal to act on it.',
+		'Products with a date set this week (use_by or best_before), soonest first, planned meals whose ingredient expires before the meal\'s day, and a suggested move ("Tacos to Wednesday?"). Use move_meal to act on it.',
 	input: {},
 	write: false,
 	run(ctx) {

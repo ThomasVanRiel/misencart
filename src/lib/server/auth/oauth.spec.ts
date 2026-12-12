@@ -56,7 +56,8 @@ function grant(clientId: string): Grant {
 		approvedBy: 1,
 		memberId: 2,
 		scope: 'add',
-		label: 'Claude'
+		label: 'Claude',
+		locale: 'nl'
 	};
 }
 

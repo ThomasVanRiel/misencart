@@ -326,6 +326,14 @@ export const fr: Messages = {
 		lists: { weekly: 'la liste', bulk: 'les grosses courses' }
 	},
 
+	mcpResources: {
+		weekly: 'Liste de courses (hebdomadaire)',
+		bulk: 'Liste de courses (grosses courses)',
+		week: 'Menu de la semaine',
+		recipes: 'Recettes',
+		recipe: 'Recette'
+	},
+
 	mcpPrompts: {
 		whatToBuy: {
 			title: 'Que dois-je encore acheter ?',

@@ -603,11 +603,17 @@ async function peeters(system: ReturnType<typeof openSystemDb>) {
 		format: 'ean13',
 		shopId: supermarket
 	});
-	createToken(db, lies, household.id, { label: 'Claude', memberId: lies.memberId!, scope: 'full' });
+	createToken(db, lies, household.id, {
+		label: 'Claude',
+		memberId: lies.memberId!,
+		scope: 'full',
+		locale: 'en'
+	});
 	createToken(db, lies, household.id, {
 		label: 'Keukentablet',
 		memberId: tom.memberId!,
-		scope: 'add'
+		scope: 'add',
+		locale: 'en'
 	});
 
 	// Two recipes shared with everyone.
