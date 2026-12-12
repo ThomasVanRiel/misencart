@@ -35,3 +35,6 @@ wear/.kotlin/
 *.aab
 *.jks
 *.keystore
+
+# Other projects kept here for reference
+/ref/

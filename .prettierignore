@@ -15,3 +15,4 @@ bun.lockb
 
 # The Wear OS app (Kotlin, Android Studio formats it)
 /wear/
+/ref/
