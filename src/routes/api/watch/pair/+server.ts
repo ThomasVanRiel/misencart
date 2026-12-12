@@ -1,6 +1,6 @@
 /**
  * A watch starts pairing (docs/WATCH.md): it gets a short code to show and a secret to poll
- * with. No sign-in; rate-limited per IP. A member enters the code under Koppelingen.
+ * with. No sign-in; rate-limited per IP. A member enters the code under Settings → Connections.
  */
 import { json } from '@sveltejs/kit';
 import {
@@ -31,7 +31,7 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress }) =
 			deviceCode: started.deviceCode,
 			expiresIn: started.expiresIn,
 			interval: started.interval,
-			// opened on the phone from the watch: Koppelingen with the code filled in
+			// opened on the phone from the watch: Connections with the code filled in
 			approveUrl: `${url.origin}/connections?code=${encodeURIComponent(code)}#watch`
 		},
 		{ headers: { 'cache-control': 'no-store' } }

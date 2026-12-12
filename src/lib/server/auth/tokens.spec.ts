@@ -158,7 +158,8 @@ describe('api tokens', () => {
 		const { token } = createToken(db, { memberId: lies }, 1, {
 			label: 'Pixel Watch 3',
 			memberId: lies,
-			scope: 'shop'
+			scope: 'shop',
+			locale: 'nl'
 		});
 		expect(verifyToken(db, token)).toMatchObject({ label: 'Pixel Watch 3', scope: 'shop' });
 		expect(listTokens(db).map((t) => t.scope)).toEqual(['shop']);

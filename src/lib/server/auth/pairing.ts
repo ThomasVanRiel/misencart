@@ -1,8 +1,8 @@
 /**
  * Pairing a watch (docs/WATCH.md). Like the OAuth device flow (RFC 8628), without the rest of
  * OAuth: the watch asks for a code, shows it and polls; a signed-in member types the code under
- * Instellingen → Koppelingen (or opens the link the watch sends to the phone); the watch then
- * gets an ordinary API token with scope `shop`, listed and revoked under Koppelingen.
+ * Settings → Connections (or opens the link the watch sends to the phone); the watch then
+ * gets an ordinary API token with scope `shop`, listed and revoked under Connections.
  *
  * Pairings live in memory for a few minutes: a restart only interrupts one in progress. The
  * code is short so it can be typed; it only works for PAIR_TTL_MS and wrong codes are

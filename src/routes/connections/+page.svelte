@@ -151,7 +151,8 @@
 							<b>{token.label}</b>
 							<span class="s">
 								{token.memberName} · {t.connections.scopes[token.scope]} ·
-								{LOCALE_NAMES[token.locale]} ·
+								<!-- a watch speaks its own language (docs/WATCH.md) -->
+								{#if token.scope !== 'shop'}{LOCALE_NAMES[token.locale]} ·{/if}
 								{token.lastUsedAt
 									? t.connections.lastUsed(relativeTime(token.lastUsedAt))
 									: t.connections.neverUsed}

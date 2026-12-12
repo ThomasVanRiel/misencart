@@ -8,7 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** The server answered with an error. 401 means the watch was unpaired (revoked in Koppelingen). */
+/** The server answered with an error. 401 means the watch was unpaired (revoked in Connections). */
 class HttpException(val status: Int, message: String) : IOException("HTTP $status: $message")
 
 data class Pairing(

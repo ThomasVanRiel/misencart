@@ -120,7 +120,7 @@ export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];
 export const TOKEN_SCOPES = [...API_TOKEN_SCOPES, 'shop'] as const;
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
-/** Labelled tokens for agents (MCP), one per agent; created in Instellingen → Koppelingen. */
+/** Labelled tokens for agents (MCP), one per agent; created in Settings → Connections. */
 export const apiTokens = sqliteTable('api_tokens', {
 	id: integer('id').primaryKey(),
 	label: text('label').notNull(),

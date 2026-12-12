@@ -43,6 +43,7 @@ function view(entries: EntryView[], over: Partial<ListView> = {}): ListView {
 		pendingCheck: null,
 		categories: [],
 		missingCategories: {},
+		removed: [],
 		...over
 	};
 }

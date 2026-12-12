@@ -1,7 +1,7 @@
 # Shop mode on a watch
 
 Shop mode on a Wear OS watch: the list in the order of your round, tap to tick, long press for
-_Niet gekocht_. The watch talks to the server directly (Wi-Fi, LTE or through the phone's
+_Not bought_. The watch talks to the server directly (Wi-Fi, LTE or through the phone's
 Bluetooth), so it needs no phone app. The app lives in [`wear/`](../wear/README.md); this page is
 how the server side works and how the two fit together.
 
@@ -9,14 +9,14 @@ how the server side works and how the two fit together.
 
 Only shop mode, the same as on the phone:
 
-- show one list (_Wekelijks_ or _Grote inkoop_) in walking order, new products first, with the
+- show one list (_Weekly_ or _Big shop_) in walking order, new products first, with the
   usual pauses as small gaps;
-- _Start met winkelen_, tick, untick, _Niet gekocht_ (with an optional reason), _Terug op de
-  lijst_, _Klaar met winkelen_.
+- _Start shopping_, tick, untick, _Not bought_ (with an optional reason), _Back on the list_,
+  _Done shopping_.
 
 It can't add, remove, change amounts, plan meals or check ingredients. Meals that still wait for
-_Nakijken_ are mentioned ("Nog 1 maaltijd na te kijken op je gsm") but don't block starting, as
-on the phone's _Toch winkelen_. The "Was je in …?" shop suggestion after a trip and the
+_Check ingredients_ are mentioned ("1 meal still to check on your phone") but don't block starting, as
+on the phone's _Shop anyway_. The "Were you in …?" shop suggestion after a trip and the
 expiry-date chips stay phone-only.
 
 ## Pairing
@@ -30,8 +30,8 @@ Like the OAuth device flow (RFC 8628), without the rest of OAuth:
    `interval` seconds: `{ status: "pending" }` until a member enters the code, then once
    `{ status: "approved", token, member, family }`, after that (or after ten minutes)
    `{ status: "expired" }`.
-3. A signed-in member types the code under **Instellingen → Koppelingen → Horloge koppelen** and
-   picks who the watch ticks off as. _Open op gsm_ on the watch opens `approveUrl`
+3. A signed-in member types the code under **Settings → Connections → Pair a watch** and
+   picks who the watch ticks off as. _Open on phone_ on the watch opens `approveUrl`
    (`/connections?code=…#watch`) on the paired phone with the code filled in.
 
 The code is 8 characters from `BCDFGHJKLMNPQRSTVWXZ23456789` (no vowels, no 0/O, 1/I), works once
@@ -40,8 +40,8 @@ and only its hash is kept. Pairings live in memory (`src/lib/server/auth/pairing
 only interrupts a pairing in progress.
 
 Approving creates an ordinary API token (`mc_<family>_<secret>`, see [MCP.md](MCP.md)) with scope
-**`shop`**, labelled with the watch's name. It is listed and revoked under Koppelingen like any
-other connection ("Winkelmodus op een horloge"); revoking makes the watch's next request answer
+**`shop`**, labelled with the watch's name and the pairing phone's language as its `locale`. It is listed and revoked under Connections like any
+other connection ("Shop mode on a watch"); revoking makes the watch's next request answer
 401, and the watch goes back to pairing.
 
 ## Scopes
@@ -59,7 +59,8 @@ in OAuth or when making a key by hand: only pairing makes it.
 ## API
 
 Both need the token in `api-key` (or `Authorization: Bearer`), never in the URL. Cookies don't
-work here. The watch's `Accept-Language` decides the language of the amounts ("2 c. à s.").
+work here. Unlike an agent's, the token's `locale` doesn't apply: the watch's own
+`Accept-Language` decides the language of the amounts ("2 c. à s.").
 
 ### `GET /api/watch/list?list=weekly|bulk&since=<version>`
 

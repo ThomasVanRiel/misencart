@@ -26,7 +26,7 @@ import io.github.thomasvanriel.misencart.wear.Screen
 import java.util.concurrent.Executors
 
 /**
- * Shows the code to type under Koppelingen and waits for it. "Open on phone" opens that page
+ * Shows the code to type under Connections and waits for it. "Open on phone" opens that page
  * on the paired phone with the code filled in.
  */
 @Composable

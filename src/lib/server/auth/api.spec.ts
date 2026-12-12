@@ -14,6 +14,7 @@ function locals(scope: TokenScope): App.Locals {
 			memberId: 2,
 			memberName: 'Lies',
 			scope,
+			locale: 'nl',
 			createdAt: '2026-12-10T10:00:00.000Z',
 			lastUsedAt: null
 		},

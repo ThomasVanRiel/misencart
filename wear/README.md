@@ -1,11 +1,11 @@
 # MiseEnCart for Wear OS
 
 Shop mode on your watch: the list in the order of your round, tap to tick, long press for
-_Niet gekocht_, a tile with what's left. It talks to your MiseEnCart server itself, so the watch
+_Not bought_, a tile with what's left. It talks to your MiseEnCart server itself, so the watch
 works on Wi-Fi, LTE or through the phone's Bluetooth, without a phone app. How the server side
 works: [docs/WATCH.md](../docs/WATCH.md).
 
-Wear OS 3 or later (API 30+). Dutch, English and French, following the watch's language.
+Wear OS 3 or later (API 30+). English, Dutch and French, following the watch's language (English otherwise).
 
 ## Build and install
 
@@ -30,24 +30,24 @@ Tests: `./gradlew test` (the outbox, the list parser, the wire format).
 
 ## Pair
 
-1. Open MiseEnCart on the watch, check the server address and tap _Koppelen_.
-2. The watch shows a code like `K7P4-QX2M`. Tap _Open op gsm_ to open the right page on your
-   phone with the code filled in, or type it yourself under **Instellingen → Koppelingen →
-   Horloge koppelen**. Choose who the watch ticks off as and tap _Koppelen_.
-3. The watch opens shop mode. Add the _Boodschappen_ tile if you like.
+1. Open MiseEnCart on the watch, check the server address and tap _Pair_.
+2. The watch shows a code like `K7P4-QX2M`. Tap _Open on phone_ to open the right page on your
+   phone with the code filled in, or type it yourself under **Settings → Connections → Pair a
+   watch**. Choose who the watch ticks off as and tap _Pair_.
+3. The watch opens shop mode. Add the _Shopping_ tile if you like.
 
-To unpair: _Instellingen_ at the bottom of the watch's list, then revoke the watch under
-Koppelingen in the app (revoking alone is enough too: the watch notices on its next request).
+To unpair: _Settings_ at the bottom of the watch's list, then revoke the watch under
+Connections in the app (revoking alone is enough too: the watch notices on its next request).
 
 ## Shopping
 
-- _Start met winkelen_ starts a trip, as on the phone; you can also start on the phone and continue
+- _Start shopping_ starts a trip, as on the phone; you can also start on the phone and continue
   on the watch, or the other way around.
-- Tap a product to tick it, tap again to untick. Long press for _Niet gekocht_ with an optional
-  reason, or _Terug op de lijst_.
-- _Klaar met winkelen_ at the bottom ends the trip: what's in the cart leaves the list, what wasn't
+- Tap a product to tick it, tap again to untick. Long press for _Not bought_ with an optional
+  reason, or _Back on the list_.
+- _Done shopping_ at the bottom ends the trip: what's in the cart leaves the list, what wasn't
   bought stays.
-- The other list (_Grote inkoop_) is one tap away at the bottom.
+- The other list (_Big shop_) is one tap away at the bottom.
 - No signal in the shop: keep ticking. Taps are kept on the watch and sent in order when the
   server can be reached again ("Geen verbinding · je vinkjes worden bewaard").
 

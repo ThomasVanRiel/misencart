@@ -1,70 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dutch (Flemish usage) is the default, as in the app; English and French in values-en, values-fr. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="nl">
+<!-- English is the default, as in the app; Dutch (Flemish usage) and French in values-nl, values-fr. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="app_name" translatable="false">MiseEnCart</string>
-    <string name="tile_label">Boodschappen</string>
-    <string name="setup_intro">Winkelen met je horloge. Vul het adres van je MiseEnCart in en koppel dit horloge.</string>
-    <string name="setup_server">Serveradres</string>
-    <string name="setup_server_empty">Tik om in te vullen</string>
-    <string name="setup_pair">Koppelen</string>
-    <string name="setup_unpaired">Dit horloge is ontkoppeld. Koppel het opnieuw om te winkelen.</string>
-    <string name="pair_instructions">Typ deze code in MiseEnCart: Instellingen → Koppelingen → Horloge koppelen</string>
-    <string name="pair_open_phone">Open op gsm</string>
-    <string name="pair_opened">Kijk op je gsm</string>
-    <string name="pair_waiting">Code vragen…</string>
-    <string name="pair_expired">De code is verlopen.</string>
-    <string name="pair_failed">Kan de server niet bereiken. Klopt het adres?</string>
-    <string name="pair_new_code">Nieuwe code</string>
-    <string name="pair_back">Ander adres</string>
-    <string name="list_weekly">Wekelijks</string>
-    <string name="list_bulk">Grote inkoop</string>
+    <string name="tile_label">Shopping</string>
+    <string name="setup_intro">Shop with your watch. Fill in the address of your MiseEnCart and pair this watch.</string>
+    <string name="setup_server">Server address</string>
+    <string name="setup_server_empty">Tap to fill in</string>
+    <string name="setup_pair">Pair</string>
+    <string name="setup_unpaired">This watch was unpaired. Pair it again to shop.</string>
+    <string name="pair_instructions">Type this code in MiseEnCart: Settings → Connections → Pair a watch</string>
+    <string name="pair_open_phone">Open on phone</string>
+    <string name="pair_opened">Check your phone</string>
+    <string name="pair_waiting">Getting a code…</string>
+    <string name="pair_expired">The code has expired.</string>
+    <string name="pair_failed">Can’t reach the server. Is the address right?</string>
+    <string name="pair_new_code">New code</string>
+    <string name="pair_back">Other address</string>
+    <string name="list_weekly">Weekly</string>
+    <string name="list_bulk">Big shop</string>
     <string name="list_with_count" translatable="false">%1$s · %2$d</string>
-    <string name="remaining">nog %1$d van %2$d</string>
-    <string name="offline">Geen verbinding · je vinkjes worden bewaard</string>
-    <string name="loading">Laden…</string>
-    <string name="no_trip">Je bent niet aan het winkelen.</string>
-    <string name="start">Start met winkelen</string>
-    <string name="empty">De lijst is leeg.</string>
-    <string name="group_new">Nieuw · nog geen plek</string>
-    <string name="group_all">In de volgorde van je ronde</string>
-    <string name="new_badge">nieuw</string>
-    <string name="hint">Tik om af te vinken · lang drukken voor niet gekocht</string>
-    <string name="done">Klaar met winkelen</string>
-    <string name="done_hint">Wat niet afgevinkt of niet gekocht is, blijft op de lijst.</string>
-    <string name="cancel">Annuleren</string>
-    <string name="reason_sold_out">Uitverkocht</string>
-    <string name="reason_too_pricey">Te duur</string>
-    <string name="reason_not_needed">Niet nodig</string>
-    <string name="not_bought">Niet gekocht</string>
-    <string name="not_bought_why">Waarom? Optioneel</string>
-    <string name="not_bought_no_reason">Geen reden</string>
-    <string name="put_back">Terug op de lijst</string>
-    <string name="tick">Afvinken</string>
-    <string name="settings">Instellingen</string>
-    <string name="paired_as">Vinkt af als %1$s · %2$s</string>
-    <string name="unpair">Ontkoppelen</string>
-    <string name="unpair_hint">Haal het horloge daarna ook weg onder Koppelingen in de app.</string>
-    <string name="tile_open">Winkelen</string>
-    <string name="tile_not_paired">Niet gekoppeld</string>
-    <string name="tile_shopping">Aan het winkelen</string>
+    <string name="remaining">%1$d of %2$d left</string>
+    <string name="offline">No connection · your ticks are kept</string>
+    <string name="loading">Loading…</string>
+    <string name="no_trip">You’re not shopping.</string>
+    <string name="start">Start shopping</string>
+    <string name="empty">The list is empty.</string>
+    <string name="group_new">New · no place yet</string>
+    <string name="group_all">In the order of your trip</string>
+    <string name="new_badge">new</string>
+    <string name="hint">Tap to tick off · long press for not bought</string>
+    <string name="done">Done shopping</string>
+    <string name="done_hint">Anything not ticked off or not bought stays on the list.</string>
+    <string name="cancel">Cancel</string>
+    <string name="reason_sold_out">Sold out</string>
+    <string name="reason_too_pricey">Too expensive</string>
+    <string name="reason_not_needed">Not needed</string>
+    <string name="not_bought">Not bought</string>
+    <string name="not_bought_why">Why? Optional</string>
+    <string name="not_bought_no_reason">No reason</string>
+    <string name="put_back">Back on the list</string>
+    <string name="tick">Tick off</string>
+    <string name="settings">Settings</string>
+    <string name="paired_as">Ticks off as %1$s · %2$s</string>
+    <string name="unpair">Unpair</string>
+    <string name="unpair_hint">Then also remove the watch under Connections in the app.</string>
+    <string name="tile_open">Shop</string>
+    <string name="tile_not_paired">Not paired</string>
+    <string name="tile_shopping">Shopping</string>
     <plurals name="meals_to_check">
-        <item quantity="one">Nog %d maaltijd na te kijken op je gsm</item>
-        <item quantity="other">Nog %d maaltijden na te kijken op je gsm</item>
+        <item quantity="one">%d meal still to check on your phone</item>
+        <item quantity="other">%d meals still to check on your phone</item>
     </plurals>
     <plurals name="in_cart">
-        <item quantity="one">%d in de kar</item>
-        <item quantity="other">%d in de kar</item>
+        <item quantity="one">%d in the cart</item>
+        <item quantity="other">%d in the cart</item>
     </plurals>
     <plurals name="not_bought_count">
-        <item quantity="one">%d niet gekocht</item>
-        <item quantity="other">%d niet gekocht</item>
+        <item quantity="one">%d not bought</item>
+        <item quantity="other">%d not bought</item>
     </plurals>
     <plurals name="finished">
-        <item quantity="one">Klaar! %d product gekocht</item>
-        <item quantity="other">Klaar! %d producten gekocht</item>
+        <item quantity="one">Done! %d product bought</item>
+        <item quantity="other">Done! %d products bought</item>
     </plurals>
     <plurals name="open_on_list">
-        <item quantity="one">%d op de lijst</item>
-        <item quantity="other">%d op de lijst</item>
+        <item quantity="one">%d on the list</item>
+        <item quantity="other">%d on the list</item>
     </plurals>
 </resources>

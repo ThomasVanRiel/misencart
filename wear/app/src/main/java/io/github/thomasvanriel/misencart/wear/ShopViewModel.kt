@@ -144,7 +144,7 @@ class ShopViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(screen = Screen.Setup()) }
     }
 
-    /** "Galaxy Watch7 (A1B2)" as the person named it, else the model. Becomes the label in Koppelingen. */
+    /** "Galaxy Watch7 (A1B2)" as the person named it, else the model. Becomes the label in Connections. */
     private fun deviceName(): String {
         val app = getApplication<Application>()
         return Settings.Global.getString(app.contentResolver, Settings.Global.DEVICE_NAME)
