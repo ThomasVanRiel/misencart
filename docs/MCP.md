@@ -55,7 +55,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 
 | tool | scope | backed by | notes |
 |---|---|---|---|
-| `get_list` | r a f | `getListView` | per list (Wekelijks / Grote inkoop): open entries, amounts, who/which meal, not-bought reasons, category |
+| `get_list` | r a f | `getListView` | per list (Weekly / Big shop): open entries, amounts, who/which meal, not-bought reasons, category |
 | `add_items` | a f | `applyMutation({type:'add'})` per line | free text, comma/newline separated, amounts parsed as in the add sheet |
 | `search_products` | r a f | catalog + aliases + the add sheet's fuzzy search | lets the agent pick an existing product |
 | `get_regulars` | r a f | `getRegulars` | usually bought, not on the list |

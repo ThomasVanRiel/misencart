@@ -182,7 +182,7 @@ Others in your family then open the site on their phone, sign in with the family
 1. Enter the same setup code.
 2. Choose the **admin password** (at least 12 characters) and enter it twice.
 
-That's yours alone: it is separate from every family code, nothing in the app links to `/admin`, and a family code doesn't open it. `/admin` stays signed in on that device for 30 days of use; "Afmelden" signs out.
+That's yours alone: it is separate from every family code, nothing in the app links to `/admin`, and a family code doesn't open it. `/admin` stays signed in on that device for 30 days of use; "Sign out on this device" signs out.
 
 Wrong codes and passwords are rate-limited: 5 attempts per IP and per family per 15 minutes, and all sign-ins pause for an hour after 30 failures from any addresses. A wrong family name gets the same answer as a wrong code, so the login doesn't reveal which families exist.
 
@@ -192,7 +192,7 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 
 **To invite a friend:**
 
-1. Open `/admin` and tap **Uitnodiging maken**.
+1. Open `/admin` and tap **Create invitation**.
 2. Copy the link and send it (it works once and for 14 days).
 3. Your friend opens it on their phone. It first explains what the app is and how to put it on the home screen (the same page as `/welcome`, which you can also send to people before inviting them), then they choose their own family name, family code and name, just like you did. The page tells them, honestly, that the server owner can in principle see their data, and links to the source code.
 4. They share their family name and code with their household; everyone signs in on `https://shopping.example.com`.
@@ -201,12 +201,12 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 
 | Action | What happens |
 |---|---|
-| **Uitnodiging maken** | A new one-time link (14 days). |
-| **Intrekken** (under open invites) | An unused link stops working. |
-| **Naam wijzigen** | Renames a family; they sign in with the new name on new phones (signed-in phones are unaffected). |
-| **Nieuwe gezinscode** (under Naam wijzigen) | For a family that forgot its code: sets a new random code, shown once for you to pass on, and signs out all their phones. |
-| **Uitschakelen / Weer inschakelen** | A switched-off family can't sign in; their data stays. |
-| **Verwijderen** (under Gedeelde recepten) | Takes a shared recipe off the server, as if the family stopped sharing it: families that added it keep their own copy. Only you see which family shared what; the family can share it again. |
+| **Create invitation** | A new one-time link (14 days). |
+| **Revoke** (under open invites) | An unused link stops working. |
+| **Rename** | Renames a family; they sign in with the new name on new phones (signed-in phones are unaffected). |
+| **New family code** (under Rename) | For a family that forgot its code: sets a new random code, shown once for you to pass on, and signs out all their phones. |
+| **Disable / Enable again** | A switched-off family can't sign in; their data stays. |
+| **Remove** (under Shared recipes) | Takes a shared recipe off the server, as if the family stopped sharing it: families that added it keep their own copy. Only you see which family shared what; the family can share it again. |
 
 Be honest with friends: whoever runs the server can technically read the families' data. The data isn't encrypted per family.
 
@@ -260,14 +260,14 @@ Typing and pasting work in every language on every phone, whatever language the 
 
 Versions before multi-family hosting kept everything in `/data/misencart.db`. On the first start of a newer version:
 
-- that database becomes the first family, called **"Ons gezin"**, in place (nothing is moved);
+- that database becomes the first family, called **"Ons gezin"** (Dutch for "our family", as those installs were Dutch-only), in place (nothing is moved). It keeps its Dutch names: its family language is Dutch;
 - existing phones stay signed in;
 - your existing family code keeps working, even if it's shorter than 8 characters.
 
 Then:
 
 1. `docker compose logs misencart | grep "admin password"` and open `/admin` to set the admin password (section 5).
-2. In `/admin`, tap **Naam wijzigen** on "Ons gezin" and give it the name your family will sign in with on new phones.
+2. In `/admin`, tap **Rename** on "Ons gezin" and give it the name your family will sign in with on new phones.
 
 Make sure phones are online and synced before updating: changes made without signal that are still waiting on a phone at that moment are discarded by this particular update.
 
@@ -299,7 +299,7 @@ docker compose cp misencart:/data/backups ./misencart-backups
 
 **To restore a family**: stop the app (`docker compose stop`), copy its backup over that family's file (`/data/households/<family>.db`, or `/data/misencart.db` for an upgraded install) and delete the `-wal` / `-shm` files next to it, then start again (`docker compose start`). Restoring `system.db` brings back the list of families, invites and the admin password as they were.
 
-## Als het misloopt (troubleshooting)
+## Troubleshooting
 
 **I forgot the admin password.**
 
@@ -311,7 +311,7 @@ docker compose logs misencart | grep "admin password"
 
 Then open `/admin` with the new setup code and choose a new password. Families and their data are not touched.
 
-**A family forgot its family code** (yours or a friend's): in `/admin`, tap **Naam wijzigen** on that family, then **Nieuwe gezinscode**. Pass the code on; their phones need to sign in again with it.
+**A family forgot its family code** (yours or a friend's): in `/admin`, tap **Rename** on that family, then **New family code**. Pass the code on; their phones need to sign in again with it.
 
 **There's no setup code in the log.** It's only printed while a family or the admin password still needs setting up. Look further back (`docker compose logs misencart`), or restart to print a new one.
 

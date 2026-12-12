@@ -59,7 +59,7 @@ Each recipe remembers how often and when it was made, and holds an optional _Nex
 
 ## Assistants
 
-A family can connect Claude or another assistant over MCP, or a voice client over one HTTP endpoint. Each connection acts as one family member, with a scope the family picks (read; read and add; everything), and can be revoked at any time. Assistants follow the same rules as the app: they take names, and they never put a meal's ingredients on the list. A meal planned by an assistant waits on _Nakijken_ like any other. Setup: [ASSISTANTS.md](ASSISTANTS.md); how it's built: [MCP.md](MCP.md).
+A family can connect Claude or another assistant over MCP, or a voice client over one HTTP endpoint. Each connection acts as one family member, with a scope the family picks (read; read and add; everything), and can be revoked at any time. Assistants follow the same rules as the app: they take names, and they never put a meal's ingredients on the list. A meal planned by an assistant waits on _Check ingredients_ like any other. Setup: [ASSISTANTS.md](ASSISTANTS.md); how it's built: [MCP.md](MCP.md).
 
 ## Families and sharing
 

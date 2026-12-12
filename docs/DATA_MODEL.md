@@ -41,7 +41,7 @@ SQLite, managed with Drizzle migrations. All ids are integers unless noted; all 
 | `items` | id, name, normalized_name, created_at, archived_at, category_id, category_source | A product: "Uien", "Wc-papier". `normalized_name` = lowercase, accents stripped, trimmed. `category_source` `user`\|`agent` = picked (a null `category_id` then means "none"); null = automatic, from the name. See "Categories". |
 | `categories` | id, name, normalized_name, key, hue, position, created_at, archived_at | The family's own categories ("Zuivel", "Bakspullen"), seeded once with the defaults. `key` (defaults only) links one to its word stems, so a renamed default keeps its products. `hue` 0–359 is the badge colour. Removing archives it. |
 | `item_aliases` | id, item_id, alias, normalized_alias, source (`user`\|`import`\|`search`), created_at | "onions", "ui", "koriander" typo variants. Learned from search picks and import confirmations. |
-| `recipes` | id, name, normalized_name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, linked_icon, note, note_by, note_at, stars, structure, created_at, updated_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Volgende keer* note (with who wrote it and when); also settable on a linked recipe, never shared. `stars` is the family's optional 1–5 rating (null = not rated); also settable on a linked recipe, never shared. `structure` (JSON) is the method as parts and steps, written by an assistant; see "Recipe structure". `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
+| `recipes` | id, name, normalized_name, servings, minutes, original_text, instructions, linked_public_id, linked_version, icon, linked_icon, note, note_by, note_at, stars, structure, created_at, updated_at, archived_at | `original_text` keeps a pasted recipe as-is. `minutes` is the optional time. `note` is the family's optional *Next time* note (with who wrote it and when); also settable on a linked recipe, never shared. `stars` is the family's optional 1–5 rating (null = not rated); also settable on a linked recipe, never shared. `structure` (JSON) is the method as parts and steps, written by an assistant; see "Recipe structure". `icon` is the family's optional icon pick (null = chosen from the name, `src/lib/recipe-icons.ts`; also settable on a linked recipe). `linked_public_id` set = a shared recipe from another family: read-only, re-matched when `public_recipes.updated_at` differs from `linked_version`. |
 | `recipe_ingredients` | id, recipe_id, item_id, qty, qty_text, optional (bool), position, linked_name | `qty_text` keeps the raw line ("a small bunch"). `linked_name`: the shared name a linked line was matched from, so a re-match keeps the family's product (also after a merge). |
 | `recipe_components` | id, recipe_id, component_id, multiplier, optional, position | Sub-recipes. `position` shares the numbering with `recipe_ingredients`. No loops, at most 5 levels deep. |
 
@@ -82,7 +82,7 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 
 Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed` (payload: the entry and its sources), `entry_restored` (an undone removal, from the toast or _Recent verwijderd_, sources kept; once per removal), `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`, `category_created`, `category_renamed`, `category_hue_set`, `category_removed` (payload: categoryId and the name or hue), `item_category_set` (payload: categoryId, previous, source), `family_language_set` (payload: from, to).
 
-Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
+Merging products ("Tidy up products") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
 ### Derived (cache)
 
@@ -103,7 +103,7 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 3. For each ticked item, the observed position is `p = rank / (n − 1)` (0 = entrance, 1 = checkout).
 4. Update with an exponentially weighted average: `order_pos = order_pos + α · (p − order_pos)`, α = 0.35 (recent trips count more, so layout changes are picked up in a few trips). Increment `order_weight`.
 5. **Gaps** (visual separators, no names): within a trip, an inter-tick gap > 2.5 × the trip's median gap marks a boundary. Each item keeps an EWMA "boundary before" score (same α); a separator is drawn before an item whose score is ≥ 0.5.
-6. **New items** (no `order_weight`): shown in a "Nog geen plek" group at the top. Before the first trip, estimate a position from (a) an alias/word overlap with a placed item ("rode uien" → Uien), else (b) a small built-in category seed (vegetables early, frozen late), else (c) the middle.
+6. **New items** (no `order_weight`): shown in a "No place yet" group at the top. Before the first trip, estimate a position from (a) an alias/word overlap with a placed item ("rode uien" → Uien), else (b) a small built-in category seed (vegetables early, frozen late), else (c) the middle.
 
 ### Which shop
 
@@ -126,7 +126,7 @@ A trip teaches the walking order of its shop (`trips.shop_id`), so the algorithm
 
 ### Regulars
 
-`regular_score` = share of the last 8 weeks in which the item was bought on that list. ≥ 0.6 and not currently on the list → suggested as a "Vaste producten" chip.
+`regular_score` = share of the last 8 weeks in which the item was bought on that list. ≥ 0.6 and not currently on the list → suggested as a "Regulars not on the list yet" chip.
 
 ### Usual amount
 
@@ -152,7 +152,7 @@ What language the family's names are in (`settings.language`, `src/lib/server/db
 1. Split pasted text into ingredient lines and the rest (instructions). If the text includes schema.org Recipe JSON-LD, use that.
 2. Per line: parse amount/unit, strip preparation notes ("finely chopped"), keep `qty_text`.
 3. Name the product in the family's language: an English family keeps the pasted name; a Dutch family gets the built-in EN→NL dictionary of common ingredients first; Dutch and French families can use the optional LLM fallback (configured by environment variable; off by default).
-4. Fuzzy-match against items/aliases → `Bekend` / `Nieuw` / `Kies` (ambiguous: show top 2).
+4. Fuzzy-match against items/aliases → `known` / `new` / `choose` (shown as Known / New / Choose; ambiguous: show top 2).
 5. On save, record `import_confirm` events and add English names as aliases.
 
 ### Week rollover
@@ -170,7 +170,7 @@ Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At 
 
 ### Leftover hint
 
-`leftoverHint` (`learning/overlap.ts`): one card on the week, under the expiry suggestion and only when there's no expiry suggestion. Input: products checked "buy" for meals planned from today on, so nothing shows before *Nakijken*. A product counts when it's fresh: in the fruit/vegetables/herbs or fresh dairy group of `CATEGORY_SEED` (minus produce that keeps, like onions, garlic, potatoes and hard cheese) or it has a date. A product bought for two planned meals is already used twice and doesn't count. The hint names the recipe sharing the most of those products with one meal; never a planned recipe or one made in the last 7 days; ties go to the recipe made most often. *Niet nu* hides it on that device (local storage); planning the recipe or the meal being made also removes it.
+`leftoverHint` (`learning/overlap.ts`): one card on the week, under the expiry suggestion and only when there's no expiry suggestion. Input: products checked "buy" for meals planned from today on, so nothing shows before *Check ingredients*. A product counts when it's fresh: in the fruit/vegetables/herbs or fresh dairy group of `CATEGORY_SEED` (minus produce that keeps, like onions, garlic, potatoes and hard cheese) or it has a date. A product bought for two planned meals is already used twice and doesn't count. The hint names the recipe sharing the most of those products with one meal; never a planned recipe or one made in the last 7 days; ties go to the recipe made most often. *Not now* hides it on that device (local storage); planning the recipe or the meal being made also removes it.
 
 ### Recipe structure
 
@@ -180,11 +180,11 @@ Not learned and not derived: an assistant writes it through MCP `set_recipe_stru
 - **Steps** (at most 80): text in the recipe's language, `uses` (line refs "L1"… with an optional prep such as "fijn gesneden"), `minutes`, `handsOff` (waiting), `after` (step or part ids; null = after the previous step of its part, [] = can start right away). Ids are unique; `after` may not form a loop.
 - **Stale**: `source` is a fingerprint of which product or sub-recipe each line is, plus the method (not amounts or servings). When the recipe changes, the structure is kept but reported stale (`get_recipe` `structure_status`, `CookRecipe.structureStale`).
 - It never changes the ingredients: the list, the check screen and `recipe_flat` ignore it.
-- **Shared recipes** carry a current structure (`public_recipes.structure`; a stale one isn't shared). Shared lines keep the recipe's line order, so refs carry over; on link and sync the copy's structure is checked against the family's lines (`adoptStructure`) and dropped if it doesn't fit. A linked recipe can't be restructured; _Eigen kopie maken_ keeps it.
+- **Shared recipes** carry a current structure (`public_recipes.structure`; a stale one isn't shared). Shared lines keep the recipe's line order, so refs carry over; on link and sync the copy's structure is checked against the family's lines (`adoptStructure`) and dropped if it doesn't fit. A linked recipe can't be restructured; _Make my own copy_ keeps it.
 
 ### Recipe history
 
-Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/history.ts`), from `meals`: times made (status `made`), the last day made, the next day it's planned (today or later). *Meestal op vrijdag* (`usualWeekday`, `learning/habit.ts`): of the days it was made in the last 365 days, at least 3, one weekday holding ≥ 50 % and no tie at the top; otherwise nothing is shown. The Recepten tab sorts on the last day made.
+Shown on the recipe page and in MCP `get_recipe` (`src/lib/server/recipes/history.ts`), from `meals`: times made (status `made`), the last day made, the next day it's planned (today or later). *Usually on Friday* (`usualWeekday`, `learning/habit.ts`): of the days it was made in the last 365 days, at least 3, one weekday holding ≥ 50 % and no tie at the top; otherwise nothing is shown. The Recipes tab sorts on the last day made.
 
 ### Categories
 
@@ -197,7 +197,7 @@ A small badge on the list (not in shop mode) to see at a glance what kind of thi
   3. The name: word stems per default, Dutch and English (`seedCategoryKey`, same matcher as the walking-order seed: a stem on the name's last word wins, as names end in what the product is, "chicken stock"; then the longest stem; plus compounds: a stem of 4+ letters also matches the end of a word, "stoofvlees" → Meat & fish), mapped to the active category with that `key`. Not stored, so a rename of the product re-guesses. Spices and snacks have no default, and their stems beat a shorter match ("paprikapoeder" is not a vegetable).
 - Removing a category sends its products back to automatic. Merging products keeps the kept product's pick, or takes the duplicate's when it had none.
 
-### Missing categories ("Nog niets uit Zuivel")
+### Missing categories ("Nothing yet from Dairy")
 
 `missingCategories` (`learning/missing.ts`): under the list, the categories usually bought on that list that nothing on it is in now. Usual = bought on ≥ 60 % of the last 6 trips on that list, counting only trips with at least 4 ticks (a top-up doesn't count), and needing 3 such trips (cold start: no hint). A product counts with its category today. At most 3, in the family's category order.
 
@@ -208,7 +208,7 @@ For each planned meal, take the earliest `use_by` among its linked expiries. If 
 ## Shared recipes
 
 - **Publish** (author family, from the recipe editor): the recipe is copied to `public_recipes` with product names. Its sub-recipes are published along (same author), except ones the family itself linked from someone else, which point at their original. Saving a shared recipe, or picking another icon for it, republishes it (the icon is part of `public_recipes`); archiving it or switching sharing off sets `removed_at`, and so does the server admin removing it in `/admin` (logged in the author family as `recipe_unpublished` with reason `admin`).
-- **Link** (another family, "Toevoegen aan mijn recepten"): a read-only recipe in the family's own database. Names are matched like typed names (product name, then alias, else a new product); sub-recipes are linked recursively. The author's icon is kept as `linked_icon`; the family's own pick (`icon`) wins, and "Eigen kopie maken" keeps the author's icon as their pick. A family linking its own shared recipe just gets its own recipe.
+- **Link** (another family, "Add to my recipes"): a read-only recipe in the family's own database. Names are matched like typed names (product name, then alias, else a new product); sub-recipes are linked recursively. The author's icon is kept as `linked_icon`; the family's own pick (`icon`) wins, and "Make my own copy" keeps the author's icon as their pick. A family linking its own shared recipe just gets its own recipe.
 - **Sync** is lazy: page loads compare each linked recipe's `linked_version` with `updated_at` (one system query, throttled per family) and re-match what changed. A removed shared recipe turns into the family's own recipe (`recipe_unlinked`); recipes of a disabled family are left as they are.
 - **Public page** `/public` and `/public/<slug>` (also `/gedeeld`, `/partage`: translated URLs, `src/lib/paths.ts`): no sign-in. The slug is the recipe name in kebab case without accents (`pasta-pesto`); on a clash the author's name is added (`lasagne-tom`), then a number (`lasagne-2`); a name of only digits becomes `recept-<n>`. `public_recipe_slugs` keeps every slug a recipe had and never gives one to another recipe, even after it is no longer shared: an old slug redirects (307) to the current one after a rename, and old `/public/<id>` links redirect (301). A slug stays as long as it still fits the name (a new author doesn't change it). Filters are query parameters: `q` (name, also sub-recipe names), `author`, `ingredient` (any product, sub-recipes included), `max` (minutes). The author family and its recipe ids are never sent to the page.
 
