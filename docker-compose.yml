@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       # Public URL as served by your reverse proxy (must match, or form posts are rejected).
-      ORIGIN: ${ORIGIN:?Set ORIGIN in .env, e.g. https://boodschappen.example.com}
+      ORIGIN: ${ORIGIN:?Set ORIGIN in .env, e.g. https://shopping.example.com}
       # The reverse proxy terminates HTTPS and forwards these headers.
       PROTOCOL_HEADER: x-forwarded-proto
       HOST_HEADER: x-forwarded-host

@@ -13,10 +13,10 @@ Three ways in, all with the same per-family API tokens:
 
 - **A thin wrapper.** Every tool calls the server functions the UI uses (`applyMutation`, `getListView`, `getWeekView`, `addMeal`, `importRecipe`, …). No business logic lives in the MCP layer.
 - **Same product rules.** Tools take names, not categories or aisles; optional fields stay optional. Product names are in the family's language, as typed in the add sheet; tool descriptions are English.
-- **A person checks meal ingredients.** Agents don't know what's in the cupboard. Adding a meal through MCP never puts its ingredients on the list; the meal stays pending check, and the usual pending-check dot, banner and "Start met winkelen" reminder ask someone in the house to go through the check screen. There is no tool that applies a check, and the tool descriptions and server instructions tell agents not to work around it with `add_items`.
+- **A person checks meal ingredients.** Agents don't know what's in the cupboard. Adding a meal through MCP never puts its ingredients on the list; the meal stays pending check, and the usual pending-check dot, banner and "Start shopping" reminder ask someone in the house to go through the check screen. There is no tool that applies a check, and the tool descriptions and server instructions tell agents not to work around it with `add_items`.
 - **Events, idempotency, live updates.** Writes go through the same functions, so events are logged in the same transaction. Every write tool calls `publish(householdId, …)`, so phones update live.
 - **Per family, always.** The token identifies the family; the db comes from `dbFor(household)`. Never a global db, never cross-family data.
-- **Off by default.** A family has no assistant access until a member creates a token or approves an OAuth client. The Koppelingen screen and the approval page explain, in the tone of "Eerlijk is eerlijk", that what an assistant reads goes to whoever runs it.
+- **Off by default.** A family has no assistant access until a member creates a token or approves an OAuth client. The Connections screen and the approval page explain, in the tone of "To be honest", that what an assistant reads goes to whoever runs it.
 
 ## Access tokens
 
@@ -25,7 +25,7 @@ Table `api_tokens` in the family database:
 | column | notes |
 |---|---|
 | `id` | pk |
-| `label` | free text ("Claude op de laptop", "Home Assistant") |
+| `label` | free text ("Claude on the laptop", "Home Assistant") |
 | `member_id` | who the agent acts as; events show this member |
 | `scope` | `read` \| `add` \| `full` (`add` = read the list, add items and meals: for voice and kitchen devices) |
 | `token_hash` | SHA-256 of the token; the token itself is shown once |
@@ -38,7 +38,7 @@ Table `api_tokens` in the family database:
 - Wrong or revoked tokens count against a per-IP limiter (a `PinLimiter` instance).
 - Events `api_token_created` / `api_token_revoked`; events written with a token carry `payload.tokenId`, for a future "via Home Assistant".
 - Disabling a family in `/admin` stops its tokens (the hook rejects disabled families).
-- Code: `src/lib/server/auth/tokens.ts`; screen: `/connections` (Instellingen → Koppelingen).
+- Code: `src/lib/server/auth/tokens.ts`; screen: `/connections` (Settings → Connections).
 
 ## Transport and code
 
@@ -62,7 +62,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `remove_entry`, `set_amount` | f | mutations | |
 | `tick`, `untick`, `not_bought` | f | mutations | "I already bought eggs"; shop mode stays the main way |
 
-`add_items` only matches exact names and aliases automatically. Typo-level and plural matches ("tomaat" for _Tomaten_, "peer" for _Peper_) come back as `needs_choice` with candidates: an agent's text is usually spelled right, so a near match is more often a different product. `create_new: true` creates the name anyway. Without an amount the usual amount is used. Agents' picks are not recorded as search picks, so they don't teach aliases.
+`add_items` only matches exact names and aliases automatically. Typo-level and plural matches ("tomato" for _Tomatoes_, "peer" for _Peper_) come back as `needs_choice` with candidates: an agent's text is usually spelled right, so a near match is more often a different product. `create_new: true` creates the name anyway. Without an amount the usual amount is used. Agents' picks are not recorded as search picks, so they don't teach aliases.
 
 ### Categories
 
@@ -79,14 +79,14 @@ A family member's pick is never changed silently: `set_categories` returns those
 | tool | scope | backed by |
 |---|---|---|
 | `get_week` | r f | `getWeekView` (meals per day, made / not made, expiry warnings) |
-| `suggest_meals` | r f | `suggestions` ("Al even niet gemaakt") with `reason` (season / rhythm / weeks) and `usual_weekday`, plus the `leftover` hint |
+| `suggest_meals` | r f | `suggestions` ("Not made in a while") with `reason` (season / rhythm / weeks) and `usual_weekday`, plus the `leftover` hint |
 | `add_meal` | a f | `addMeal` (recipe or free text, date); stays pending check, adds nothing to the list |
 | `move_meal`, `mark_meal`, `remove_meal` | f | `moveMeal`, `markMeal`, `removeMeal` |
 | `link_meal_recipe` | f | `linkMealRecipe`: a recipe (id, or name with candidates as in `add_meal`) for a free-text meal; it then waits for checking |
 | `get_expiring` | r f | `activeExpiries` + `suggestMove` |
 | `get_check` | r f | `getCheckView`, read-only: which meals still need checking |
 
-`add_meal` with a title that is exactly a recipe's name links the recipe, so "Woensdag eten we lasagne" works with an `add` token, which can't list recipes. A title that only resembles recipes returns the candidates with their `recipe_id`; `free_text: true` plans it without a recipe. (Otherwise an agent silently planned a free-text meal, which has no ingredients and never shows _Nakijken_.)
+`add_meal` with a title that is exactly a recipe's name links the recipe, so "We're having lasagne on Wednesday" works with an `add` token, which can't list recipes. A title that only resembles recipes returns the candidates with their `recipe_id`; `free_text: true` plans it without a recipe. (Otherwise an agent silently planned a free-text meal, which has no ingredients and never shows _Check ingredients_.)
 
 ### Recipes
 
@@ -97,7 +97,7 @@ A family member's pick is never changed silently: `set_categories` returns those
 | `import_recipe` | f | `importRecipe` (pasted text) → the Bekend / Nieuw / Kies view; **does not save** |
 | `save_recipe` | f | `saveRecipe`: a new recipe; lines are a `product_id`, a name, or a `sub_recipe_id` with a `multiplier`, and `source` + `english` from `import_recipe` teach aliases as in the app |
 | `update_recipe` | f | `saveRecipe` on an existing recipe: only the fields passed change (`null` clears servings, minutes or instructions); `ingredients`, when given, replaces every line, otherwise the lines stay. Refused on linked recipes; republishes a shared one; reports `structure_status` (stale after a change to lines or method) |
-| `delete_recipe` | f | `archiveRecipe` + `unpublishRecipe`, like _Recept verwijderen_: history stays, recipes using it as a sub-recipe keep working (`still_used_in`); on a linked recipe it only leaves this family's recipes |
+| `delete_recipe` | f | `archiveRecipe` + `unpublishRecipe`, like _Delete recipe_: history stays, recipes using it as a sub-recipe keep working (`still_used_in`); on a linked recipe it only leaves this family's recipes |
 | `set_recipe_structure` | f | `setRecipeStructure`: parts and steps referring to the recipe's lines by `ref` ("L1" from `get_recipe`), checked by `validateStructure` (`src/lib/structure.ts`); `null` removes it; refused on linked recipes. Never touches ingredients or the list |
 
 ### Idempotency
@@ -121,19 +121,19 @@ Ready-made requests in the connection's language (`api_tokens.locale`, the langu
 
 | prompt | title | arguments | tools | scopes |
 |---|---|---|---|---|
-| `what_to_buy` | Wat moet ik nog kopen? | | `get_list`, `get_regulars` | r a f |
-| `add_to_list` | Op de lijst zetten | `items` | `add_items` | a f |
-| `plan_week` | Plan mijn week | `meals`, `notes` (optional) | `get_week`, `suggest_meals`, `get_expiring`, `add_meal` | f |
-| `cook` | Kook mee | `recipe`, `servings` (optional) | `list_recipes`, `get_recipe` | r f |
-| `check_expiring` | Vervalt er iets? | | `get_expiring`, `get_week` | r f |
-| `structure_recipe` | Recept structureren | `recipe` (a name or "alle"), `redo` (optional) | `list_recipes`, `get_recipe`, `set_recipe_structure` | f |
-| `categorize` | Producten indelen | `scope` ("lijst", default, or "alles") | `get_categories`, `set_categories` | f |
+| `what_to_buy` | What do I still need to buy? | | `get_list`, `get_regulars` | r a f |
+| `add_to_list` | Put on the list | `items` | `add_items` | a f |
+| `plan_week` | Plan my week | `meals`, `notes` (optional) | `get_week`, `suggest_meals`, `get_expiring`, `add_meal` | f |
+| `cook` | Cook along | `recipe`, `servings` (optional) | `list_recipes`, `get_recipe` | r f |
+| `check_expiring` | Is anything expiring? | | `get_expiring`, `get_week` | r f |
+| `structure_recipe` | Structure a recipe | `recipe` (a name or "all"), `redo` (optional) | `list_recipes`, `get_recipe`, `set_recipe_structure` | f |
+| `categorize` | Sort products into categories | `scope` ("list", default, or "all") | `get_categories`, `set_categories` | f |
 
 `plan_week` asks the assistant to propose first and plan only after the person agrees. `cook` is written for voice: short spoken answers, one step at a time with its amounts, waits started first with what to do meanwhile (from the structure), a timer only for waiting steps, and nothing changed.
 
 ## `POST /api/add`
 
-The request and answer are documented in [ASSISTANTS.md](ASSISTANTS.md#voice-and-shortcuts-post-apiadd). It adds like `add_items` but never asks back, because a voice assistant can't answer "Bedoel je …?": a name that is the same word as a product give or take a plural goes to that product, anything else unknown becomes a new product. Scope `add` or `full`. Code: `src/lib/server/mcp/voice.ts`.
+The request and answer are documented in [ASSISTANTS.md](ASSISTANTS.md#voice-and-shortcuts-post-apiadd). It adds like `add_items` but never asks back, because a voice assistant can't answer "Did you mean …?": a name that is the same word as a product give or take a plural goes to that product, anything else unknown becomes a new product. Scope `add` or `full`. Code: `src/lib/server/mcp/voice.ts`.
 
 ## `GET /api/summary`
 
@@ -146,8 +146,8 @@ For clients that connect through a browser approval instead of a pasted key. The
 1. `/mcp` answers 401 with `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp"`.
 2. The client reads that and `/.well-known/oauth-authorization-server` (RFC 9728, RFC 8414).
 3. It registers at `POST /oauth/register` (RFC 7591; no sign-in, rate-limited per IP). Clients live in the system database (`oauth_clients`); ones that never get a token are pruned after a day. Redirect URIs: https, or http to localhost only.
-4. It sends the person to `/oauth/authorize` (authorization code, **PKCE S256 required**, `resource` if given must be this `/mcp`). Not signed in → the login, then back (a 10-minute `misencart_next` cookie). The page shows the same choices as Koppelingen: a name (default: the client's name), who it acts as, what it may do (default: what the client asked for), the "Eerlijk is eerlijk" note and where they'll be sent back to. _Toestaan_ / _Weigeren_. An unknown client or redirect URI is shown as an error, never redirected to. The page can't be framed.
-5. `POST /oauth/token` exchanges the code (single use, 10 minutes, in memory) for an **ordinary API token** in the approving family, listed and revocable under Koppelingen. No expiry and no refresh token, the same as a key made by hand.
+4. It sends the person to `/oauth/authorize` (authorization code, **PKCE S256 required**, `resource` if given must be this `/mcp`). Not signed in → the login, then back (a 10-minute `misencart_next` cookie). The page shows the same choices as Connections: a name (default: the client's name), who it acts as, what it may do (default: what the client asked for), the "To be honest" note and where they'll be sent back to. _Allow_ / _Deny_. The token gets the language of the device that approves. An unknown client or redirect URI is shown as an error, never redirected to. The page can't be framed.
+5. `POST /oauth/token` exchanges the code (single use, 10 minutes, in memory) for an **ordinary API token** in the approving family, listed and revocable under Connections. No expiry and no refresh token, the same as a key made by hand.
 
 The token endpoint is called server to server, without an `Origin` header. SvelteKit's own CSRF check would reject that, so it is switched off (`csrf.trustedOrigins: ['*']`) and done in the hook instead (`src/lib/server/csrf.ts`), with only `/oauth/token` exempt.
 

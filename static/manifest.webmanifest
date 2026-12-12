@@ -1,8 +1,8 @@
 {
 	"name": "MiseEnCart",
-	"short_name": "Boodschappen",
-	"description": "Gedeelde boodschappenlijst voor het gezin",
-	"lang": "nl",
+	"short_name": "MiseEnCart",
+	"description": "The family's shared shopping list",
+	"lang": "en",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

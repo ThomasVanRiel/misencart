@@ -2,7 +2,7 @@
 
 MiseEnCart runs as one Docker container on a home server, behind a reverse proxy that handles HTTPS. This guide uses **nginx** with a free **Let's Encrypt** certificate from **certbot**. One server can host your own family and, if you like, friends' families, each with their own separate list.
 
-Replace `boodschappen.example.com` with your own (sub)domain throughout.
+Replace `shopping.example.com` with your own (sub)domain throughout.
 
 **What you'll set up**
 
@@ -19,7 +19,7 @@ Replace `boodschappen.example.com` with your own (sub)domain throughout.
 git clone https://github.com/ThomasVanRiel/misencart.git
 cd misencart
 cp .env.example .env
-# edit .env: ORIGIN=https://boodschappen.example.com
+# edit .env: ORIGIN=https://shopping.example.com
 docker compose up -d --build
 curl -s http://127.0.0.1:8091/health   # {"status":"ok"}
 ```
@@ -32,7 +32,7 @@ Settings in `.env`:
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
 | `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, English if that's not English, Dutch or French. `en`, `nl` or `fr`: that language for everyone. See [Languages](#languages). |
-| `DEFAULT_ACCENT` | Accent colour for phones that haven't picked one in **Instellingen → Kleur**: `green` (default), `teal`, `blue`, `plum` or `berry`. Each phone can still pick its own. |
+| `DEFAULT_ACCENT` | Accent colour for phones that haven't picked one in **Settings → Colour**: `green` (default), `teal`, `blue`, `plum` or `berry`. Each phone can still pick its own. |
 | `DATA_PATH` | Optional folder on the server for all data, e.g. `/home/you/misencart-data` (must be owned by uid 1000). Empty uses the Docker volume `misencart-data`. |
 | `BACKUP_KEEP` | Daily backups to keep per family (default `14`; `0` turns them off). |
 | `SETUP_CODE` | Optional fixed setup code for the first start (see section 5). Leave empty to get a random one in the log. |
@@ -55,17 +55,17 @@ Once the app runs fine from the folder, `docker volume rm misencart_misencart-da
 
 ## 2 · DNS
 
-Point an `A` (and `AAAA`, if you have IPv6) record for `boodschappen.example.com` at your public IP, and forward ports 80 and 443 on your router to the server.
+Point an `A` (and `AAAA`, if you have IPv6) record for `shopping.example.com` at your public IP, and forward ports 80 and 443 on your router to the server.
 
 ## 3 · Certificate with certbot
 
 Install certbot with its nginx plugin (Debian/Ubuntu: `sudo apt install certbot python3-certbot-nginx`), then request a certificate. Port 80 must be reachable for the HTTP challenge:
 
 ```sh
-sudo certbot certonly --nginx -d boodschappen.example.com
+sudo certbot certonly --nginx -d shopping.example.com
 ```
 
-The certificate ends up in `/etc/letsencrypt/live/boodschappen.example.com/`. Certbot installs a systemd timer (or cron job) that renews it automatically; check with:
+The certificate ends up in `/etc/letsencrypt/live/shopping.example.com/`. Certbot installs a systemd timer (or cron job) that renews it automatically; check with:
 
 ```sh
 sudo certbot renew --dry-run
@@ -85,7 +85,7 @@ upstream misencart {
 server {
     listen 80;
     listen [::]:80;
-    server_name boodschappen.example.com;
+    server_name shopping.example.com;
 
     return 301 https://$host$request_uri;
 }
@@ -95,10 +95,10 @@ server {
     # Keep the same listen options in every site on port 443, or nginx warns.
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name boodschappen.example.com;
+    server_name shopping.example.com;
 
-    ssl_certificate     /etc/letsencrypt/live/boodschappen.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/boodschappen.example.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/shopping.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shopping.example.com/privkey.pem;
 
     # TLS (Mozilla "intermediate"); fine to replace with your own shared snippet
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -168,16 +168,16 @@ docker compose logs misencart | grep "setup code"
 
 (A random code changes on every restart. To choose one yourself, set `SETUP_CODE` in `.env` before starting.)
 
-**Your family**: open `https://boodschappen.example.com`. You land on **/setup**:
+**Your family**: open `https://shopping.example.com`. You land on **/setup**:
 
 1. Enter the setup code.
-2. Choose your **family name** (e.g. "Familie Peeters"). Everyone in your family signs in with this name.
+2. Choose your **family name** (e.g. "The Millers"). Everyone in your family signs in with this name.
 3. Choose the **family code** (at least 8 characters) and enter it twice. Share it with your family.
 4. Enter your own name.
 
-Others in your family then open the site on their phone, sign in with the family name and code, and pick their name under "Wie ben je?". A phone stays signed in for a year after its last use; the round button with your initial (top right) shows who the phone is and leads to Instellingen.
+Others in your family then open the site on their phone, sign in with the family name and code, and pick their name under "Who are you?". A phone stays signed in for a year after its last use; the round button with your initial (top right) shows who the phone is and leads to Settings.
 
-**The admin password**: open **`https://boodschappen.example.com/admin`**:
+**The admin password**: open **`https://shopping.example.com/admin`**:
 
 1. Enter the same setup code.
 2. Choose the **admin password** (at least 12 characters) and enter it twice.
@@ -195,7 +195,7 @@ Friends don't need to host anything. Each invited family gets its own list, reci
 1. Open `/admin` and tap **Uitnodiging maken**.
 2. Copy the link and send it (it works once and for 14 days).
 3. Your friend opens it on their phone. It first explains what the app is and how to put it on the home screen (the same page as `/welcome`, which you can also send to people before inviting them), then they choose their own family name, family code and name, just like you did. The page tells them, honestly, that the server owner can in principle see their data, and links to the source code.
-4. They share their family name and code with their household; everyone signs in on `https://boodschappen.example.com`.
+4. They share their family name and code with their household; everyone signs in on `https://shopping.example.com`.
 
 **What you can do in `/admin`:**
 
@@ -315,12 +315,12 @@ Then open `/admin` with the new setup code and choose a new password. Families a
 
 **There's no setup code in the log.** It's only printed while a family or the admin password still needs setting up. Look further back (`docker compose logs misencart`), or restart to print a new one.
 
-**"Gezinsnaam of code klopt niet" although it's right.** Check the family name (case and accents don't matter, but the name does: maybe it was renamed in `/admin`), and whether the family was switched off.
+**"Family name or code is wrong." although it's right.** Check the family name (case and accents don't matter, but the name does: maybe it was renamed in `/admin`), and whether the family was switched off.
 
-**"Te veel foute pogingen".** Wait 15 minutes (or an hour after many failures from different addresses). Restarting the app also clears the counters.
+**"Too many wrong attempts".** Wait 15 minutes (or an hour after many failures from different addresses). Restarting the app also clears the counters.
 
 **Forms fail with "Cross-site POST form submissions are forbidden".** `ORIGIN` in `.env` doesn't match the address in the browser exactly (`https://`, no trailing slash, same host). Fix it and `docker compose up -d`.
 
-**The app is in the wrong language.** On that phone: Instellingen → Taal (Settings → Language, Réglages → Langue). For phones that haven't picked one, see `DEFAULT_LANGUAGE` under [Languages](#languages).
+**The app is in the wrong language.** On that phone: Settings → Language (Instellingen → Taal, Réglages → Langue). For phones that haven't picked one, see `DEFAULT_LANGUAGE` under [Languages](#languages).
 
 **Other phones see changes late.** nginx is buffering `/api/stream`; check the `location = /api/stream` block from section 4.

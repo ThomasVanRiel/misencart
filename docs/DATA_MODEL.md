@@ -52,11 +52,11 @@ Units: `g`, `kg`, `ml`, `l`, `el`, `tl`, `bosje`, `handvol`, `blik`, `pot`, `pak
 | Table | Columns | Notes |
 |---|---|---|
 | `lists` | id, kind (`weekly`\|`bulk`), name, shop_id | Two rows, seeded. `shop_id`: the shop its next trip starts in (the last one used); the list shows that shop's walking order. |
-| `shops` | id, name (nullable), home_list_id (nullable), created_at, archived_at | Each has its own walking order, shared by both lists. Every list starts with its own unnamed shop (`home_list_id`, "Gewone winkel"), offered only on that list; named shops are offered on both. Names are unique (normalized). See "Which shop". |
+| `shops` | id, name (nullable), home_list_id (nullable), created_at, archived_at | Each has its own walking order, shared by both lists. Every list starts with its own unnamed shop (`home_list_id`, "Usual shop"), offered only on that list; named shops are offered on both. Names are unique (normalized). See "Which shop". |
 | `list_entries` | id, list_id, item_id, qty (JSON), status (`open`\|`bought`\|`not_bought`), not_bought_reason (`sold_out`\|`too_pricey`\|`not_needed`\|null), not_bought_at, created_at, updated_at | At most one `open` entry per (list, item): adding again merges quantities. |
-| `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "Door Lies, Tom". Removing a meal clears its meal_id here (the entry stays, shown by who added it). |
+| `entry_sources` | id, entry_id, member_id, meal_id (nullable), added_at | Who/what put it there. Shown as "Curry, Tacos" or "By Alice, Bob". Removing a meal clears its meal_id here (the entry stays, shown by who added it). |
 
-Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units can coexist; `[]` means no amount given. Merging: same unit → add; different units → keep both ("600 g + 1 pak"); no unit + no unit → add counts; an unspecified amount leaves the other side unchanged (two people adding "melk" gives one entry, "Door Lies, Tom"). See `src/lib/quantity.ts`.
+Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units can coexist; `[]` means no amount given. Merging: same unit → add; different units → keep both ("600 g + 1 pack"); no unit + no unit → add counts; an unspecified amount leaves the other side unchanged (two people adding "milk" gives one entry, "By Alice, Bob"). See `src/lib/quantity.ts`.
 
 ### Week menu
 
@@ -70,17 +70,17 @@ Quantities (`qty`) are a JSON array of `{value, unit}` parts, so different units
 
 | Table | Columns | Notes |
 |---|---|---|
-| `loyalty_cards` | id, name, code, format (`code128`\|`ean13`\|`qr`), position, shop_id (nullable), created_at | Shown after "Klaar met winkelen" and on /cards. Codes are not copied into the event log. Optional `shop_id`: showing that card after a trip in another shop moves the trip there. |
+| `loyalty_cards` | id, name, code, format (`code128`\|`ean13`\|`qr`), position, shop_id (nullable), created_at | Shown after "Done shopping" and on /cards. Codes are not copied into the event log. Optional `shop_id`: showing that card after a trip in another shop moves the trip there. |
 
 ### Trips and the event log
 
 | Table | Columns | Notes |
 |---|---|---|
-| `trips` | id, list_id, shop_id, started_at, ended_at, discarded (bool) | Starts with "Start met winkelen"; ends with "Klaar met winkelen" or after ~60 min without ticks. |
+| `trips` | id, list_id, shop_id, started_at, ended_at, discarded (bool) | Starts with "Start shopping"; ends with "Done shopping" or after ~60 min without ticks. |
 | `events` | id, at, member_id, type, list_id, item_id, entry_id, meal_id, trip_id, payload (JSON) | Append-only. Source of truth for all learning. |
 | `applied_mutations` | id (client-generated), at, result (JSON) | Makes replayed mutations idempotent. |
 
-Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed` (payload: the entry and its sources), `entry_restored` (an undone removal, from the toast or _Recent verwijderd_, sources kept; once per removal), `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`, `category_created`, `category_renamed`, `category_hue_set`, `category_removed` (payload: categoryId and the name or hue), `item_category_set` (payload: categoryId, previous, source).
+Event types: `recipe_saved`, `recipe_archived`, `recipe_published`, `recipe_unpublished`, `recipe_linked`, `recipe_unlinked`, `recipe_synced`, `recipe_icon_set` (payload: icon, previous), `recipe_note_set` (payload: note, previous), `recipe_stars_set` (payload: stars, previous), `recipe_structured` (payload: the structure or null, part and step counts), `item_created`, `item_renamed`, `item_merged`, `item_archived`, `alias_added`, `alias_removed`, `order_nudged`, `entry_added`, `entry_qty_changed`, `entry_removed` (payload: the entry and its sources), `entry_restored` (an undone removal, from the toast or _Recent verwijderd_, sources kept; once per removal), `entry_ticked`, `entry_unticked`, `entry_not_bought`, `check_decision`, `meal_added`, `meal_moved`, `meal_marked`, `meal_removed`, `meal_recipe_linked` (a free-text meal got a recipe), `trip_started` (payload: shopId), `trip_ended` (payload: shopId, suggestShop), `shop_created`, `shop_renamed`, `shop_set` (a list's shop changed, also mid-trip), `trip_shop_set` (a finished trip moved to another shop), `search_pick` (payload: query, picked item), `import_confirm` (payload: source line, item), `expiry_set`, `card_saved`, `card_removed`, `api_token_created`, `api_token_revoked`, `category_created`, `category_renamed`, `category_hue_set`, `category_removed` (payload: categoryId and the name or hue), `item_category_set` (payload: categoryId, previous, source), `family_language_set` (payload: from, to).
 
 Merging products ("Producten opruimen") is the one place history is rewritten: the duplicate's events are re-pointed to the kept product (so skip rates, usual amounts and walking order keep counting them) and an `item_merged` event records it. Manual walking-order nudges are `order_nudged` events, replayed by `recompute` in time order with the trips.
 
@@ -109,20 +109,20 @@ All thresholds are constants in one file (`src/lib/server/learning/config.ts`) a
 
 A trip teaches the walking order of its shop (`trips.shop_id`), so the algorithm above runs per shop: `recompute` groups trips by shop, and nudges carry the shop in their payload (older trips and nudges without one count for their list's unnamed shop).
 
-- **Picking.** A trip starts in its list's shop (`lists.shop_id`, the last one used). In shop mode the shop can be changed or added ("Andere winkel?"); changing it mid-trip moves the open trip, and the ticks made so far count for the new shop. A family that never adds a shop never sees one.
-- **Cold start.** Products the list's shop hasn't placed borrow a position from the other shops this list was shopped in (most trips first): mapped onto this shop's order by interpolating between the nearest products both have placed (`borrowPositions`), or taken as is when they share none. Borrowed positions count as placed but draw no separators. Only products no shop placed stay in "Nog geen plek". A shop the list was never shopped in lends nothing, so each list's own unnamed shop keeps its order to itself.
-- **"Was je in …?"** When a trip ends, before it is learned, its tick order is compared with the order of every shop the list offers: Spearman rank correlation over the products both placed, needing at least 8 (`shopFit`). When the chosen shop fits worse than 0.3 and another shop fits at least 0.6 and 0.4 better, `end_trip` names that shop and the Klaar screen asks once (`suggestShop`; batch-ticked trips never ask). Saying yes, or showing a loyalty card linked to another shop, moves the trip (`trip_shop_set`) and replays every trip, so the first shop's order is as if the trip never happened there. The list follows when it was its latest trip.
+- **Picking.** A trip starts in its list's shop (`lists.shop_id`, the last one used). In shop mode the shop can be changed or added ("Different shop?"); changing it mid-trip moves the open trip, and the ticks made so far count for the new shop. A family that never adds a shop never sees one.
+- **Cold start.** Products the list's shop hasn't placed borrow a position from the other shops this list was shopped in (most trips first): mapped onto this shop's order by interpolating between the nearest products both have placed (`borrowPositions`), or taken as is when they share none. Borrowed positions count as placed but draw no separators. Only products no shop placed stay in "No place yet". A shop the list was never shopped in lends nothing, so each list's own unnamed shop keeps its order to itself.
+- **"Were you in …?"** When a trip ends, before it is learned, its tick order is compared with the order of every shop the list offers: Spearman rank correlation over the products both placed, needing at least 8 (`shopFit`). When the chosen shop fits worse than 0.3 and another shop fits at least 0.6 and 0.4 better, `end_trip` names that shop and the Done shopping screen asks once (`suggestShop`; batch-ticked trips never ask). Saying yes, or showing a loyalty card linked to another shop, moves the trip (`trip_shop_set`) and replays every trip, so the first shop's order is as if the trip never happened there. The list follows when it was its latest trip.
 
-### "Wellicht in huis" (probably in stock)
+### "Probably at home"
 
 - On the check screen, each ingredient gets a decision: `buy` or `have`.
 - `skip_rate` = share of `have` in the item's last 10 decisions; needs `skip_n ≥ 3`.
-- `skip_rate ≥ 0.6` → starts in "Wellicht in huis" (unticked); otherwise in "Te kopen" (ticked).
+- `skip_rate ≥ 0.6` → starts in "Probably at home" (unticked); otherwise in "To buy" (ticked).
 - Recipe ingredients marked `optional` always start unticked.
 - There is no per-product setting: the skip rate is how the app knows what's in the cupboard. `optional` on a recipe line means "the dish works without it", not "probably in stock".
 - Cold start: a seed list of pantry staples (salt, pepper, oil, flour, sugar, rice, pasta, spices…, in every language) starts as `have`.
-- Show the reason: "9 van de laatste 10 keer overgeslagen", "2 weken geleden gekocht".
-- Products already on the list are shown in their own group ("Al op de lijst"), ticked: the recipe's amount is added. Unticked = shared: the meal is linked to the existing entry and the amount stays. These lines don't count as skip decisions.
+- Show the reason: "Skipped 9 of the last 10 times", "bought 2 weeks ago".
+- Products already on the list are shown in their own group ("Already on the list"), ticked: the recipe's amount is added. Unticked = shared: the meal is linked to the existing entry and the amount stays. These lines don't count as skip decisions.
 
 ### Regulars
 
@@ -137,11 +137,11 @@ Planned: the most frequent list in the last 10 additions as the default list, an
 ### Search and aliases
 
 - Client-side fuzzy search over items + recipes + aliases (all are small; send them to the client and cache).
-- Two matchers combined: typo-tolerant (e.g. uFuzzy with edit distance) and subsequence ("kpdj" → kippendijen). Normalize case and accents.
+- Two matchers combined: typo-tolerant (e.g. uFuzzy with edit distance) and subsequence ("kpdj" → kippendijen, "chth" → chicken thighs). Normalize case and accents.
 - Ranking: match score, then frequency (last 8 weeks), then recency.
-- Input parsing: leading/trailing amounts (`2 tomaten`, `tomaten 2`, `tomaten x2`, `600 g kip`); commas/newlines split into several items.
-- Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once when confirmed via "Bedoel je …?"), the query becomes an alias. Queries under 3 characters and prefixes of the product's name are never learned (prefix search finds them anyway).
-- "Create new" is always last. If a close match exists (similarity above threshold), it shows "Bedoel je …?".
+- Input parsing: leading/trailing amounts (`2 tomatoes`, `tomatoes 2`, `tomatoes x2`, `600 g chicken`, in every language); commas/newlines split into several items.
+- Picking a result for a query that isn't already a name/alias records a `search_pick`; after it happens twice (or once when confirmed via "Did you mean …?"), the query becomes an alias. Queries under 3 characters and prefixes of the product's name are never learned (prefix search finds them anyway).
+- "Create new" is always last. If a close match exists (similarity above threshold), it shows "Did you mean …?".
 
 ### Family language
 
@@ -157,15 +157,15 @@ What language the family's names are in (`settings.language`, `src/lib/server/db
 
 ### Week rollover
 
-Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At rollover, `planned` meals from past days move to a "Nog te maken" group in the new week (their ingredient decisions and expiries are kept). Expiries linked to made/skipped meals are deleted.
+Weeks start on Monday. Meals stay in place until marked `made` or `skipped`. At rollover, `planned` meals from past days move to a "Still to make" group in the new week (their ingredient decisions and expiries are kept). Expiries linked to made/skipped meals are deleted.
 
-### Meal suggestions ("Al even niet gemaakt")
+### Meal suggestions ("Not made in a while")
 
 `suggestMeals` (`learning/suggest.ts`, constants in `config.ts`) over each recipe's `made` dates. Never a recipe made in the last 14 days or already planned this week.
 
-- **Rhythm**: the median gap between made dates, from 3 dates on. Suggested once 1.5 gaps late; score = days since / gap (max 4). Chip: "9 wk · meestal om de 3 wk".
+- **Rhythm**: the median gap between made dates, from 3 dates on. Suggested once 1.5 gaps late; score = days since / gap (max 4). Chip: "9 wk · usually every 3 wk".
 - **No rhythm** (made once or twice): suggested after 3 weeks; score = weeks / 3 (max 1.5, so a known rhythm wins).
-- **Season**: made within 21 days of today's date in an earlier year (at least 300 days ago). Suggested even when not late; +2 to the score. Chip: "rond deze tijd".
+- **Season**: made within 21 days of today's date in an earlier year (at least 300 days ago). Suggested even when not late; +2 to the score. Chip: "this time of year".
 - Best 5 by score, then longest ago. Tapping a chip plans the recipe on its usual weekday (`usualWeekday`) when that day is still ahead this week and free, else the first free day.
 
 ### Leftover hint
