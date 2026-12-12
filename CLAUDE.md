@@ -10,7 +10,7 @@ A self-hosted, mobile-first shopping-list web app for one household. Recipes act
 2. `docs/SCREENS.md`: screen-by-screen behaviour and visual style
 3. `docs/DATA_MODEL.md`: tables, event log, learning algorithms, sync
 4. `docs/MCP.md` (how the assistant integration is built) and `docs/ASSISTANTS.md` (user guide); `docs/HOSTING.md`
-5. `docs/WATCH.md`: shop mode on a Wear OS watch (server API, pairing); the Kotlin app is in `wear/` (Android Studio, not part of `npm run verify`)
+5. `docs/WATCH.md`: shop mode on a Wear OS watch (server API, pairing); the Kotlin app is in `wear/`, built with `wear/tools/build.sh` (not part of `npm run verify`)
 
 When a screen changes visibly, run `npm run screenshots` (demo data from `scripts/demo/seed.ts`) and update SCREENS.md and the README.
 

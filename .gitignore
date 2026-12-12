@@ -31,6 +31,7 @@ wear/app/build/
 wear/local.properties
 wear/.idea/
 wear/.kotlin/
+wear/logs/
 *.apk
 *.aab
 *.jks

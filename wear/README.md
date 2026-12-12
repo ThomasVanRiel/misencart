@@ -9,7 +9,9 @@ Wear OS 3 or later (API 30+). English, Dutch and French, following the watch's l
 
 ## Build and install
 
-You need Android Studio (or the Android SDK with JDK 17) and a watch with developer options.
+You need the Android SDK (Android Studio installs it in `~/Android/Sdk`), a JDK 17 or later with
+`javac` (Android Studio's own, `/opt/android-studio/jbr`, is picked up) and a watch with developer
+options. Gradle comes with `./gradlew`.
 
 1. Optional: put your server in `wear/local.properties` so you don't have to type it on the watch:
 
@@ -17,16 +19,24 @@ You need Android Studio (or the Android SDK with JDK 17) and a watch with develo
    misencart.server=https://boodschappen.example.com
    ```
 
-2. Open the `wear/` folder in Android Studio. It downloads Gradle and the libraries, and may
-   offer to update the Android Gradle plugin: that's fine. Without Android Studio, run
-   `gradle wrapper` once in `wear/` (any Gradle 8.x), then use `./gradlew`.
-3. Turn on the watch's developer options (Settings → System → About, sometimes → Versions: tap _Build number_ seven
-   times), then _Wireless debugging_. Pair it with Android Studio (_Device Manager → Pair devices
-   using Wi-Fi_) or `adb pair <ip>:<port>` and `adb connect <ip>:<port>`.
-4. Run the app from Android Studio, or `./gradlew installDebug` (or `installRelease`: shrunk, signed
-   with the debug key, fine for your own watch).
+2. Turn on the watch's developer options (Settings → System → About, sometimes → Versions: tap
+   _Build number_ seven times), then _Wireless debugging_, and connect adb to it:
+   `adb pair <ip>:<port>` and `adb connect <ip>:<port>` (or Android Studio's _Device Manager → Pair
+   devices using Wi-Fi_).
+3. From the repository root:
 
-Tests: `./gradlew test` (the outbox, the list parser, the wire format).
+   ```sh
+   wear/tools/build.sh           # unit tests, lint and a debug APK
+   wear/tools/build.sh install   # the same, then install it on the watch
+   wear/tools/build.sh release   # also a release APK: shrunk, signed with the debug key, for your own watch
+   ```
+
+   The script finds the SDK (`ANDROID_HOME`, else `~/Android/Sdk`, written to `local.properties`)
+   and the JDK, and logs to `wear/logs/build.log`. APKs land in `wear/app/build/outputs/apk/`.
+   Opening `wear/` in Android Studio works too.
+
+Tests (the outbox, the list parser, the wire format) run with every build; on their own:
+`./gradlew :app:testDebugUnitTest` in `wear/`.
 
 ## Pair
 
