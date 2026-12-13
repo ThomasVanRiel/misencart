@@ -144,6 +144,7 @@ Tapping a recipe opens it to read and cook from; _Edit_ opens the editor (below)
 - **Servings** stepper: amounts follow for this screen only; the recipe keeps its own count ("Back to 6"). A recipe without a count gets ×½ … ×6.
 - **Ingredients**, "Tap what you set out": tap a line to tick it off while you gather things. Sub-recipes are expanded in place with their factor ("×1.5" at 9 servings); the chevron folds one, ↗ opens it.
 - **Method**: the method as numbered steps, split from what was typed or pasted (numbered or bulleted lines, otherwise one step per line or per sentence). Sub-recipes' methods come first, each under its own name. Step numbers are large and faint in the heading font, their top level with the step's first line; tap one to mark the step done (a tick replaces it). Durations in a step ("5 min", "10-15 minutes", "an hour", "1/2 uur", "1u30", "een kwartier", in every language) are pills, no taller than the line, that start a timer.
+- **Photo** of the result, under the stars, when the family added one (hidden while cooking). Without a photo there is no placeholder: only _Add a photo of the result_ at the end of the page, which opens the camera or the photo library. With one: _Change photo_ and _Remove photo_. The photo shows right away while it uploads; one that fails to load (offline) is left out rather than shown broken. Optional, also on linked recipes, never shared.
 - _Original text_ (pasted recipes), "Used in: Lasagne", and _Start over_ once something is ticked off.
 
 <br clear="right">

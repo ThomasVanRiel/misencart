@@ -74,6 +74,8 @@
 		icon?: Snippet;
 		/** under the title: the family's stars */
 		rating?: Snippet;
+		/** under the title, out of the way while cooking: the photo of the result, if any */
+		photo?: Snippet;
 		/** after the time: "Gedeeld met iedereen", "door Lies" */
 		meta?: string[];
 		/** a note under the title, such as who shares a linked recipe */
@@ -104,6 +106,7 @@
 		onedit,
 		icon,
 		rating,
+		photo,
 		meta = [],
 		notice = null,
 		actions = [],
@@ -584,6 +587,8 @@
 		</p>
 		{@render rating?.()}
 	</header>
+
+	{#if !cooking}{@render photo?.()}{/if}
 
 	{#if notice}
 		<div class="linked-note">

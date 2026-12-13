@@ -1,11 +1,13 @@
 <!--
 	One of the family's recipes in the viewer: Bewerken, the icon picker, planning (list or
-	menu), and for a recipe another family shares, who shares it, a copy, or taking it off.
+	menu), the optional photo of the result, and for a recipe another family shares, who shares
+	it, a copy, or taking it off.
 -->
 <script lang="ts">
 	import { goto, pushState } from '$app/navigation';
 	import { href } from '#lib/href.ts';
 	import { page } from '$app/state';
+	import { removeRecipePhoto, uploadRecipePhoto } from '#lib/client/photo.ts';
 	import { planAndCheck, planOnDay } from '#lib/client/plan.ts';
 	import { sharePublicLink } from '#lib/client/share.ts';
 	import { sync } from '#lib/client/sync.svelte.ts';
@@ -19,6 +21,7 @@
 	import { relativeTime } from '#lib/format.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { newMutationId } from '#lib/mutations.ts';
+	import { photoUrl } from '#lib/photo.ts';
 	import { dayMonth, dayShort, fromIsoDate, type IsoDate } from '#lib/week.ts';
 	import type { PageData } from './$types';
 
@@ -63,6 +66,63 @@
 		}
 	}
 
+	// The photo of the result: optional, so without one nothing shows but "Add a photo" at the
+	// end. Local until the next load: a picked photo shows right away while it uploads.
+	let photoEdit: string | null | undefined = $state();
+	const photoSrc = $derived(
+		photoEdit !== undefined
+			? photoEdit
+			: data.recipe?.photo
+				? photoUrl(id, data.recipe.photo)
+				: null
+	);
+	let photoInput: HTMLInputElement | undefined = $state();
+	let uploading = $state(false);
+	/** a photo that didn't load (offline, gone) is hidden rather than shown broken */
+	let broken: string | null = $state(null);
+
+	async function photoPicked() {
+		const file = photoInput?.files?.[0];
+		if (photoInput) photoInput.value = '';
+		if (!file) return;
+		const before = photoEdit;
+		const preview = URL.createObjectURL(file);
+		photoEdit = preview;
+		uploading = true;
+		const version = await uploadRecipePhoto(id, file);
+		uploading = false;
+		if (version) {
+			photoEdit = photoUrl(id, version);
+		} else {
+			photoEdit = before;
+			toasts.show(t.recipe.photoFailed);
+		}
+		URL.revokeObjectURL(preview);
+	}
+
+	async function removePhoto() {
+		if (!confirm(t.recipe.confirmRemovePhoto)) return;
+		const before = photoEdit;
+		photoEdit = null;
+		if (!(await removeRecipePhoto(id))) {
+			photoEdit = before;
+			toasts.show(t.common.failed);
+		}
+	}
+
+	const photoActions = $derived(
+		photoSrc
+			? [
+					{
+						label: t.recipe.changePhoto,
+						disabled: uploading,
+						onclick: () => photoInput?.click()
+					},
+					{ label: t.recipe.removePhoto, disabled: uploading, onclick: removePhoto }
+				]
+			: [{ label: t.recipe.addPhoto, onclick: () => photoInput?.click() }]
+	);
+
 	async function makeCopy() {
 		const res = await fetch(`/api/recipes/${id}/unlink`, { method: 'POST' }).catch(() => null);
 		if (!res?.ok) {
@@ -102,6 +162,18 @@
 	{/if}
 {/snippet}
 
+{#snippet photo()}
+	{#if photoSrc && broken !== photoSrc}
+		<img
+			class="photo"
+			class:uploading
+			src={photoSrc}
+			alt={t.recipe.photoAlt(recipe.name)}
+			onerror={() => (broken = photoSrc)}
+		/>
+	{/if}
+{/snippet}
+
 {#snippet rating()}
 	{#if data.recipe}
 		<StarRating recipeId={data.recipe.id} stars={data.recipe.stars} />
@@ -120,6 +192,7 @@
 	onedit={data.linked ? undefined : onedit}
 	{icon}
 	{rating}
+	{photo}
 	meta={[...(data.share ? [t.cook.shared] : []), ...pastMeals]}
 	notice={data.linked
 		? {
@@ -136,6 +209,7 @@
 		{ label: t.cook.toMenu, wide: true, onclick: () => pushState('', { sheet: 'planDay' }) }
 	]}
 	below={[
+		...photoActions,
 		...(data.linked ? [{ label: t.recipe.copy, onclick: makeCopy }] : []),
 		...(publicSlug
 			? [
@@ -169,3 +243,29 @@
 	onclose={() => history.back()}
 	onpick={planOn}
 />
+
+<input
+	bind:this={photoInput}
+	type="file"
+	accept="image/*"
+	hidden
+	aria-hidden="true"
+	tabindex="-1"
+	onchange={photoPicked}
+/>
+
+<style>
+	.photo {
+		display: block;
+		width: 100%;
+		max-height: 60vh;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: var(--radius-lg);
+		background: var(--c-track);
+	}
+
+	.photo.uploading {
+		opacity: 0.6;
+	}
+</style>

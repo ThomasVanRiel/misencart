@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+	blob,
 	index,
 	type AnySQLiteColumn,
 	integer,
@@ -184,6 +185,23 @@ export const recipes = sqliteTable('recipes', {
 	createdAt: text('created_at').notNull().default(nowIso),
 	updatedAt: text('updated_at').notNull().default(nowIso),
 	archivedAt: text('archived_at')
+});
+
+/**
+ * The family's optional photo of a recipe's result, one per recipe. Kept apart from `recipes` so
+ * lists of recipes never load the bytes. Resized on the device before upload; never shared.
+ */
+export const recipePhotos = sqliteTable('recipe_photos', {
+	recipeId: integer('recipe_id')
+		.primaryKey()
+		.references(() => recipes.id, { onDelete: 'cascade' }),
+	/** image/webp, image/jpeg or image/png */
+	type: text('type').notNull(),
+	data: blob('data', { mode: 'buffer' }).notNull(),
+	/** changes with every upload; part of the photo's URL so caches never show an old one */
+	version: text('version').notNull(),
+	memberId: integer('member_id').references(() => members.id),
+	updatedAt: text('updated_at').notNull().default(nowIso)
 });
 
 export const recipeIngredients = sqliteTable(
@@ -448,6 +466,8 @@ export const EVENT_TYPES = [
 	'recipe_icon_set',
 	'recipe_note_set',
 	'recipe_stars_set',
+	'recipe_photo_set',
+	'recipe_photo_removed',
 	'recipe_structured',
 	'trip_started',
 	'trip_ended',
