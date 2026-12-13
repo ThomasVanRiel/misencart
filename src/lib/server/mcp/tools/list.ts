@@ -1,5 +1,5 @@
 /** Shopping-list tools: read the lists, add what someone names, change single entries. */
-import { and, eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { MAX_NAME_LENGTH, NOT_BOUGHT_REASONS, type AddResult } from '../../../mutations';
 import { normalizeName } from '../../../normalize';
@@ -130,19 +130,6 @@ function candidatesFor(
 	return found.slice(0, 5).map((c) => c.name);
 }
 
-function openOnList(db: Db, listId: number): Set<number> {
-	return new Set(
-		db
-			.select({ itemId: listEntries.itemId })
-			.from(listEntries)
-			.where(
-				and(eq(listEntries.listId, listId), inArray(listEntries.status, ['open', 'not_bought']))
-			)
-			.all()
-			.map((r) => r.itemId)
-	);
-}
-
 export interface AddItemsLine {
 	input: string;
 	status: 'added' | 'needs_choice' | 'error';
@@ -180,7 +167,6 @@ export function addItems(
 	if (lines.length > 50) throw new ToolError('at most 50 items per call');
 	const catalog = getCatalog(ctx.db);
 	const index = createIndex(catalog);
-	const onList = openOnList(ctx.db, list.id);
 
 	const results: AddItemsLine[] = lines.map((line, i) => {
 		const source = amountText(line.qty) ? `${line.name} (${amountText(line.qty)})` : line.name;
@@ -191,11 +177,6 @@ export function addItems(
 			const candidates = candidatesFor(line.name, catalog, index);
 			if (candidates.length) return { input: source, status: 'needs_choice', candidates };
 		}
-		// no amount and not on the list yet: the amount usually bought, as in the app
-		const qty =
-			!line.qty.length && match && !onList.has(match.id) && match.usualQty
-				? match.usualQty
-				: line.qty;
 		try {
 			const r = mutate(
 				ctx,
@@ -203,7 +184,7 @@ export function addItems(
 					type: 'add',
 					listId: list.id,
 					item: match ? { id: match.id } : { name: line.name },
-					qty
+					qty: line.qty
 				},
 				input.request_id ? `add_items:${input.request_id}:${i}` : undefined
 			) as AddResult;
@@ -245,7 +226,7 @@ const addItemsTool = tool({
 	title: 'Add items to the shopping list',
 	description: [
 		'Put products on a shopping list, as a person would type them in the app: product names in the family\'s language, each with an optional amount ("2 onions", "600 g mince", "milk"). Separate items with commas or new lines.',
-		"Names are matched against the family's products (exact name or a known other name). A name that only resembles existing products is not added; you get the candidates back: call again with the exact name the user meant, or with create_new=true when it really is a new product. Without an amount, the amount the family usually buys is used. Adding a product that is already on the list adds to its amount.",
+		"Names are matched against the family's products (exact name or a known other name). A name that only resembles existing products is not added; you get the candidates back: call again with the exact name the user meant, or with create_new=true when it really is a new product. Without an amount, the entry gets no amount. Adding a product that is already on the list adds to its amount.",
 		"Only add what the user explicitly names. Adding a meal does not add its ingredients, and you must not add a recipe's ingredients here either: someone in the family checks those in the app."
 	].join('\n\n'),
 	input: {

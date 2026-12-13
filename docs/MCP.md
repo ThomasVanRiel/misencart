@@ -62,7 +62,7 @@ Scope: **r** = `read`, **a** = `add`, **f** = `full`. A token sees only the tool
 | `remove_entry`, `set_amount` | f | mutations | |
 | `tick`, `untick`, `not_bought` | f | mutations | "I already bought eggs"; shop mode stays the main way |
 
-`add_items` only matches exact names and aliases automatically. Typo-level and plural matches ("tomato" for _Tomatoes_, "peer" for _Peper_) come back as `needs_choice` with candidates: an agent's text is usually spelled right, so a near match is more often a different product. `create_new: true` creates the name anyway. Without an amount the usual amount is used. Agents' picks are not recorded as search picks, so they don't teach aliases.
+`add_items` only matches exact names and aliases automatically. Typo-level and plural matches ("tomato" for _Tomatoes_, "peer" for _Peper_) come back as `needs_choice` with candidates: an agent's text is usually spelled right, so a near match is more often a different product. `create_new: true` creates the name anyway. Without an amount the entry gets none. Agents' picks are not recorded as search picks, so they don't teach aliases.
 
 ### Categories
 

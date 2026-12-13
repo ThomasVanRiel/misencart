@@ -882,7 +882,7 @@ export const fr: Messages = {
 		learnIntro: 'Rien à configurer : vous tapez simplement des noms.',
 		staplesTitle: 'Produits habituels',
 		staplesText:
-			'Ce que vous achetez souvent est prêt sous forme de bouton. Un tap et c’est sur la liste, dans votre quantité habituelle.',
+			'Ce que vous achetez souvent est prêt sous forme de bouton. Un tap et c’est sur la liste.',
 		staplesAlt: 'Produits habituels en boutons sur la liste',
 		shopTitle: 'Au magasin',
 		shopText:

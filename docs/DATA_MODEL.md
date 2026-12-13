@@ -130,7 +130,7 @@ A trip teaches the walking order of its shop (`trips.shop_id`), so the algorithm
 
 ### Usual amount
 
-Most frequent quantity in the last 10 purchases; used when something is added without an amount.
+Most frequent quantity in the last 10 purchases; shown as a hint ("Usually ×2") while adding. It is never filled in: something added without an amount stays without one.
 
 Planned: the most frequent list in the last 10 additions as the default list, and "Te duur" twice within 2 months → suggest the bulk list once (dismissable).
 

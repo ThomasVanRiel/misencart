@@ -35,7 +35,7 @@ Bottom tab bar (a top bar on a large screen) on Week, List and Recipes: three ta
 - Tabs: "Weekly · 25" / "Big shop · 3". Each list is shown in the walking order of the shop it's in.
 - Banner when meals wait for checking: "Bob added Lasagne · 14 ingredients left to check · Check ›".
 - Add bar ("Add a product or recipe…") opens the add sheet.
-- "Regulars not on the list yet": dashed chips (+ Bananas). One tap adds it with its usual amount.
+- "Regulars not on the list yet": dashed chips (+ Bananas). One tap adds it, without an amount.
 - "New · gets a place on your next trip": products without a learned position.
 - "In the order of your trip": everything else, with small gaps where you usually pause. Each row: name, amount, source ("Chicken curry, Tacos", "By Alice, Bob · Mon not bought: sold out"), and on the right a small badge with the product's category (11 px, the category's colour as a pale tint; none when it has no category). Badges never group or reorder the list, and shop mode doesn't show them.
 - Under the list, in small grey text: "Nothing yet from Dairy or Bread" for categories usually bought on this list with nothing on it now (see DATA_MODEL.md, "Missing categories").

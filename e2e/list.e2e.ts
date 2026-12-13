@@ -216,7 +216,7 @@ test('shows changes from another phone live', async ({ page, browser }) => {
 	await other.close();
 });
 
-test('uses the usual amount when adding without one', async ({ page }) => {
+test('shows the usual amount but adds without one', async ({ page }) => {
 	const name = unique('Yoghurt');
 	for (let i = 0; i < 2; i++) {
 		const sheet = await openAdd(page);
@@ -234,7 +234,8 @@ test('uses the usual amount when adding without one', async ({ page }) => {
 	await expect(sheet.getByRole('listitem').first()).toContainText('Meestal ×2');
 	await sheet.getByRole('textbox').press('Enter');
 	await page.goBack();
-	await expect(row(page, name)).toContainText('×2');
+	await expect(row(page, name)).toBeVisible();
+	await expect(row(page, name)).not.toContainText('×2');
 });
 
 test('shows a category badge from the name and picks another one', async ({ page }) => {
