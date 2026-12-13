@@ -873,7 +873,7 @@ export const en = {
 		learnIntro: 'Nothing to set up: you just type names.',
 		staplesTitle: 'Regulars',
 		staplesText:
-			'What you buy often is ready as a button. One tap and it’s on the list, in your usual amount.',
+			'What you buy often is ready as a button. One tap and it’s on the list.',
 		staplesAlt: 'Regulars as buttons on the list',
 		shopTitle: 'In the shop',
 		shopText:

@@ -873,7 +873,7 @@ export const nl: Messages = {
 		learnIntro: 'Niets in te stellen: je typt gewoon namen.',
 		staplesTitle: 'Vaste producten',
 		staplesText:
-			'Wat je vaak koopt, staat klaar als knopje. Eén tik en het staat erop, met je gewone hoeveelheid.',
+			'Wat je vaak koopt, staat klaar als knopje. Eén tik en het staat erop.',
 		staplesAlt: 'Vaste producten als knopjes op de lijst',
 		shopTitle: 'In de winkel',
 		shopText:
