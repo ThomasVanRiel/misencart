@@ -872,8 +872,7 @@ export const nl: Messages = {
 		learnTitle: 'Ze leert hoe jij winkelt.',
 		learnIntro: 'Niets in te stellen: je typt gewoon namen.',
 		staplesTitle: 'Vaste producten',
-		staplesText:
-			'Wat je vaak koopt, staat klaar als knopje. Eén tik en het staat erop.',
+		staplesText: 'Wat je vaak koopt, staat klaar als knopje. Eén tik en het staat erop.',
 		staplesAlt: 'Vaste producten als knopjes op de lijst',
 		shopTitle: 'In de winkel',
 		shopText:
