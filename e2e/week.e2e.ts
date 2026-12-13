@@ -109,6 +109,33 @@ test('a planned recipe shows the dot, the banner and the shopping reminder', asy
 	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toBeVisible();
 });
 
+test("puts a meal's ingredient on the list from its sheet", async ({ page: admin, browser }) => {
+	// its own family: the meal waits for Nakijken, which other tests confirm
+	const page = await ownFamily(admin, browser);
+	const recipe = unique('Wok');
+	const ingredient = unique('Wokgroente');
+	const Ingredient = ingredient[0].toUpperCase() + ingredient.slice(1);
+	await page.goto('/recipes/new');
+	await page.getByLabel('Naam').fill(recipe);
+	const adder = page.getByRole('textbox', { name: 'Ingrediënt toevoegen' });
+	await adder.fill(`400 g ${ingredient}`);
+	await adder.press('Enter');
+	await page.getByRole('button', { name: 'Bewaren' }).click();
+	await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+
+	await page.getByRole('link', { name: 'Week' }).click();
+	await addMeal(page, laterName, recipe.slice(0, 4), recipe);
+	await page.getByRole('button', { name: `${recipe}: details` }).click();
+	const sheet = page.getByRole('dialog', { name: recipe });
+	await sheet.getByRole('button', { name: `${Ingredient} op de lijst zetten` }).click();
+	await expect(sheet.getByText('Op de lijst', { exact: true })).toBeVisible();
+	await sheet.getByRole('button', { name: 'Sluiten' }).click();
+
+	await page.getByRole('link', { name: /^Lijst/ }).click();
+	await page.getByRole('tab', { name: /Wekelijks/ }).click();
+	await expect(page.getByText(Ingredient)).toBeVisible();
+});
+
 test('moves a meal to another day via its sheet', async ({ page }) => {
 	const title = unique('Soepje');
 	await page.goto('/week');

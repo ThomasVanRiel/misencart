@@ -94,6 +94,35 @@
 		toasts.show(t.week.moved(meal.title, dayLong(date)));
 	}
 
+	const weeklyList = $derived(app.view().lists.find((l) => l.kind === 'weekly'));
+	/** products on the weekly list now, for the meal sheet's "+ List" */
+	const onWeeklyList = $derived(
+		new Set(
+			app
+				.view()
+				.entries.filter((e) => e.listId === weeklyList?.id && e.status !== 'bought')
+				.map((e) => e.itemId)
+		)
+	);
+
+	/** a product the check left off (or one forgotten there), with the recipe's amount */
+	function addToList(ingredient: MealView['ingredients'][number]) {
+		if (!weeklyList) return;
+		const add: Mutation = {
+			id: newMutationId(),
+			type: 'add',
+			listId: weeklyList.id,
+			item: { id: ingredient.itemId },
+			qty: ingredient.qty
+		};
+		void send(add);
+		toasts.show(t.add.added(ingredient.name), {
+			label: t.common.undo,
+			undo: true,
+			run: () => void send({ id: newMutationId(), type: 'undo_add', target: add.id })
+		});
+	}
+
 	function mark(meal: MealView, status: MealView['status']) {
 		overrides[meal.id] = { ...overrides[meal.id], status };
 		void send({ id: newMutationId(), type: 'mark_meal', mealId: meal.id, status });
@@ -595,6 +624,8 @@
 		mealInSheet && void pushState('', { sheet: 'perishable', forMeal: mealInSheet.id })}
 	onchooserecipe={() =>
 		mealInSheet && void pushState('', { sheet: 'addMeal', linkMeal: mealInSheet.id })}
+	onList={onWeeklyList}
+	onaddtolist={addToList}
 />
 <PerishableSheet
 	open={page.state.sheet === 'perishable'}

@@ -1030,6 +1030,11 @@ export const en = {
 			usedUp: 'Used up · remove date'
 		},
 		mealSheet: {
+			ingredients: 'Ingredients',
+			ingredientsHint: 'Forgot something at the check? Put it on the list here.',
+			toList: '+ List',
+			onList: 'On the list',
+			addToList: (name: string) => `Put ${name} on the list`,
 			dates: 'Use-by dates',
 			datesHint: 'Optional. Shows which meal needs to come first.',
 			dateLabel: (name: string) => `Good until, ${name}`,

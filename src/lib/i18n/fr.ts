@@ -1045,6 +1045,11 @@ export const fr: Messages = {
 			usedUp: 'Épuisé · retirer la date'
 		},
 		mealSheet: {
+			ingredients: 'Ingrédients',
+			ingredientsHint: 'Oublié quelque chose à la vérification ? Ajoutez-le ici à la liste.',
+			toList: '+ Liste',
+			onList: 'Sur la liste',
+			addToList: (name: string) => `Mettre ${name} sur la liste`,
 			dates: 'Dates de péremption',
 			datesHint: 'Facultatif. Montre quel repas doit passer en premier.',
 			dateLabel: (name: string) => `Se conserve jusqu’au, ${name}`,
