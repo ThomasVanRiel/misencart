@@ -103,7 +103,13 @@ describe('expiry dates end to end', () => {
 			date: '2026-12-02'
 		});
 		expect(week.days[3].meals[0].ingredients).toEqual([
-			{ itemId: gehakt, name: 'Gehakt', date: '2026-12-02', kind: 'use_by', extra: false },
+			expect.objectContaining({
+				itemId: gehakt,
+				name: 'Gehakt',
+				date: '2026-12-02',
+				kind: 'use_by',
+				extra: false
+			}),
 			expect.objectContaining({ name: 'Tortillas', date: null })
 		]);
 	});

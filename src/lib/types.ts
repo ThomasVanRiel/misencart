@@ -169,6 +169,8 @@ export interface MealView {
 	ingredients: {
 		itemId: number;
 		name: string;
+		/** the recipe's amount (sub-recipes scaled in); empty for `extra` products */
+		qty: Qty;
 		date: string | null;
 		kind: 'use_by' | 'best_before' | null;
 		extra: boolean;

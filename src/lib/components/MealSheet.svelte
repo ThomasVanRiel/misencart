@@ -1,10 +1,12 @@
 <!--
-	Details of a planned meal: move to another day, mark made / not made, dates for its products,
-	give a free-text meal a recipe, remove.
+	Details of a planned meal: move to another day, mark made / not made, put one of its products
+	on the list (forgotten at the check), dates for its products, give a free-text meal a recipe,
+	remove.
 -->
 <script lang="ts">
 	import { href } from '#lib/href.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { formatQty } from '#lib/quantity.ts';
 	import type { MealView } from '#lib/types.ts';
 	import { dayLong, dayMonth, dayShort, type IsoDate } from '#lib/week.ts';
 	import DayWheel from './DayWheel.svelte';
@@ -25,6 +27,10 @@
 		onadddate: () => void;
 		/** free-text meal: pick one of the recipes */
 		onchooserecipe: () => void;
+		/** products on the weekly list now (not yet bought) */
+		onList: ReadonlySet<number>;
+		/** put one of the recipe's products on the weekly list, with the recipe's amount */
+		onaddtolist: (ingredient: MealView['ingredients'][number]) => void;
 	}
 
 	let {
@@ -38,8 +44,11 @@
 		onremove,
 		ondate,
 		onadddate,
-		onchooserecipe
+		onchooserecipe,
+		onList,
+		onaddtolist
 	}: Props = $props();
+	const recipeIngredients = $derived(meal?.ingredients.filter((i) => !i.extra) ?? []);
 	/** ingredient whose date wheel is open */
 	let editing = $state<number | null>(null);
 	const statuses = [
@@ -112,6 +121,36 @@
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</div>
+				</section>
+			{/if}
+
+			{#if meal.recipeId && meal.status === 'planned' && recipeIngredients.length}
+				<section>
+					<h2>{t.week.mealSheet.ingredients}</h2>
+					<p class="hint">{t.week.mealSheet.ingredientsHint}</p>
+					<ul class="ingredients">
+						{#each recipeIngredients as ing (ing.itemId)}
+							{@const amount = formatQty(ing.qty)}
+							<li>
+								<span class="name">
+									{ing.name}
+									{#if amount}<span class="qty">{amount}</span>{/if}
+								</span>
+								{#if onList.has(ing.itemId)}
+									<span class="on-list">{t.week.mealSheet.onList}</span>
+								{:else}
+									<button
+										type="button"
+										class="to-list"
+										aria-label={t.week.mealSheet.addToList(ing.name)}
+										onclick={() => onaddtolist(ing)}
+									>
+										{t.week.mealSheet.toList}
+									</button>
+								{/if}
+							</li>
+						{/each}
+					</ul>
 				</section>
 			{/if}
 
@@ -278,6 +317,57 @@
 	.hint {
 		margin: -4px 0 0;
 		font-size: 12px;
+		color: var(--c-muted);
+	}
+
+	.ingredients {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.ingredients li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: var(--touch);
+		border-bottom: 1px solid var(--c-border);
+	}
+
+	.ingredients li:last-child {
+		border-bottom: 0;
+	}
+
+	.ingredients .name {
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.ingredients .qty {
+		margin-left: 4px;
+		font-weight: 400;
+		color: var(--c-muted);
+	}
+
+	.to-list {
+		flex: none;
+		min-height: var(--touch);
+		padding: 0 4px;
+		border: 0;
+		background: none;
+		color: var(--c-primary);
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.on-list {
+		flex: none;
+		padding: 0 4px;
+		font-size: 13px;
 		color: var(--c-muted);
 	}
 

@@ -60,7 +60,8 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 		.select({
 			recipeId: recipeFlat.recipeId,
 			itemId: recipeFlat.itemId,
-			name: items.name
+			name: items.name,
+			qty: recipeFlat.qty
 		})
 		.from(recipeFlat)
 		.innerJoin(items, eq(items.id, recipeFlat.itemId))
@@ -76,6 +77,7 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 				return {
 					itemId: i.itemId,
 					name: i.name,
+					qty: i.qty,
 					date: e?.date ?? null,
 					kind: e?.kind ?? null,
 					extra: false
@@ -83,7 +85,7 @@ function withExpiries(db: Reader, list: MealView[]): MealView[] {
 			});
 		for (const [itemId, e] of dates) {
 			if (e.mealId === m.id && !own.some((i) => i.itemId === itemId))
-				own.push({ itemId, name: e.name, date: e.date, kind: e.kind, extra: true });
+				own.push({ itemId, name: e.name, qty: [], date: e.date, kind: e.kind, extra: true });
 		}
 		if (!own.length) return m;
 		const dated = own

@@ -1028,6 +1028,11 @@ export const nl: Messages = {
 			usedUp: 'Opgebruikt · datum weg'
 		},
 		mealSheet: {
+			ingredients: 'Ingrediënten',
+			ingredientsHint: 'Iets vergeten bij het nakijken? Zet het hier nog op de lijst.',
+			toList: '+ Lijst',
+			onList: 'Op de lijst',
+			addToList: (name: string) => `${name} op de lijst zetten`,
 			dates: 'Houdbaarheid',
 			datesHint: 'Optioneel. Zo zie je welke maaltijd eerst moet.',
 			dateLabel: (name: string) => `Houdbaar tot, ${name}`,

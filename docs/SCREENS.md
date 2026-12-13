@@ -74,7 +74,7 @@ Bottom tab bar (a top bar on a large screen) on Week, List and Recipes: three ta
 - "Not made in a while": chips with the reason: "6 wk", "9 wk · usually every 3 wk" (late against how often it's usually made) or "this time of year" (made around this time last year). Tap to plan on the recipe's usual weekday when that's free this week, else on the first free day.
 - "Use by": products with a date that aren't tied to a meal.
 - Primary button when something needs checking: "Lasagne: check 14".
-- Tapping a meal opens its sheet: move to a day, Planned / Made / Not made, _Use-by dates_ (a date per ingredient, plus "+ Product with a date" for anything else this meal uses, also on a free-text meal: "Pizza night: mozzarella until Thu"), _Open recipe_ and _Cook_ (the recipe in cooking mode), _Remove from the menu_.
+- Tapping a meal opens its sheet: move to a day, Planned / Made / Not made, _Ingredients_ (a planned recipe meal: each product with the recipe's amount and **+ List**, which puts it on the weekly list with that amount and an undo toast, for something left off or forgotten at _Check ingredients_; "On the list" when it's there already), _Use-by dates_ (a date per ingredient, plus "+ Product with a date" for anything else this meal uses, also on a free-text meal: "Pizza night: mozzarella until Thu"), _Open recipe_ and _Cook_ (the recipe in cooking mode), _Remove from the menu_.
 - A free-text meal's sheet offers _Choose recipe_ (one of your recipes; the meal keeps its day and who added it) and _Make it a recipe_ (a new recipe with the meal's title, linked when saved). Its ingredients then wait on _Check ingredients_ like any new meal.
 
 <br clear="right">
