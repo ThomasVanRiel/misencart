@@ -11,6 +11,7 @@ import {
 	recipeComponents,
 	recipeFlat,
 	recipeIngredients,
+	recipePhotos,
 	recipes
 } from '../db/schema';
 import { logEvent, MutationError, resolveItem, type Actor, type Tx } from '../list/mutations';
@@ -31,6 +32,8 @@ export interface RecipeDetail {
 	linkedIcon: string | null;
 	/** the family's own 1–5 stars, null = not rated */
 	stars: number | null;
+	/** the version of the family's photo of the result (`photoUrl`), null = none */
+	photo: string | null;
 	/** shared recipe from another family (read-only here), if linked */
 	linkedPublicId: number | null;
 	/** The structure as stored (possibly stale) */
@@ -344,6 +347,11 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		.where(eq(recipeComponents.recipeId, id))
 		.orderBy(asc(recipeComponents.position))
 		.all();
+	const photo = db
+		.select({ version: recipePhotos.version })
+		.from(recipePhotos)
+		.where(eq(recipePhotos.recipeId, id))
+		.get();
 	return {
 		id: recipe.id,
 		name: recipe.name,
@@ -354,6 +362,7 @@ export function getRecipe(db: Reader, id: number, includeArchived = false): Reci
 		icon: recipe.icon,
 		linkedIcon: recipe.linkedIcon,
 		stars: recipe.stars,
+		photo: photo?.version ?? null,
 		linkedPublicId: recipe.linkedPublicId,
 		structure: readStructure(recipe.structure),
 		ingredients,

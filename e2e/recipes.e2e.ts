@@ -126,6 +126,47 @@ test('a recipe put on the menu shows the banner until it is checked', async ({
 	await expect(page.getByText(new RegExp(`${recipe}.*na te kijken`))).toBeHidden();
 });
 
+// a 2×2 red PNG
+const PHOTO = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4Y6x0xliJAUIBACJSBIUHWkXOAAAAAElFTkSuQmCC',
+	'base64'
+);
+
+test('adds, keeps and removes an optional photo of the result', async ({ page }) => {
+	const recipe = unique('Taart');
+	await createRecipe(page, recipe, ['200 g bloem']);
+	await page.getByRole('link', { name: new RegExp(recipe) }).click();
+	await expect(page.getByRole('button', { name: 'Bewerken' })).toBeVisible();
+
+	// without a photo: no image and no placeholder, just the button at the end
+	await expect(page.getByRole('img', { name: /zoals het gelukt is/ })).toHaveCount(0);
+	await expect(
+		page.getByRole('button', { name: 'Foto van het resultaat toevoegen' })
+	).toBeVisible();
+
+	await page
+		.locator('input[type="file"]')
+		.setInputFiles({ name: 'taart.png', mimeType: 'image/png', buffer: PHOTO });
+	const photo = page.getByRole('img', { name: /zoals het gelukt is/ });
+	await expect(photo).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Andere foto' })).toBeEnabled();
+	await expect(photo).toHaveAttribute('src', /\/api\/recipes\/\d+\/photo\?v=/);
+
+	// stored: still there after a reload, and loaded
+	await page.reload();
+	await expect(photo).toBeVisible();
+	expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2);
+
+	page.once('dialog', (d) => void d.accept());
+	await page.getByRole('button', { name: 'Foto verwijderen' }).click();
+	await expect(photo).toHaveCount(0);
+	await page.reload();
+	await expect(
+		page.getByRole('button', { name: 'Foto van het resultaat toevoegen' })
+	).toBeVisible();
+	await expect(photo).toHaveCount(0);
+});
+
 test('deletes a recipe', async ({ page }) => {
 	const recipe = unique('Weg');
 	await createRecipe(page, recipe, ['1 citroen']);
