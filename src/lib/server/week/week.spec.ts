@@ -9,7 +9,7 @@ import { applyMutation } from '../list/mutations';
 import { getListView } from '../list/queries';
 import { getCheckView, pendingCheckSummary } from '../recipes/check';
 import { saveRecipe } from '../recipes/recipes';
-import { getWeekView } from './week';
+import { getWeekView, menuDays } from './week';
 
 let db: Db;
 let weekly: number;
@@ -315,5 +315,21 @@ describe('leftover hint', () => {
 		// planned already: no hint
 		plan({ recipeId: bolo, date: '2026-12-05' });
 		expect(getWeekView(db, TODAY).leftover).toBeNull();
+	});
+});
+
+describe('menu days', () => {
+	it('lists meals per day in the range, leaving skipped meals and other days out', () => {
+		plan({ recipeId: curry, date: '2026-12-02' });
+		plan({ title: 'Pizza-avond', date: '2026-12-04' });
+		plan({ title: 'Restjes', date: '2026-12-04' });
+		const skipped = plan({ title: 'Frietjes', date: '2026-12-05' });
+		run({ type: 'mark_meal', mealId: skipped, status: 'skipped' });
+		plan({ title: 'Te vroeg', date: '2026-12-01' });
+		plan({ title: 'Te laat', date: '2026-12-16' });
+		expect(menuDays(db, TODAY, 14)).toEqual({
+			'2026-12-02': ['Kipcurry'],
+			'2026-12-04': ['Pizza-avond', 'Restjes']
+		});
 	});
 });
