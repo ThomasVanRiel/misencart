@@ -1,5 +1,6 @@
 <!--
-	The shared list: list tabs, the check banner, regulars, entries in walking order, shop button.
+	The shared list: list tabs, the check banner, regulars, entries grouped by category
+	(alphabetical within; shop mode keeps the walking order), shop button.
 	The Lijst tab on a phone; the right column of the week on a large screen (`desk`), where
 	products and recipes can be dropped on it from the library.
 -->
@@ -10,9 +11,8 @@
 	import { useApp } from '#lib/client/view.ts';
 	import EntryRow from './EntryRow.svelte';
 	import { t } from '#lib/i18n/index.ts';
-	import { groupByOrder } from '#lib/ordering.ts';
+	import { groupByCategory } from '#lib/ordering.ts';
 	import { formatQty } from '#lib/quantity.ts';
-	import type { EntryView } from '#lib/types.ts';
 
 	interface Props {
 		/** right column of the large-screen week */
@@ -26,7 +26,7 @@
 	const entries = $derived(
 		view.entries.filter((e) => e.listId === active?.id && e.status !== 'bought')
 	);
-	const grouped = $derived(groupByOrder(entries));
+	const grouped = $derived(groupByCategory(entries, view.categories));
 	const trip = $derived(view.trips.find((t) => t.listId === active?.id));
 	let remind = $state(false);
 
@@ -38,8 +38,6 @@
 	}
 	const regulars = $derived(active ? (view.regulars[active.id] ?? []) : []);
 	const categories = $derived(new Map(view.categories.map((c) => [c.id, c])));
-	const categoryOf = (entry: EntryView) =>
-		entry.categoryId === null ? undefined : categories.get(entry.categoryId);
 	/** "Nog niets uit Zuivel": usually bought here, nothing on the list now */
 	const missing = $derived(
 		(active ? (view.missingCategories[active.id] ?? []) : [])
@@ -141,37 +139,26 @@
 >
 	<div role="tabpanel" id="list-panel" aria-labelledby="list-tab-{active?.kind}">
 		{#if entries.length}
-			{#if grouped.unplaced.length}
-				<h2 class="group">{t.list.groupNew}</h2>
-				<ul class="box">
-					{#each grouped.unplaced as entry (entry.id)}
+			{#each grouped as group (group.category?.id ?? 'none')}
+				<h2 class="group">
+					{#if group.category}
+						<i class="swatch" style:--hue={group.category.hue} aria-hidden="true"></i>
+						{group.category.name}
+					{:else}
+						{t.list.groupOther}
+					{/if}
+				</h2>
+				<ul class="box" aria-label={group.category?.name ?? t.list.groupOther}>
+					{#each group.entries as entry (entry.id)}
 						<EntryRow
 							{entry}
-							category={categoryOf(entry)}
 							ontick={() => void app.tick(entry)}
 							onopen={() => void app.openEntry(entry)}
 							onremove={() => void app.remove(entry)}
 						/>
 					{/each}
 				</ul>
-			{/if}
-			{#if grouped.placed.length}
-				{#if grouped.unplaced.length || grouped.placed.some((p) => p.entry.order.placed)}
-					<h2 class="group">{t.list.groupOrdered}</h2>
-				{/if}
-				<ul class="box">
-					{#each grouped.placed as { entry, gapBefore } (entry.id)}
-						<EntryRow
-							{entry}
-							{gapBefore}
-							category={categoryOf(entry)}
-							ontick={() => void app.tick(entry)}
-							onopen={() => void app.openEntry(entry)}
-							onremove={() => void app.remove(entry)}
-						/>
-					{/each}
-				</ul>
-			{/if}
+			{/each}
 			{#if missing.length}<p class="missing">{t.categories.missing(missing)}</p>{/if}
 		{:else}
 			<p class="empty">{desk ? t.desk.listEmpty : t.list.empty}</p>
@@ -263,6 +250,19 @@
 		color: var(--c-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
+	}
+
+	.group {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.swatch {
+		width: 8px;
+		height: 8px;
+		border-radius: 2px;
+		background: hsl(var(--hue) var(--cat-s) var(--cat-ink-l));
 	}
 
 	[role='tabpanel'] {

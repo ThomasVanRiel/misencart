@@ -99,8 +99,7 @@ export const en = {
 		pendingItems: (n: number) =>
 			n === 1 ? '1 ingredient left to check' : `${n} ingredients left to check`,
 		checkLink: 'Check ›',
-		groupNew: 'New · gets a place on your next trip',
-		groupOrdered: 'In the order of your trip',
+		groupOther: 'Other',
 		recentlyRemoved: (n: number) => `Recently removed (${n})`,
 		restore: 'Put back',
 		restoreLabel: (name: string) => `Put ${name} back on the list`,

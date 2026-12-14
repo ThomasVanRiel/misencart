@@ -238,13 +238,13 @@ test('shows the usual amount but adds without one', async ({ page }) => {
 	await expect(row(page, name)).not.toContainText('×2');
 });
 
-test('shows a category badge from the name and picks another one', async ({ page }) => {
+test('groups the list by a category from the name, and picks another one', async ({ page }) => {
 	const name = unique('Karnemelk');
 	const sheet = await openAdd(page);
 	await sheet.getByRole('textbox').fill(name);
 	await sheet.getByRole('textbox').press('Enter');
 	await page.goBack();
-	await expect(row(page, name)).toContainText('Zuivel');
+	await expect(page.getByRole('list', { name: 'Zuivel' })).toContainText(name);
 
 	await row(page, name).click();
 	const entry = page.getByRole('dialog', { name });
@@ -260,5 +260,6 @@ test('shows a category badge from the name and picks another one', async ({ page
 	await entry.getByRole('button', { name: 'Toevoegen', exact: true }).click();
 	await expect(picker.getByRole('radio', { name: own })).toBeChecked();
 	await page.goBack();
-	await expect(row(page, name)).toContainText(own);
+	await expect(page.getByRole('list', { name: own })).toContainText(name);
+	await expect(page.getByRole('list', { name: 'Zuivel' })).not.toContainText(name);
 });
