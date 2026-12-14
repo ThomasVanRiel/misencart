@@ -76,6 +76,22 @@
 				<button type="button" class="link" onclick={onclose}>{t.sheet.close}</button>
 			</header>
 
+			{#if meal.recipeId}
+				<div class="recipe-links">
+					<a class="secondary" href={href('/recipes/[id]', { id: String(meal.recipeId) })}>
+						{t.week.mealSheet.recipe}
+					</a>
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string -->
+					<a
+						class="secondary cook"
+						href={`${href('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
+					>
+						{t.week.mealSheet.cook}
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				</div>
+			{/if}
+
 			<section>
 				<h2>{t.week.mealSheet.moveTo}</h2>
 				<div class="chips">
@@ -222,21 +238,6 @@
 				</section>
 			{/if}
 
-			{#if meal.recipeId}
-				<div class="recipe-links">
-					<a class="secondary" href={href('/recipes/[id]', { id: String(meal.recipeId) })}>
-						{t.week.mealSheet.recipe}
-					</a>
-					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved route + query string -->
-					<a
-						class="secondary cook"
-						href={`${href('/recipes/[id]', { id: String(meal.recipeId) })}?koken`}
-					>
-						{t.week.mealSheet.cook}
-					</a>
-					<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				</div>
-			{/if}
 			<button type="button" class="remove" onclick={onremove}>{t.week.mealSheet.remove}</button>
 		</div>
 	{/if}
