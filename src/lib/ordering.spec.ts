@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByOrder, type EntryOrder } from './ordering';
+import { groupByCategory, groupByOrder, type EntryOrder } from './ordering';
 
 const e = (name: string, pos: number, placed: boolean, gapBefore = false) => ({
 	name,
@@ -34,5 +34,38 @@ describe('groupByOrder', () => {
 	it('breaks ties by name', () => {
 		const g = groupByOrder([e('Peer', 0.5, true), e('Appel', 0.5, true)]);
 		expect(g.placed.map((x) => x.entry.name)).toEqual(['Appel', 'Peer']);
+	});
+});
+
+describe('groupByCategory', () => {
+	const cats = [
+		{ id: 2, name: 'Groenten' },
+		{ id: 1, name: 'Zuivel' },
+		{ id: 3, name: 'Brood' }
+	];
+	const c = (name: string, categoryId: number | null) => ({ name, categoryId });
+
+	it("follows the family's category order, alphabetical within, without a category last", () => {
+		const g = groupByCategory(
+			[
+				c('melk', 1),
+				c('Uien', 2),
+				c('Afwasmiddel', null),
+				c('Boter', 1),
+				c('appels', 2),
+				c('Batterijen', null)
+			],
+			cats
+		);
+		expect(g.map((x) => [x.category?.name ?? null, x.entries.map((e) => e.name)])).toEqual([
+			['Groenten', ['appels', 'Uien']],
+			['Zuivel', ['Boter', 'melk']],
+			[null, ['Afwasmiddel', 'Batterijen']]
+		]);
+	});
+
+	it('leaves out empty groups and puts an unknown category with the uncategorised', () => {
+		const g = groupByCategory([c('Kaas', 9)], cats);
+		expect(g).toEqual([{ category: null, entries: [c('Kaas', 9)] }]);
 	});
 });

@@ -96,8 +96,7 @@ export const nl: Messages = {
 		pendingItems: (n: number) =>
 			n === 1 ? 'nog 1 ingrediënt na te kijken' : `nog ${n} ingrediënten na te kijken`,
 		checkLink: 'Nakijken ›',
-		groupNew: 'Nieuw · krijgt een plek bij je volgende ronde',
-		groupOrdered: 'In de volgorde van je ronde',
+		groupOther: 'Overige',
 		recentlyRemoved: (n: number) => `Recent verwijderd (${n})`,
 		restore: 'Terugzetten',
 		restoreLabel: (name: string) => `${name} terugzetten op de lijst`,

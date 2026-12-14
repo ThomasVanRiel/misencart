@@ -109,8 +109,7 @@ export const fr: Messages = {
 		pendingItems: (n: number) =>
 			n === 1 ? 'encore 1 ingrédient à vérifier' : `encore ${n} ingrédients à vérifier`,
 		checkLink: 'Vérifier ›',
-		groupNew: 'Nouveau · trouve sa place lors de vos prochaines courses',
-		groupOrdered: 'Dans l’ordre de votre parcours',
+		groupOther: 'Autres',
 		recentlyRemoved: (n: number) => `Retirés récemment (${n})`,
 		restore: 'Remettre',
 		restoreLabel: (name: string) => `Remettre ${name} sur la liste`,

@@ -1,4 +1,4 @@
-/** Grouping entries by walking order, shared by Lijst and shop mode. */
+/** Grouping entries: by category on the Lijst tab, by walking order in shop mode. */
 
 export interface EntryOrder {
 	/** learned position, or an estimate when not placed (0 = entrance, 1 = checkout) */
@@ -33,4 +33,32 @@ export function groupByOrder<T extends { name: string; order: EntryOrder }>(
 		unplaced,
 		placed: placed.map((entry, i) => ({ entry, gapBefore: i > 0 && entry.order.gapBefore }))
 	};
+}
+
+export interface CategoryGroup<T, C> {
+	/** null: products without a category, always last */
+	category: C | null;
+	entries: T[];
+}
+
+/**
+ * The Lijst tab outside shop mode: one group per category, in the family's category order,
+ * alphabetical within; products without a category last. Shop mode keeps the walking order.
+ */
+export function groupByCategory<
+	T extends { name: string; categoryId: number | null },
+	C extends { id: number }
+>(entries: T[], categories: C[]): CategoryGroup<T, C>[] {
+	const byName = (a: T, b: T) =>
+		a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+	const known = new Set(categories.map((c) => c.id));
+	const groups: CategoryGroup<T, C>[] = categories.map((category) => ({
+		category,
+		entries: entries.filter((e) => e.categoryId === category.id).sort(byName)
+	}));
+	groups.push({
+		category: null,
+		entries: entries.filter((e) => e.categoryId === null || !known.has(e.categoryId)).sort(byName)
+	});
+	return groups.filter((g) => g.entries.length);
 }
