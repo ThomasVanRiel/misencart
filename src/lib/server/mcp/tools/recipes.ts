@@ -16,6 +16,7 @@ import { getCookRecipe } from '../../recipes/cook';
 import { recipeHistory } from '../../recipes/history';
 import { setRecipeStructure, structureStatus, structureStatuses } from '../../recipes/structure';
 import { lineRef, STRUCTURE_LIMITS as SL } from '../../../structure';
+import { ESTIMATE_MIN_KNOWN } from '../../../schedule';
 import { archiveRecipe, getRecipe, listRecipes, saveRecipe, usedIn } from '../../recipes/recipes';
 import { republishIfShared, unpublishRecipe } from '../../sharing/public';
 import { amountText } from '../format';
@@ -397,7 +398,9 @@ const step = z.object({
 		.positive()
 		.max(SL.minutes)
 		.optional()
-		.describe('How long the step takes; leave out when the text gives no clue'),
+		.describe(
+			'How long the step takes. Estimate it when the text gives no time (chopping, kneading, baking): the timeline needs it'
+		),
 	hands_off: z
 		.boolean()
 		.optional()
@@ -417,6 +420,7 @@ const setRecipeStructureTool = tool({
 	description: [
 		'Store a structured version of a recipe\'s method (shown in the app as "Gestructureerd", next to the method as written). Optional: recipes without a structure work as always. It never changes the ingredients, amounts or what goes on the list.',
 		'First call get_recipe. Split the method into a few parts (for example "Saus", "Deeg", "Afwerken"); a sub-recipe line becomes a part of its own with `recipe` set to its ref and no steps (its own structure or method fills it). Every step lists the line refs it uses, with an optional short prep ("fijn gesneden"), minutes when known, hands_off for waiting, and `after` when it depends on something else than the previous step (so parts can run side by side: the app builds a timeline and "meanwhile" hints from this).',
+		`The timeline and the total time only show when at least ${Math.round(ESTIMATE_MIN_KNOWN * 100)}% of the steps have minutes: give every step minutes, from the text or your own estimate (an estimate for a work step is fine; say so to the person). The result lists \`steps_without_minutes\` and whether the \`timeline\` shows.`,
 		"Keep the recipe's language and wording; split long steps, don't invent ingredients or steps. Prefer few parts. Replaces an existing structure; pass structure: null to remove it. Not possible on a recipe shared by another family (read-only)."
 	].join('\n\n'),
 	input: {
@@ -465,15 +469,27 @@ const setRecipeStructureTool = tool({
 		// a shared recipe's structure is part of what other families see
 		if (ctx.system) republishIfShared(ctx.system, ctx.db, ctx.actor, ctx.householdId, recipe_id);
 		const r = getRecipe(ctx.db, recipe_id);
-		return saved
-			? {
-					recipe_id,
-					structure_status: r ? structureStatus(r) : 'current',
-					parts: saved.parts.length,
-					steps: saved.parts.reduce((n, p) => n + p.steps.length, 0),
-					note: 'Saved. The family sees it under Bereiding → Gestructureerd.'
-				}
-			: { recipe_id, structure_status: 'none', note: 'Removed.' };
+		if (!saved) return { recipe_id, structure_status: 'none', note: 'Removed.' };
+		const steps = saved.parts.flatMap((p) => p.steps);
+		const unknown = steps.filter((s) => s.minutes === null).map((s) => s.id);
+		// the app's rule (schedule.ts); sub-recipe parts count with their own steps there
+		const timeline =
+			steps.length > 0 &&
+			1 - unknown.length / steps.length >= ESTIMATE_MIN_KNOWN &&
+			(saved.parts.length > 1 || steps.some((s) => s.handsOff));
+		return {
+			recipe_id,
+			structure_status: r ? structureStatus(r) : 'current',
+			parts: saved.parts.length,
+			steps: steps.length,
+			steps_without_minutes: unknown,
+			timeline,
+			note: timeline
+				? 'Saved. The family sees it under Bereiding → Gestructureerd.'
+				: unknown.length
+					? `Saved, but without a timeline: fewer than ${Math.round(ESTIMATE_MIN_KNOWN * 100)}% of the steps have minutes. Estimate the missing ones and save again.`
+					: 'Saved. No timeline: one part without waiting steps has nothing to run side by side.'
+		};
 	}
 });
 

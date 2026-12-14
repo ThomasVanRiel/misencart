@@ -385,7 +385,7 @@ export const en = {
 						? `Structure our recipes for the app (Method → Structured). Take the recipes with structure "none" or "stale" from list_recipes${redo ? ', and the "current" ones too' : ''}, one by one.`
 						: `Structure the recipe "${recipe}" for the app (Method → Structured). Find it with list_recipes.`,
 					'Read each recipe with get_recipe. Split the method into a few parts (e.g. "Sauce", "Dough", "Finish"). A sub-recipe becomes a part of its own with recipe = its ref and no steps; structure that sub-recipe separately if it has no current structure.',
-					'For each step give the refs of what it uses, with a short prep ("finely chopped") when the text says so. Set minutes when the text gives a time or you can estimate it well, hands_off for waiting (simmering, oven, resting, marinating), and after when a step waits on something other than the previous step, so parts can run side by side (preheating the oven: after = []).',
+					'For each step give the refs of what it uses, with a short prep ("finely chopped") when the text says so. Give every step minutes: from the text, or your own estimate when it gives none (the timeline only shows when most steps have a duration); hands_off for waiting (simmering, oven, resting, marinating), and after when a step waits on something other than the previous step, so parts can run side by side (preheating the oven: after = []).',
 					"Keep the recipe's language and wording; split long steps, but don't invent ingredients or steps. Save with set_recipe_structure and say briefly what you did."
 				].join(' ')
 		},

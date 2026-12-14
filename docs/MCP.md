@@ -98,7 +98,7 @@ A family member's pick is never changed silently: `set_categories` returns those
 | `save_recipe` | f | `saveRecipe`: a new recipe; lines are a `product_id`, a name, or a `sub_recipe_id` with a `multiplier`, and `source` + `english` from `import_recipe` teach aliases as in the app |
 | `update_recipe` | f | `saveRecipe` on an existing recipe: only the fields passed change (`null` clears servings, minutes or instructions); `ingredients`, when given, replaces every line, otherwise the lines stay. Refused on linked recipes; republishes a shared one; reports `structure_status` (stale after a change to lines or method) |
 | `delete_recipe` | f | `archiveRecipe` + `unpublishRecipe`, like _Delete recipe_: history stays, recipes using it as a sub-recipe keep working (`still_used_in`); on a linked recipe it only leaves this family's recipes |
-| `set_recipe_structure` | f | `setRecipeStructure`: parts and steps referring to the recipe's lines by `ref` ("L1" from `get_recipe`), checked by `validateStructure` (`src/lib/structure.ts`); `null` removes it; refused on linked recipes. Never touches ingredients or the list |
+| `set_recipe_structure` | f | `setRecipeStructure`: parts and steps referring to the recipe's lines by `ref` ("L1" from `get_recipe`), checked by `validateStructure` (`src/lib/structure.ts`); `null` removes it; refused on linked recipes. Never touches ingredients or the list. Reports `steps_without_minutes` and `timeline` (whether the app can show the timeline: `ESTIMATE_MIN_KNOWN` in `src/lib/schedule.ts`), so the assistant fills in missing durations |
 
 ### Idempotency
 

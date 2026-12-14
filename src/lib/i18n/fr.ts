@@ -395,7 +395,7 @@ export const fr: Messages = {
 						? `Structure nos recettes pour l’app (Préparation → Structurée). Prends dans list_recipes les recettes avec structure « none » ou « stale »${redo ? ', et aussi « current »' : ''}, une par une.`
 						: `Structure la recette « ${recipe} » pour l’app (Préparation → Structurée). Trouve-la avec list_recipes.`,
 					'Lis chaque recette avec get_recipe. Divise la préparation en quelques parties (p. ex. « Sauce », « Pâte », « Finition »). Une sous-recette devient une partie avec recipe = sa ref et sans étapes ; structure cette sous-recette à part si elle n’a pas de structure à jour.',
-					'Pour chaque étape, donne les refs de ce qu’elle utilise, avec une courte préparation (« finement haché ») si le texte le dit. Mets minutes quand le texte donne un temps ou que tu peux bien l’estimer, hands_off pour l’attente (mijoter, four, repos, marinade), et after quand une étape attend autre chose que l’étape précédente, pour que des parties avancent en parallèle (préchauffer le four : after = []).',
+					'Pour chaque étape, donne les refs de ce qu’elle utilise, avec une courte préparation (« finement haché ») si le texte le dit. Donne des minutes à chaque étape : celles du texte, ou ta propre estimation s’il n’en donne pas (la chronologie n’apparaît que si la plupart des étapes ont une durée) ; hands_off pour l’attente (mijoter, four, repos, marinade), et after quand une étape attend autre chose que l’étape précédente, pour que des parties avancent en parallèle (préchauffer le four : after = []).',
 					'Garde la langue et les mots de la recette ; découpe les longues étapes, mais n’invente ni ingrédients ni étapes. Enregistre avec set_recipe_structure et dis brièvement ce que tu as fait.'
 				].join(' ')
 		},

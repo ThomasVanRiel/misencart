@@ -699,6 +699,9 @@ describe('recipe structure', () => {
 		published = 0;
 		const saved = await call('set_recipe_structure', { recipe_id: id, structure });
 		expect(saved).toMatchObject({ structure_status: 'current', parts: 2, steps: 3 });
+		// "lagen" has no duration: 2 of 3 is too few for the app's timeline
+		expect(saved).toMatchObject({ steps_without_minutes: ['lagen'], timeline: false });
+		expect(saved.note).toMatch(/without a timeline/);
 		expect(published).toBe(1);
 		const after = await call('get_recipe', { recipe_id: id, include_structure: true });
 		expect(after.structure_status).toBe('current');
