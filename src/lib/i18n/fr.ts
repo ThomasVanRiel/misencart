@@ -820,6 +820,8 @@ export const fr: Messages = {
 		toMenu: 'Mettre au menu',
 		planTitle: 'Mettre au menu',
 		planHint: 'Vous vérifiez ensuite les ingrédients, comme pour chaque repas.',
+		planFree: 'Libre',
+		planTaken: 'Repas déjà prévu',
 		timers: 'Minuteurs',
 		timerRang: (label: string) => `Minuteur terminé : ${label}`,
 		stopTimer: (label: string) => `Arrêter le minuteur ${label}`,

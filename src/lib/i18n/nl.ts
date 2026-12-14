@@ -805,6 +805,8 @@ export const nl: Messages = {
 		toMenu: 'Op het menu zetten',
 		planTitle: 'Op het menu zetten',
 		planHint: 'De ingrediënten kijk je daarna na, zoals bij elke maaltijd.',
+		planFree: 'Vrij',
+		planTaken: 'Al een maaltijd gepland',
 		timers: 'Timers',
 		timerRang: (label: string) => `Timer klaar: ${label}`,
 		stopTimer: (label: string) => `Timer ${label} stoppen`,

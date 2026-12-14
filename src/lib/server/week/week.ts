@@ -146,6 +146,26 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 	};
 }
 
+/**
+ * What is already on the menu from `from` for `days` days, by date: the titles of meals that
+ * are planned or made (skipped ones leave the day free). Days without a meal are left out.
+ */
+export function menuDays(db: Reader, from: IsoDate, days: number): Record<IsoDate, string[]> {
+	const to = addDays(from, days - 1);
+	const out: Record<IsoDate, string[]> = {};
+	for (const m of db
+		.select({ date: meals.date, title: meals.title })
+		.from(meals)
+		.where(
+			and(gte(meals.date, from), lte(meals.date, to), inArray(meals.status, ['planned', 'made']))
+		)
+		.orderBy(asc(meals.date), asc(meals.position), asc(meals.id))
+		.all()) {
+		if (m.date) (out[m.date] ??= []).push(m.title);
+	}
+	return out;
+}
+
 /** The first late meal that can move to an earlier free day. */
 function moveSuggestion(days: WeekView['days'], today: IsoDate): WeekView['moveSuggestion'] {
 	const counts = days.map((d) => ({

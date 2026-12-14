@@ -807,6 +807,8 @@ export const en = {
 		toMenu: 'Put on the menu',
 		planTitle: 'Put on the menu',
 		planHint: 'You check the ingredients afterwards, as with every meal.',
+		planFree: 'Free',
+		planTaken: 'Already has a meal',
 		timers: 'Timers',
 		timerRang: (label: string) => `Timer done: ${label}`,
 		stopTimer: (label: string) => `Stop timer ${label}`,
