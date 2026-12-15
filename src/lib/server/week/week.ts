@@ -170,7 +170,8 @@ export function menuDays(db: Reader, from: IsoDate, days: number): Record<IsoDat
 function moveSuggestion(days: WeekView['days'], today: IsoDate): WeekView['moveSuggestion'] {
 	const counts = days.map((d) => ({
 		date: d.date,
-		mealCount: d.meals.filter((m) => m.status === 'planned').length
+		// a made meal fills its day too; only a skipped one leaves it free
+		mealCount: d.meals.filter((m) => m.status !== 'skipped').length
 	}));
 	for (const meal of days.flatMap((d) => d.meals)) {
 		if (!meal.expiry?.late || meal.status !== 'planned') continue;

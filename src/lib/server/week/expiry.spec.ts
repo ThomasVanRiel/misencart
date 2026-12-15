@@ -114,6 +114,18 @@ describe('expiry dates end to end', () => {
 		]);
 	});
 
+	it('does not suggest a day whose meal is already made', () => {
+		plan('2026-12-03'); // Thursday, after the use-by date
+		const pizza = (
+			run({ type: 'plan_meal', title: 'Pizza', date: '2026-12-02' }) as { mealId: number }
+		).mealId;
+		run({ type: 'set_expiry', itemId: gehakt, date: '2026-12-02', kind: 'use_by' });
+		run({ type: 'mark_meal', mealId: pizza, status: 'made' });
+		expect(getWeekView(db, TODAY).moveSuggestion).toMatchObject({ date: '2026-12-01' });
+		run({ type: 'mark_meal', mealId: pizza, status: 'skipped' });
+		expect(getWeekView(db, TODAY).moveSuggestion).toMatchObject({ date: '2026-12-02' });
+	});
+
 	it('keeps one date per product; null clears it', () => {
 		run({ type: 'set_expiry', itemId: gehakt, date: '2026-12-02', kind: 'use_by' });
 		run({ type: 'set_expiry', itemId: gehakt, date: '2026-12-05', kind: 'best_before' });

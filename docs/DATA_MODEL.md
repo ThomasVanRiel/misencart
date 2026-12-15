@@ -204,7 +204,7 @@ A small badge on the list (not in shop mode) to see at a glance what kind of thi
 
 ### Expiry warnings
 
-For each planned meal, take the earliest `use_by` among its linked expiries. If it's earlier than the meal's date → warning, and suggest the latest free day on or before that date. `best_before` dates are shown but never warn.
+For each planned meal, take the earliest `use_by` among its linked expiries. If it's earlier than the meal's date → warning, and suggest the latest free day on or before that date (a day with a planned or made meal isn't free; a skipped meal leaves it free). `best_before` dates are shown but never warn.
 
 ## Shared recipes
 
