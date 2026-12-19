@@ -70,6 +70,8 @@
 		subHref: (id: number) => string;
 		/** shows Bewerken */
 		onedit?: () => void;
+		/** shows the share icon left of Bewerken: the public page's link */
+		onshare?: () => void;
 		/** next to the title: the icon picker, or just the icon */
 		icon?: Snippet;
 		/** under the title: the family's stars */
@@ -104,6 +106,7 @@
 		back,
 		subHref,
 		onedit,
+		onshare,
 		icon,
 		rating,
 		photo,
@@ -569,8 +572,38 @@
 			<button type="button" class="top-btn" onclick={() => (cooking = false)}>
 				{t.cook.stop}
 			</button>
-		{:else if onedit}
-			<button type="button" class="top-btn" onclick={onedit}>{t.cook.edit}</button>
+		{:else if onedit || onshare}
+			<div class="top-actions">
+				{#if onshare}
+					<button
+						type="button"
+						class="top-btn share-btn"
+						onclick={onshare}
+						aria-label={t.shared.shareLink}
+						title={t.shared.shareLink}
+					>
+						<svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M12 3v12M8 7l4-4 4 4" />
+							<path
+								d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"
+							/>
+						</svg>
+					</button>
+				{/if}
+				{#if onedit}
+					<button type="button" class="top-btn" onclick={onedit}>{t.cook.edit}</button>
+				{/if}
+			</div>
 		{/if}
 	</div>
 
@@ -813,6 +846,18 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+	}
+
+	.top-actions {
+		display: flex;
+		gap: 8px;
+	}
+
+	.share-btn {
+		display: grid;
+		place-items: center;
+		min-width: var(--touch);
+		padding: 0;
 	}
 
 	.top-btn {

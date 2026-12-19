@@ -67,10 +67,6 @@
 				]
 			: []
 	);
-	const share: ViewerAction = {
-		label: t.shared.shareLink,
-		onclick: () => void sharePublicLink(r.slug, r.name)
-	};
 	/** a sub-recipe's link; an id it doesn't know redirects to its slug */
 	function subSlug(id: number): string {
 		return data.slugs.get(id) ?? String(id);
@@ -85,8 +81,7 @@
 							onclick: () => void goto(href('/recipes/[id]', { id: String(data.mine) }))
 						}
 					]
-				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }]),
-		share
+				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }])
 	]);
 </script>
 
@@ -113,6 +108,7 @@
 		meta={r.author ? [t.shared.by(r.author)] : []}
 		{actions}
 		{below}
+		onshare={() => void sharePublicLink(r.slug, r.name)}
 		noSteps=""
 	>
 		{#if !data.signedIn}

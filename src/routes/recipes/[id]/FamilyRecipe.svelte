@@ -226,6 +226,7 @@
 	}}
 	subHref={(sub) => href('/recipes/[id]', { id: String(sub) })}
 	onedit={data.linked ? undefined : onedit}
+	onshare={publicSlug ? () => void sharePublicLink(publicSlug, recipe.name) : undefined}
 	{icon}
 	{rating}
 	{photo}
@@ -247,14 +248,6 @@
 	below={[
 		...photoActions,
 		...(data.linked ? [{ label: t.recipe.copy, onclick: makeCopy }] : []),
-		...(publicSlug
-			? [
-					{
-						label: t.shared.shareLink,
-						onclick: () => void sharePublicLink(publicSlug, recipe.name)
-					}
-				]
-			: []),
 		...(data.linked
 			? []
 			: sharedSlug
