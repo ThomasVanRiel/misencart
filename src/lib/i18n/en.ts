@@ -694,6 +694,11 @@ export const en = {
 		shareAuthor: 'Name on the recipe (optional)',
 		shareView: 'View on the recipes page ›',
 		shareSubs: 'Sub-recipes are shared too.',
+		confirmShare: (hint: string) => `Share this recipe with everyone? ${hint}`,
+		shareDone: 'Shared with everyone',
+		stopSharing: 'Stop sharing',
+		confirmStopSharing: 'Stop sharing this recipe? Families who added it keep their own copy.',
+		stopSharingDone: 'No longer shared',
 		linkedBy: (author: string | null) =>
 			author ? `Shared by ${author}` : 'Shared by another family',
 		linkedHint: "Follows the original: the author's changes come along by themselves.",

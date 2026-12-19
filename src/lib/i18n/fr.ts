@@ -707,6 +707,12 @@ export const fr: Messages = {
 		shareAuthor: 'Nom sur la recette (facultatif)',
 		shareView: 'Voir sur la page des recettes ›',
 		shareSubs: 'Les sous-recettes sont partagées aussi.',
+		confirmShare: (hint: string) => `Partager cette recette avec tout le monde ? ${hint}`,
+		shareDone: 'Partagée avec tout le monde',
+		stopSharing: 'Ne plus partager',
+		confirmStopSharing:
+			'Ne plus partager cette recette ? Les familles qui l’ont ajoutée gardent leur propre copie.',
+		stopSharingDone: 'Plus partagée',
 		linkedBy: (author: string | null) =>
 			author ? `Partagée par ${author}` : 'Partagée par une autre famille',
 		linkedHint: 'Suit l’original : les modifications de l’auteur suivent automatiquement.',

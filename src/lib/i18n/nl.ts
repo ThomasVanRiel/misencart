@@ -692,6 +692,12 @@ export const nl: Messages = {
 		shareAuthor: 'Naam bij het recept (optioneel)',
 		shareView: 'Bekijk op de receptenpagina ›',
 		shareSubs: 'Deelrecepten worden mee gedeeld.',
+		confirmShare: (hint: string) => `Dit recept met iedereen delen? ${hint}`,
+		shareDone: 'Gedeeld met iedereen',
+		stopSharing: 'Niet meer delen',
+		confirmStopSharing:
+			'Dit recept niet meer delen? Gezinnen die het toevoegden, houden hun eigen kopie.',
+		stopSharingDone: 'Niet meer gedeeld',
 		linkedBy: (author: string | null) =>
 			author ? `Gedeeld door ${author}` : 'Gedeeld door een ander gezin',
 		linkedHint: 'Volgt het origineel: wijzigingen van de auteur komen vanzelf mee.',

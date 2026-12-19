@@ -1,7 +1,7 @@
 <!--
 	One of the family's recipes in the viewer: Bewerken, the icon picker, planning (list or
-	menu), the optional photo of the result, and for a recipe another family shares, who shares
-	it, a copy, or taking it off.
+	menu), the optional photo of the result, sharing it with everyone (or no longer) and its
+	link, and for a recipe another family shares, who shares it, a copy, or taking it off.
 -->
 <script lang="ts">
 	import { goto, pushState } from '$app/navigation';
@@ -30,8 +30,44 @@
 	// The page only shows this when the recipe exists.
 	const recipe = $derived(data.cook as CookRecipe);
 	const id = $derived(recipe.id);
+	// local until the next load: the slug once shared from here, null once no longer shared
+	let shareEdit: string | null | undefined = $state();
+	const sharedSlug = $derived(shareEdit !== undefined ? shareEdit : (data.share?.slug ?? null));
 	/** shared by this family or linked from another: the public page's slug */
-	const publicSlug = $derived(data.share?.slug ?? data.linked?.slug ?? null);
+	const publicSlug = $derived(sharedSlug ?? data.linked?.slug ?? null);
+	let sharing = $state(false);
+
+	async function share() {
+		if (!confirm(t.recipe.confirmShare(t.recipe.shareHint))) return;
+		sharing = true;
+		const res = await fetch(`/api/recipes/${id}/share`, {
+			method: 'PUT',
+			headers: { 'content-type': 'application/json' },
+			// the name stays as it was shared before, else the member's (the editor can change it)
+			body: JSON.stringify({ author: data.share?.author ?? data.me })
+		}).catch(() => null);
+		sharing = false;
+		const slug = res?.ok ? ((await res.json()) as { slug: string | null }).slug : null;
+		if (!slug) {
+			toasts.show(t.common.failed);
+			return;
+		}
+		shareEdit = slug;
+		toasts.show(t.recipe.shareDone);
+	}
+
+	async function stopSharing() {
+		if (!confirm(t.recipe.confirmStopSharing)) return;
+		sharing = true;
+		const res = await fetch(`/api/recipes/${id}/share`, { method: 'DELETE' }).catch(() => null);
+		sharing = false;
+		if (!res?.ok) {
+			toasts.show(t.common.failed);
+			return;
+		}
+		shareEdit = null;
+		toasts.show(t.recipe.stopSharingDone);
+	}
 
 	/** "7× gemaakt · laatst 3 weken geleden · meestal op vrijdag · op het menu: do 3/12" */
 	const pastMeals = $derived.by(() => {
@@ -193,7 +229,7 @@
 	{icon}
 	{rating}
 	{photo}
-	meta={[...(data.share ? [t.cook.shared] : []), ...pastMeals]}
+	meta={[...(sharedSlug ? [t.cook.shared] : []), ...pastMeals]}
 	notice={data.linked
 		? {
 				title: t.recipe.linkedBy(data.linked.author),
@@ -218,7 +254,12 @@
 						onclick: () => void sharePublicLink(publicSlug, recipe.name)
 					}
 				]
-			: [])
+			: []),
+		...(data.linked
+			? []
+			: sharedSlug
+				? [{ label: t.recipe.stopSharing, disabled: sharing, onclick: stopSharing }]
+				: [{ label: t.recipe.share, disabled: sharing, onclick: share }])
 	]}
 	belowHint={data.linked ? t.recipe.copyHint : undefined}
 	danger={data.linked ? { label: t.recipe.removeLinked, onclick: removeLinked } : null}
