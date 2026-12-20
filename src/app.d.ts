@@ -30,6 +30,8 @@ declare global {
 			itemId?: number;
 			/** for sheet = 'perishable': dating a product for this meal */
 			forMeal?: number;
+			/** for sheet = 'planDay' from the add sheet: the recipe to plan */
+			recipeId?: number;
 			/** for sheet = 'addMeal': choosing the recipe for this free-text meal */
 			linkMeal?: number;
 			/** for sheet = 'entry' */

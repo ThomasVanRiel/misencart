@@ -45,6 +45,11 @@ test('creates a recipe, adds it, checks the ingredients and lists them with the 
 	await sheet.getByRole('textbox').fill(recipe.toLowerCase());
 	await expect(sheet.getByText('3 ingrediënten · daarna nakijken')).toBeVisible();
 	await sheet.getByRole('textbox').press('Enter');
+	// a day on the menu is optional
+	await page
+		.getByRole('dialog', { name: 'Op het menu zetten' })
+		.getByRole('button', { name: 'Geen dag, enkel nakijken' })
+		.click();
 
 	// check screen
 	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
@@ -100,6 +105,28 @@ test('back from checking a recipe takes it off again', async ({ page }) => {
 	await expect(page.getByText(recipe)).toBeHidden();
 	await page.goto('/');
 	await expect(page.getByText(new RegExp(`${recipe}.*na te kijken`))).toBeHidden();
+});
+
+test('a recipe added from the add sheet can get a day on the menu', async ({ page }) => {
+	const recipe = unique('Curry');
+	await createRecipe(page, recipe, [`2 ${unique('Ui')}`]);
+
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	const field = page.getByRole('dialog', { name: 'Toevoegen' }).getByRole('textbox');
+	await field.fill(recipe.toLowerCase());
+	await field.press('Enter');
+	await page
+		.getByRole('dialog', { name: 'Op het menu zetten' })
+		.getByRole('button', { name: /vandaag/ })
+		.click();
+
+	// checked right away, and on the week for today
+	await expect(page.getByRole('heading', { name: 'Ingrediënten nakijken' })).toBeVisible();
+	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
+	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
+	await page.goto('/week');
+	await expect(page.locator('li[data-day]').filter({ hasText: recipe })).toBeVisible();
 });
 
 test('a recipe put on the menu shows the banner until it is checked', async ({

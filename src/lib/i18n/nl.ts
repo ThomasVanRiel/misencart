@@ -810,6 +810,7 @@ export const nl: Messages = {
 		toMenu: 'Op het menu zetten',
 		planTitle: 'Op het menu zetten',
 		planHint: 'De ingrediënten kijk je daarna na, zoals bij elke maaltijd.',
+		planSkip: 'Geen dag, enkel nakijken',
 		planFree: 'Vrij',
 		planTaken: 'Al een maaltijd gepland',
 		timers: 'Timers',

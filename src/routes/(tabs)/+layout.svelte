@@ -17,6 +17,7 @@
 	import KeysSheet from '#lib/components/KeysSheet.svelte';
 	import SidePanel from '#lib/components/SidePanel.svelte';
 	import EntrySheet from '#lib/components/EntrySheet.svelte';
+	import PlanDaySheet from '#lib/components/PlanDaySheet.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { classifySwipe, swipeTarget, type Touch as SwipeTouch } from '#lib/gestures.ts';
@@ -25,6 +26,7 @@
 	import { applyPending } from '#lib/optimistic.ts';
 	import type { Qty } from '#lib/quantity.ts';
 	import type { AddRequest, EntryView, RemovedView } from '#lib/types.ts';
+	import type { IsoDate } from '#lib/week.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -107,14 +109,25 @@
 		});
 	}
 
-	async function planRecipe(recipeId: number) {
-		const [result] = await send({ id: newMutationId(), type: 'plan_meal', recipeId });
+	/** Add sheet: a recipe was picked; ask for an optional day on the menu first. */
+	function askDay(recipeId: number) {
+		void replaceState('', { sheet: 'planDay', recipeId });
+	}
+	const planning = $derived(
+		page.state.sheet === 'planDay'
+			? view.recipes.find((r) => r.id === page.state.recipeId)
+			: undefined
+	);
+
+	/** With a date it lands on the menu that day; without, a one-off. Either way: check now. */
+	async function planRecipe(recipeId: number, date?: IsoDate) {
+		const [result] = await send({ id: newMutationId(), type: 'plan_meal', recipeId, date });
 		if (result?.ok) await openCheck();
 	}
 
 	/** The check screen: a side panel on a large screen, its own page on a phone. */
 	async function openCheck() {
-		const replace = page.state.sheet === 'add';
+		const replace = page.state.sheet === 'add' || page.state.sheet === 'planDay';
 		if (wide.current) {
 			const loaded = await preloadData(href('/check'));
 			if (loaded.type === 'loaded' && loaded.status === 200) {
@@ -343,9 +356,16 @@
 		{view}
 		listId={activeList.id}
 		onadd={add}
-		onplan={(id: number) => void planRecipe(id)}
+		onplan={askDay}
 	/>
 {/if}
+<PlanDaySheet
+	open={!!planning}
+	title={planning?.name ?? ''}
+	onclose={closeSheet}
+	onpick={(date: IsoDate) => planning && void planRecipe(planning.id, date)}
+	onskip={() => planning && void planRecipe(planning.id)}
+/>
 <EntrySheet
 	open={page.state.sheet === 'entry' && !!entryInSheet}
 	entry={entryInSheet}

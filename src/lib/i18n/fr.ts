@@ -825,6 +825,7 @@ export const fr: Messages = {
 		toMenu: 'Mettre au menu',
 		planTitle: 'Mettre au menu',
 		planHint: 'Vous vérifiez ensuite les ingrédients, comme pour chaque repas.',
+		planSkip: 'Pas de jour, juste vérifier les ingrédients',
 		planFree: 'Libre',
 		planTaken: 'Repas déjà prévu',
 		timers: 'Minuteurs',

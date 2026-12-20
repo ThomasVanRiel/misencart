@@ -53,7 +53,7 @@ Bottom tab bar (a top bar on a large screen) on Week, List and Recipes: three ta
 - Shows state: "Already on the list 1100 g".
 - Last option: '+ Create "chiken" as a new product', with "Did you mean Chicken thighs?" when close to an existing product.
 - "milk, bread, eggs" adds three; a whole pasted list works too. Amounts: "2 tomatoes", "600 g chicken", "tomatoes x2" (and the Dutch and French words, on every device).
-- Adding a recipe here sends its ingredients straight to the check screen (a one-off, not a planned meal). To plan it, add it from Week.
+- Adding a recipe here first asks for a day on the menu (the same sheet as _Put on the menu_ on a recipe: the next 14 days, free days green), with _No day, just check the ingredients_ under the days. Either way the check screen opens right away: with a day the meal is on the week that day, without one it's a one-off, not a planned meal.
 - Buttons: "New recipe", "Paste a recipe".
 
 <br clear="right">

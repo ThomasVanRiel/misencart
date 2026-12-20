@@ -1,7 +1,7 @@
 <!--
 	Snel toevoegen: fuzzy search over products and recipes, amounts, multi-add and pasted lists.
 	Enter adds the highlighted top result (or creates a new product) and clears the field.
-	Picking a recipe plans it as a one-off meal and opens the check screen.
+	Picking a recipe asks for an optional day on the menu (PlanDaySheet), then opens the check screen.
 -->
 <script lang="ts">
 	import { href } from '#lib/href.ts';
@@ -20,7 +20,7 @@
 		listId: number;
 		/** add one or more products; the sheet stays open for the next entry */
 		onadd: (requests: AddRequest[]) => void;
-		/** plan a recipe and go to the check screen */
+		/** a recipe was picked: ask for a day, then go to the check screen */
 		onplan: (recipeId: number) => void;
 	}
 

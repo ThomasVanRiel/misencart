@@ -1,7 +1,8 @@
 <!--
 	Put a recipe on the week menu: pick one of the next two weeks' days. Free days stand out;
 	days that already have a meal are muted but can still be picked (meals stack). Planning never
-	adds ingredients; they wait on Nakijken like any planned meal.
+	adds ingredients; they wait on Nakijken like any planned meal. With `onskip` (from the add
+	sheet) the day is optional: skipping plans a one-off meal that is checked right away.
 -->
 <script lang="ts">
 	import { t } from '#lib/i18n/index.ts';
@@ -14,9 +15,11 @@
 		title: string;
 		onclose: () => void;
 		onpick: (date: IsoDate) => void;
+		/** offer "no day": the recipe goes on the list without a place on the menu */
+		onskip?: () => void;
 	}
 
-	let { open, title, onclose, onpick }: Props = $props();
+	let { open, title, onclose, onpick, onskip }: Props = $props();
 
 	const DAYS = 14;
 	// recomputed on open, so a sheet left open past midnight still starts today
@@ -85,6 +88,9 @@
 				<span><i class="swatch free" aria-hidden="true"></i>{t.cook.planFree}</span>
 				<span><i class="swatch taken" aria-hidden="true"></i>{t.cook.planTaken}</span>
 			</p>
+		{/if}
+		{#if onskip}
+			<button type="button" class="skip" onclick={onskip}>{t.cook.planSkip}</button>
 		{/if}
 		<p class="hint">{t.cook.planHint}</p>
 	</div>
@@ -205,6 +211,18 @@
 	.swatch.taken {
 		border-color: var(--c-border);
 		background: var(--c-ground);
+	}
+
+	.skip {
+		min-height: var(--touch);
+		padding: 0 16px;
+		border: 1px solid var(--c-border-strong);
+		border-radius: var(--radius);
+		background: var(--c-surface);
+		color: var(--c-ink);
+		font-size: 15px;
+		font-weight: 500;
+		cursor: pointer;
 	}
 
 	.hint {

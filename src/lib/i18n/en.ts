@@ -811,6 +811,7 @@ export const en = {
 		toMenu: 'Put on the menu',
 		planTitle: 'Put on the menu',
 		planHint: 'You check the ingredients afterwards, as with every meal.',
+		planSkip: 'No day, just check the ingredients',
 		planFree: 'Free',
 		planTaken: 'Already has a meal',
 		timers: 'Timers',
