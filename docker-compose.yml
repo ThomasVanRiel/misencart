@@ -20,6 +20,10 @@ services:
       DEFAULT_ACCENT: ${DEFAULT_ACCENT:-green}
       # Household time zone: decides what "today" is on the week menu
       TZ: ${TZ:-Europe/Brussels}
+      # Optional AI fallback for translating pasted recipes (off when empty; see docs/HOSTING.md)
+      TRANSLATE_API_URL: ${TRANSLATE_API_URL:-}
+      TRANSLATE_API_KEY: ${TRANSLATE_API_KEY:-}
+      TRANSLATE_MODEL: ${TRANSLATE_MODEL:-}
     ports:
       # Only reachable from this machine; point your reverse proxy at it.
       # HOST_PORT (default 8091) is the port on the server; the app listens on 3000 inside.
