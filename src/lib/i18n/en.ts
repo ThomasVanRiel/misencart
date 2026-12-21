@@ -854,7 +854,8 @@ export const en = {
 		loginLink: 'Sign in',
 		shareLink: 'Share link',
 		linkCopied: 'Link copied',
-		browse: 'Shared recipes ›'
+		browse: 'Shared recipes ›',
+		notFound: 'Recipe not found'
 	},
 
 	welcome: {

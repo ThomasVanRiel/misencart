@@ -1,7 +1,8 @@
 <!--
 	A recipe a family shares, in the same viewer as the family's own recipes: servings, steps,
 	timers and cooking mode work without signing in. Signed in, it can go on the list or the menu
-	(linking it into the family's recipes first) or be added to them.
+	(linking it into the family's recipes first) or be added to them; the family that shares it
+	can stop sharing it here.
 -->
 <script lang="ts">
 	import { goto, pushState } from '$app/navigation';
@@ -67,6 +68,19 @@
 				]
 			: []
 	);
+	/** Back to the list: nothing is left to show here, and going back mustn't come here again. */
+	async function stopSharing() {
+		if (!data.mine || !confirm(t.recipe.confirmStopSharing)) return;
+		busy = true;
+		const res = await fetch(`/api/recipes/${data.mine}/share`, { method: 'DELETE' }).catch(
+			() => null
+		);
+		busy = false;
+		if (!res?.ok) return toasts.show(t.common.failed);
+		await goto(href('/public'), { replaceState: true });
+		toasts.show(t.recipe.stopSharingDone);
+	}
+
 	/** a sub-recipe's link; an id it doesn't know redirects to its slug */
 	function subSlug(id: number): string {
 		return data.slugs.get(id) ?? String(id);
@@ -79,7 +93,10 @@
 						{
 							label: t.shared.open,
 							onclick: () => void goto(href('/recipes/[id]', { id: String(data.mine) }))
-						}
+						},
+						...(data.own
+							? [{ label: t.recipe.stopSharing, disabled: busy, onclick: () => void stopSharing() }]
+							: [])
 					]
 				: [{ label: t.shared.add, disabled: busy, onclick: () => void add() }])
 	]);

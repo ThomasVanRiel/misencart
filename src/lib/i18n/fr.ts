@@ -869,7 +869,8 @@ export const fr: Messages = {
 		loginLink: 'Se connecter',
 		shareLink: 'Partager le lien',
 		linkCopied: 'Lien copié',
-		browse: 'Recettes partagées ›'
+		browse: 'Recettes partagées ›',
+		notFound: 'Recette introuvable'
 	},
 
 	welcome: {

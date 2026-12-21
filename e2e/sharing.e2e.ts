@@ -105,3 +105,41 @@ test('share and stop sharing from the recipe screen, without the editor', async 
 	await page.reload();
 	await expect(page.getByRole('button', { name: 'Delen met iedereen' })).toBeVisible();
 });
+
+test('stop sharing from the shared page; going back to a recipe no longer shared', async ({
+	page
+}) => {
+	const share = async (dish: string) => {
+		await page.goto('/recipes/new');
+		await page.getByLabel('Naam').fill(dish);
+		await page.getByRole('button', { name: 'Bewaren' }).click();
+		await page.getByRole('link', { name: new RegExp(cap(dish)) }).click();
+		page.once('dialog', (d) => void d.accept());
+		await page.getByRole('button', { name: 'Delen met iedereen' }).click();
+		await expect(page.getByRole('button', { name: 'Link delen' })).toBeVisible();
+	};
+
+	// from the shared page itself: back to the list, which the back button doesn't leave
+	const first = unique('Bechamel');
+	await share(first);
+	await page.goto('/public');
+	await page.goto(`/public/${first.toLowerCase()}`);
+	page.once('dialog', (d) => void d.accept());
+	await page.getByRole('button', { name: 'Niet meer delen' }).click();
+	await expect(page.getByRole('heading', { name: 'Gedeelde recepten' })).toBeVisible();
+	await expect(page.getByText('Niet meer gedeeld')).toBeVisible();
+	await expect(page.getByRole('link', { name: new RegExp(cap(first)) })).toHaveCount(0);
+
+	// stopped from the recipe screen, going back to the shared page lands on the list
+	const second = unique('Bechamel');
+	await share(second);
+	await page.goto(`/public/${second.toLowerCase()}`);
+	await page.getByRole('button', { name: 'Openen bij mijn recepten' }).click();
+	page.once('dialog', (d) => void d.accept());
+	await page.getByRole('button', { name: 'Niet meer delen' }).click();
+	await expect(page.getByRole('button', { name: 'Delen met iedereen' })).toBeVisible();
+	await page.goBack();
+	await expect(page.getByRole('heading', { name: 'Gedeelde recepten' })).toBeVisible();
+	await expect(page.getByText('Recept niet gevonden')).toBeVisible();
+	expect(new URL(page.url()).search).toBe('');
+});

@@ -1,4 +1,4 @@
-import { error, redirect } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import { getSystem } from '#lib/server/db/index.ts';
 import { getPublic, getPublicCook } from '#lib/server/sharing/public.ts';
 import { findBySlug, slugsById } from '#lib/server/sharing/slugs.ts';
@@ -11,25 +11,28 @@ import type { PageServerLoad } from './$types';
  * One shared recipe, readable without signing in (/public, /gedeeld or /partage). Old links
  * (/public/<id>, or a slug from before a rename) redirect to the current slug: permanently for
  * ids, temporarily for slugs, since a rename back would otherwise loop in the browser's cache.
+ * One that is no longer shared (or never was) goes back to the list, which says so: going back
+ * to it after stopping sharing, or an old link, doesn't end on an error page.
  */
 export const load: PageServerLoad = ({ params, locals, url }) => {
+	// keep the visitor's word for /public (/gedeeld, /partage)
+	const prefix = url.pathname.split('/')[1];
 	const found = findBySlug(getSystem(), params.slug);
-	if (!found) error(404);
-	const { id } = found;
-	const recipe = getPublic(getSystem(), id);
-	if (!recipe) error(404);
+	const recipe = found && getPublic(getSystem(), found.id);
+	if (!recipe) redirect(307, `/${prefix}?missing=1`);
+	const id = recipe.id;
 	if (recipe.slug !== params.slug) {
 		const numeric = /^\d+$/.test(params.slug);
-		// keep the visitor's word for /public (/gedeeld, /partage)
-		const prefix = url.pathname.split('/')[1];
 		redirect(numeric ? 301 : 307, `/${prefix}/${recipe.slug}${url.search}`);
 	}
 	const { session, household, db } = locals;
 	const signedIn = !!(session?.memberId && household && db);
 	// already in this family's recipes (their own, or linked earlier)?
 	let mine: number | null = null;
+	// shared by this family: it can stop sharing it from here (only they learn it's theirs)
+	const own = signedIn && recipe.householdId === household?.id;
 	if (signedIn && household && db) {
-		if (recipe.householdId === household.id) mine = recipe.sourceRecipeId;
+		if (own) mine = recipe.sourceRecipeId;
 		else
 			mine =
 				db
@@ -64,5 +67,5 @@ export const load: PageServerLoad = ({ params, locals, url }) => {
 		}
 	};
 	walk(cook);
-	return { recipe: shown, cook, signedIn, mine, slugs };
+	return { recipe: shown, cook, signedIn, mine, own, slugs };
 };

@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { href } from '#lib/href.ts';
+	import { toasts } from '#lib/client/toast.svelte.ts';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import Gingham from '#lib/components/Gingham.svelte';
 	import RecipeSearch from '#lib/components/RecipeSearch.svelte';
 	import RecipeTiles from '#lib/components/RecipeTiles.svelte';
+	import Toast from '#lib/components/Toast.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { recipeIcon } from '#lib/recipe-icons.ts';
 	import type { PageProps } from './$types';
@@ -26,6 +31,22 @@
 				.join(' · ')
 		}))
 	);
+
+	/** sent here from a shared recipe that is gone: say so once, and drop it from the address */
+	$effect(() => {
+		if (!page.url.searchParams.has('missing')) return;
+		// untracked: showing a toast and replacing the state read what they change
+		untrack(() => {
+			toasts.show(t.shared.notFound);
+			const query = [...page.url.searchParams]
+				.filter(([key]) => key !== 'missing')
+				.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+				.join('&');
+			// the same page (in the visitor's word for it), without the parameter
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own path
+			void replaceState(`${page.url.pathname}${query ? `?${query}` : ''}`, page.state);
+		});
+	});
 </script>
 
 <svelte:head>
@@ -91,6 +112,8 @@
 		<p class="muted">{t.shared.empty}</p>
 	{/if}
 </main>
+
+<Toast />
 
 <style>
 	main {

@@ -855,7 +855,8 @@ export const nl: Messages = {
 		loginLink: 'Aanmelden',
 		shareLink: 'Link delen',
 		linkCopied: 'Link gekopieerd',
-		browse: 'Gedeelde recepten ›'
+		browse: 'Gedeelde recepten ›',
+		notFound: 'Recept niet gevonden'
 	},
 
 	welcome: {
