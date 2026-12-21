@@ -133,7 +133,8 @@ test("puts a meal's ingredient on the list from its sheet", async ({ page: admin
 
 	await page.getByRole('link', { name: /^Lijst/ }).click();
 	await page.getByRole('tab', { name: /Wekelijks/ }).click();
-	await expect(page.getByText(Ingredient)).toBeVisible();
+	// the row itself: the name also shows in the "added" toast and the Add sheet's library
+	await expect(page.getByRole('button', { name: `${Ingredient} bewerken` })).toBeVisible();
 });
 
 test('moves a meal to another day via its sheet', async ({ page }) => {
