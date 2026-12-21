@@ -15,20 +15,25 @@ Replace `shopping.example.com` with your own (sub)domain throughout.
 
 ## 1 · Run the container
 
+Each release publishes a ready-made image, `ghcr.io/thomasvanriel/misencart`, for amd64 and arm64 (e.g. a Raspberry Pi 4 or 5 with a 64-bit OS). You only need the compose file and the settings:
+
 ```sh
-git clone https://github.com/ThomasVanRiel/misencart.git
-cd misencart
-cp .env.example .env
+mkdir misencart && cd misencart
+curl -fsSLO https://github.com/ThomasVanRiel/misencart/releases/latest/download/docker-compose.yml
+curl -fsSL https://github.com/ThomasVanRiel/misencart/releases/latest/download/env.example -o .env
 # edit .env: ORIGIN=https://shopping.example.com
-docker compose up -d --build
+docker compose up -d
 curl -s http://127.0.0.1:8091/health   # {"status":"ok"}
 ```
+
+To build from source instead: `git clone https://github.com/ThomasVanRiel/misencart.git`, then in that folder `cp .env.example .env`, edit it and `docker compose up -d --build`.
 
 Settings in `.env`:
 
 | Setting | What it does |
 |---|---|
 | `ORIGIN` | The public URL, exactly as people type it (scheme + host, no trailing slash). Required. |
+| `MISENCART_VERSION` | Image version to run, e.g. `0.1.0`. Empty runs the latest release. See [Updating](#updating). |
 | `HOST_PORT` | Port on the server that nginx connects to (default `8091`, only reachable from the server itself). |
 | `TZ` | Your time zone, which decides what "today" is on the week menu (default `Europe/Brussels`). |
 | `DEFAULT_LANGUAGE` | Language for phones that haven't picked one themselves. `auto` (default): the browser's language, English if that's not English, Dutch or French. `en`, `nl` or `fr`: that language for everyone. See [Languages](#languages). |
@@ -275,11 +280,15 @@ Make sure phones are online and synced before updating: changes made without sig
 
 ```sh
 cd misencart
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-Database migrations (system and every family) run automatically when the container starts.
+Database migrations (system and every family) run automatically when the container starts. [Releases](https://github.com/ThomasVanRiel/misencart/releases) list what changed (also in [CHANGELOG.md](../CHANGELOG.md)); read them before updating, as they mention anything you need to do. New settings appear in the release's `docker-compose.yml` and `env.example`: download them again if you want them, keeping your own values in `.env`.
+
+To stay on one version, set `MISENCART_VERSION` in `.env` (e.g. `0.1.0`, or `0.1` for that version's fixes) and change it when you're ready to update. Going back to an older version than the one that last ran isn't supported: its migrations may not match the database, so restore a backup from before the update instead.
+
+Built from source: `git pull` and `docker compose up -d --build`.
 
 ## Backups
 

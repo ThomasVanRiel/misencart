@@ -97,11 +97,15 @@ Screenshots come from a demo family with eight weeks of made-up history (`npm ru
 On a home server behind a reverse proxy that terminates HTTPS:
 
 ```sh
-git clone https://github.com/ThomasVanRiel/misencart.git && cd misencart
-cp .env.example .env   # set ORIGIN to your public URL
-docker compose up -d --build
+mkdir misencart && cd misencart
+curl -fsSLO https://github.com/ThomasVanRiel/misencart/releases/latest/download/docker-compose.yml
+curl -fsSL https://github.com/ThomasVanRiel/misencart/releases/latest/download/env.example -o .env
+# set ORIGIN in .env to your public URL
+docker compose up -d
 docker compose logs misencart | grep "setup code"
 ```
+
+The image (`ghcr.io/thomasvanriel/misencart`, amd64 and arm64) is published with every [release](https://github.com/ThomasVanRiel/misencart/releases); `docker compose pull && docker compose up -d` updates.
 
 Open `/setup` with that code to create your family (a family name, a family code everyone in the house uses to sign in, and your name), and `/admin` to set the admin password you need to invite other families. On a phone, choose "Add to Home Screen" to install it as an app; `/welcome` (also shown above every invitation) explains the app to newcomers and has the steps for iOS and Android.
 
@@ -117,6 +121,8 @@ Open `/setup` with that code to create your family (a family name, a family code
 | [Hosting](docs/HOSTING.md)       | Docker, nginx + certbot, friends, updates, backups                 |
 | [Data model](docs/DATA_MODEL.md) | Tables, event log, learning algorithms, sync                       |
 | [MCP server](docs/MCP.md)        | How the assistant integration is built: tools, scopes, OAuth       |
+| [Changelog](CHANGELOG.md)        | What changed in each release, and what to do when updating         |
+| [Security](SECURITY.md)          | Reporting a vulnerability privately                                |
 
 ## Development
 

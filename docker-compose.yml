@@ -1,7 +1,11 @@
 services:
   misencart:
+    # Released image (amd64 and arm64). MISENCART_VERSION in .env pins a version (e.g. 0.1.0);
+    # default: the latest release. Update with: docker compose pull && docker compose up -d
+    image: ghcr.io/thomasvanriel/misencart:${MISENCART_VERSION:-latest}
+    # Only used to build from source (docker compose up -d --build in a clone of the repository).
+    # Without --build, Compose pulls the image above.
     build: .
-    image: misencart:latest
     restart: unless-stopped
     environment:
       # Public URL as served by your reverse proxy (must match, or form posts are rejected).
