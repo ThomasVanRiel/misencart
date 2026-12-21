@@ -71,6 +71,47 @@ describe('week view', () => {
 		expect(week.days[4].meals[0]).toMatchObject({ recipeId: null, ingredientCount: 0, toCheck: 0 });
 	});
 
+	it('keeps one note per day, apart from the meals', () => {
+		const note = (date: string) => getWeekView(db, TODAY).days.find((d) => d.date === date)?.note;
+		run({ type: 'set_day_note', date: '2026-12-04', note: '  Grandma visits ' }, lies);
+		run({ type: 'set_day_note', date: '2026-12-04', note: 'Grandma visits' }); // no change, no event
+		expect(note('2026-12-04')).toBe('Grandma visits');
+		expect(note('2026-12-03')).toBeNull();
+		// a day with only a note is still free
+		expect(menuDays(db, '2026-12-04', 1)).toEqual({});
+		run({ type: 'set_day_note', date: '2026-12-04', note: 'Christmas party' });
+		expect(note('2026-12-04')).toBe('Christmas party');
+		run({ type: 'set_day_note', date: '2026-12-04', note: ' ' });
+		expect(note('2026-12-04')).toBeNull();
+		const logged = db.select().from(events).where(eq(events.type, 'day_note_set')).all();
+		expect(logged.map((e) => e.payload)).toEqual([
+			{ date: '2026-12-04', note: 'Grandma visits', from: null },
+			{ date: '2026-12-04', note: 'Christmas party', from: 'Grandma visits' },
+			{ date: '2026-12-04', note: null, from: 'Christmas party' }
+		]);
+	});
+
+	it('runs on to a note next week, not to one further ahead', () => {
+		run({ type: 'set_day_note', date: '2027-06-01', note: 'Birthday' });
+		expect(getWeekView(db, TODAY).days).toHaveLength(7);
+		run({ type: 'set_day_note', date: '2026-12-09', note: 'Christmas party' });
+		expect(getWeekView(db, TODAY).days.at(-1)).toMatchObject({
+			date: '2026-12-09',
+			note: 'Christmas party',
+			meals: []
+		});
+		// it shows once its own week comes
+		expect(getWeekView(db, '2027-06-01').days[1].note).toBe('Birthday');
+	});
+
+	it('validates a day note', () => {
+		const base = { id: 'day-note-1', type: 'set_day_note', date: '2026-12-04' };
+		expect(parseMutation({ ...base, note: null })).toEqual({ ...base, note: null });
+		expect(parseMutation({ ...base, note: 'x'.repeat(201) })).toBe('invalid note');
+		expect(parseMutation({ ...base })).toBe('invalid note');
+		expect(parseMutation({ ...base, date: '2026-13-01', note: 'x' })).toBe('invalid date');
+	});
+
 	it('continues into next week once every day from today on has a meal', () => {
 		const dates = (): string[] => getWeekView(db, TODAY).days.map((d) => d.date);
 		// days before today may stay empty

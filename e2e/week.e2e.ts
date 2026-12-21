@@ -328,3 +328,41 @@ test('checks or unchecks a whole group at once', async ({ page }) => {
 	await page.getByRole('button', { name: /op de lijst zetten/ }).click();
 	await expect(page.getByRole('heading', { name: 'Boodschappenlijst' })).toBeVisible();
 });
+
+test('puts a note on a day, changes it and removes it', async ({ page: admin, browser }) => {
+	const page = await ownFamily(admin, browser);
+	await page.goto('/week');
+	await page
+		.getByRole('button', { name: `Maaltijd toevoegen op ${todayName}` })
+		.first()
+		.click();
+	const add = page.getByRole('dialog', { name: 'Maaltijd toevoegen' });
+	// what was typed as a meal goes along
+	await add.getByRole('textbox').fill('Oma komt');
+	await add.getByRole('button', { name: 'Notitie bij deze dag' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Notitie', exact: true });
+	await expect(sheet.getByRole('textbox')).toHaveValue('Oma komt');
+	await sheet.getByRole('textbox').fill('Oma komt langs');
+	await sheet.getByRole('textbox').press('Enter');
+	await expect(sheet).toBeHidden();
+	await expect(add).toBeHidden();
+
+	const note = (text: string) =>
+		page.getByRole('button', { name: `Notitie op ${todayName}: ${text}` });
+	await expect(note('Oma komt langs')).toBeVisible();
+	// still there from the server, and the day is still free
+	await page.reload();
+	await expect(page.getByText('+ Maaltijd toevoegen')).toHaveCount(7);
+
+	await note('Oma komt langs').click();
+	await sheet.getByRole('textbox').fill('Kerstfeestje');
+	await sheet.getByRole('button', { name: 'Bewaren' }).click();
+	await note('Kerstfeestje').click();
+	await sheet.getByRole('button', { name: 'Notitie verwijderen' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(note('Kerstfeestje')).toBeHidden();
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Deze week' })).toBeVisible();
+	await expect(note('Kerstfeestje')).toBeHidden();
+	await page.context().close();
+});

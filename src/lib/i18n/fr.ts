@@ -1086,6 +1086,15 @@ export const fr: Messages = {
 			removed: (title: string) => `${title} retiré du menu`,
 			addedBy: (name: string) => `Ajouté par ${name}`
 		},
+		/** a note on a day, apart from its meals */
+		dayNote: {
+			title: 'Note',
+			add: 'Note pour ce jour',
+			placeholder: 'P. ex. visite de mamie, fête de Noël',
+			save: 'Enregistrer',
+			clear: 'Supprimer la note',
+			open: (day: string, note: string) => `Note ${day} : ${note}`
+		},
 		addSheet: {
 			title: 'Ajouter un repas',
 			search: 'Cherchez une recette ou tapez un repas',

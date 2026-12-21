@@ -253,6 +253,21 @@ describe('week tools', () => {
 		expect(thursday.meals[0]).toMatchObject({ title: 'Curry', ingredients_to_check: 2 });
 	});
 
+	it('sets, shows and clears the note on a day', async () => {
+		const date = '2026-12-04';
+		const day = async () =>
+			(await call('get_week')).days.find((d: { date: string }) => d.date === date);
+		expect(await call('set_day_note', { date, note: 'Grandma visits' })).toEqual({
+			date,
+			day: 'friday',
+			note: 'Grandma visits'
+		});
+		expect(await day()).toMatchObject({ note: 'Grandma visits', meals: [] });
+		await call('set_day_note', { date, note: '' });
+		expect(await day()).not.toHaveProperty('note');
+		expect(await call('set_day_note', { date, note: 'x' }, 'add')).toHaveProperty('error');
+	});
+
 	it('links a recipe by its exact name; free text otherwise', async () => {
 		const linked = await call('add_meal', { date: TODAY, title: 'curry' });
 		expect(linked.recipe_id).toBe(curry);

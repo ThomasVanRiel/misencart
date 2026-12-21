@@ -4,6 +4,10 @@ What changed in each release, newest first. Read the release you're updating to 
 
 <!-- A tag vX.Y.Z publishes the section "## X.Y.Z" below as the release notes (.github/workflows/release.yml). -->
 
+## Unreleased
+
+- Notes on a day of the week menu ("Grandma visits"), apart from its meals; assistants with full access can set them too (`set_day_note`).
+
 ## 0.1.0 (2026-12-21)
 
 First release with a published image: `ghcr.io/thomasvanriel/misencart:0.1.0` (amd64 and arm64).

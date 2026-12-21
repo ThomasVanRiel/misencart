@@ -3,6 +3,7 @@ import { addDays, isoWeek, mondayOf, type IsoDate } from '../../week';
 import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
 import {
+	dayNotes,
 	entrySources,
 	expiries,
 	items,
@@ -118,11 +119,27 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 		mealRows(db, and(lt(meals.date, monday), eq(meals.status, 'planned')))
 	);
 
-	const day = (date: IsoDate) => ({ date, meals: inWeek.filter((m) => m.date === date) });
+	const notes = new Map(
+		db
+			.select({ date: dayNotes.date, note: dayNotes.note })
+			.from(dayNotes)
+			.where(and(gte(dayNotes.date, monday), lte(dayNotes.date, lastDay)))
+			.orderBy(asc(dayNotes.date))
+			.all()
+			.map((n) => [n.date, n.note])
+	);
+	const day = (date: IsoDate) => ({
+		date,
+		note: notes.get(date) ?? null,
+		meals: inWeek.filter((m) => m.date === date)
+	});
 	const days = Array.from({ length: 7 }, (_, i) => day(addDays(monday, i)));
 	// a meal planned later than this week: show every day up to it
 	const lastMeal = inWeek.at(-1)?.date;
 	while (lastMeal && days.at(-1)!.date < lastMeal) days.push(day(addDays(monday, days.length)));
+	// so does a note next week; one further ahead waits, so a birthday in June adds no empty weeks
+	const lastNote = [...notes.keys()].filter((d) => d <= nextSunday).at(-1);
+	while (lastNote && days.at(-1)!.date < lastNote) days.push(day(addDays(monday, days.length)));
 	// every day from today on has a meal: show the next day too, into next week
 	while (days.length < 14 && days.every((d) => d.date < today || d.meals.length)) {
 		days.push(day(addDays(monday, days.length)));
@@ -394,6 +411,23 @@ export function removeMeal(tx: Tx, actor: Actor, mealId: number) {
 		mealId,
 		payload: { status: 'removed', title: meal.title, date: meal.date }
 	});
+}
+
+/** The note on a day ("Grandma visits"), replacing the one there; empty clears it. */
+export function setDayNote(tx: Tx, actor: Actor, date: IsoDate, note: string | null) {
+	const from =
+		tx.select({ note: dayNotes.note }).from(dayNotes).where(eq(dayNotes.date, date)).get()?.note ??
+		null;
+	const text = note?.trim() || null;
+	if (from === text) return;
+	if (text) {
+		const values = { note: text, memberId: actor.memberId, updatedAt: new Date().toISOString() };
+		tx.insert(dayNotes)
+			.values({ date, ...values })
+			.onConflictDoUpdate({ target: dayNotes.date, set: values })
+			.run();
+	} else tx.delete(dayNotes).where(eq(dayNotes.date, date)).run();
+	logEvent(tx, actor, 'day_note_set', { payload: { date, note: text, from } });
 }
 
 /** Ingredients of a meal (for the meal sheet). */

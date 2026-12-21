@@ -78,11 +78,12 @@ A family member's pick is never changed silently: `set_categories` returns those
 
 | tool | scope | backed by |
 |---|---|---|
-| `get_week` | r f | `getWeekView` (meals per day, made / not made, expiry warnings) |
+| `get_week` | r f | `getWeekView` (meals and the note per day, made / not made, expiry warnings) |
 | `suggest_meals` | r f | `suggestions` ("Not made in a while") with `reason` (season / rhythm / weeks) and `usual_weekday`, plus the `leftover` hint |
 | `add_meal` | a f | `addMeal` (recipe or free text, date); stays pending check, adds nothing to the list |
 | `move_meal`, `mark_meal`, `remove_meal` | f | `moveMeal`, `markMeal`, `removeMeal` |
 | `link_meal_recipe` | f | `linkMealRecipe`: a recipe (id, or name with candidates as in `add_meal`) for a free-text meal; it then waits for checking |
+| `set_day_note` | f | `setDayNote`: the note on a day ("Grandma visits"); replaces the one there, empty clears it |
 | `get_expiring` | r f | `activeExpiries` + `suggestMove` |
 | `get_check` | r f | `getCheckView`, read-only: which meals still need checking |
 

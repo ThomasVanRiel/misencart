@@ -1068,6 +1068,15 @@ export const en = {
 			removed: (title: string) => `${title} removed from the menu`,
 			addedBy: (name: string) => `Added by ${name}`
 		},
+		/** a note on a day, apart from its meals */
+		dayNote: {
+			title: 'Note',
+			add: 'Note for this day',
+			placeholder: 'E.g. Grandma visits, Christmas party',
+			save: 'Save',
+			clear: 'Remove note',
+			open: (day: string, note: string) => `Note on ${day}: ${note}`
+		},
 		addSheet: {
 			title: 'Add meal',
 			search: 'Search for a recipe or type a meal',

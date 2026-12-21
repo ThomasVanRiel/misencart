@@ -181,7 +181,8 @@ export interface WeekView {
 	today: string;
 	monday: string;
 	week: number;
-	days: { date: string; meals: MealView[] }[];
+	/** `note`: the family's note on the day ("Grandma visits"); a day with only a note is free */
+	days: { date: string; note: string | null; meals: MealView[] }[];
 	/** planned meals from earlier weeks that were never marked ("Nog te maken") */
 	carryOver: MealView[];
 	/** "Al even niet gemaakt" */

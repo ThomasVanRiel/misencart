@@ -1,5 +1,6 @@
 <!--
 	Add a meal to a day: one of your recipes, or free text ("Pizza-avond", "Restjes").
+	`onnote` offers a note on the day instead, starting with what was typed.
 	With `linkFor`: pick the recipe for an existing free-text meal (recipes only).
 -->
 <script lang="ts">
@@ -7,6 +8,7 @@
 	import { createIndex } from '#lib/search.ts';
 	import type { RecipeSummary } from '#lib/types.ts';
 	import { dayLong, type IsoDate } from '#lib/week.ts';
+	import { StickyNote } from '@lucide/svelte';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -17,9 +19,11 @@
 		linkFor?: string;
 		onclose: () => void;
 		onadd: (meal: { recipeId: number } | { title: string }) => void;
+		/** absent when the day already has a note (that one is edited on the week itself) */
+		onnote?: (draft: string) => void;
 	}
 
-	let { open, date, recipes, linkFor, onclose, onadd }: Props = $props();
+	let { open, date, recipes, linkFor, onclose, onadd, onnote }: Props = $props();
 	let query = $state('');
 	let field: HTMLInputElement | undefined = $state();
 
@@ -91,6 +95,13 @@
 				</li>
 			{/if}
 		</ul>
+
+		{#if onnote && !linkFor}
+			<button type="button" class="note" onclick={() => onnote(query.trim())}>
+				<StickyNote size={18} aria-hidden="true" />
+				{t.week.dayNote.add}
+			</button>
+		{/if}
 	</div>
 </Sheet>
 
@@ -170,6 +181,22 @@
 		background: none;
 		text-align: left;
 		font-size: 15px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.note {
+		align-self: flex-start;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--touch);
+		padding: 0 14px;
+		border: 1px dashed var(--c-control);
+		border-radius: var(--radius);
+		background: none;
+		color: var(--c-primary-dark);
+		font-size: 14px;
 		font-weight: 500;
 		cursor: pointer;
 	}

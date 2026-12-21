@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { StickyNote } from '@lucide/svelte';
+	import { pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { href } from '#lib/href.ts';
 	import { libraryDrag } from '#lib/client/drag.svelte.ts';
@@ -12,6 +13,7 @@
 	import RecipeIcon from '#lib/components/RecipeIcon.svelte';
 	import { iconFor, recipeIcon, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
 	import DayBadge from '#lib/components/DayBadge.svelte';
+	import DayNoteSheet from '#lib/components/DayNoteSheet.svelte';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import Library from '#lib/components/Library.svelte';
 	import ListPanel from '#lib/components/ListPanel.svelte';
@@ -46,9 +48,12 @@
 	let overrides = $state<
 		Record<number, Partial<Pick<MealView, 'date' | 'status'>> & { removed?: true }>
 	>({});
+	/** the same for notes, by day */
+	let noteOverrides = $state<Record<IsoDate, string | null>>({});
 	$effect(() => {
 		void data.week;
 		overrides = {};
+		noteOverrides = {};
 	});
 
 	const apply = (m: MealView): MealView | null =>
@@ -60,7 +65,11 @@
 	);
 	const dayDates = $derived(data.week.days.map((d) => d.date));
 	const days = $derived(
-		dayDates.map((date) => ({ date, meals: allMeals.filter((m) => m.date === date) }))
+		data.week.days.map(({ date, note }) => ({
+			date,
+			note: date in noteOverrides ? noteOverrides[date] : note,
+			meals: allMeals.filter((m) => m.date === date)
+		}))
 	);
 	const carryOver = $derived(
 		allMeals.filter((m) => m.date !== null && m.date < data.week.monday && m.status === 'planned')
@@ -92,6 +101,14 @@
 		overrides[meal.id] = { ...overrides[meal.id], date };
 		void send({ id: newMutationId(), type: 'move_meal', mealId: meal.id, date });
 		toasts.show(t.week.moved(meal.title, dayLong(date)));
+	}
+
+	const noteOn = (date: IsoDate | undefined) => days.find((d) => d.date === date)?.note ?? null;
+
+	function setNote(date: IsoDate, note: string | null) {
+		history.back();
+		noteOverrides[date] = note;
+		void send({ id: newMutationId(), type: 'set_day_note', date, note });
 	}
 
 	const weeklyList = $derived(app.view().lists.find((l) => l.kind === 'weekly'));
@@ -473,6 +490,17 @@
 						</button>
 					</div>
 				{/if}
+				{#if day.note}
+					<button
+						type="button"
+						class="day-note"
+						aria-label={t.week.dayNote.open(dayLong(day.date), day.note)}
+						onclick={() => void pushState('', { sheet: 'dayNote', date: day.date })}
+					>
+						<StickyNote size={15} aria-hidden="true" />
+						<span>{day.note}</span>
+					</button>
+				{/if}
 				{#if libraryDrag.item && libraryDrag.isOver({ day: day.date })}
 					<!-- an overlay, not a replacement: the element under the pointer must stay -->
 					<span class="drop-here" aria-hidden="true">
@@ -661,6 +689,18 @@
 			if ('recipeId' in meal) void linkRecipe(linkingMeal.id, meal.recipeId);
 		} else if (page.state.date) void addMeal(page.state.date, meal);
 	}}
+	onnote={noteOn(page.state.date)
+		? undefined
+		: (noteDraft: string) =>
+				void replaceState('', { sheet: 'dayNote', date: page.state.date, noteDraft })}
+/>
+<DayNoteSheet
+	open={page.state.sheet === 'dayNote'}
+	date={page.state.date}
+	note={noteOn(page.state.date)}
+	draft={page.state.noteDraft}
+	onclose={() => history.back()}
+	onsave={(note: string | null) => page.state.date && setNote(page.state.date, note)}
 />
 
 <style>
@@ -986,6 +1026,33 @@
 		font-size: 15px;
 		color: var(--c-muted);
 		cursor: pointer;
+	}
+
+	/* under the day's meals, its text in line with their titles (6 px + badge + 10 px) */
+	.day-note {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: 100%;
+		min-height: var(--touch);
+		margin-top: -6px;
+		padding: 4px 12px 6px calc(var(--touch) + 16px);
+		border: 0;
+		background: none;
+		text-align: left;
+		font-size: 13px;
+		color: var(--c-muted-strong);
+		cursor: pointer;
+	}
+
+	.day-note :global(svg) {
+		flex: none;
+		color: var(--c-primary-dark);
+	}
+
+	.day-note span {
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.hint {

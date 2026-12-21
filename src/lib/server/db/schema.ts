@@ -298,6 +298,16 @@ export const meals = sqliteTable(
 	(t) => [index('meals_date').on(t.date, t.position)]
 );
 
+/** A family's note on a day of the week menu ("Grandma visits"): one per day, apart from meals. */
+export const dayNotes = sqliteTable('day_notes', {
+	/** "YYYY-MM-DD" */
+	date: text('date').primaryKey(),
+	note: text('note').notNull(),
+	/** who wrote it last */
+	memberId: integer('member_id').references(() => members.id),
+	updatedAt: text('updated_at').notNull().default(nowIso)
+});
+
 export const mealChecks = sqliteTable(
 	'meal_checks',
 	{
@@ -452,6 +462,7 @@ export const EVENT_TYPES = [
 	'meal_marked',
 	'meal_removed',
 	'meal_recipe_linked',
+	'day_note_set',
 	'search_pick',
 	'import_confirm',
 	'expiry_set',

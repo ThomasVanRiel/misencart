@@ -1068,6 +1068,15 @@ export const nl: Messages = {
 			removed: (title: string) => `${title} van het menu gehaald`,
 			addedBy: (name: string) => `Toegevoegd door ${name}`
 		},
+		/** a note on a day, apart from its meals */
+		dayNote: {
+			title: 'Notitie',
+			add: 'Notitie bij deze dag',
+			placeholder: 'Bv. oma komt langs, kerstfeestje',
+			save: 'Bewaren',
+			clear: 'Notitie verwijderen',
+			open: (day: string, note: string) => `Notitie op ${day}: ${note}`
+		},
 		addSheet: {
 			title: 'Maaltijd toevoegen',
 			search: 'Zoek een recept of typ een maaltijd',

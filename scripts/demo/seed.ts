@@ -568,6 +568,14 @@ async function millers(system: ReturnType<typeof openSystemDb>) {
 		plan(bob, r.lasagne, addDays(thisMonday, 3))
 	);
 
+	asOf(db, sundayBefore, () =>
+		run(db, bob, {
+			type: 'set_day_note',
+			date: addDays(thisMonday, 6),
+			note: 'Grandma visits'
+		})
+	);
+
 	// "Next time" on the lasagne, written after the last time it was made
 	asOf(db, sundayBefore, () =>
 		run(db, bob, {

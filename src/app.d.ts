@@ -18,6 +18,8 @@ declare global {
 				| 'entry'
 				| 'meal'
 				| 'addMeal'
+				/** week: the note on a day */
+				| 'dayNote'
 				| 'perishable'
 				| 'product'
 				| 'check'
@@ -38,8 +40,10 @@ declare global {
 			entryId?: number;
 			/** for sheet = 'meal' */
 			mealId?: number;
-			/** for sheet = 'addMeal': the day ("YYYY-MM-DD") */
+			/** for sheet = 'addMeal' and 'dayNote': the day ("YYYY-MM-DD") */
 			date?: string;
+			/** for sheet = 'dayNote': what was typed in the add sheet, to start a new note with */
+			noteDraft?: string;
 			/** recipe page: the editor is open over the viewer (back closes it) */
 			editing?: boolean;
 			/** for sheet = 'check' (large screen side panel): the /check page's data */

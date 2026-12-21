@@ -35,7 +35,7 @@ import {
 	setCategoryHue,
 	setItemCategory
 } from '../categories/categories';
-import { addMeal, linkMealRecipe, markMeal, moveMeal, removeMeal } from '../week/week';
+import { addMeal, linkMealRecipe, markMeal, moveMeal, removeMeal, setDayNote } from '../week/week';
 import { endTrip, startTrip, touchTrip } from './trips';
 import { createShop, renameShop, setListShop, setTripShop } from '../shops/shops';
 
@@ -642,6 +642,9 @@ export function applyMutation(db: Db, actor: Actor, m: Mutation): MutationResult
 				break;
 			case 'link_meal_recipe':
 				linkMealRecipe(tx, actor, m.mealId, m.recipeId);
+				break;
+			case 'set_day_note':
+				setDayNote(tx, actor, m.date, m.note);
 				break;
 			case 'set_recipe_icon':
 				setRecipeIcon(tx, actor, m.recipeId, m.icon);

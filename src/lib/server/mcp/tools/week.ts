@@ -5,6 +5,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { normalizeName } from '../../../normalize';
+import { MAX_DAY_NOTE_LENGTH } from '../../../mutations';
 import { createIndex, editDistance } from '../../../search';
 import type { MealView } from '../../../types';
 import type { Db } from '../../db/client';
@@ -43,7 +44,7 @@ const getWeek = tool({
 	scopes: RF,
 	title: 'Get the week menu',
 	description:
-		'The meals planned per day for a week (Monday to Sunday): title, recipe, made / skipped / planned, how many ingredients still need checking, and the most urgent ingredient date. Also meals from earlier weeks that were never marked ("carry_over").',
+		'The meals planned per day for a week (Monday to Sunday): title, recipe, made / skipped / planned, how many ingredients still need checking, and the most urgent ingredient date; plus the family\'s note on a day ("Grandma visits"), worth weighing when planning that day. Also meals from earlier weeks that were never marked ("carry_over").',
 	input: {
 		date: isoDate.optional().describe('Any day in the week (YYYY-MM-DD); default this week')
 	},
@@ -57,6 +58,7 @@ const getWeek = tool({
 			days: view.days.map((d) => ({
 				date: d.date,
 				day: weekday(d.date),
+				note: d.note ?? undefined,
 				meals: d.meals.map(meal)
 			})),
 			carry_over: view.carryOver.map(meal)
@@ -280,6 +282,23 @@ const removeMeal = tool({
 	}
 });
 
+const setDayNote = tool({
+	name: 'set_day_note',
+	scopes: F,
+	title: 'Note on a day',
+	description:
+		'Put a short note on a day of the week menu, for something that is not a meal ("Grandma visits", "Christmas party"). A day has one note: this replaces it, so to add to a note, read it with get_week first and send the whole text. An empty note clears it. The day stays free for a meal.',
+	input: {
+		date: isoDate.describe('The day (YYYY-MM-DD)'),
+		note: z.string().max(MAX_DAY_NOTE_LENGTH).describe('The whole note; empty clears it')
+	},
+	write: true,
+	run(ctx, { date, note }) {
+		mutate(ctx, { type: 'set_day_note', date, note });
+		return { date, day: weekday(date), note: note.trim() || null };
+	}
+});
+
 const getExpiring = tool({
 	name: 'get_expiring',
 	scopes: RF,
@@ -362,6 +381,7 @@ export const weekTools = [
 	markMeal,
 	linkMealRecipe,
 	removeMeal,
+	setDayNote,
 	getExpiring,
 	getCheck
 ];
