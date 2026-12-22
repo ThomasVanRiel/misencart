@@ -103,6 +103,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 				.select({
 					entryId: entrySources.entryId,
 					member: members.name,
+					addedAt: entrySources.addedAt,
 					mealId: entrySources.mealId,
 					mealTitle: meals.title
 				})
@@ -132,6 +133,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 			: null,
 		datedBefore: dated.get(e.itemId) ?? null,
 		categoryId: cats.get(e.itemId)?.categoryId ?? null,
+		lastAddedAt: e.createdAt,
 		addedBy: [],
 		meals: [],
 		mealIds: []
@@ -140,6 +142,7 @@ export function getListView(db: Db, now = new Date()): ListView {
 	const titles = new Map<number, string[]>();
 	for (const s of sources) {
 		const entry = byId.get(s.entryId)!;
+		if (s.addedAt > entry.lastAddedAt) entry.lastAddedAt = s.addedAt;
 		if (s.mealId) {
 			if (!entry.mealIds.includes(s.mealId)) {
 				entry.mealIds.push(s.mealId);

@@ -97,6 +97,11 @@ export const nl: Messages = {
 			n === 1 ? 'nog 1 ingrediënt na te kijken' : `nog ${n} ingrediënten na te kijken`,
 		checkLink: 'Nakijken ›',
 		groupOther: 'Overige',
+		order: 'Volgorde',
+		orderBy: {
+			category: 'Per categorie',
+			added: 'Laatst toegevoegd'
+		},
 		recentlyRemoved: (n: number) => `Recent verwijderd (${n})`,
 		restore: 'Terugzetten',
 		restoreLabel: (name: string) => `${name} terugzetten op de lijst`,

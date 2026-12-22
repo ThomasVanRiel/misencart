@@ -20,6 +20,7 @@ const view: ViewState = {
 			datedBefore: null,
 			categoryId: null,
 			createdAt: '2026-11-30T08:00:00.000Z',
+			lastAddedAt: '2026-11-30T08:00:00.000Z',
 			addedBy: [],
 			meals: [],
 			mealIds: []
@@ -49,6 +50,7 @@ describe('applyPending', () => {
 		expect(v.entries).toHaveLength(1);
 		expect(v.entries[0].qty).toEqual([{ value: 8, unit: null }]);
 		expect(view.entries[0].qty).toEqual([{ value: 6, unit: null }]);
+		expect(v.entries[0].lastAddedAt > view.entries[0].lastAddedAt).toBe(true);
 	});
 
 	it('adds a pending entry for a known product by alias, and for a new name', () => {

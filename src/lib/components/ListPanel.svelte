@@ -1,6 +1,6 @@
 <!--
 	The shared list: list tabs, the check banner, regulars, entries grouped by category
-	(alphabetical within; shop mode keeps the walking order), shop button.
+	(alphabetical within) or last added first, as picked on this device (shop mode keeps the walking order), shop button.
 	The Lijst tab on a phone; the right column of the week on a large screen (`desk`), where
 	products and recipes can be dropped on it from the library.
 -->
@@ -11,8 +11,9 @@
 	import { useApp } from '#lib/client/view.ts';
 	import EntryRow from './EntryRow.svelte';
 	import { t } from '#lib/i18n/index.ts';
-	import { groupByCategory } from '#lib/ordering.ts';
+	import { groupByCategory, LIST_ORDERS, sortByLastAdded, type ListOrder } from '#lib/ordering.ts';
 	import { formatQty } from '#lib/quantity.ts';
+	import type { CategoryView, EntryView } from '#lib/types.ts';
 
 	interface Props {
 		/** right column of the large-screen week */
@@ -54,6 +55,16 @@
 		else app.add([{ item: { id: item.id, name: item.name }, line: { name: item.name, qty: [] } }]);
 	}
 </script>
+
+{#snippet row(entry: EntryView, category?: CategoryView)}
+	<EntryRow
+		{entry}
+		{category}
+		ontick={() => void app.tick(entry)}
+		onopen={() => void app.openEntry(entry)}
+		onremove={() => void app.remove(entry)}
+	/>
+{/snippet}
 
 {#if desk}
 	<div class="desk-head">
@@ -139,26 +150,40 @@
 >
 	<div role="tabpanel" id="list-panel" aria-labelledby="list-tab-{active?.kind}">
 		{#if entries.length}
-			{#each grouped as group (group.category?.id ?? 'none')}
-				<h2 class="group">
-					{#if group.category}
-						<i class="swatch" style:--hue={group.category.hue} aria-hidden="true"></i>
-						{group.category.name}
-					{:else}
-						{t.list.groupOther}
-					{/if}
-				</h2>
-				<ul class="box" aria-label={group.category?.name ?? t.list.groupOther}>
-					{#each group.entries as entry (entry.id)}
-						<EntryRow
-							{entry}
-							ontick={() => void app.tick(entry)}
-							onopen={() => void app.openEntry(entry)}
-							onremove={() => void app.remove(entry)}
-						/>
+			<label class="order">
+				<span class="visually-hidden">{t.list.order}</span>
+				<select
+					value={ui.listOrder}
+					onchange={(e) => ui.setListOrder(e.currentTarget.value as ListOrder)}
+				>
+					{#each LIST_ORDERS as option (option)}
+						<option value={option}>{t.list.orderBy[option]}</option>
+					{/each}
+				</select>
+			</label>
+			{#if ui.listOrder === 'added'}
+				<ul class="box" aria-label={t.list.orderBy.added}>
+					{#each sortByLastAdded(entries) as entry (entry.id)}
+						{@render row(entry, entry.categoryId ? categories.get(entry.categoryId) : undefined)}
 					{/each}
 				</ul>
-			{/each}
+			{:else}
+				{#each grouped as group (group.category?.id ?? 'none')}
+					<h2 class="group">
+						{#if group.category}
+							<i class="swatch" style:--hue={group.category.hue} aria-hidden="true"></i>
+							{group.category.name}
+						{:else}
+							{t.list.groupOther}
+						{/if}
+					</h2>
+					<ul class="box" aria-label={group.category?.name ?? t.list.groupOther}>
+						{#each group.entries as entry (entry.id)}
+							{@render row(entry)}
+						{/each}
+					</ul>
+				{/each}
+			{/if}
 			{#if missing.length}<p class="missing">{t.categories.missing(missing)}</p>{/if}
 		{:else}
 			<p class="empty">{desk ? t.desk.listEmpty : t.list.empty}</p>
@@ -273,6 +298,45 @@
 
 	[role='tabpanel'] .box + .group {
 		margin-top: 10px;
+	}
+
+	/* on the line of the first category heading, so it takes little extra height */
+	.order {
+		position: relative;
+		z-index: 1;
+		align-self: flex-end;
+	}
+
+	.order select {
+		height: var(--touch);
+		padding: 0 2px 0 8px;
+		border: 0;
+		background: none;
+		color: var(--c-muted-strong);
+		font-size: 13px;
+		font-weight: 600;
+		text-align: right;
+		cursor: pointer;
+	}
+
+	/* iOS zooms the page when a smaller field gets focus */
+	@supports (-webkit-touch-callout: none) {
+		.order select {
+			font-size: 16px;
+		}
+	}
+
+	.order:has(+ .group) {
+		margin-bottom: calc(-1 * var(--touch) - 6px);
+	}
+
+	.order + .group {
+		min-height: var(--touch);
+		margin: 0 150px -6px 2px;
+	}
+
+	.order + .box {
+		margin-top: -6px;
 	}
 
 	.start {

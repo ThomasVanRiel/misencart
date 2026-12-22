@@ -88,6 +88,26 @@ describe('add', () => {
 		]);
 	});
 
+	it('counts adding more as last added, and goes back when that is undone', () => {
+		const first = addName('zout');
+		const old = '2026-01-01T08:00:00.000Z';
+		db.update(listEntries).set({ createdAt: old }).run();
+		db.update(entrySources).set({ addedAt: old }).run();
+		expect(open()[0].lastAddedAt).toBe(old);
+		const again = mid();
+		applyMutation(db, actor, {
+			id: again,
+			type: 'add',
+			listId: weekly,
+			item: { id: first.itemId },
+			qty: []
+		});
+		expect(open()[0]).toMatchObject({ createdAt: old });
+		expect(open()[0].lastAddedAt > old).toBe(true);
+		run({ type: 'undo_add', target: again });
+		expect(open()[0].lastAddedAt).toBe(old);
+	});
+
 	it('keeps separate entries per list', () => {
 		addName('wc-papier', [], weekly);
 		addName('wc-papier', [], bulk);

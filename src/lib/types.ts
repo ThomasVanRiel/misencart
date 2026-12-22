@@ -38,6 +38,8 @@ export interface EntryView {
 	notBought: { at: string; reason: NotBoughtReason | null } | null;
 	order: EntryOrder;
 	createdAt: string;
+	/** when someone last put it on the list: adding more of an open entry counts */
+	lastAddedAt: string;
 	/** members who added it by hand, oldest first, deduplicated */
 	addedBy: string[];
 	/** meals it's for ("Curry", "Tacos ×2") */

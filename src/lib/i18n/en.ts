@@ -100,6 +100,11 @@ export const en = {
 			n === 1 ? '1 ingredient left to check' : `${n} ingredients left to check`,
 		checkLink: 'Check ›',
 		groupOther: 'Other',
+		order: 'Order',
+		orderBy: {
+			category: 'By category',
+			added: 'Last added'
+		},
 		recentlyRemoved: (n: number) => `Recently removed (${n})`,
 		restore: 'Put back',
 		restoreLabel: (name: string) => `Put ${name} back on the list`,

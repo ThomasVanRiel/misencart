@@ -37,8 +37,10 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 				const existing = entries.find(
 					(e) => e.listId === m.listId && (item ? e.itemId === item.id : e.name === name)
 				);
-				if (existing) existing.qty = mergeQty(existing.qty, m.qty);
-				else
+				if (existing) {
+					existing.qty = mergeQty(existing.qty, m.qty);
+					existing.lastAddedAt = new Date().toISOString();
+				} else
 					entries.push({
 						...pendingEntry(m.listId, item?.id ?? tempId--, name, m.qty),
 						id: tempId--,
@@ -159,6 +161,7 @@ export function applyPending(view: ViewState, pending: Mutation[]): ViewState {
 
 /** A not-yet-confirmed open entry, shown until the server's version arrives. */
 function pendingEntry(listId: number, itemId: number, name: string, qty: Qty): EntryView {
+	const at = new Date().toISOString();
 	return {
 		id: 0,
 		listId,
@@ -171,7 +174,8 @@ function pendingEntry(listId: number, itemId: number, name: string, qty: Qty): E
 		expiry: null,
 		datedBefore: null,
 		categoryId: null,
-		createdAt: new Date().toISOString(),
+		createdAt: at,
+		lastAddedAt: at,
 		addedBy: [],
 		meals: [],
 		mealIds: [],

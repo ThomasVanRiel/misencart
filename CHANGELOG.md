@@ -7,6 +7,7 @@ What changed in each release, newest first. Read the release you're updating to 
 ## Unreleased
 
 - Notes on a day of the week menu ("Grandma visits"), apart from its meals; assistants with full access can set them too (`set_day_note`).
+- The list can be ordered by _Last added_ instead of by category; remembered per device.
 
 ## 0.1.0 (2026-12-21)
 

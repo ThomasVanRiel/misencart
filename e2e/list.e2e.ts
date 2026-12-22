@@ -263,3 +263,42 @@ test('groups the list by a category from the name, and picks another one', async
 	await expect(page.getByRole('list', { name: own })).toContainText(name);
 	await expect(page.getByRole('list', { name: 'Zuivel' })).not.toContainText(name);
 });
+
+test('orders the list by last added, remembered on this device', async ({ page }) => {
+	const a = unique('Aardbeix');
+	const z = unique('Zeewierx');
+	const add = async (name: string) => {
+		const sheet = await openAdd(page);
+		await sheet.getByRole('textbox').fill(name);
+		await sheet.getByRole('textbox').press('Enter');
+		await expect(sheet.getByRole('textbox')).toHaveValue('');
+		await page.goBack();
+		await expect(row(page, name)).toBeVisible();
+	};
+	/** other tests add to this list too: only the order of these two counts */
+	const order = async () => {
+		const names = await list(page).locator('li .name').allInnerTexts();
+		return names.map((n) => n.trim()).filter((n) => n.startsWith(a) || n.startsWith(z));
+	};
+	await add(a);
+	await add(z);
+	const picker = page.getByRole('combobox', { name: 'Volgorde' });
+	await expect(picker).toHaveValue('category');
+	await expect.poll(order).toEqual([a, z]);
+
+	await picker.selectOption({ label: 'Laatst toegevoegd' });
+	await expect.poll(order).toEqual([z, a]);
+	await expect(list(page).getByRole('heading')).toHaveCount(0);
+
+	await page.reload();
+	await expect(picker).toHaveValue('added');
+	await expect.poll(order).toEqual([z, a]);
+
+	// adding it again brings it to the top
+	await add(a);
+	await expect.poll(order).toEqual([a, z]);
+
+	await picker.selectOption({ label: 'Per categorie' });
+	await expect(list(page).getByRole('heading').first()).toBeVisible();
+	await expect.poll(order).toEqual([a, z]);
+});

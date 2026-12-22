@@ -33,6 +33,7 @@ Bottom tab bar (a top bar on a large screen) on Week, List and Recipes: three ta
 <img src="screenshots/entry.png" alt="An entry: amount and category" width="240" align="right">
 
 - Tabs: "Weekly · 25" / "Big shop · 3". Each list is grouped by category, in the family's category order (as on Categories), alphabetical within a group; products without a category come last under "Other". Shop mode keeps the walking order.
+- Order, at the right above the list: _By category_ (default) or _Last added_: one list, newest first, with the category as a badge on each row. Adding more of a product that's already on the list counts as adding it. Remembered per device, for both lists.
 - Banner when meals wait for checking: "Bob added Lasagne · 14 ingredients left to check · Check ›".
 - Add bar ("Add a product or recipe…") opens the add sheet.
 - "Regulars not on the list yet": dashed chips (+ Bananas). One tap adds it, without an amount.

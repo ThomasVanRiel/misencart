@@ -110,6 +110,11 @@ export const fr: Messages = {
 			n === 1 ? 'encore 1 ingrédient à vérifier' : `encore ${n} ingrédients à vérifier`,
 		checkLink: 'Vérifier ›',
 		groupOther: 'Autres',
+		order: 'Ordre',
+		orderBy: {
+			category: 'Par catégorie',
+			added: 'Derniers ajouts'
+		},
 		recentlyRemoved: (n: number) => `Retirés récemment (${n})`,
 		restore: 'Remettre',
 		restoreLabel: (name: string) => `Remettre ${name} sur la liste`,

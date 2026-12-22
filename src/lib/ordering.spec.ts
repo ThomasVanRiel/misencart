@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByCategory, groupByOrder, type EntryOrder } from './ordering';
+import { groupByCategory, groupByOrder, sortByLastAdded, type EntryOrder } from './ordering';
 
 const e = (name: string, pos: number, placed: boolean, gapBefore = false) => ({
 	name,
@@ -67,5 +67,18 @@ describe('groupByCategory', () => {
 	it('leaves out empty groups and puts an unknown category with the uncategorised', () => {
 		const g = groupByCategory([c('Kaas', 9)], cats);
 		expect(g).toEqual([{ category: null, entries: [c('Kaas', 9)] }]);
+	});
+});
+
+describe('sortByLastAdded', () => {
+	it('puts the newest first, and at the same moment the later one, without changing the input', () => {
+		const e = (name: string, minute: number) => ({
+			name,
+			lastAddedAt: `2026-12-01T10:0${minute}:00.000Z`
+		});
+		const entries = [e('Melk', 5), e('Uien', 1), e('Kip', 3), e('Rijst', 3)];
+		expect(sortByLastAdded(entries).map((x) => x.name)).toEqual(['Melk', 'Rijst', 'Kip', 'Uien']);
+		expect(entries[0].name).toBe('Melk');
+		expect(entries[3].name).toBe('Rijst');
 	});
 });
