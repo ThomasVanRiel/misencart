@@ -112,12 +112,11 @@ describe('week view', () => {
 		expect(parseMutation({ ...base, date: '2026-13-01', note: 'x' })).toBe('invalid date');
 	});
 
-	it('continues into next week once every day from today on has a meal', () => {
+	it('continues into next week once the last day shown has a meal', () => {
 		const dates = (): string[] => getWeekView(db, TODAY).days.map((d) => d.date);
-		// days before today may stay empty
-		for (const date of ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'])
-			plan({ title: 'Soep', date });
+		plan({ title: 'Soep', date: '2026-12-03' });
 		expect(dates()).toHaveLength(7);
+		// earlier days may still be free
 		plan({ title: 'Pizza', date: '2026-12-06' });
 		expect(dates().slice(6)).toEqual(['2026-12-06', '2026-12-07']);
 		plan({ title: 'Curry', date: '2026-12-07' });
@@ -133,9 +132,10 @@ describe('week view', () => {
 			'2026-12-06',
 			'2026-12-07',
 			'2026-12-08',
-			'2026-12-09'
+			'2026-12-09',
+			'2026-12-10'
 		]);
-		expect(week.days.at(-1)!.meals.map((m) => m.title)).toEqual(['Curry']);
+		expect(week.days.at(-2)!.meals.map((m) => m.title)).toEqual(['Curry']);
 		plan({ title: 'Kerstdiner', date: '2026-12-24' });
 		week = getWeekView(db, TODAY);
 		expect(week.days.at(-1)).toMatchObject({ date: '2026-12-24' });

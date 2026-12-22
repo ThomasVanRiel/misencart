@@ -140,8 +140,9 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 	// so does a note next week; one further ahead waits, so a birthday in June adds no empty weeks
 	const lastNote = [...notes.keys()].filter((d) => d <= nextSunday).at(-1);
 	while (lastNote && days.at(-1)!.date < lastNote) days.push(day(addDays(monday, days.length)));
-	// every day from today on has a meal: show the next day too, into next week
-	while (days.length < 14 && days.every((d) => d.date < today || d.meals.length)) {
+	// the last day shown has a meal: show the next day too, into next week, even when
+	// earlier days are still free
+	while (days.length < 14 && days.at(-1)!.meals.length) {
 		days.push(day(addDays(monday, days.length)));
 	}
 

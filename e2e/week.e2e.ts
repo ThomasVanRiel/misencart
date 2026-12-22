@@ -173,7 +173,7 @@ test("drags today's meal to a later day, next to ✓ and ✕", async ({ page }) 
 		page.getByRole('button', { name: new RegExp(`${title}.*gemaakt`) }).first()
 	).toBeVisible();
 	const handle = page.getByRole('button', { name: `${title} verslepen` });
-	// the last row is always after today (the week runs on when every day is planned)
+	// the last row is always after today (the week runs on when its last day is planned)
 	const last = page.locator('li[data-day]').last();
 	await last.scrollIntoViewIfNeeded();
 	const from = (await handle.boundingBox())!;
