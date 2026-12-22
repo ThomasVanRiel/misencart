@@ -50,7 +50,9 @@ test('drag a recipe onto a day and a product onto the list', async ({ page }) =>
 	await newRecipe(page, recipe, ingredient);
 	await openWeek(page);
 
-	const day = page.locator('li[data-day]').last();
+	// by its date: a meal on the last day opens the next one, which is last then
+	const date = await page.locator('li[data-day]').last().getAttribute('data-day');
+	const day = page.locator(`li[data-day="${date}"]`);
 	await page.locator('li.lib', { hasText: recipe }).dragTo(day);
 	await expect(day).toContainText(recipe);
 
