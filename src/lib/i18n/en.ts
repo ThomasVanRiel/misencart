@@ -1035,6 +1035,20 @@ export const en = {
 		perishables: 'Use by',
 		perishablesHint: 'What needs using soon, including what isn’t in a recipe.',
 		addPerishable: '+ Product with a date',
+		/** the family's free note on the week menu, under "Use by" */
+		familyNote: {
+			title: 'Notes',
+			hint: 'For everyone: what still needs planning, who picks a meal.',
+			label: 'Note for the family',
+			placeholder: 'E.g. Who picks Friday’s meal?\n- [ ] plan the party',
+			by: (name: string | null, when: string) => (name ? `${name}, ${when}` : when),
+			toolbar: 'Formatting',
+			bold: 'Bold',
+			italic: 'Italic',
+			list: 'List',
+			todo: 'To-do',
+			heading: 'Heading'
+		},
 		useByShort: (day: string) => `use by ${day}`,
 		bestBeforeShort: (day: string) => `best before ${day}`,
 		expired: 'past its date',

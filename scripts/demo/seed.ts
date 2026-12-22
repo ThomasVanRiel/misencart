@@ -576,6 +576,20 @@ async function millers(system: ReturnType<typeof openSystemDb>) {
 		})
 	);
 
+	asOf(db, sundayBefore, () =>
+		run(db, bob, {
+			type: 'set_family_note',
+			note: [
+				'# Party on Saturday the 9th',
+				'- [x] invite the neighbours',
+				'- [ ] **who makes dessert?**',
+				'- [ ] pick a starter',
+				'',
+				'Charlie: choose a meal for *Wednesday* please!'
+			].join('\n')
+		})
+	);
+
 	// "Next time" on the lasagne, written after the last time it was made
 	asOf(db, sundayBefore, () =>
 		run(db, bob, {

@@ -308,6 +308,18 @@ export const dayNotes = sqliteTable('day_notes', {
 	updatedAt: text('updated_at').notNull().default(nowIso)
 });
 
+/**
+ * The family's free note on the week menu ("Choose a meal for Friday", plans for a party): one
+ * row (id 1), a small markdown subset, apart from any day.
+ */
+export const familyNote = sqliteTable('family_note', {
+	id: integer('id').primaryKey(),
+	note: text('note').notNull(),
+	/** who wrote it last */
+	memberId: integer('member_id').references(() => members.id),
+	updatedAt: text('updated_at').notNull().default(nowIso)
+});
+
 export const mealChecks = sqliteTable(
 	'meal_checks',
 	{
@@ -463,6 +475,7 @@ export const EVENT_TYPES = [
 	'meal_removed',
 	'meal_recipe_linked',
 	'day_note_set',
+	'family_note_set',
 	'search_pick',
 	'import_confirm',
 	'expiry_set',

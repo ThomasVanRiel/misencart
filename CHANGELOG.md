@@ -6,6 +6,8 @@ What changed in each release, newest first. Read the release you're updating to 
 
 ## Unreleased
 
+- A free note for the family on the week menu, under _Use by_: one box that shows formatting as you type (headings, bold, lists, to-dos to tick, links) and saves itself; assistants with full access can change it (`set_family_note`).
+- The week opens the next day once its last day has a meal, even with free days before it.
 - Notes on a day of the week menu ("Grandma visits"), apart from its meals; assistants with full access can set them too (`set_day_note`).
 - The list can be ordered by _Last added_ instead of by category; remembered per device.
 

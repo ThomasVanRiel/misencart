@@ -45,7 +45,7 @@ export function buildMcpServer(ctx: McpContext): McpServer {
 				annotations: {
 					readOnlyHint: !def.write,
 					destructiveHint: def.write
-						? ['remove_entry', 'remove_meal', 'set_day_note'].includes(def.name)
+						? ['remove_entry', 'remove_meal', 'set_day_note', 'set_family_note'].includes(def.name)
 						: undefined,
 					openWorldHint: false
 				}

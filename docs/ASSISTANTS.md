@@ -8,6 +8,7 @@ Things to try:
 - "What's still on the weekly list?"
 - "We're having lasagne on Wednesday." / "Plan four dinners we haven't had in a while."
 - "Grandma visits on Friday, put that on the week."
+- "Add to the family note that someone still needs to pick Thursday's meal."
 - "Import this recipe: …" (pasted text)
 - "How do I make the lasagne for 9 people? Give me the steps."
 - "Is anything about to expire? Should a meal move?"
@@ -39,7 +40,7 @@ Nothing is connected until a family member creates a connection. The server neve
 |---|---|---|
 | Read only | `read` | Read the list, regulars, week, expiry dates, recipes (with steps, and amounts for any number of servings), what still needs checking |
 | Read and add | `add` | Read the list, add products, plan meals. Good for voice assistants and a kitchen tablet |
-| Everything | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, notes on days, importing and saving recipes, sorting products into categories |
+| Everything | `full` | Everything above, plus changing and removing entries, ticking, moving and marking meals, notes on days and the family note, importing and saving recipes, sorting products into categories |
 
 ## Connect
 

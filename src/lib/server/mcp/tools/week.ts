@@ -5,7 +5,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { normalizeName } from '../../../normalize';
-import { MAX_DAY_NOTE_LENGTH } from '../../../mutations';
+import { MAX_DAY_NOTE_LENGTH, MAX_FAMILY_NOTE_LENGTH } from '../../../mutations';
 import { createIndex, editDistance } from '../../../search';
 import type { MealView } from '../../../types';
 import type { Db } from '../../db/client';
@@ -44,7 +44,7 @@ const getWeek = tool({
 	scopes: RF,
 	title: 'Get the week menu',
 	description:
-		'The meals planned per day for a week (Monday to Sunday): title, recipe, made / skipped / planned, how many ingredients still need checking, and the most urgent ingredient date; plus the family\'s note on a day ("Grandma visits"), worth weighing when planning that day. Also meals from earlier weeks that were never marked ("carry_over").',
+		'The meals planned per day for a week (Monday to Sunday): title, recipe, made / skipped / planned, how many ingredients still need checking, and the most urgent ingredient date; plus the family\'s note on a day ("Grandma visits"), worth weighing when planning that day. Also meals from earlier weeks that were never marked ("carry_over"), and the family\'s free note on the week menu ("family_note", markdown: what still needs planning, messages between family members).',
 	input: {
 		date: isoDate.optional().describe('Any day in the week (YYYY-MM-DD); default this week')
 	},
@@ -61,7 +61,10 @@ const getWeek = tool({
 				note: d.note ?? undefined,
 				meals: d.meals.map(meal)
 			})),
-			carry_over: view.carryOver.map(meal)
+			carry_over: view.carryOver.map(meal),
+			family_note: view.familyNote
+				? { text: view.familyNote.text, by: view.familyNote.by, at: view.familyNote.at }
+				: undefined
 		};
 	}
 });
@@ -299,6 +302,22 @@ const setDayNote = tool({
 	}
 });
 
+const setFamilyNote = tool({
+	name: 'set_family_note',
+	scopes: F,
+	title: 'Family note on the week menu',
+	description:
+		'Replace the family\'s free note on the week menu, shown to everyone under the meals: what still needs planning ("Who picks Friday\'s meal?"), plans for a party, a to-do list. Markdown subset: # heading, **bold**, *italic*, ~~struck~~, "- " lists, "- [ ] " / "- [x] " to-dos, links. It is one shared text that family members write in too: read it with get_week first and send the whole text, keeping what is there unless asked to change it. An empty note clears it.',
+	input: {
+		note: z.string().max(MAX_FAMILY_NOTE_LENGTH).describe('The whole note; empty clears it')
+	},
+	write: true,
+	run(ctx, { note }) {
+		mutate(ctx, { type: 'set_family_note', note });
+		return { note: note.trim() ? note.trimEnd() : null };
+	}
+});
+
 const getExpiring = tool({
 	name: 'get_expiring',
 	scopes: RF,
@@ -382,6 +401,7 @@ export const weekTools = [
 	linkMealRecipe,
 	removeMeal,
 	setDayNote,
+	setFamilyNote,
 	getExpiring,
 	getCheck
 ];

@@ -63,6 +63,8 @@ export type Mutation =
 	| { id: string; type: 'link_meal_recipe'; mealId: number; recipeId: number }
 	/** the note on a day of the week menu ("Grandma visits"); null or empty clears it */
 	| { id: string; type: 'set_day_note'; date: string; note: string | null }
+	/** the family's free note on the week menu (a markdown subset); null or empty clears it */
+	| { id: string; type: 'set_family_note'; note: string | null }
 	/** the family's own icon for a recipe; null = back to the one from its name */
 	| { id: string; type: 'set_recipe_icon'; recipeId: number; icon: RecipeIcon | null }
 	/** "Volgende keer": the family's note on a recipe; null or empty clears it */
@@ -145,6 +147,8 @@ const isShopName = (v: unknown): v is string =>
 export const MAX_NOTE_LENGTH = 500;
 /** longest note on a day of the week menu */
 export const MAX_DAY_NOTE_LENGTH = 200;
+/** longest free note on the week menu */
+export const MAX_FAMILY_NOTE_LENGTH = 2000;
 export const MAX_BATCH = 200;
 export const MAX_STARS = 5;
 export const isStars = (v: unknown): v is number =>
@@ -294,6 +298,13 @@ export function parseMutation(raw: unknown): Mutation | string {
 			)
 				return 'invalid note';
 			return { id, type: 'set_day_note', date: raw.date, note: raw.note };
+		case 'set_family_note':
+			if (
+				raw.note !== null &&
+				(typeof raw.note !== 'string' || raw.note.length > MAX_FAMILY_NOTE_LENGTH)
+			)
+				return 'invalid note';
+			return { id, type: 'set_family_note', note: raw.note };
 		case 'set_recipe_icon':
 			if (!isId(raw.recipeId)) return 'invalid recipeId';
 			if (raw.icon !== null && !isRecipeIcon(raw.icon)) return 'invalid icon';

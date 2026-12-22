@@ -268,6 +268,15 @@ describe('week tools', () => {
 		expect(await call('set_day_note', { date, note: 'x' }, 'add')).toHaveProperty('error');
 	});
 
+	it('sets, shows and clears the family note', async () => {
+		const note = '# Party\n- [ ] choose a meal';
+		expect(await call('set_family_note', { note })).toEqual({ note });
+		expect((await call('get_week')).family_note).toMatchObject({ text: note });
+		await call('set_family_note', { note: '' });
+		expect(await call('get_week')).not.toHaveProperty('family_note');
+		expect(await call('set_family_note', { note: 'x' }, 'add')).toHaveProperty('error');
+	});
+
 	it('links a recipe by its exact name; free text otherwise', async () => {
 		const linked = await call('add_meal', { date: TODAY, title: 'curry' });
 		expect(linked.recipe_id).toBe(curry);

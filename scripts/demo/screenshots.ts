@@ -87,6 +87,10 @@ await page.goBack();
 // Week
 await page.goto('/week');
 await shot('week');
+// the family note, under "Use by"
+await page.getByRole('heading', { name: 'Notes' }).evaluate((el) => el.scrollIntoView());
+await shot('week-notes');
+await page.evaluate(() => scrollTo(0, 0));
 
 // Check (Bob's lasagne waits to be checked)
 await page.goto('/check');

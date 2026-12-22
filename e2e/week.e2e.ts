@@ -366,3 +366,41 @@ test('puts a note on a day, changes it and removes it', async ({ page: admin, br
 	await expect(note('Kerstfeestje')).toBeHidden();
 	await page.context().close();
 });
+
+test('writes the family note in one box: styled as typed, saved by itself', async ({
+	page: admin,
+	browser
+}) => {
+	const page = await ownFamily(admin, browser);
+	await page.goto('/week');
+	const box = page.getByRole('textbox', { name: 'Notitie voor het gezin' });
+	await box.click();
+	await expect(page.getByRole('toolbar', { name: 'Opmaak' })).toBeVisible();
+	await page.keyboard.type('# Feest');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('- [ ] **dessert**');
+	// Enter carries the to-do list on
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('voorgerecht');
+	await expect(box.locator('.line.h')).toHaveText('# Feest');
+	await expect(box.locator('.b')).toHaveText('dessert');
+	await expect(box.locator('.line').nth(2)).toHaveText('- [ ] voorgerecht');
+
+	// leaving the box saves it
+	await page.getByRole('heading', { name: 'Notities' }).click();
+	await expect(page.getByRole('toolbar', { name: 'Opmaak' })).toBeHidden();
+	await expect(page.locator('.family-note small')).toHaveText(/vandaag/);
+	await page.reload();
+	await expect(box.locator('.line')).toHaveText([
+		'# Feest',
+		'- [ ] **dessert**',
+		'- [ ] voorgerecht'
+	]);
+
+	// a tap ticks a to-do, without typing
+	await box.locator('.line').nth(1).locator('.task').click();
+	await expect(box.locator('.line').nth(1)).toHaveAttribute('data-done', 'true');
+	await page.reload();
+	await expect(box.locator('.line').nth(1)).toHaveText('- [x] **dessert**');
+	await page.context().close();
+});

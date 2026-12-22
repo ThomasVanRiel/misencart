@@ -1034,6 +1034,20 @@ export const nl: Messages = {
 		perishables: 'Houdbaar',
 		perishablesHint: 'Wat binnenkort op moet, ook wat niet in een recept zit.',
 		addPerishable: '+ Product met datum',
+		/** the family's free note on the week menu, under "Use by" */
+		familyNote: {
+			title: 'Notities',
+			hint: 'Voor iedereen: wat nog gepland moet worden, wie een maaltijd kiest.',
+			label: 'Notitie voor het gezin',
+			placeholder: 'Bv. Wie kiest de maaltijd voor vrijdag?\n- [ ] feest plannen',
+			by: (name: string | null, when: string) => (name ? `${name}, ${when}` : when),
+			toolbar: 'Opmaak',
+			bold: 'Vet',
+			italic: 'Schuin',
+			list: 'Lijst',
+			todo: 'Te doen',
+			heading: 'Titel'
+		},
 		useByShort: (day: string) => `te gebruiken tot ${day}`,
 		bestBeforeShort: (day: string) => `ten minste tot ${day}`,
 		expired: 'over datum',

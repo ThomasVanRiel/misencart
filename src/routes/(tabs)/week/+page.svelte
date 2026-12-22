@@ -14,6 +14,7 @@
 	import { iconFor, recipeIcon, type RecipeIcon as RecipeIconKey } from '#lib/recipe-icons.ts';
 	import DayBadge from '#lib/components/DayBadge.svelte';
 	import DayNoteSheet from '#lib/components/DayNoteSheet.svelte';
+	import FamilyNote from '#lib/components/FamilyNote.svelte';
 	import AccountButton from '#lib/components/AccountButton.svelte';
 	import Library from '#lib/components/Library.svelte';
 	import ListPanel from '#lib/components/ListPanel.svelte';
@@ -584,6 +585,16 @@
 		>
 			{t.week.addPerishable}
 		</button>
+	</section>
+
+	<section>
+		<h2>{t.week.familyNote.title}</h2>
+		<p class="hint sec">{t.week.familyNote.hint}</p>
+		<FamilyNote
+			note={data.week.familyNote}
+			onsave={(note: string | null) =>
+				void send({ id: newMutationId(), type: 'set_family_note', note })}
+		/>
 	</section>
 
 	{#if data.week.suggestions.length && !wide.current}

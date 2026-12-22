@@ -104,6 +104,29 @@ describe('week view', () => {
 		expect(getWeekView(db, '2027-06-01').days[1].note).toBe('Birthday');
 	});
 
+	it('keeps one free note for the family, with who wrote it', () => {
+		const note = () => getWeekView(db, TODAY).familyNote;
+		expect(note()).toBeNull();
+		run({ type: 'set_family_note', note: '\n\n  - [ ] choose a meal for Fri  \n' }, lies);
+		expect(note()).toMatchObject({ text: '  - [ ] choose a meal for Fri', by: 'Lies', byId: lies });
+		// the same text again changes nothing
+		run({ type: 'set_family_note', note: '  - [ ] choose a meal for Fri' });
+		expect(note()).toMatchObject({ by: 'Lies' });
+		run({ type: 'set_family_note', note: '  - [x] choose a meal for Fri' });
+		expect(note()).toMatchObject({ text: '  - [x] choose a meal for Fri', by: null });
+		run({ type: 'set_family_note', note: '  ' });
+		expect(note()).toBeNull();
+		const logged = db.select().from(events).where(eq(events.type, 'family_note_set')).all();
+		expect(logged.map((e) => e.payload)).toEqual([
+			{ note: '  - [ ] choose a meal for Fri', from: null },
+			{ note: '  - [x] choose a meal for Fri', from: '  - [ ] choose a meal for Fri' },
+			{ note: null, from: '  - [x] choose a meal for Fri' }
+		]);
+		expect(
+			parseMutation({ id: 'family-note-1', type: 'set_family_note', note: 'x'.repeat(2001) })
+		).toBe('invalid note');
+	});
+
 	it('validates a day note', () => {
 		const base = { id: 'day-note-1', type: 'set_day_note', date: '2026-12-04' };
 		expect(parseMutation({ ...base, note: null })).toEqual({ ...base, note: null });

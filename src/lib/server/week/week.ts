@@ -4,6 +4,7 @@ import type { MealView, WeekView } from '../../types';
 import type { Db } from '../db/client';
 import {
 	dayNotes,
+	familyNote,
 	entrySources,
 	expiries,
 	items,
@@ -158,6 +159,7 @@ export function getWeekView(db: Reader, today: IsoDate): WeekView {
 		suggestions: suggestions(db, today, plannedRecipes),
 		leftover: leftover(db, today, [...inWeek, ...carryOver], plannedRecipes),
 		moveSuggestion: moveSuggestion(days, today),
+		familyNote: getFamilyNote(db),
 		perishables: [...activeExpiries(db)]
 			.map(([itemId, e]) => ({ itemId, name: e.name, date: e.date, kind: e.kind }))
 			.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'nl'))
@@ -429,6 +431,45 @@ export function setDayNote(tx: Tx, actor: Actor, date: IsoDate, note: string | n
 			.run();
 	} else tx.delete(dayNotes).where(eq(dayNotes.date, date)).run();
 	logEvent(tx, actor, 'day_note_set', { payload: { date, note: text, from } });
+}
+
+/** The family's free note on the week menu, with who wrote it last and when. */
+export function getFamilyNote(db: Reader): WeekView['familyNote'] {
+	const row = db
+		.select({
+			text: familyNote.note,
+			byId: familyNote.memberId,
+			by: members.name,
+			at: familyNote.updatedAt
+		})
+		.from(familyNote)
+		.leftJoin(members, eq(members.id, familyNote.memberId))
+		.where(eq(familyNote.id, FAMILY_NOTE_ID))
+		.get();
+	return row ?? null;
+}
+
+const FAMILY_NOTE_ID = 1;
+
+/** The family's free note on the week menu, replacing the one there; empty clears it. */
+export function setFamilyNote(tx: Tx, actor: Actor, note: string | null) {
+	const from =
+		tx
+			.select({ note: familyNote.note })
+			.from(familyNote)
+			.where(eq(familyNote.id, FAMILY_NOTE_ID))
+			.get()?.note ?? null;
+	// trailing spaces only: leading ones can be a list's indent
+	const text = note?.trimEnd().replace(/^\s*\n/, '') || null;
+	if (from === text) return;
+	if (text) {
+		const values = { note: text, memberId: actor.memberId, updatedAt: new Date().toISOString() };
+		tx.insert(familyNote)
+			.values({ id: FAMILY_NOTE_ID, ...values })
+			.onConflictDoUpdate({ target: familyNote.id, set: values })
+			.run();
+	} else tx.delete(familyNote).where(eq(familyNote.id, FAMILY_NOTE_ID)).run();
+	logEvent(tx, actor, 'family_note_set', { payload: { note: text, from } });
 }
 
 /** Ingredients of a meal (for the meal sheet). */

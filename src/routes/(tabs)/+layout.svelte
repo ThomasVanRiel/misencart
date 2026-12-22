@@ -150,7 +150,7 @@
 	function shortcuts(event: KeyboardEvent) {
 		if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
 		const target = event.target as HTMLElement | null;
-		if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		if (target?.isContentEditable || target?.closest('input, textarea, select')) return;
 		if (page.state.sheet || document.querySelector('dialog[open]')) return;
 		const actions: Record<string, () => void> = {
 			'/': () => {

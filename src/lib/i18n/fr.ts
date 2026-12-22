@@ -1052,6 +1052,20 @@ export const fr: Messages = {
 		perishables: 'Péremption',
 		perishablesHint: 'Ce qui doit être consommé bientôt, même hors recette.',
 		addPerishable: '+ Produit avec une date',
+		/** the family's free note on the week menu, under "Use by" */
+		familyNote: {
+			title: 'Notes',
+			hint: 'Pour tout le monde : ce qui reste à prévoir, qui choisit un repas.',
+			label: 'Note pour la famille',
+			placeholder: 'P. ex. Qui choisit le repas de vendredi ?\n- [ ] organiser la fête',
+			by: (name: string | null, when: string) => (name ? `${name}, ${when}` : when),
+			toolbar: 'Mise en forme',
+			bold: 'Gras',
+			italic: 'Italique',
+			list: 'Liste',
+			todo: 'À faire',
+			heading: 'Titre'
+		},
 		useByShort: (day: string) => `à consommer jusqu’à ${day}`,
 		bestBeforeShort: (day: string) => `de préférence avant ${day}`,
 		expired: 'date dépassée',
