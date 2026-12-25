@@ -197,6 +197,10 @@ test('suggests an existing product before creating a near-duplicate', async ({ p
 	const typo = name.replace('Rabarber', 'Rabbarber').toLowerCase();
 	await sheet.getByRole('textbox').fill(typo);
 	await expect(sheet.getByRole('button', { name: `Bedoel je ${name}?` })).toBeVisible();
+	// right under the top result, so the phone keyboard doesn't hide it
+	await expect(
+		sheet.getByRole('list', { name: 'Resultaten' }).getByRole('listitem').nth(1)
+	).toContainText('als nieuw product aanmaken');
 	await sheet.getByRole('button', { name: `Bedoel je ${name}?` }).click();
 	await page.goBack();
 	await expect(row(page, name)).toBeVisible();

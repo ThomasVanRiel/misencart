@@ -52,7 +52,7 @@ Bottom tab bar (a top bar on a large screen) on Week, List and Recipes: three ta
 - Forgiving: typos ("chiken" → Chicken thighs), subsequences ("kpdj" → Kippendijen), learned other names ("uien" for Onions).
 - The top result is highlighted; **Enter adds it** and clears the field for the next one; undo toast.
 - Shows state: "Already on the list 1100 g".
-- Last option: '+ Create "chiken" as a new product', with "Did you mean Chicken thighs?" when close to an existing product.
+- Right under the top result (so the phone keyboard doesn't hide it): '+ Create "chiken" as a new product', with "Did you mean Chicken thighs?" when close to an existing product.
 - "milk, bread, eggs" adds three; a whole pasted list works too. Amounts: "2 tomatoes", "600 g chicken", "tomatoes x2" (and the Dutch and French words, on every device).
 - Adding a recipe here first asks for a day on the menu (the same sheet as _Put on the menu_ on a recipe: the next 14 days, free days green), with _No day, just check the ingredients_ under the days. Either way the check screen opens right away: with a day the meal is on the week that day, without one it's a one-off, not a planned meal.
 - Buttons: "New recipe", "Paste a recipe".

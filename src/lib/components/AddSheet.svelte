@@ -167,6 +167,26 @@
 	}
 </script>
 
+{#snippet createRow()}
+	{#if line && !exact}
+		<li class="res create">
+			<span class="t">
+				<button type="button" class="create-btn" onclick={addNew}>
+					{t.add.createNew(line.name)}
+				</button>
+				{#if suggestion}
+					<span class="s">
+						<button type="button" class="inline" onclick={() => addSuggestion(suggestion)}>
+							{t.add.didYouMean(suggestion.name)}
+						</button>
+						{t.add.alreadyExists}
+					</span>
+				{/if}
+			</span>
+		</li>
+	{/if}
+{/snippet}
+
 <Sheet {open} {onclose} labelledby="add-sheet-title">
 	<div class="content">
 		<header>
@@ -243,24 +263,10 @@
 								{t.add.addButton}
 							</button>
 						</li>
+						<!-- right under the top result: further down, the iPhone keyboard hides it -->
+						{#if i === 0}{@render createRow()}{/if}
 					{/each}
-					{#if !exact}
-						<li class="res create">
-							<span class="t">
-								<button type="button" class="create-btn" onclick={addNew}>
-									{t.add.createNew(line.name)}
-								</button>
-								{#if suggestion}
-									<span class="s">
-										<button type="button" class="inline" onclick={() => addSuggestion(suggestion)}>
-											{t.add.didYouMean(suggestion.name)}
-										</button>
-										{t.add.alreadyExists}
-									</span>
-								{/if}
-							</span>
-						</li>
-					{/if}
+					{#if !results.length}{@render createRow()}{/if}
 				</ul>
 			</div>
 		{/if}
